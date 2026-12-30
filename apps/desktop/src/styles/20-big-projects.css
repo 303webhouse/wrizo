@@ -49,6 +49,13 @@
 .wz-visual-row{ display:flex; align-items:center; gap:6px; }
 .wz-visual-row > button{ flex:1; min-width:0; }
 .wz-visual-row .reorg-preset-note{ flex:none; }
+
+/* A PRESET'S "?" COMES WHEN IT IS WANTED (PRESETS-B; Fable, Dec 27, 1:53 am, the sheet of taste 5B, all four looks): on the row she points at, or reaches with the keys, and while its words are open.
+   Its place is held, so no name moves (NOMAD). On a tablet, where nothing hovers, every "?" stands as before (the app's own touch rule, last). */
+:is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note{ opacity:0; }
+:is(.wz-new li, [data-preset-row], .wz-bp-item--noted):is(:hover, :focus-within) > .reorg-preset-note,
+:is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note:has([aria-expanded='true']){ opacity:1; }
+@media (hover:none) and (pointer:coarse){ :is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note{ opacity:1; } }
 /* on the picker's card the "?" takes the card's own ink */
 .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']), .wz-bp--tab .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']){ color:inherit; border-color:currentColor; }
 .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn, .wz-bp--tab .wz-bp-item .wz-drawer-note-btn{ transition:none; }   /* nothing in the picker moves (machina-forms M1) */
@@ -56,3 +63,5 @@
 :root[data-arbor2][data-theme='plateau'] .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn, :root[data-arbor2][data-theme='plateau'] .wz-bp--tab .wz-bp-item .wz-drawer-note-btn{ color:#FFF8EA; border-color:currentColor; }
 .wz-visual-row .wz-visual-name, .wz-visual-row .wz-visual-makes{ display:block; }
 
+/* a Section waiting for her title (a FAQ, a story, an essay): its count, in gray (Fable, Dec 27, 4:05) */
+.reorg-parts-list .reorg-parts-name[data-counted]:not(#_){ color:var(--text-mid); }

@@ -61,6 +61,26 @@ export const asPageMarks = (text: string): string => text.split(KEPT).map((part,
   .replace(/(?<![\p{L}\p{N}_\\])__(?=[^\s_])([^\n]*?[^\s_\\])__(?![\p{L}\p{N}_])/gu, '**$1**')
   .replace(/(?<![\p{L}\p{N}_\\])_(?=[^\s_])([^_\n]*?[^\s_\\])_(?![\p{L}\p{N}_])/gu, '*$1*'))).join('');
 
+/** `==x==` in a note that becomes a Page is a highlight (Fable, Dec 27, 12:34 am: "we have highlights, so it comes in as one"): the signs are taken out of her words and the places kept. Code, links and addresses
+ *  are left as written; `%%x%%` too. At most `most` (a Page holds 200): any past that keep their signs, so nothing is lost. A Card holds no highlights, so a Card keeps them as written. */
+export function takeHighlights(text: string, most = 200): { text: string; spans: [number, number][] } {
+  const spans: [number, number][] = [];
+  let out = '';
+  text.split(KEPT).forEach((part, i) => {
+    if (i % 2) { out += part; return; }
+    let last = 0;
+    for (const m of part.matchAll(/==(?=[^\s=])([^\n]*?[^\s=])==/g)) {
+      if (spans.length >= most) break;
+      out += part.slice(last, m.index);
+      spans.push([out.length, out.length + m[1].length]);
+      out += m[1];
+      last = m.index! + m[0].length;
+    }
+    out += part.slice(last);
+  });
+  return { text: out, spans };
+}
+
 export function planNotes(title: string, files: readonly NoteFile[]): NotesPlan {
   const hidden = (p: string) => p.split('/').some((s) => s.startsWith('.'));
   const seen = files.filter((f) => !hidden(f.path)).sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));

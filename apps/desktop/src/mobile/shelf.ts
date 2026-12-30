@@ -3,7 +3,7 @@
 // Nothing here writes, and nothing here is a new saved field. No word a writer sees is typed here: the stand-in for a nameless thing is handed in by the screen.
 import type { Box, JournalEntry } from '../types';
 import { getJournalEntries, getJournalEntry, getPairedPageId, getPlanBoardId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from '../store/persistence';
-import { allDocRows, listOf, railProjects, unfiledDocs, unfiledMembers, type DocRow } from '../reorg/railData';
+import { allDocRows, listOf, projectOfEntry, railProjects, unfiledDocs, unfiledMembers, type DocRow } from '../reorg/railData';
 import { docCalled } from '../store/docName';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { planRows, titleOfText } from '../reorg/backMenu/planOps';
@@ -239,6 +239,13 @@ export function partColours(entryId: string): Record<string, string | null> {
   return live(e) && e.pageType !== 'board' ? Object.fromEntries(partsOfDoc(e).parts.map((p) => [p.id, drawn(p.hex ?? p.color)])) : {};
 }
 export const cardColour = (boardId: string, boxId: string): string | null => drawn(liveBoxes(getJournalEntry(boardId)?.boxes).find((b) => b.id === boxId)?.color);
+/** The Project a Page or a Board stands in, by its name; null when it is in none. */
+export function homeOf(entryId: string, notebook: string, root: string): ProjectLine | null {
+  const e = getJournalEntry(entryId);
+  const at = live(e) ? projectOfEntry(e) : null;
+  return at ? projectLines(notebook, root).find((p) => p.id === at) ?? null : null;
+}
+
 /** The Doc a Board is filed in, by its name; null for a Board that is in none. */
 export function boardDocName(boardId: string): string | null {
   const id = getJournalEntry(boardId)?.projectId;

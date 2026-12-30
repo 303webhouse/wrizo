@@ -88,6 +88,7 @@ async function held(app, name, where, p, data) {
 }
 
 await withHarness(async (app) => {
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.pathname.indexOf('/m/') === 0 && !/[?&]anew/.test(location.search)) history.replaceState(history.state, '', location.pathname + (location.search ? location.search + '&' : '?') + 'anew=0' + location.hash);" });   // THE OLD FRAME, asked for by name (MOBILE-B, Dec 27; Fable, 4:41 am: the new phone is the phone; `?anew=0` keeps the old frame, which still serves the tablet, and this check reads it)
   await seed(app);
 
   const SCREENS = [
@@ -98,7 +99,9 @@ await withHarness(async (app) => {
     // PARKED 2026-12-17 (INK, Notes slice 2: /journal is the Notes home in the redesign, a list of notes with no canvas). The line as it stood, verbatim; live successor below:
     //>    ['JOURNAL', '#/journal', '.board-canvas', '.board-canvas', ['link', 'file']],
     ['JOURNAL', '#/journal', '[data-notes-home]', '[data-notes-home]', ['link', 'file']],
-    ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+    // SUPERSEDED (EXPORT, Dec 27: Import is a window over the place she is in, so the first field on the screen may be that place's, under it; the field meant is the window's own). As it stood:
+    //> ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+    ['IMPORT', importAt, '[data-import-window] .import-textarea', '[data-import-window] .import-textarea', ['file']],
   ];
   const KINDS = { link, file, address };
   for (const [name, hash, ready, sel, kinds] of SCREENS) {
@@ -136,6 +139,8 @@ await withHarness(async (app) => {
   await sleep(900);
   const landed = await app.evalJs("({ value: document.querySelector('textarea')?.value ?? null, mark: window.__stayMark ?? null })");
   ok('LAND words dropped into the Import field still land there', field.reached && field.inField && landed.mark === 'here' && String(landed.value).includes('the river at the second stair'), { field, landed });
+  // (EXPORT, Dec 27: Import is one window over the place she is in, so it is closed before going on)
+  await app.evalJs("document.querySelector('[data-import-window] [data-file-close]')?.click(); null");
 
   await at(app, '#/page/dp-1', '.forward-only-editor');
   const words = await spot(app, '.forward-only-editor');

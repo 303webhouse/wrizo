@@ -74,6 +74,8 @@ const SEEING = {
   'mobile/sendNote.ts': 'sends a captured note to her own account',
   // (MOBILE-B, Dec 26: the phone's Note, where the app opens)
   'mobile/PhoneNote.tsx': 'THE PHONE\'S NOTE: her picture shown on her own screen from an object URL, and a Board\'s name read for "Kept in". This file sends nothing: the note goes by mobile/sendNote.ts, to her own account',
+  // (EXPORT, Dec 27; Fable, 12:16 am: the Import window)
+  'reorg/importWindow/ImportWindow.tsx': 'THE IMPORT WINDOW: the pictures inside the file she chose, drawn on her own screen from object URLs (the first page of a Section), let go when it changes; the Sections it makes are her own Pages like any other. This file sends nothing',
   'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
   'store/api.ts': 'her own account\'s sync transport: all her data, to her account, by design; the AI\'s request is built from pageText and the selection alone (E2)',
   'store/pdfWriter.ts': 'writes a PDF file at her act, from the text its caller passes (the roads of E4 are its callers)',

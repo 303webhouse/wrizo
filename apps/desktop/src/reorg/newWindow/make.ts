@@ -5,7 +5,7 @@ import { flushNow, getJournalEntry } from '../../store/persistence';
 import { flushAll } from '../../store/flushRegistry';
 import { routeForEntry } from '../../store/routeForEntry';
 import { firstLine } from '../../store/entryText';
-import { PRESETS, presetParts } from '../docKinds';
+import { bornParts, PRESETS, presetParts } from '../docKinds';
 import { newGuideDoc, writingPart } from '../presetGuideActs';
 import type { GuidePick } from '../presetGuide';
 import { presetMark, structureMark } from '../doors/shapeMarks';
@@ -88,6 +88,6 @@ export function startPick(m: Making, pick: GuidePick, guided: boolean): void {
   m.navigate(routeForEntry(made), back);
   const mark = structureMark(pick.structure) ?? presetMark(pick.preset);
   const preset = PRESETS.find((x) => x.id === pick.preset);
-  if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? presetParts(preset, pick.style ?? 'none') : [] });
+  if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? (pick.style ? presetParts(preset, pick.style) : bornParts(preset)) : [] });
   if (guided) openWalk(made.id);
 }

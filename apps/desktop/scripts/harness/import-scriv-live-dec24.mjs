@@ -11,6 +11,7 @@
 //   L9  a project of 1,500 documents and 300,000 words: read and planned in seconds
 //   L10 after Make It and Undo the keys are still the window's: Escape closes it
 //   L0  every page and control was reached
+//   (Fable, Dec 27, 12:16 am: Import is one window, the Scrivener plan inside it; the Project is chosen in its head, and its arrow goes back to the ten ways. L1, L2, L8 and L11 have successors.)
 // Run: node scripts/harness/import-scriv-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
 import os from 'node:os';
@@ -83,7 +84,15 @@ await withHarness(async (app) => {
       lines: [...w.querySelectorAll('[data-scriv-line]')].map((d) => [d.dataset.scrivLine, d.querySelector('summary').textContent.replace(/\\s+/g, ' ').trim(), d.open]),
       comments: t('[data-scriv-comments]')[0] ?? null, says: t('[data-file-says]')[0] ?? null, go: t('[data-file-go]')[0] ?? null, off: w.querySelector('[data-file-go]')?.disabled ?? null, signin: !!w.querySelector('[data-file-signin]'),
       refused: w.querySelector('[data-file-refused]')?.dataset.fileRefused ?? null, refusedSays: t('[data-file-refused]')[0] ?? null }; })()`);
-  const close = async () => { if (await ev("!!document.querySelector('[data-import-scriv] [data-file-close]')")) await press('[data-import-scriv] [data-file-close]', 500); };
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the head's arrow goes back to the ten ways). As it stood:
+  //> const close = async () => { if (await ev("!!document.querySelector('[data-import-scriv] [data-file-close]')")) await press('[data-import-scriv] [data-file-close]', 500); };
+  const close = async () => { if (await ev("!!document.querySelector('[data-import-scriv]')")) await press('[data-import-window] [data-import-back]', 500); };
+  const chooseHarbor = async () => {
+    if (!(await until("!!document.querySelector('[data-import-window] [data-import-open]')", 'the window', 15000))) { unreached.push('window'); return; }
+    await press('[data-import-place]', 400);
+    await ev("document.querySelectorAll('[data-import-places] button').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === 'Harbor Books')); null");
+    await press('[data-pick-me]', 500);
+  };
   const boot = async (theme = 'machina') => {
     await app.goto('/');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} null`);
@@ -118,10 +127,12 @@ await withHarness(async (app) => {
       if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
       await press('[data-import-draft]');
     }
-    if (!(await until("!!document.querySelector('.import-binder')", 'the picker', 10000))) { unreached.push('picker'); return; }
-    await ev(`document.querySelectorAll('.import-binder').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === 'Harbor Books')); null`);
-    await press('[data-pick-me]', 500);
-    if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('screen');
+    // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window; the Project is chosen in its head). As it stood:
+    //> if (!(await until("!!document.querySelector('.import-binder')", 'the picker', 10000))) { unreached.push('picker'); return; }
+    //> await ev(`document.querySelectorAll('.import-binder').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === 'Harbor Books')); null`);
+    //> await press('[data-pick-me]', 500);
+    //> if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('screen');
+    await chooseHarbor();
   };
   const WANT = [['Chapter One', 0], ['The Letter', 1], [SYNOPSES.untitled, 1], ['Unwritten', 0], ['Typed Notes', 0]];
 
@@ -130,7 +141,9 @@ await withHarness(async (app) => {
   await openDoor();
   const door = await ev("(() => { const b = document.querySelector('[data-import-scriv-open]'); return { words: b?.textContent.trim() ?? null, input: !!document.querySelector('[data-import-scriv-input]') }; })()");
   await frame('scriv-door-machina-2560');
-  ok('L1 the door: Open a Scrivener Project beside the drop line', door.words === 'Open a Scrivener Project' && door.input, door);
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: Scrivener is one of the ten ways). As it stood:
+  //> ok('L1 the door: Open a Scrivener Project beside the drop line', door.words === 'Open a Scrivener Project' && door.input, door);
+  ok('L1 [one window] the door: the Scrivener Project way among the ten', /Scrivener Project/.test(door.words ?? '') && door.input, door);
 
   const before = await store();
   await give('[data-import-scriv-input]', FOLDER);
@@ -142,7 +155,9 @@ await withHarness(async (app) => {
   ok('L2 the plan of the folder: what it holds, her choices, what stays behind, the new Doc and its Sections, a line for each other thing; nothing written',
     !!plan && plan.yours[0]?.startsWith(NAME) && /8 documents/.test(J(plan.yours)) && /3 folders/.test(J(plan.yours)) && J(plan.folders) === J([['Characters', 'people'], ['Places', 'places'], ['Research', 'pages']])
     && ['1 item in the Trash', '1 snapshot', 'the labels and statuses of 2 documents', '1 keyword', 'the word targets'].every((s) => plan.stays.includes(s)) && /^1 document you had left out of Compile/.test(plan.compile ?? '')
-    && plan.where === 'In Harbor Books' && plan.page === `A new Doc: ${NAME}` && J(plan.sections) === J(WANT)
+    // SUPERSEDED (Fable, Dec 27, 12:59 am: the app says Page). As it stood:
+    //> && plan.where === 'In Harbor Books' && plan.page === `A new Doc: ${NAME}` && J(plan.sections) === J(WANT)
+    && plan.where === 'In Harbor Books' && plan.page === `A new Page: ${NAME}` && J(plan.sections) === J(WANT)
     && J(plan.lines.map((l) => l[0])) === J(['plan', 'world', 'notes', 'pages', 'research']) && plan.lines.every((l) => !l[2]) && /5 rows/.test(plan.lines[0][1]) && /1 Person, 1 Place/.test(plan.lines[1][1]) && /2 Cards/.test(plan.lines[2][1]) && /1 Page/.test(plan.lines[3][1]) && /1 picture/.test(plan.lines[4][1])
     && plan.comments === '2 comments, 2 footnotes' && plan.says === 'Undo takes all of it back.' && plan.go === 'Make It' && !plan.off && !plan.signin
     && liveOf(unchanged).length === liveOf(before).length && unchanged.projects.length === before.projects.length, { plan });
@@ -191,6 +206,9 @@ await withHarness(async (app) => {
   await sleep(500);
   ok('L10 after Make It and Undo the keys are still the window’s: Escape closes it', !(await ev("!!document.querySelector('[data-import-scriv]')")), await ev("document.activeElement?.tagName + ' ' + String(document.activeElement?.className).slice(0, 60)"));
   await close();
+  // (Escape closed the whole window: opened again at its old address, over her page)
+  await ev("location.hash = '#/import'; null");
+  await chooseHarbor();
 
   await give('[data-import-file-input]', ZIP);
   await planReady('the zip plan');
@@ -230,14 +248,20 @@ await withHarness(async (app) => {
       ids = await boot(theme);
       await openDoor();
       await sleep(300);
-      doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('.import-draft'), b = document.querySelector('.import-go'); if (!c || !b) return { button: false }; c.scrollTop = 0; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: true, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
+      // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the door is the window's first state). As it stood:
+      //> doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('.import-draft'), b = document.querySelector('.import-go'); if (!c || !b) return { button: false }; c.scrollTop = 0; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: true, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
+      doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('[data-import-window] .wz-export'), b = c?.querySelector('[data-import-open]'); if (!c || !b) return { button: false }; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: r.width > 0, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
       // the Scrivener door against the words above it: how far its left edge is from theirs, and whether any of them shares its line
-      lines.push({ theme, w, ...(await ev("(() => { const d = document.querySelector('[data-import-scriv-open]'), p = d && d.closest('p'); if (!p) return { words: 0 }; const range = document.createRange(); const rects = [...p.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { range.selectNodeContents(n); return [...range.getClientRects()]; }); const b = d.getBoundingClientRect(), a = p.getBoundingClientRect(); return { words: rects.length, left: Math.round((b.left - a.left) * 10) / 10, beside: rects.some((r) => r.top < b.bottom - 2 && r.bottom > b.top + 2) }; })()")) });
+      // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the door is a way with its drawing and name). As it stood:
+      //> lines.push({ theme, w, ...(await ev("(() => { const d = document.querySelector('[data-import-scriv-open]'), p = d && d.closest('p'); if (!p) return { words: 0 }; const range = document.createRange(); const rects = [...p.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { range.selectNodeContents(n); return [...range.getClientRects()]; }); const b = d.getBoundingClientRect(), a = p.getBoundingClientRect(); return { words: rects.length, left: Math.round((b.left - a.left) * 10) / 10, beside: rects.some((r) => r.top < b.bottom - 2 && r.bottom > b.top + 2) }; })()")) });
+      lines.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('[data-import-window] .wz-export'), d = c?.querySelector('[data-import-scriv-open]'); if (!c || !d) return { there: false }; const a = c.getBoundingClientRect(), b = d.getBoundingClientRect(); return { there: true, name: d.querySelector('.wz-export-name')?.textContent.trim() ?? '', inside: b.width > 0 && b.bottom <= a.bottom + 0.5 && b.right <= a.right + 0.5 }; })()")) });
       await frame(`scriv-door-${theme}-${w}`);
       await give('[data-import-scriv-input]', FOLDER);
       await planReady(`plan ${theme} ${w}`);
       await sleep(600);
-      const fit = await ev(`(() => { const win = document.querySelector('[data-import-scriv] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false }; const wr = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector('[data-import-scriv] ' + s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= wr.bottom + 0.5 && r.right <= wr.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-file-go]'), cancel: inside('[data-file-cancel]'), says: inside('[data-file-says]'), w: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
+      // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the window is the Import window). As it stood:
+      //> const fit = await ev(`(() => { const win = document.querySelector('[data-import-scriv] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false }; const wr = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector('[data-import-scriv] ' + s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= wr.bottom + 0.5 && r.right <= wr.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-file-go]'), cancel: inside('[data-file-cancel]'), says: inside('[data-file-says]'), w: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
+      const fit = await ev(`(() => { const win = document.querySelector('[data-import-window] .wz-export'); if (!win) return { on: document.documentElement.dataset.theme, window: false }; const wr = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector('[data-import-scriv] ' + s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= wr.bottom + 0.5 && r.right <= wr.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-file-go]'), cancel: inside('[data-file-cancel]'), says: inside('[data-file-says]'), w: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
       feet.push({ theme, w, ...fit });
       await frame(`scriv-plan-${theme}-${w}`);
       await close();
@@ -246,8 +270,11 @@ await withHarness(async (app) => {
   ok('L8 the four looks at 2560 and 1366: the plan’s foot on screen, and the paste box’s button still on the door',
     feet.length === 8 && feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says) && doors.every((d) => d.button && d.foot <= d.edge), { feet, doors });
 
-  ok('L11 the Scrivener door stands on its own line under the words, flush with them, in the four looks at both sizes',
-    lines.length === 8 && lines.every((l) => l.words > 0 && l.beside === false && Math.abs(l.left) <= 1), lines);
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the door is a way with its drawing and name). As it stood:
+  //> ok('L11 the Scrivener door stands on its own line under the words, flush with them, in the four looks at both sizes',
+  //>   lines.length === 8 && lines.every((l) => l.words > 0 && l.beside === false && Math.abs(l.left) <= 1), lines);
+  ok('L11 [one window] the Scrivener way stands in the window with its name, in the four looks at both sizes',
+    lines.length === 8 && lines.every((l) => l.there && /Scrivener Project/.test(l.name) && l.inside), lines);
 
   await app.emulateDpr(1, 2560, 1250);
   const BIG = path.join(TMP, 'big');

@@ -5,15 +5,15 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { firstLine } from '../../store/entryText';
 import { getJournalEntries, getJournalEntry, getSystemKind, isPairedPlanBoard } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
-import { GuidePanel } from '../GuidePanel';
+import { later } from '../../components/later';
 import { newGuideDoc, writingPart } from '../presetGuideActs';
 import type { GuidePick } from '../presetGuide';
 import { openWalk } from '../walk/walkDoor';
 import { playPresetArrival } from '../PresetArrival';
 import { presetMark, structureMark } from '../doors/shapeMarks';
-import { PRESETS, presetParts } from '../docKinds';
+import { bornParts, PRESETS, presetParts } from '../docKinds';
 import { openExportWindow } from '../exportDoor';
-import { holdsSheets } from '../../store/inkSheet';
+import { goesOut } from '../../store/boardGoesOut';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { wordsInTotal } from '../../store/wordsInTotal';
@@ -21,7 +21,7 @@ import { openInText } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
 import { rememberUsed } from '../doors/doorMemory';
 import { plansOn } from '../../store/plansGate';
-import { PresetPicker, type PickerDoor } from '../backMenu/PresetPicker';
+import type { PickerDoor } from '../backMenu/PresetPicker';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { useMyPresets, type MyPreset } from '../backMenu/myPresets';
 import { makeBoardFromPreset, useMyBoardPresets, type MyBoardPreset } from '../backMenu/myBoardPresets';
@@ -37,6 +37,10 @@ import { useTheme } from '../../store/theme';
 import { useReorgPiece } from '../themeGate';
 import { useProjectName, useWhereSheIs } from '../ReorgRail';
 import { docCalled } from '../../store/docName';
+
+// (only a press shows it: it waits in a file of its own, fetched by itself once the app is quiet; late-parts-dec26.mjs)
+const GuidePanel = later(9, () => import('../GuidePanel').then((m) => m.GuidePanel), (p) => p.onClose());
+const PresetPicker = later(7, () => import('../backMenu/PresetPicker').then((m) => m.PresetPicker), (p) => p.onClose());
 
 // DOCS (step 5, frame R7). NEW DOC is the door cards (PRESETS-B item 8, Nov 28; reorg/doors/NewDoors.tsx): Blank, Story, Script, Paper, Work, Guide, then More, the ticks and New Board; it replaced the six rows of kinds. Each act goes through today's own route into the
 // Project she is in (an unborn page or board in its set, made by the first keystroke, or the Guide's Start for a preset or a structure). THE GUIDE opens its own panel over the dimmed room (GuidePanel.tsx; never by itself, writing nothing).
@@ -107,7 +111,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const theme = useTheme();
   const reorgUplink = useReorgPiece('uplink');   // the theme has the reorg's Publish, so it has the Export window
   // a Board that holds Sheets goes out as This Board (reorg/ExportBoard.tsx); it has no other acts here
-  const thisBoard = reorgUplink && thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType === 'board' && holdsSheets(thisSaved) ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
+  const thisBoard = reorgUplink && thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType === 'board' && goesOut(thisSaved) ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
   const flux = theme === 'flux';
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
   const minePossible = plansOn(theme);
@@ -156,7 +160,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     // the second after she presses (part 2, B4): the mark and its Parts, once, over the page that is already there; not under the walk, which has its own screen
     const mark = structureMark(pick.structure) ?? presetMark(pick.preset);
     const preset = PRESETS.find((x) => x.id === pick.preset);
-    if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? presetParts(preset, pick.style ?? 'none') : [] });
+    if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? (pick.style ? presetParts(preset, pick.style) : bornParts(preset)) : [] });
     if (guided) openWalk(made.id);
   };
   // THE DOOR CARDS (PRESETS-B, item 8; reorg/doors/NewDoors.tsx) are NEW DOC now. Every act is one that was already here: Blank and New Board are today's unborn page and board, a preset or a structure is the Guide's own Start with that one pick, a deck is today's deck board.

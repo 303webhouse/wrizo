@@ -75,7 +75,7 @@ try {
     ok('R3 the names stand under the signs, except in Nomad, where a long press says them', Object.entries(seen).every(([k, r]) => r && (k.startsWith('nomad') ? r.words.every((x) => !x) : r.words.every(Boolean))) && (await js("[...document.querySelectorAll('[data-row4] button')].every((b) => b.title)")), Object.fromEntries(Object.entries(seen).map(([k, r]) => [k, r?.words])));
 
     ok('R9 the buttons of the row wear one shape: none stands out with a ground of another', Object.values(dress).every((d) => d && d[0] === 1 && d[1] === 1), dress);
-    await openAt('/m/#/desk');
+    await openAt('/m/?anew=0#/desk');
     ok('R10 without ?anew the old screens stand, with their own bar', await js("!!document.querySelector('.mc-bar .mc-plus') && !document.querySelector('[data-row4]')"));
 
     theme = 'plateau'; await size(390, 844); await openAt('/m/?anew#/desk');
@@ -88,7 +88,9 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: 24, y: 70, button: 'left', clickCount: 1 });   // her faded page, clear of the list
     await sleep(350);
     const shut = await js("!document.querySelector('[data-menu-row]') && !document.querySelector('[data-fog]')");
-    ok('R5 Menu: New, Open, Notes, Pages, Search rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
+    // PARKED - SUPERSEDED (VISUAL-B, Dec 27; the phone brief, 2): the Menu's list ends in Themes, Settings and Minimal View. As it stood:
+    //> ok('R5 Menu: New, Open, Notes, Pages, Search rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
+    ok('R5 Menu: New, Open, Notes, Pages, Search, Themes, Settings and Minimal View rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search,themes,settings,minimal' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="notes"]');
     const atNotes = await js("({ hash: location.hash, shut: !document.querySelector('[data-menu-row]') })");
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="new"]');
@@ -97,7 +99,9 @@ try {
     // PARKED - SUPERSEDED (MOBILE-B, Dec 26; the phone brief, 3): New > Note opens the Note's own screen, not the old sheet. As it stood:
     //> const note = await js("!!document.querySelector('#mc-note')");
     const note = await js("!!document.querySelector('[data-note-text]')");
-    ok('R6 a row takes her there and shuts the menu; New swaps the list for Note and Page, with New beneath; Note opens one', atNotes.hash.startsWith('#/notes') && atNotes.shut && news === 'note,page,new' && note, { atNotes, news, note });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, 3:45 am: New holds Note, Page and Board). As it stood:
+    //> ok('R6 a row takes her there and shuts the menu; New swaps the list for Note and Page, with New beneath; Note opens one', atNotes.hash.startsWith('#/notes') && atNotes.shut && news === 'note,page,new' && note, { atNotes, news, note });
+    ok('R6 a row takes her there and shuts the menu; New swaps the list for Note, Page and Board, with New beneath; Note opens one', atNotes.hash.startsWith('#/notes') && atNotes.shut && news === 'note,page,board,new' && note, { atNotes, news, note });
     await openAt('/m/?anew#/desk');
     await js("window.__picked = 0; const was = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { window.__picked += 1; return; } return was.call(this); }; null");
     await tap('[data-row4] [data-row-photo]');
@@ -156,7 +160,7 @@ try {
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]', 700);
     bare.open = await js("({ words: /Nothing here|\\byet\\b/.test(document.querySelector('[data-open-panel]')?.textContent || ''), blank: document.querySelector('[data-open-panel] [data-blank]')?.getAttribute('aria-label') ?? null })");
     ok('R15 an empty place is the blank thing and one press, with no "Nothing here yet": Notes to a blank Note, Pages to a new Page, Open to a new Note', !bare.notes.words && bare.notes.blank === 'New Note' && bare.notes.then === '#/note:' && !bare.pages.words && bare.pages.blank === 'New Page' && bare.pages.then.startsWith('#/write') && !bare.open.words && bare.open.blank === 'New Note', bare);
-    await openAt('/m/#/notes');
+    await openAt('/m/?anew=0#/notes');
     ok('R16 without ?anew the old screens say what they said', await js("/Nothing here yet/.test(document.querySelector('.mc-main')?.textContent || '') && !document.querySelector('[data-blank]')"));
     // THE PHONE'S OWN BACK (Fable, Dec 26, 10:49 pm): what lies over her page closes first and her page stays
     const at = () => js("({ hash: location.hash, over: !!document.querySelector('[data-menu-row], [data-open-panel], [data-fog], .mc-note-places') })");

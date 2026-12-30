@@ -5,7 +5,8 @@ import { peekJournalEntry } from '../store/persistence';
 import { menuTypeOf } from './docSettings';
 import type { PageType } from './pageTypes';
 import { docOfPage } from './pageActs';
-import { askOf, isHeadline } from './sectionAsks';
+import { firstLine } from '../store/entryText';
+import { askOf, isHeadline, takesHerTitle } from './sectionAsks';
 
 const KEY = 'wrizo-section-questions';
 const read = (): boolean => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
@@ -28,5 +29,12 @@ function namesHere(entryId: string): [string[], PageType | null, string] | null 
 
 /** The question this empty Section shows; null for none (her own name on it, a poem, a script, no preset of ours). */
 export const askHere = (entryId: string): string | null => { const at = namesHere(entryId); return at ? askOf(...at) : null; };
+/** What the Sections list calls a Section that takes her title: her first words; '' while it is empty (its count stands there, gray); null for every other Section. */
+export const titleHere = (entryId: string): string | null => {
+  const at = namesHere(entryId);
+  if (!at || !takesHerTitle(...at)) return null;
+  const text = peekJournalEntry(entryId)?.text ?? '';
+  return text.trim() ? firstLine(text) : '';
+};
 /** Is this Section a preset's Headline? (Asked only while it is empty.) */
 export const headlineHere = (entryId: string): boolean => { const at = namesHere(entryId); return !!at && isHeadline(...at); };

@@ -35,6 +35,10 @@ const CharacterBeside = lazy(() => import('../character/CharacterRoom').then((m)
 const SIDE_GAP = 16;    // the page's side starts this far right of the rail (Cursor 112)
 const PAGE_GAP = 5;     // and ends this far short of the asset's side
 const EDGE = 16;        // the asset's side stops this far short of the window's right edge
+// AT A MIDDLE SIZE THE ASSET MAY LIE OVER HER PAGE'S EMPTY RIGHT MARGIN, as the menus do (Fable, Dec 27: it could be no wider than what the whole sheet left, 418 at
+// 1366 and 341 at 1180). The divider goes as far as her words: with PAGE_GAP this air keeps the grip (9 px left of the asset) off the last letter.
+const MIDDLE_W = 1600;
+const WORDS_AIR = 5;
 const ASSET_MIN = 336;  // never narrower than one Block and its margins (Cursor 114)
 const STEP = 16;        // an arrow key moves the grip this far
 
@@ -42,10 +46,11 @@ interface Geo { left: number; top: number; height: number; width: number; min: n
 
 const PAPER = '.mode-page, .script-sheet';
 
-/** Where the asset's side stands for a width fraction, and how far the page must be shifted to sit in the middle of its own side. Pure arithmetic over measured numbers. */
-export function splitGeometry(railRight: number, winW: number, frac: number, pageW: number): { assetLeft: number; min: number; max: number } {
+/** Where the asset's side stands for a width fraction, and how far the page must be shifted to sit in the middle of its own side. Pure arithmetic over measured numbers.
+ *  `span` is how much of the page, from its left edge, stays in sight: the whole of it, or less where the asset may lie over its empty margin. */
+export function splitGeometry(railRight: number, winW: number, frac: number, pageW: number, span = pageW): { assetLeft: number; min: number; max: number } {
   const roomW = Math.max(1, winW - railRight);
-  const min = railRight + SIDE_GAP + pageW + PAGE_GAP;       // the page's side is never narrower than the page
+  const min = railRight + SIDE_GAP + span + PAGE_GAP;        // the page's side is never narrower than what of the page stays in sight
   const max = winW - EDGE - ASSET_MIN;                         // the asset's side is never narrower than ASSET_MIN
   const want = railRight + roomW * clampFrac(frac);
   const assetLeft = max < min ? min : Math.min(max, Math.max(min, want));
@@ -132,13 +137,20 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     const winW = window.innerWidth;
     // the paper's size and place WITHOUT the shift this host has applied: the shift is only ever a translate, so it is subtracted exactly
     const unshiftedLeft = pr.left - shiftRef.current;
-    const g = splitGeometry(railRight, winW, frac, pr.width);
+    // her words' column ends one right margin short of the paper's edge (the margin is painted at the paper's own scale)
+    const k = paper.offsetWidth ? pr.width / paper.offsetWidth : 1;
+    const span = winW <= MIDDLE_W ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width;
+    const g = splitGeometry(railRight, winW, frac, pr.width, span);
     const sideLeft = railRight + SIDE_GAP;
     const sideRight = g.assetLeft - PAGE_GAP;
-    const target = (sideLeft + sideRight) / 2;
+    const target = Math.max((sideLeft + sideRight) / 2, sideLeft + pr.width / 2);   // over her margin: the page stays clear of the rail
     const shift = Math.round((target - (unshiftedLeft + pr.width / 2)) * 100) / 100;
     shiftRef.current = shift;
     stage.style.setProperty('--wz-split-shift', `${shift}px`);
+    // where the asset lies over her margin, what stands under her Page (the count, the Run) ends before it
+    const over = Math.ceil(unshiftedLeft + shift + pr.width + PAGE_GAP - g.assetLeft);
+    stage.toggleAttribute('data-split-over', over > 0);
+    if (over > 0) stage.style.setProperty('--wz-split-over', `${over}px`); else stage.style.removeProperty('--wz-split-over');
     stage.setAttribute('data-split', 'true');
     document.documentElement.setAttribute('data-wz-split', 'true');   // for what stands outside the stage (the corner mark): no rule may look for this with :has()
     setGeo({ left: g.assetLeft, top: sr.top, height: sr.height, width: winW - EDGE - g.assetLeft, min: g.min, max: g.max, roomLeft: railRight, roomW: Math.max(1, winW - railRight) });
@@ -157,6 +169,8 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       stage?.removeAttribute('data-split');
       document.documentElement.removeAttribute('data-wz-split');
       stage?.style.removeProperty('--wz-split-shift');
+      stage?.removeAttribute('data-split-over');
+      stage?.style.removeProperty('--wz-split-over');
       shiftRef.current = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

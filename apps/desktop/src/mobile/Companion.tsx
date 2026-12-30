@@ -4,7 +4,11 @@
 // "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { followDesk } from './dress';
+import { followDesk, minimalNow, setPhoneMinimal } from './dress';
+import { PhoneThemes } from './PhoneThemes';
+import { PhoneSettings } from './PhoneSettings';
+import { openingDue, PhoneOpening } from './PhoneOpening';
+import { PhoneRoom } from './PhoneRoom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
@@ -22,18 +26,21 @@ import { markable, PhoneMarking } from './PhoneMarking';
 import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
 import { showWanted } from './wantLine';
 import { PhoneAloud, readable } from './PhoneAloud';
+import { onVoices, voicesNow } from '../reorg/readVoices';
 import { PhoneShare } from './PhoneShare';
 import { PhonePlay } from './PhonePlay';
 import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
 import { TWO, useTwoPanes } from './panes';
-import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
+import { PhoneRow, anewHere, anewOn, type RowButton } from './PhoneRow';
 import { Blank } from './Blank';
 import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
 import { Peek } from './peeks';
 import { PhonePages } from './PhonePages';
+import { PhoneTop } from './PhoneTop';
+import { PhoneNewBoard } from './PhoneNewBoard';
 import { PhoneHits } from './PhoneHits';
 import { useSwipe, type SwipeTo } from './swipe';
 import { getNotePages, isNotePageId } from './notePages';
@@ -54,7 +61,7 @@ import { getNotes } from '../store/notes';
 import { Write } from './Write';
 import { PhoneAppend, writable, writeOn } from './PhoneAppend';
 import { Drawing, Sketch } from './Sketch';
-import { allBoardLines, assetsView, boardDocName, boardName, cardColour, docCounts, docLines, docView, findLines, onDeskDoc, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
+import { allBoardLines, assetsView, boardDocName, boardName, homeOf, cardColour, docCounts, docLines, docView, findLines, onDeskDoc, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
 
 type T = (term: DeskTermId) => string;
 /** The words every screen needs besides its own: the stand-in for a nameless thing, and the two Project names that are not hers. */
@@ -74,7 +81,9 @@ type Route =
   | { at: 'write' }
   | { at: 'note' }
   | { at: 'append'; id: string }
-  | { at: 'sketch' };
+  | { at: 'newboard' }
+  | { at: 'sketch' }
+  | { at: 'themes' } | { at: 'settings' };
 
 // ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>, #/notes, #/write, #/sketch  (the phone's Back button walks it) ----
 function parse(hash: string): Route {
@@ -82,7 +91,9 @@ function parse(hash: string): Route {
   if (p[0] === 'notes') return { at: 'notes' };
   if (p[0] === 'write') return { at: 'write' };
   if (p[0] === 'note' && anewOn()) return { at: 'note' };
+  if ((p[0] === 'themes' || p[0] === 'settings') && anewOn()) return { at: p[0] };
   if (p[0] === 'append' && p[1] && writeOn()) return { at: 'append', id: p[1] };
+  if (p[0] === 'newboard' && anewOn()) return { at: 'newboard' };
   if (p[0] === 'sketch') return { at: 'sketch' };
   if (p[0] === 'library') return { at: 'library', tab: p[1] === 'projects' || p[1] === 'unfiled' ? p[1] : 'docs' };
   if (p[0] === 'project' && p[1]) return { at: 'project', id: p[1] };
@@ -131,8 +142,12 @@ export function Companion(): ReactNode {
   useEffect(() => { keepTheDrawing(); }, [rev]);
   const [who, setWho] = useState<Who | null>(null);
   // the new phone opens on its Note (PhoneNote.tsx): an address with no screen named is that
-  const [route, setRoute] = useState<Route>(() => { if (anewOn() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
+  const [route, setRoute] = useState<Route>(() => { if (anewHere() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
   const [noteSeq, setNoteSeq] = useState(0);
+  const [boardSeq, setBoardSeq] = useState(0);                  // New > Board: a fresh one each time
+  const [madeBoard, setMadeBoard] = useState<string | null>(null);   // the new Board once something is on it
+  const [minimal, setMinimal] = useState(() => minimalNow());
+  useEffect(() => { setMinimal(minimalNow()); }, [route]);   // Themes has the same switch
   const wantsFresh = useRef(false);   // New, until the blank Note it asks for has stood up: coming Back to a Note takes up the one she was on
   const [sheet, setSheet] = useState(false);
   // the row's Photo asks the phone for the picture at once, from her press; the note opens with it
@@ -246,6 +261,9 @@ export function Companion(): ReactNode {
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
   useEffect(() => { if (stale && !reading && !shared && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch' && route.at !== 'append') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
 
+  // Listen is drawn only where the phone has a voice to say her words with
+  const [voices, setVoices] = useState(() => !!window.speechSynthesis && voicesNow().length > 0);
+  useEffect(() => onVoices(() => setVoices(!!window.speechSynthesis && voicesNow().length > 0)), []);
   // ---- a long pull moves her (./swipe.tsx): her Notes in Open's order, her last Page and her last Board ----
   const newNote = () => { brought.current = null; wantsFresh.current = true; setRowShot(null); setPhotoFirst(false); setDrawing(false); setNoteSeq((n) => n + 1); go('note'); };
   const noteWho = useRef<(() => { id: string | null; has: boolean }) | null>(null);
@@ -309,20 +327,24 @@ export function Companion(): ReactNode {
   const openBoard = route.at === 'board' && onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt ? onBoard.id : null;
 
   const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
-  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewOn() ? 'note' : 'desk'); };
+  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewHere() ? 'note' : 'desk'); };
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
+        {r.at === 'themes' && <PhoneThemes t={t} onPicked={() => { openingDue(); newNote(); }} />}
+        {r.at === 'settings' && <PhoneSettings t={t} name={who?.state === 'authed' ? who.user.name || who.user.email : ''} account={who?.state === 'authed' ? who.user.id : null} />}
+        {r.at === 'note' && <PhoneOpening key={`open-${noteSeq}`} />}
         {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} start={brought.current} who={noteWho} onStood={() => { wantsFresh.current = false; brought.current = null; }} quiet={photoFirst} drawing={drawing} onDrawing={setDrawing} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
+        {r.at === 'newboard' && <><PhoneTop t={t} back={{ word: t('mobilePages'), press: () => (window.history.length > 1 ? window.history.back() : go('note')) }} /><h1 className="mc-bigname">{t('mobileBoard')}</h1><PhoneNewBoard key={boardSeq} t={t} onMade={setMadeBoard} /></>}
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} onNew={newNote} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} onNew={newNote} onOpen={anewOn() && !two ? (id) => { bringNote(id); go('note'); } : undefined} />}
-        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} />}
+        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} rail={rail} />}
         {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
         {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
-        {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} />}
-        {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} onAdd={setAdding} />}
+        {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} anew={anewOn() && !two} />}
+        {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} onAdd={setAdding} anew={anewOn() && !two} />}
         {r.at === 'card' && <Card t={t} words={words} board={r.board} box={r.box} />}
         {r.at === 'show' && (() => {
           const doc = docView(r.id, words.untitled);
@@ -353,9 +375,21 @@ export function Companion(): ReactNode {
   ];
   // on the Note: Draw, which lights a drawing row on the same sheet, and Photo
   const draw: RowButton = { key: 'draw', word: t('mobileDraw'), mark: 'nib', onPress: () => setDrawing(true), data: { 'data-row-draw': '' } };
-  const rowButtons = route.at === 'note' ? [draw, ...rowAll.filter((b) => b.key === 'photo')] : rowAll;
+  // on a Page: Edit (writing at its end) and Listen (./PhoneAloud.tsx's own mark, pressed for her)
+  const onPageRoute = anew && route.at === 'doc' && route.view === 'read' ? route : null;
+  const docAt = onPageRoute ? docView(onPageRoute.id, words.untitled) : null;
+  const partAt = docAt ? docAt.parts.find((p) => p.id === onPageRoute?.part) ?? docAt.parts.find((p) => p.id === onPageRoute?.id) ?? docAt.parts[0] ?? null : null;
+  const partEntry = partAt ? getJournalEntry(partAt.id) : undefined;
+  const pageRow: RowButton[] = partAt ? [
+    ...(writeOn() && writable(partEntry) ? [{ key: 'edit', word: t('mobileEdit'), mark: 'edit' as const, onPress: () => go('append', partAt.id), data: { 'data-row-edit': '' } }] : []),
+    ...(voices && readable(partAt.id) && partEntry?.text?.trim() ? [{ key: 'listen', word: t('mobileListen'), mark: 'listen' as const, now: true, onPress: () => document.querySelector<HTMLButtonElement>('#mc-main [data-mc-aloud]')?.click(), data: { 'data-row-listen': '' } }] : []),
+  ] : [];
+  const rowButtons = route.at === 'note' ? [draw, ...rowAll.filter((b) => b.key === 'photo')] : docAt ? pageRow
+    : route.at === 'newboard' ? (madeBoard ? [{ key: 'card', word: t('mobileNewCard'), mark: 'plus' as const, onPress: () => { const id = madeBoard; go('board', id, 'wall'); setAdding(id); }, data: { 'data-add-card': '' } }] : []) : rowAll;
+  const newBoard = () => { setMadeBoard(null); setBoardSeq((n) => n + 1); go('newboard'); };
   return (
     <div className={panes ? 'mc-shell mc-two' : rowed ? (drawing && route.at === 'note' ? 'mc-shell mc-has-row mc-drawing-on' : 'mc-shell mc-has-row') : 'mc-shell'}>
+      {anew && <PhoneRoom />}
       {/* the same two places either way, so a tablet turned keeps what she has open (and what she is writing) standing; on a phone the first is empty and the second is no box at all */}
       <div className={panes ? 'mc-pane mc-left' : 'mc-noleft'}>{panes && <main className="mc-main">{screen(leftAt)}</main>}</div>
       <div className={panes ? 'mc-pane mc-right' : 'mc-solo'}><main className="mc-main" id="mc-main" data-bare={(!panes && bare) || undefined}>{!panes ? screen(route) : lastOpen.current ? screen(lastOpen.current) : <span className="mc-brand mc-nothing-open">WRIZO</span>}</main></div>
@@ -368,7 +402,8 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={newNote} onPage={() => go('write')} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')}
+      {rowed && <PhoneRow t={t} buttons={rowButtons} onThemes={() => go('themes')} onSettings={() => go('settings')} minimal={minimal} onMinimal={() => { setPhoneMinimal(!minimal); setMinimal(!minimal); }} onNote={newNote} onPage={() => go('write')} onBoard={newBoard} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')} onShow={route.at === 'doc' && handOverOn() ? () => go('show', route.id) : undefined}
+        onShare={(route.at === 'doc' && !!partEntry?.text?.trim()) || (!!openBoard && liveBoxes(onBoard?.boxes ?? []).length > 0) ? () => document.querySelector<HTMLButtonElement>('#mc-main [data-mc-share]')?.click() : undefined}
         recent={(leave) => <PhoneOpen t={t} items={openItems(words.untitled, waiting)} when={(iso) => when(t, iso)} onPick={(it) => leave(() => go(...(it.to as Parameters<typeof go>)))} onNew={() => leave(newNote)} />} />}
       {pull}
       {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (route.at === 'note') return; if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
@@ -384,7 +419,7 @@ function Head({ t, title, sub, back = true, act, children }: { t: T; title: stri
   return (
     <header className="mc-head">
       <div className="mc-top">
-        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewOn() ? 'note' : 'desk'))}><Icon name="back" /></button>}
+        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewHere() ? 'note' : 'desk'))}><Icon name="back" /></button>}
         <div className="mc-ttl"><h1 className="mc-h">{title}</h1>{sub && <span className="mc-sub">{sub}</span>}</div>
         {act}
       </div>
@@ -482,7 +517,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
           <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : !n.text && n.file ? t('mobilePhoto') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
-          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} inks /></span>}
+          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} inks crop /></span>}
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
@@ -500,16 +535,18 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
   const notes = [...cards, ...pages].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <>
-      <Head t={t} title={t('drawerPlaceNotes')} />
+      <Head t={t} title={t('drawerPlaceNotes')} back={!onOpen} />
       {/* on the new phone her notes are a wall of small sheets on the room's own ground, two across, newest first: a drawing looks like the drawing, a photo like the photo (the brief, 5) */}
       <div className={onOpen ? 'mc-body' : 'mc-body mc-boardroom'}>
-        {mine.length > 0 && <WaitingList t={t} notes={mine} />}
+        {mine.length > 0 && !onOpen && <WaitingList t={t} notes={mine} />}
         <ul className={onOpen ? 'mc-list mc-notes mc-noteswall' : 'mc-list mc-notes'}>
-          {notes.map((n) => (
+          {(onOpen ? [...mine.map((n) => ({ key: n.id, id: n.id, at: n.madeAt, words: n.text, file: n.file, strokes: n.strokes, edge: undefined, waits: true, to: ['notes'] as Parameters<typeof go> })), ...notes.map((n) => ({ ...n, waits: false }))].sort((a, b) => b.at.localeCompare(a.at)) : notes.map((n) => ({ ...n, waits: false }))).map((n) => (
             <li key={n.key}>
-              <button type="button" className="mc-card" style={n.edge} data-note={n.id} onClick={() => (onOpen ? onOpen(n.id) : go(...n.to))}>
-                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && (onOpen || !n.words) && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
+              <button type="button" className="mc-card" style={n.edge} data-note={n.id} data-waiting={n.waits ? n.id : undefined} title={n.waits ? t('mobileWaiting') : undefined} onClick={() => (onOpen ? onOpen(n.id) : go(...n.to))}>
+                {/* her picture, her words, then her marks, as they lie on the note: the words are never pushed off the sheet by the blank above a mark */}
+                {n.file && <CardPhoto t={t} file={n.file} />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}{n.strokes && (onOpen || !n.words) && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks crop />}
                 {!onOpen && <span className="mc-where" data-note-day>{when(t, n.at)}</span>}
+                {n.waits && <span className="mc-clock"><Icon name="waiting" size={14} stroke={2} /><span className="mc-sr">{t('mobileWaiting')}</span></span>}
               </button>
             </li>
           ))}
@@ -521,12 +558,12 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
 }
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
-function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: boolean }): ReactNode {
+function Library({ t, words, tab, anew, rail }: { t: T; words: Words; tab: Tab; anew: boolean; rail?: unknown }): ReactNode {
   // on the new phone: one screen, Pages (./PhonePages.tsx)
   if (anew) return (
     <>
       <Head t={t} title={t('mobilePages')} back={false} />
-      <PhonePages t={t} words={words} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
+      <PhonePages t={t} words={words} rail={rail} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
     </>
   );
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
@@ -583,7 +620,7 @@ function Find({ t, words, q, anew }: { t: T; words: Words; q: string; /** the ne
   const kinds: Record<'doc' | 'board' | 'card' | 'note', DeskTermId> = { doc: 'mobileDoc', board: 'mobileBoard', card: 'mobileCard', note: 'drawerPlaceNotes' };
   return (
     <>
-      <Head t={t} title={anew ? t('mobileSearch') : `${t('mobileFind')}: ${q}`}>{anew && <FindBox t={t} was={q} focus={!q} />}</Head>
+      <Head t={t} title={anew ? t('mobileSearch') : `${t('mobileFind')}: ${q}`} back={!anew}>{anew && <FindBox t={t} was={q} focus={!q} />}</Head>
       <div className="mc-body">
         {/* on the new phone her own line leads, the word marked, and where it stands under it (a note that is a Page is a note here too) */}
         {anew ? <PhoneHits q={q} hits={hits.map((h) => {
@@ -597,7 +634,7 @@ function Find({ t, words, q, anew }: { t: T; words: Words; q: string; /** the ne
 }
 
 // ---- A Doc: Read · Plan · Assets, with the strip of Parts ----
-function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { at: 'doc' }> }): ReactNode {
+function Doc({ t, words, route, anew }: { t: T; words: Words; route: Extract<Route, { at: 'doc' }>; /** the new frame */ anew?: boolean }): ReactNode {
   const doc = docView(route.id, words.untitled);
   const strip = useRef<HTMLDivElement | null>(null);
   const part = doc?.parts.find((p) => p.id === route.part) ?? doc?.parts.find((p) => p.id === route.id) ?? doc?.parts[0];
@@ -606,10 +643,32 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
   const views: Array<[View, DeskTermId]> = [['read', 'mobileRead'], ['plan', 'reorgBackPlan'], ['assets', 'drawerPlaceNotes']];   // the Plan and Assets tabs say the desk's own words (Flux: Spine, Inputs)
   const colours = partColours(route.id);
   const n = doc.parts.findIndex((p) => p.id === part.id) + 1;
+  const show = handOverOn() && <button type="button" className="mc-btn mc-showbtn" data-mc-show="" onClick={() => go('show', route.id)}>{t('mobileShow')}</button>;   // the old frame's; in the new one it is a row of the Menu
+  const body = (
+    <div className={route.view === 'read' ? 'mc-body mc-reading' : 'mc-body'}>
+      {route.view === 'read' && <ReadPart t={t} id={part.id} rowed={anew} before={doc.parts.slice(0, n - 1).map((p) => p.id)} after={doc.parts.slice(n).map((p) => p.id)} name={part.name} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
+      {route.view === 'plan' && <Plan t={t} words={words} id={route.id} parts={doc.parts} open={part.id} />}
+      {route.view === 'assets' && <Assets t={t} words={words} doc={doc.name} part={part} />}
+    </div>
+  );
+  // THE NEW FRAME (the brief, 6): back to its Project at the left, Sections at the right, her words large on the room; Edit and Listen are in the row
+  if (anew) {
+    const home = homeOf(part.id, words.notebook, words.root);
+    return (
+      <>
+        <PhoneTop t={t} back={{ word: home?.name ?? t('mobilePages'), press: () => (home ? go('project', home.id) : go('library', 'docs')) }} sections={{
+          parts: doc.parts.length > 1 ? doc.parts.map((p, i) => ({ key: p.id, n: i + 1, word: p.name, on: p.id === part.id && route.view === 'read', colour: colours[p.id], press: () => turn('doc', route.id, 'read', p.id) })) : [],
+          views: ([['plan', 'reorgBackPlan'], ['assets', 'drawerPlaceNotes']] as Array<[View, DeskTermId]>).map(([view, word]) => ({ key: view, word: t(word), on: route.view === view, press: () => go('doc', route.id, view, part.id) })),
+        }} />
+        <h1 className="mc-bigname">{route.view === 'read' ? doc.name : t(route.view === 'plan' ? 'reorgBackPlan' : 'drawerPlaceNotes')}</h1>
+        {body}
+      </>
+    );
+  }
   return (
     <>
       <div className="mc-stick">
-        <Head t={t} title={doc.name} act={handOverOn() && <button type="button" className="mc-btn mc-showbtn" data-mc-show="" onClick={() => go('show', route.id)}>{t('mobileShow')}</button>}>
+        <Head t={t} title={doc.name} act={show}>
           <div className="mc-tabs" role="tablist">
             {views.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={route.view === id} className="mc-tab" data-view={id} onClick={() => turn('doc', route.id, id, part.id)}>{t(word)}</button>)}
           </div>
@@ -620,11 +679,7 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
           </div>
         )}
       </div>
-      <div className={route.view === 'read' ? 'mc-body mc-reading' : 'mc-body'}>
-        {route.view === 'read' && <ReadPart t={t} id={part.id} before={doc.parts.slice(0, n - 1).map((p) => p.id)} after={doc.parts.slice(n).map((p) => p.id)} name={part.name} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
-        {route.view === 'plan' && <Plan t={t} words={words} id={route.id} parts={doc.parts} open={part.id} />}
-        {route.view === 'assets' && <Assets t={t} words={words} doc={doc.name} part={part} />}
-      </div>
+      {body}
     </>
   );
 }
@@ -635,7 +690,7 @@ function Elsewhere({ t, what }: { t: T; what: DeskTermId[] }): ReactNode {
 }
 
 /** One Part, to read: the markup Publish would make of it (mobile/phonePage.ts), every word escaped by those readers. Read only. */
-function ReadPart({ t, id, before, after, name, script, heading, plain = false, ids }: { t: T; id: string; before: string[]; after: string[]; name: string; script: boolean; heading: string; /** a reader's page: her words and pictures alone */ plain?: boolean; ids?: string[] }): ReactNode {
+function ReadPart({ t, id, before, after, name, script, heading, plain = false, ids, rowed = false }: { t: T; /** the new frame: writing at the end is the row's Edit */ rowed?: boolean; id: string; before: string[]; after: string[]; name: string; script: boolean; heading: string; /** a reader's page: her words and pictures alone */ plain?: boolean; ids?: string[] }): ReactNode {
   const drawn = getJournalEntry(id)?.strokes;
   const html = phonePage(id, before, after, ids), there = plain ? [] : pageElsewhere(id), map = phoneMap(id);
   // her Map Section: the picture her Page and her files use (studio/map/looks/pageMap.ts), its drawing code fetched only now
@@ -678,7 +733,7 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
   // a Section the phone has no reader for says its name and nothing else
   if (!html && !map && !there.length && !marks.length && buildsOf(getJournalEntry(id))) return <article className="mc-page"><div className="mc-ph">{heading ? heading : name}</div></article>;
   // the door to write at the end of a Page of words (./PhoneAppend.tsx), under them; never in a phone she has handed over
-  const on = !plain && writeOn() && writable(getJournalEntry(id)) && <button type="button" className="mc-btn mc-writeon" data-mc-writeon="" onClick={() => go('append', id)}><Icon name="write" /><span>{t('mobileWriteOn')}</span></button>;
+  const on = !plain && !rowed && writeOn() && writable(getJournalEntry(id)) && <button type="button" className="mc-btn mc-writeon" data-mc-writeon="" onClick={() => go('append', id)}><Icon name="write" /><span>{t('mobileWriteOn')}</span></button>;
   if (!html && !map && !there.length && !marks.length) return <><Nothing t={t} />{on}</>;
   return (
     <article ref={sheet} className={script ? 'mc-page mc-script' : 'mc-page'}>
@@ -760,23 +815,29 @@ function CardPhoto({ t, file }: { t: T; file: string }): ReactNode {
 }
 const cardEdge = (boardId: string, boxId: string) => { const c = cardColour(boardId, boxId); return c ? { borderTopColor: c } : undefined; };
 
-function Board({ t, words, route, waiting, onAdd }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[]; onAdd: (boardId: string) => void }): ReactNode {
+function Board({ t, words, route, waiting, onAdd, anew }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[]; onAdd: (boardId: string) => void; /** the new frame */ anew?: boolean }): ReactNode {
   const room = useRef<HTMLDivElement | null>(null);
   const b = getJournalEntry(route.id);
   if (!b || b.pageType !== 'board' || b.purgedAt) return <><Head t={t} title={words.untitled} /><div className="mc-body"><Nothing t={t} /></div></>;
   const mine = waiting.filter((n) => n.to.kind === 'board' && n.to.id === b.id);
   const stillWaiting = new Set(mine.map((n) => n.id));
   const cards = cardsOf(liveBoxes(b.boxes)).filter((c) => !stillWaiting.has(c.id));   // a note still waiting is shown once, with its mark
+  const home = anew ? homeOf(b.id, words.notebook, words.root) : null;
   return (
     <>
-      <Head t={t} title={boardName(b, words.untitled)} sub={[t('mobileBoard'), boardDocName(b.id)].filter(Boolean).join(' · ')}>
+      {anew ? (
+        <>
+          <PhoneTop t={t} back={{ word: home?.name ?? t('mobilePages'), press: () => (home ? go('project', home.id) : go('library', 'docs')) }} />
+          <h1 className="mc-bigname">{boardName(b, words.untitled)}</h1>
+        </>
+      ) : <Head t={t} title={boardName(b, words.untitled)} sub={[t('mobileBoard'), boardDocName(b.id)].filter(Boolean).join(' · ')}>
         <div className="mc-seg mc-showas" role="tablist" aria-label={t('mobileShowAs')}>
           <span className="mc-h2" aria-hidden="true">{t('mobileShowAs')}</span>
           <button role="tab" type="button" aria-selected={route.as === 'wall'} className="mc-tab mc-tipped" data-as="wall" aria-label={t('mobileWall')} onClick={() => turn('board', b.id, 'wall')}><Sign icon="wall" name={t('mobileWall')} /></button>
           <button role="tab" type="button" aria-selected={route.as === 'list'} className="mc-tab mc-tipped" data-as="list" aria-label={t('mobileList')} onClick={() => turn('board', b.id, 'list')}><Sign icon="list" name={t('mobileList')} /></button>
         </div>
-      </Head>
-      <div ref={room} className="mc-body mc-boardroom">
+      </Head>}
+      <div ref={room} className={anew ? 'mc-body mc-boardcards' : 'mc-body mc-boardroom'}>
         <div className="mc-aloud"><PhonePlay key={`play-${b.id}`} t={t} cards={liveBoxes(b.boxes)} name={boardName(b, words.untitled)} />{cards.length + mine.length > 0 && <PhoneShare key={b.id} t={t} whole name={boardName(b, words.untitled)} target={() => room.current} />}</div>
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
         {/* her land stands as a picture (PhoneLand), which says for itself where it can't be drawn; her drawing is still the computer's */}

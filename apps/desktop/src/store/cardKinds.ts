@@ -82,6 +82,11 @@ export function renameField(boxes: Box[], kindId: string, fieldId: string, raw: 
   }, now);
 }
 
+/** A removed field shown again (INK: a kept person needs their Portrait back). */
+export function withFieldShown(boxes: Box[], kindId: string, fieldId: string, now: string): Box[] {
+  return changeDef(boxes, kindId, (d) => (d.fields.some((f) => f.id === fieldId && f.hidden) ? { ...d, fields: d.fields.map((f) => (f.id === fieldId ? { ...f, hidden: undefined } : f)) } : null), now);
+}
+
 export function withoutField(boxes: Box[], kindId: string, fieldId: string, now: string): Box[] {
   return changeDef(boxes, kindId, (d) => (d.fields.some((f) => f.id === fieldId && !f.hidden) ? { ...d, fields: d.fields.map((f) => (f.id === fieldId ? { ...f, hidden: true as const } : f)) } : null), now);
 }

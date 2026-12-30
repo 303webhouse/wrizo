@@ -147,14 +147,16 @@ const scr = (id: string, label: string, parts: readonly string[]): Preset => ({ 
 export const LIVE_PRESETS: readonly Preset[] = [
   std('academic-research', 'academic', 'Academic Research', ['Title Page', 'Abstract', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', S, 'Appendix'],
     { mla: ['Heading Block', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', S, 'Appendix'] }),
-  std('argumentative-essay', 'academic', 'Argumentative Essay', ['Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', S]),
-  std('literature-review', 'academic', 'Literature Review', ['Introduction', 'Theme 1', 'Theme 2', 'Theme 3', 'Gaps', 'Conclusion', S]),
+  std('argumentative-essay', 'academic', 'Argumentative Essay', ['Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', S],
+    { mla: ['Heading Block', 'Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', S] }),
+  std('literature-review', 'academic', 'Literature Review', ['Introduction', 'Theme 1', 'Theme 2', 'Theme 3', 'Gaps', 'Conclusion', S],
+    { apa: ['Title Page', 'Introduction', 'Theme 1', 'Theme 2', 'Theme 3', 'Gaps', 'Conclusion', S] }),
   std('memo', 'business', 'Memo', ['Header', 'Purpose', 'Discussion', 'Action Needed']),
   std('report', 'business', 'Report', ['Executive Summary', 'Introduction', 'Findings', 'Recommendations', 'Appendix']),
   std('proposal', 'business', 'Proposal', ['Summary', 'The Problem', 'The Approach', 'Timeline', 'Budget', 'Team', 'Next Steps']),
-  std('meeting-minutes', 'business', 'Meeting Minutes', ['Attendees', 'Agenda', 'Decisions', 'Action Items']),
+  std('meeting-minutes', 'business', 'Meeting Minutes', ['The Meeting', 'Attendees', 'Agenda', 'Decisions', 'Action Items']),
   std('blog-post', 'web', 'Blog Post', ['Headline', 'Introduction', 'Section 1', 'Section 2', 'Section 3', 'Takeaway']),
-  std('newsletter', 'web', 'Newsletter', ['Opening', 'Main Story', 'Quick Hits', 'Sign-Off']),
+  std('newsletter', 'web', 'Newsletter', ['Name and Date', 'Opening', 'Main Story', 'Quick Hits', 'Sign-Off']),
   std('news-story', 'web', 'News Story', ['Headline', 'Lede', 'Nut Graf', 'Body', 'Background']),
   std('feature', 'web', 'Feature', ['Headline', 'Opening Scene', 'Nut Graf', 'Body', 'Kicker']),
   std('short-story', 'creative', 'Short Story', ['Part 1', 'Part 2', 'Part 3']),
@@ -178,15 +180,15 @@ const FIRST_SLICE_PRESETS: readonly Preset[] = [
   std('lab-report', 'academic', 'Lab Report', ['Title Page', 'Aim', 'Method', 'Results', 'Discussion', S]),
   std('research-proposal', 'academic', 'Research Proposal', ['Title Page', 'The Question', 'Background', 'Method', 'Timeline', 'What It Will Add', S]),
   // Business
-  std('grant-application', 'business', 'Grant Application', ['Summary', 'Need', 'Goals and Outcomes', 'Activities', 'Evaluation', 'Budget Narrative', 'About the Organization']),
+  std('grant-application', 'business', 'Grant Application', ['The Request', 'Summary', 'Need', 'Goals and Outcomes', 'Activities', 'Evaluation', 'Budget Narrative', 'About the Organization']),
   std('one-pager', 'business', 'One-Pager', ['The Point', 'Why It Matters', 'The Evidence', 'The Ask']),
-  std('decision-memo', 'business', 'Decision Memo', ['Decision Needed', 'Options', 'Trade-Offs', 'Recommendation', 'What Happens Next']),
-  std('product-spec', 'business', 'Product Spec', ['The Problem', 'Who It\'s For', 'What We\'ll Build', 'What We Won\'t', 'How We\'ll Know It Worked', 'Open Questions']),
+  std('decision-memo', 'business', 'Decision Memo', ['Header', 'Decision Needed', 'Options', 'Trade-Offs', 'Recommendation', 'What Happens Next']),
+  std('product-spec', 'business', 'Product Spec', ['The Problem', 'Who It’s For', 'What We’ll Build', 'What We Won’t', 'How We’ll Know It Worked', 'Open Questions']),
   std('status-update', 'business', 'Status Update', ['Done', 'Next', 'Blocked', 'Decisions Needed']),
   // Web and Journalism
   std('op-ed', 'web', 'Op-Ed', ['The Claim', 'Why Now', 'The Evidence', 'The Other Side', 'What Should Happen']),
-  std('profile', 'web', 'Profile', ['The Scene', 'Who They Are', 'Why Now', 'The Complication', 'Where It Leaves Them']),
-  std('explainer', 'web', 'Explainer', ['The Question', 'The Short Answer', 'How It Works', 'What\'s Disputed', 'What Happens Next']),
+  std('profile', 'web', 'Profile', ['Headline', 'The Scene', 'Who They Are', 'Why Now', 'The Complication', 'Where It Leaves Them']),
+  std('explainer', 'web', 'Explainer', ['Headline', 'The Question', 'The Short Answer', 'How It Works', 'What’s Disputed', 'What Happens Next']),
   // Creative
   std('poem', 'creative', 'Poem', ['Poem']),
   std('memoir', 'creative', 'Memoir', ['Chapter 1', 'Chapter 2', 'Chapter 3']),
@@ -195,15 +197,15 @@ const FIRST_SLICE_PRESETS: readonly Preset[] = [
   std('lyric-essay', 'creative', 'Lyric Essay', ['Section 1', 'Section 2', 'Section 3', 'Section 4', 'Section 5']),
   std('collage-essay', 'creative', 'Collage Essay', ['Fragment 1', 'Fragment 2', 'Fragment 3', 'Fragment 4', 'Fragment 5', 'Fragment 6', 'Fragment 7']),
   std('treatment', 'creative', 'Treatment', ['Logline', 'The World', 'Characters', 'Act One', 'Act Two', 'Act Three', 'Tone']),
-  std('how-to-guide', 'creative', 'How-To Guide', ['What You\'ll Be Able to Do', 'What You Need', 'Steps', 'If It Goes Wrong', 'What Next']),
+  std('how-to-guide', 'creative', 'How-To Guide', ['What You’ll Be Able to Do', 'What You Need', 'Steps', 'If It Goes Wrong', 'What Next']),
 ];
 // THE SECOND WAVE (PRESETS-B, Dec 1; the load sheet load-sheet-wave-2.md section 2, copied by script; Fable, Dec 1 8:52 pm: "build the second wave", W1 to W7 accepted). Sixteen more presets, Sections only: each makes a Standard Page,
 // none a Screenplay Page, and none sets a Page Setup or chooses a Style Guide. A numbered Section ("Poem 1" to "Poem 5") is that many separate Sections. The Special Sections are the live ones (Title Page, Table of Contents,
 // Acknowledgements by name, and `S`, the sources Section wearing the style guide's word). W8: the sheet's grey questions are NOT loaded (a Section carries no placeholder, and Nick ruled no preset field, Nov 30 7:51 pm); the Sections only.
 // In the menu a group lists its live presets first, then the first slice, then these.
 const SECOND_WAVE_PRESETS: readonly Preset[] = [
-  std('investigation', 'web', 'Investigation', ['The Finding', 'How We Know', 'The Response', 'Why It Matters', 'How We Reported This']),
-  std('column', 'web', 'Column', ['The Hook', 'The Point', 'The Turn', 'The Landing']),
+  std('investigation', 'web', 'Investigation', ['Headline', 'The Finding', 'How We Know', 'The Response', 'Why It Matters', 'How We Reported This']),
+  std('column', 'web', 'Column', ['Headline', 'The Hook', 'The Point', 'The Turn', 'The Landing']),
   std('lesson-plan', 'academic', 'Lesson Plan', ['Goal', 'What They Already Know', 'Activity', 'Check', 'Next Time']),
   std('series-bible', 'creative', 'Series Bible', ['Logline', 'The World', 'Characters', 'The Pilot', 'Season One', 'Future Seasons', 'Why Now']),
   std('podcast-episode', 'creative', 'Podcast Episode', ['Cold Open', 'Intro', 'Segment 1', 'Segment 2', 'Segment 3', 'Outro']),
@@ -213,10 +215,10 @@ const SECOND_WAVE_PRESETS: readonly Preset[] = [
   std('nonfiction-book', 'creative', 'Nonfiction Book', ['Introduction', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Conclusion', 'Notes', S]),
   std('case-study', 'business', 'Case Study', ['The Client', 'The Challenge', 'What We Did', 'The Result', 'In Their Words']),
   std('nonfiction-book-proposal', 'creative', 'Nonfiction Book Proposal', ['Overview', 'The Reader', 'Comparable Books', 'About the Author', 'Chapter Outline', 'Sample Chapter']),
-  std('cover-letter', 'business', 'Cover Letter', ['Why This Role', 'Why Me', 'The Ask']),
+  std('cover-letter', 'business', 'Cover Letter', ['Addresses', 'Why This Role', 'Why Me', 'The Ask']),
   std('bio', 'business', 'Bio', ['Short', 'Long']),
   std('project-brief', 'business', 'Project Brief', ['Goal', 'Audience', 'Scope', 'Deliverables', 'Timeline', 'Who Decides']),
-  std('press-release', 'business', 'Press Release', ['Headline', 'Dateline and Lead', 'Body', 'Quote', 'About', 'Contact']),
+  std('press-release', 'business', 'Press Release', ['For Immediate Release', 'Headline', 'Dateline and Lead', 'Body', 'Quote', 'About', 'Contact']),
   std('faq', 'business', 'FAQ', ['Question 1', 'Question 2', 'Question 3', 'Question 4', 'Question 5']),
 ];
 // THE EVERYDAY TEN (PRESETS-B, Dec 26; Fable's brief "she asks for it by its everyday name", slice B; its load sheet copied by script): what an ordinary person asks for. Made as the second wave was made: Sections, a "?",
@@ -226,12 +228,12 @@ const EVERYDAY_PRESETS: readonly Preset[] = [
   std('toast', 'everyday', 'Toast', ['Who You Are', 'The Story', 'The Wish']),
   std('eulogy', 'everyday', 'Eulogy', ['Who They Were', 'A Story', 'What They Leave', 'Goodbye']),
   std('letter', 'everyday', 'Letter', ['Letter']),
-  std('recipe', 'everyday', 'Recipe', ['About It', 'Ingredients', 'Steps', 'Tips']),
+  std('recipe', 'everyday', 'Recipe', ['About It', 'Yield and Time', 'Ingredients', 'Steps', 'Tips']),
   std('song', 'creative', 'Song', ['Verse 1', 'Chorus', 'Verse 2', 'Bridge']),
   std('resume', 'business', 'Resume', ['Name and Contact', 'Experience', 'Education', 'Skills']),
   std('personal-statement', 'academic', 'Personal Statement', ['Opening', 'What Happened', 'What It Changed', 'Why Here']),
-  std('book-review', 'web', 'Book Review', ['The Book', 'What It Tries to Do', 'Does It Work', 'Who It\'s For']),
-  std('fan-fiction', 'creative', 'Fan Fiction', ['Author\'s Note', 'Chapter 1', 'Chapter 2']),
+  std('book-review', 'web', 'Book Review', ['The Book', 'What It Tries to Do', 'Does It Work', 'Who It’s For']),
+  std('fan-fiction', 'creative', 'Fan Fiction', ['Author’s Note', 'Chapter 1', 'Chapter 2']),
 ];
 // THE SEVEN WE LACKED (PRESETS-B; Fable, Dec 26, 10:49 pm: "where we truly have nothing, make the preset"). Each with its note, its search words and one question in each empty Section.
 const LACKED_PRESETS: readonly Preset[] = [
@@ -241,7 +243,8 @@ const LACKED_PRESETS: readonly Preset[] = [
   std('sermon', 'everyday', 'Sermon', ['The Reading', 'The Way In', 'What It Meant', 'What It Asks of Us', 'To Carry Home']),
   std('picture-book', 'creative', 'Picture Book', ['Opening Spreads', 'The Want', 'Three Tries', 'The Turn', 'The Last Page']),
   std('wedding-vows', 'everyday', 'Wedding Vows', ['How It Began', 'What I Love in You', 'My Promises']),
-  std('annotated-bibliography', 'academic', 'Annotated Bibliography', ['Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5']),
+  std('annotated-bibliography', 'academic', 'Annotated Bibliography', ['Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5'],
+    { mla: ['Heading Block', 'Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5'] }),
 ];
 // THE STAGE PLAYS (SCRIPT; Fable, Dec 24, the next-wave-2 brief, section 4): the way she makes a play. Their questions stand on a play's Structure tab (backMenu/planPresets.ts STAGE_PLANS).
 const play = (id: string, label: string, parts: readonly string[], scenes?: number): Preset => ({ id, group: 'stage', label, kind: 'screenplay', parts, play: { plain: ['Title Page', 'Characters', 'Setting'], ...(scenes ? { scenes } : {}) } });
@@ -264,6 +267,13 @@ export function addPresets(more: readonly Preset[]): void {
 addPresets(STAGE_PRESETS);
 
 /** The names of a preset's Parts under a style guide: the sources Part wears the style's word, and AP (which has none) leaves it out. */
+/** A PAPER IS BORN WITH ITS GUIDE (Fable, Dec 27, 5:30; Nick ruled it for Research in November): the style its teacher expects, saved on her Page as any guide she picks, and changed where she changes it. Nothing about the preset is kept. */
+export const BORN_GUIDE: Readonly<Record<string, StyleGuide>> = {
+  'class-essay': 'mla', 'argumentative-essay': 'mla', 'annotated-bibliography': 'mla', 'academic-research': 'apa', 'literature-review': 'apa', 'lab-report': 'apa', 'research-proposal': 'apa', 'thesis-or-dissertation': 'chicago',
+};
+/** The Sections a preset makes on a Page with no guide of its own yet. */
+export const bornParts = (preset: Preset): string[] => presetParts(preset, BORN_GUIDE[preset.id] ?? 'none');
+
 export function presetParts(preset: Preset, style: DocStyle): string[] {
   const list = preset.variants?.[style] ?? preset.parts;
   const word = sourcesName(style);

@@ -27,7 +27,7 @@ const STATE = `(() => {
   const name = (b) => b.getAttribute('aria-label') || b.textContent.replace(/\\s+/g, ' ').trim();
   return { open: seen(d), role: d ? d.getAttribute('role') : null, text: d ? d.textContent.replace(/\\s+/g, ' ').trim() : '',
     tiles: d ? [...d.querySelectorAll('button')].map((b) => ({ name: name(b), off: b.disabled })) : [],
-    focus: d && d.contains(document.activeElement) ? name(document.activeElement) : null,
+    focus: d && d.contains(document.activeElement) ? name(document.activeElement) : null, box: !!d && document.activeElement === d, ringed: !!d && !!d.querySelector('button:focus-visible'),
     theme: document.documentElement.getAttribute('data-theme'), stored: localStorage.getItem('wrizo-theme'), done: localStorage.getItem('wrizo-first-run-complete'),
     banner: document.querySelector('.hb1-gate-instruction')?.textContent || null, veil: document.querySelectorAll(".hb1-veil[data-veiled='true']").length,
     ceremony: !!document.querySelector('.hb1-ceremony'), page: (document.querySelector('.forward-only-editor')?.textContent || ''), hash: location.hash };
@@ -105,9 +105,14 @@ async function run(anon) {
       // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
       //> a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
       && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
-      && J(names) === J(['Start in Arbor', 'Start in Machina', 'Start in Nomad']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›') && a.text.includes('Start in Nomad ›')
+      //> (FIX; Fable, Dec 27, 2:43 am: the chooser opens with the keyboard on the dialog itself, no tile ringed: a writer still typing pressed Space and Arbor was chosen for her. As it stood:) && J(names) === J(['Start in Arbor', 'Start in Machina', 'Start in Nomad']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›') && a.text.includes('Start in Nomad ›')
+      && J(names) === J(['Start in Arbor', 'Start in Machina', 'Start in Nomad']) && a.box && !a.ringed && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›') && a.text.includes('Start in Nomad ›')
       && a.text.includes('At 1,500 words') && !a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
 
+    // she was still typing when it came: nothing is chosen for her until she has gone to a tile
+    await key('a', 'KeyA', 65, 'a'); await key(' ', 'Space', 32, ' '); await key('Enter', 'Enter', 13, '\r'); await sleep(400);
+    const sp = await S();
+    ok(`C10 [${who}] a letter, a Space or Enter before she has gone to a tile chooses nothing`, sp.open && sp.stored === null && sp.box && sp.page === '', J(sp));
     await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9);
     const t = await S();
     await key('Escape', 'Escape', 27);

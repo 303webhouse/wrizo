@@ -57,6 +57,7 @@ const seen = { desk: false, phone: false };
 async function visit(device, label, body) {
   try {
     await withHarness(async (app) => {
+      await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.pathname.indexOf('/m/') === 0 && !/[?&]anew/.test(location.search)) history.replaceState(history.state, '', location.pathname + (location.search ? location.search + '&' : '?') + 'anew=0' + location.hash);" });   // THE OLD FRAME, asked for by name (MOBILE-B, Dec 27; Fable, 4:41 am: the new phone is the phone; `?anew=0` keeps the old frame, which still serves the tablet, and this check reads it)
       const js = (e) => app.evalJs(e);
       await app.goto('/');
       const marks = () => js("new Promise((ok) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => { const db = o.result; if (![...db.objectStoreNames].includes('marks')) { db.close(); ok('no marks store'); return; } const r = db.transaction('marks').objectStore('marks').getAllKeys(); r.onsuccess = () => { db.close(); ok(r.result.join()); }; }; o.onerror = () => ok('none'); })").catch(() => '?');

@@ -229,6 +229,11 @@
 .wz-split-reader.wz-split-who{ container:who-column / inline-size; }
 /* in the column the screen is the column's own size, whatever the look's full screen does with the window */
 :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside{ box-sizing:border-box; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; }
+/* a column under 420 (Fable, Dec 27): each field stands under its label, not beside it */
+@container who-column (max-width:419.98px){
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-cf-facts > .wz-cf-row{ grid-template-columns:minmax(0,1fr); row-gap:0; }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-cf-row > dt{ line-height:20px; }
+}
 @container who-column (min-width:1000px){
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside{ display:grid; grid-template-columns:348px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) 120px; gap:22px 32px; overflow:hidden; padding:0; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-fig{ grid-area:1 / 1; height:auto; min-height:330px; }

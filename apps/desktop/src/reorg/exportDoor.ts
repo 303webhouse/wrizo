@@ -4,9 +4,14 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 import { later } from '../components/later';
 import { laterCode } from '../store/laterCode';
-import { getJournalEntry } from '../store/persistence';
+import { getBinderPages, getJournalEntry } from '../store/persistence';
+import { compareSections } from '../store/place';
+import { scriptFormOf } from '../store/scriptMetrics';
+import type { JournalEntry } from '../types';
+import { specialOf } from './docKinds';
 import { flushAll } from '../store/flushRegistry';
-import { holdsSheets } from '../store/inkSheet';
+import { goesOut } from '../store/boardGoesOut';
+import { partsOfDoc } from './partsSeam';
 import { useReorgPiece } from './themeGate';
 
 export const EXPORT_OPEN = 'wz-export-open';
@@ -63,7 +68,7 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
   }, [entryId, on]);
 }
 
-type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean; /** opened from a Project's own ⋯ (Fable, Dec 26): on This Project */ thisProject?: boolean };
+type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean; /** opened from a Project's own ⋯ (Fable, Dec 26): on This Project */ thisProject?: boolean; /** the script's window, opened from a Section that is not a script: without This Page */ fromProse?: boolean; /** the Section she is on, where the window reads from another */ openId?: string };
 
 // The windows come in their own files, by themselves once the app is quiet (Fable, Dec 26: until now they were asked for at her first press, so with no connection that press did nothing at all)
 const shut = (p: WindowProps) => p.onClose();
@@ -72,10 +77,42 @@ const ScriptWindow = later<WindowProps>(5, () => import('./ExportScript').then((
 const BoardWindow = later<WindowProps>(13, () => import('./ExportBoard').then((m) => m.ExportBoardWindow), shut);
 const printer = laterCode(13, () => import('./printPage'));
 
+// Front and Back Matter, a Title Page among them, stand on neither side of the count below
+const isMatter = (e: JournalEntry): boolean => !!specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) || /^(front|back|end) matter$/i.test((e.pageSettings?.name ?? '').trim());
+/** A stage play's Characters and Setting, the Sections before its first scene: store/scriptPdf.ts playFront by the same rule (not imported: that file is a writer, and this one is always loaded). */
+const castAndSetting = (projectId: string): ReadonlySet<string> => {
+  const all = getBinderPages(projectId).slice().sort(compareSections);
+  const first = all.findIndex((e) => e.pageType === 'script');
+  return new Set(first < 0 || !all.some((e) => scriptFormOf(e) === 'stage') ? [] : all.slice(0, first).map((e) => e.id));
+};
+
+/**
+ * ONE PLAY, ONE KIND OF FILE (Fable, Dec 27, 6:10): the script's window where the script Sections hold at least as many of her words as the prose ones (Front and Back Matter, a Title Page, and a play's
+ * Characters and Setting counted on neither side; with no words yet, where there are at least as many script Sections as prose ones). Otherwise the Page's window, the script Sections going out in it as
+ * they do. One window for a Page, whichever Section is open: it is read from a Section of its own kind.
+ */
+const windowFor = (entryId: string): { id: string; kind: string | undefined } => {
+  const e = getJournalEntry(entryId);
+  const asIs = { id: entryId, kind: e?.pageType };
+  if (!e || e.pageType === 'board') return asIs;
+  const { doc, parts } = partsOfDoc(e);
+  if (parts.length < 2) return asIs;
+  const front = castAndSetting(doc.id);
+  const counted = parts.filter((p) => { const s = getJournalEntry(p.id); return !!s && !front.has(p.id) && !isMatter(s); });
+  const held = (kind: 'script' | 'text') => counted.filter((p) => p.kind === kind).reduce((n, p) => ({ sections: n.sections + 1, words: n.words + p.words }), { sections: 0, words: 0 });
+  const script = held('script'), prose = held('text');
+  const play = script.sections > 0 && (script.words + prose.words > 0 ? script.words >= prose.words : script.sections >= prose.sections);
+  if (play === (e.pageType === 'script')) return asIs;
+  const kind = play ? 'script' : 'text';
+  const other = counted.find((p) => p.kind === kind) ?? parts.find((p) => p.kind === kind);
+  return other ? { id: other.id, kind: getJournalEntry(other.id)?.pageType } : asIs;
+};
+
 /** The window for what this Page is, as it is when she opens it. */
 export function ExportWindowDoor(props: WindowProps) {
-  const [kind] = useState(() => getJournalEntry(props.entryId)?.pageType);
-  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, props);
+  // (from a Project's own menu the window opens on This Project, which takes a play among her other Pages as before)
+  const [{ id, kind }] = useState(() => (props.thisProject ? { id: props.entryId, kind: getJournalEntry(props.entryId)?.pageType } : windowFor(props.entryId)));
+  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, { ...props, entryId: id, fromProse: kind === 'script' && id !== props.entryId, openId: props.entryId });
 }
 
 /** A Project's ⋯, Export (Fable, Dec 26): the window on This Project, from whatever she is on; `entryId` is a Page of that Project. */
@@ -91,11 +128,11 @@ export function ProjectExportDoor() {
   return entryId ? createElement(ExportWindowDoor, { entryId, thisProject: true, onClose: () => setEntryId(null) }) : null;
 }
 
-/** A Board that holds Sheets goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */
+/** A Board that holds Sheets, or keeps a Face, goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */
 export function BoardExportDoor({ entryId }: { entryId: string }) {
   const uplink = useReorgPiece('uplink'), top = useReorgPiece('top');
   const [open, setOpen] = useState(false);
   // a Sheet just made may still be waiting to be saved
-  useExportDoor(entryId, uplink && top, () => { flushAll(); if (holdsSheets(getJournalEntry(entryId))) setOpen(true); });
+  useExportDoor(entryId, uplink && top, () => { flushAll(); if (goesOut(getJournalEntry(entryId))) setOpen(true); });
   return open ? createElement(ExportWindowDoor, { entryId, onClose: () => setOpen(false) }) : null;
 }

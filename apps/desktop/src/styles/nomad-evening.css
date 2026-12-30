@@ -18,7 +18,6 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tagview-back, .wz-tagview-group-by),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press],
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button),
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-import-file .wz-import-open, .wz-folder .wz-file-kinds .wz-export-btn, .import-draft .btn-brass, .wz-import-scriv),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-shape-strip, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-shape-strip > button,
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door,
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-beginnings[data-beginnings='board'] .wz-beginning,
@@ -29,18 +28,18 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tag, .wz-keys kbd, .wz-reorg-pin-more){ border-radius:0 !important; }
 
 /* ---------- 3. a fill is its own edge: no line round a window, a menu, a field or a button ---------- */
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-view-menu, .gh-corner-menu, .board-popup-dock, .wz-cf-face-pick, .help-panel, .wz-export, .board-sheet-inner, .hb1-gate-instruction, .import-binder, .wz-new-search, .wz-export-btn, .wz-export-file, .wz-export-bx, .wz-export-makes, .wz-export-icon, .wz-export-size, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep, .wz-new-list, .wz-place-window, .wz-faces, .wz-faces-seg, .wz-faces-chip, .wz-faces-light, .wz-faces-btn, .wz-cf-setup, .wz-track-pop){ border-color:transparent; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-view-menu, .gh-corner-menu, .board-popup-dock, .wz-cf-face-pick, .help-panel, .wz-export, .board-sheet-inner, .hb1-gate-instruction, .wz-new-search, .wz-export-btn, .wz-export-file, .wz-export-bx, .wz-export-makes, .wz-export-icon, .wz-export-size, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep, .wz-new-list, .wz-place-window, .wz-faces, .wz-faces-seg, .wz-faces-chip, .wz-faces-light, .wz-faces-btn, .wz-cf-setup, .wz-track-pop){ border-color:transparent; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-export-go{ border-color:transparent; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock :is(.wz-type-scope:not([aria-pressed='true'], [aria-checked='true']), .wz-type-face, .wz-type-num){ border-color:transparent; }
 /* and what had the line alone gets the pale square */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-icon, .wz-export-size, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock :is(.wz-type-face, .wz-type-num){ background-color:var(--nomad-tone); }
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.import-binder, .wz-export-btn:not([aria-checked='true']), .wz-export-icon, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-btn:not([aria-checked='true']), .wz-export-icon, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); }
 
 /* ---------- 4. a head is written as everything else is: no small capitals, no wide letters ---------- */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-title, .wz-export-title b, .wz-export h3, .wz-export h3 span, .wz-export-sum, .wz-export-before, .wz-export-file > span:first-child, .wz-export-head b, .wz-export-keys, .wz-export-lab, .wz-export-bx-head, .wz-export-steps, .wz-faces-head b, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-cf-head, .wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .eyebrow, .wz-dice-tag, .board-start-here-hint){ text-transform:none; letter-spacing:0; }
 
 /* ---------- 5. no word under 13 ---------- */
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .help-row-hint, .import-kind-hint, .import-eyebrow, .wz-notes-here-when, .wz-note-from-name, .board-start-here-hint, .wz-note-tag, .wz-ai-mark, .wz-noteshome-when, .wz-tagview-group-by, .wz-tagview-back, .wz-tagview-on, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-notes-row-when), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock .wz-type-scope, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-top-parts-drop :is(.reorg-parts-words, .reorg-parts-words-w){ font-size:13px; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .help-row-hint, .wz-notes-here-when, .wz-note-from-name, .board-start-here-hint, .wz-note-tag, .wz-ai-mark, .wz-noteshome-when, .wz-tagview-group-by, .wz-tagview-back, .wz-tagview-on, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-notes-row-when), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock .wz-type-scope, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-top-parts-drop :is(.reorg-parts-words, .reorg-parts-words-w){ font-size:13px; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tagview, .wz-noteshome) .wz-tag{ font-size:13px; }
 /* these grow with the window and stood under 13 on a laptop */
 @media (max-width:1699px){
@@ -67,4 +66,45 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)){ padding-top:0; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)) > .wz-world-name{ padding-right:5.5em; }
 /* ---------- 8. a person's Card beside her World: Where Did I Say That, What Did You Leave Open, Silhouettes and Faces stand on the fields' own edges (22 px in on both sides, they lined up with nothing) ---------- */
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside .board-popup--face > .wz-said-oncard{ margin-left:0; margin-right:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face > .wz-said-oncard{ margin-left:0; margin-right:0; }   /* (only there: beside the family chart the same Card is a window with margins, and they ran to its very edges; NOMAD, Dec 27) */
+
+/* ---------- 9. THE ROOMS THE WALK HAD NOT OPENED (NOMAD, Dec 27): the family chart, the Map's trays, What the AI Keeps, a Page's tags. nomad-rooms-late-dec27.mjs ---------- */
+/* the family chart: its years, houses and counts are words like the others; Family and Houses are pale squares, the chosen one has the line; the Card beside it is a window without one */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-pc-born, .wz-pc-house, .wz-pc-count, .wz-pc-strip-head, .wz-dice-over){ text-transform:none; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pc-mode{ border-color:transparent; background-color:var(--nomad-tone); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pc-mode[aria-pressed='true']{ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-act-word, var(--nomad-act)); box-shadow:inset 0 -2px 0 var(--nomad-act); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad']:not(:has(.wz-world)) .board-popup-backdrop.wz-pc-beside > .board-popup{ border-color:transparent; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside :is(.wz-cf-row dt, [data-kind-row] .wz-cf-value){ text-transform:none; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside .board-popup-write{ border-color:transparent; background-color:var(--nomad-tone); }
+/* the Map's tray of lands has its dress in its own markup */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray]{ border-color:transparent !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray] [data-terrain-tag]{ border-color:transparent !important; padding-left:0 !important; color:var(--nomad-muted) !important; letter-spacing:0 !important; text-transform:none !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray] [data-terrain-back]{ border-color:transparent !important; background-color:var(--nomad-tone) !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray] [data-terrain-kind]{ border-radius:0 !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-empty{ font-size:13px; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-bible-add{ min-width:0; }   /* a circle, as his glyphs have: a width of its own had pulled it into an egg */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-actions-tag-input{ border-color:transparent; background-color:var(--nomad-tone); }
+
+/* ---------- 10. WHERE DID I SAY THAT AND THE CONTINUITY CHECK (NOMAD, Dec 27): heads and labels are words, not small capitals; what is only said has no ground, what is pressed is a pale square; "Asked" and what she agrees to stand on the pane, without a box. nomad-rooms-late-dec27.mjs L1, L5 ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-said-title, .wz-said-listhead, .wz-said-pagename, .wz-cc-label, .wz-cc-kind, .wz-cc-where, .wz-cc-asked){ font-size:max(13px, var(--sz-menu-label, 13px)); letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-said-grouphead{ letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-said-title, .wz-cc-kind){ font-weight:600; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-asked{ padding:0; color:var(--nomad-muted); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-send, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-send.wz-cc-page{ padding-left:0; background:none; color:var(--nomad-ink); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-strip, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-strip.wz-cc-page{ background:var(--nomad-tone); color:var(--nomad-ink); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-strip:is(:hover, :focus-visible){ background:var(--nomad-tone-over, var(--nomad-lit)); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-page :is(.wz-said-num, .wz-cc-where){ color:var(--nomad-muted); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-page .wz-said-tile{ color:var(--nomad-ink) !important; background:color-mix(in srgb, var(--nomad-ink) 12%, transparent) !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-agree{ padding-inline:0; border:0; border-radius:0; font-size:max(13px, var(--sz-menu-row-words, 13px)); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-agree button[data-tutor-agree-yes]{ min-height:28px; padding:4px 12px; border:0; border-radius:0; background:var(--nomad-tone); font-size:inherit; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-agree button[data-tutor-agree-yes]:is(:hover, :focus-visible){ background:var(--nomad-lit); }
+/* the kind beside her line, on the land itself: a word she can read there by day and by night; and a Comment's number is a circle without a second line */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-margin span{ font-size:13px; line-height:14px; letter-spacing:0; text-transform:none; color:#1F6340; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .wz-cc-margin span{ color:#93C27C; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-marknum, .wz-marks-num){ border-color:transparent; }
+/* the pencil that says her changes are kept: his land's ink, not the desk's blue gray */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-track-on{ color:var(--nomad-muted); }
+/* on a laptop these had stayed at 11 and 12: no word under 13 */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-cast h4, .wz-cast .wz-cast-name, .wz-cast .wz-cast-lines, .reorg-top-back, .wz-an-card-line, .wz-interview-line){ font-size:max(13px, var(--sz-floor, 13px)); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.mode-pmeta, .wz-quiet-count, .wz-pagecount-alone, .wz-pagecount-alone-inline){ font-size:13px; }   /* the words and the page beside them are one line: one size, given to the line */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pagecount{ font-size:inherit; }

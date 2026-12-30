@@ -1,5 +1,7 @@
 // TRUST (Fable, Dec 19, 5:02 pm, item 3): "In Arbor by day the chosen kind's name ("Manuscript page") and the words on "Import as a page" are orange on cream ... Mend it (measure 4.5 to 1 or better in all four themes,
 // day and night, check first)". The Import screen's paste step: the chosen kind's name and the enabled Import button's words, measured against what stands behind them, in four themes, day and night, at 2560 x 1250.
+// (EXPORT, Dec 27; Fable, 12:16 am: Import is one window and asks nothing about how it lands, so there is no chosen kind. What is chosen now is her Project in the head's list, and the button under the pasted
+// words says "Make the Page": those two are measured.)
 // Measured from the picture, not from the CSS: the screenshot of the element's own box, the text colour from its computed style, the ground as the typical colour of the pixels that are not glyph. Seeded through the seams.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -77,18 +79,33 @@ try {
         await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 }).catch(() => {});
         await room(theme, read);
         await sleep(900);
+        // SUPERSEDED (EXPORT, Dec 27: Import is one window; no kind is chosen there). As it stood:
+        //> await ev(`location.hash = '#/import'; true`);
+        //> await app.waitFor("document.querySelectorAll('.import-binder').length > 0", { label: 'step one', timeout: 10000 }).catch(() => {});
+        //> await ev(`document.querySelector('.import-binder') && document.querySelector('.import-binder').click(); true`);
+        //> await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'step two', timeout: 8000 }).catch(() => {});
+        //> await ev(`(() => { const t = document.querySelector('.import-textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'The harbour woke slowly.'); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+        //> await sleep(900);
+        //> await app.mouseMove(40, 1200);
+        //> await sleep(300);
+        //> const kind = await measure('.import-kind.sel .import-kind-label');
+        //> ok(`[${tag}] the chosen kind's name reads at ${MIN}:1 or better against what stands behind it`, !!kind && kind.ratio >= MIN, kind);
+        //> const go = await measure('.import-go:not(:disabled)');
+        //> ok(`[${tag}] the words on Import as a page read at ${MIN}:1 or better against what stands behind them`, !!go && go.ratio >= MIN, go);
         await ev(`location.hash = '#/import'; true`);
-        await app.waitFor("document.querySelectorAll('.import-binder').length > 0", { label: 'step one', timeout: 10000 }).catch(() => {});
-        await ev(`document.querySelector('.import-binder') && document.querySelector('.import-binder').click(); true`);
-        await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'step two', timeout: 8000 }).catch(() => {});
-        await ev(`(() => { const t = document.querySelector('.import-textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'The harbour woke slowly.'); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+        await app.waitFor("!!document.querySelector('[data-import-window] .import-textarea')", { label: 'the window', timeout: 10000 }).catch(() => {});
+        await sleep(400);
+        await ev(`(() => { const t = document.querySelector('[data-import-window] .import-textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'The harbour woke slowly.'); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+        await ev(`document.querySelector('[data-import-window] [data-import-place]')?.click(); true`);
         await sleep(900);
         await app.mouseMove(40, 1200);
         await sleep(300);
-        const kind = await measure('.import-kind.sel .import-kind-label');
-        ok(`[${tag}] the chosen kind's name reads at ${MIN}:1 or better against what stands behind it`, !!kind && kind.ratio >= MIN, kind);
-        const go = await measure('.import-go:not(:disabled)');
-        ok(`[${tag}] the words on Import as a page read at ${MIN}:1 or better against what stands behind them`, !!go && go.ratio >= MIN, go);
+        const chosen = await measure('[data-import-places] button[aria-pressed="true"]');
+        ok(`[${tag}] [one window] her chosen Project in the list reads at ${MIN}:1 or better against what stands behind it`, !!chosen && chosen.ratio >= MIN, chosen);
+        await ev(`document.querySelector('[data-import-window] [data-import-place]')?.click(); true`);
+        await sleep(300);
+        const go = await measure('[data-import-window] [data-import-paste-go]');
+        ok(`[${tag}] [one window] the words on Make the Page read at ${MIN}:1 or better against what stands behind them`, !!go && go.ratio >= MIN, go);
       }
     }
   });

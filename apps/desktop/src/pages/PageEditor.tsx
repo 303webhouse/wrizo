@@ -145,7 +145,9 @@ import { LEAVE_JACK_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { carryUndoStack, getRegisteredUndoStack } from '../store/textUndo';
 import { proseTextToScriptDoc, isProseEmpty } from '../store/structureConvert';
 import { serializeScriptDoc } from '../store/scriptText';
-import { getFirstRunComplete, setFirstRunComplete } from '../store/firstRun';
+import { FIRST_PULL_CAP_MS, getFirstRunComplete, setFirstRunComplete } from '../store/firstRun';
+import { firstPullDone, whenFirstPulled } from '../store/sync';
+import { authKnown, getCurrentUser } from '../store/currentUser';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useMonotonicWordCount, FirstRunVeil, FirstRunGateBanner, FirstRunGlow } from '../components/FirstRunGate';
 import { ThemeChooser } from '../components/ThemeChooser';
@@ -2305,12 +2307,29 @@ const NotesHome = later(5, () => import('../components/notes/NotesHome').then((m
 const SECTION_ASK_ID = 'wz-section-ask';
 const BOOK_LINE: Record<BookPage, 'bookLineCopyright' | 'bookLineDedication' | 'bookLineEpigraph' | 'bookLineAbout'> = { copyright: 'bookLineCopyright', dedication: 'bookLineDedication', epigraph: 'bookLineEpigraph', about: 'bookLineAbout' };
 
+// A LINK TO A PAGE ON A NEW COMPUTER (Fable, Dec 27): a Page that is not here may only not have come yet. Until this load knows who she is, and then until her account's first
+// fetch has landed (FIRST_PULL_CAP_MS at most), nothing is said about it: she was sent on to another Page of hers before the one she asked for had arrived.
+function useMayStillCome(id: string | undefined): boolean {
+  const [over, setOver] = useState<string | null>(null);
+  const user = getCurrentUser();
+  const may = !!id && over !== id && !getJournalEntry(id) && !isUnborn(id) && (!authKnown() || (!!user && !firstPullDone()));
+  useEffect(() => {
+    if (!may || !user) return undefined;
+    let live = true;
+    void whenFirstPulled(FIRST_PULL_CAP_MS).then(() => { if (live) setOver(id!); });
+    return () => { live = false; };
+  }, [may, user?.id, id]);
+  return may;
+}
+
 export function PageEditor() {
   const { id } = useParams<{ id: string }>();
+  const coming = useMayStillCome(id);
   // A2: where she has been this session, for the back box's "Last places" (store/lastPlaces.ts; in memory only)
   useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
+  if (!entry && coming) return null;
   if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
   if (entry?.pageType === 'script') return <ScriptEditor key={id} id={id} />;
   // ITEM 104 HOTFIX — THE VANISHED-PAGE DECISION BELONGS HERE, NOT INSIDE THE

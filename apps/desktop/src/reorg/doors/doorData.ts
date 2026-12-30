@@ -1,4 +1,4 @@
-import { PRESETS, presetHere, presetParts } from '../docKinds';
+import { bornParts, PRESETS, presetHere } from '../docKinds';
 import { PLAN_PRESETS } from '../backMenu/planPresets';
 import { searchWordsOf, type SearchKind } from '../searchWords';
 import type { DeskTermId } from '../../store/lexicon/terms';
@@ -114,5 +114,5 @@ export function ticksHaveAJob(): boolean { return PRESETS.some((p) => TICK_IDS.s
 /** How many Parts a preset makes in a new Doc (a new Doc has no style guide: the sources Part is "Sources"). */
 export function partCount(presetId: string): number {
   const p = PRESETS.find((x) => x.id === presetId);
-  return p ? presetParts(p, 'none').length : 0;
+  return p ? bornParts(p).length : 0;
 }

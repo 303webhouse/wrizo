@@ -162,7 +162,9 @@ function suite(src) {
   t('PLATE', () => {
     const d = src.doors;
     const one = /const \[plate, setPlate\] = useState<string \| null>\(null\)/.test(d);
-    const parts = /presetParts\(/.test(d) && /data-door-plate=\{id\}/.test(d) && /t\('doorItMakes'\)/.test(d) && /<ShapeMark name=\{mark\} theme=\{theme\} size=\{26\}/.test(d);
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> const parts = /presetParts\(/.test(d) && /data-door-plate=\{id\}/.test(d) && /t\('doorItMakes'\)/.test(d) && /<ShapeMark name=\{mark\} theme=\{theme\} size=\{26\}/.test(d);
+    const parts = /bornParts\(/.test(d) && /data-door-plate=\{id\}/.test(d) && /t\('doorItMakes'\)/.test(d) && /<ShapeMark name=\{mark\} theme=\{theme\} size=\{26\}/.test(d);
     const rest = /const REST_MS = \d{3};/.test(d) && /onPointerMove=\{\(e\) => \{ if \(e\.pointerType !== 'touch'\) rest\(id, e\.clientY\);/.test(d) && /className="wz-doors-list"[^\n]*onPointerLeave=\{[^\n]*unplate\(e\.currentTarget\)/.test(d) && !/className="wz-door-row"[^\n]*onPointerLeave/.test(d) && /held\.current = \{ id, y \}/.test(d);
     const keys = /matches\(':focus-visible'\)/.test(d) && /onBlur=/.test(d);
     const words = /doorItMakes: 'It Makes'/.test(src.chrome) && /doorItMakes: 'It makes'/.test(src.arbor);

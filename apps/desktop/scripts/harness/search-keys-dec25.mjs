@@ -106,6 +106,7 @@ try {
       await ev("location.hash = '#/shelf-board'; true"); await sleep(1500);
       await ev("location.hash = '#/import'; true"); await sleep(1200);
       const none = await chord('f');
+      await ev("document.querySelector('[data-import-window] [data-file-close]')?.click(); true");   // (EXPORT, Dec 27: #/import is now the Import window over the Shelf, so it is closed before going on)
       if (theme === 'machina') {
         await go('sk-story', "!!document.querySelector('.forward-only-editor')");
         await ev("document.getElementById('wz-sliver-tab-names')?.click(); true"); await soft("!!document.querySelector('.wz-sliver-panel .wz-cast-face')", 6000); await sleep(300);
@@ -130,7 +131,9 @@ try {
       await go('sk-script', "!!document.querySelector('.script-el')");
       const line = () => ev(`(() => { const c = document.querySelector('.desk-frame-scroll-cap'), e = document.querySelector('.script-el-active'), a = document.activeElement, b = c.getBoundingClientRect(); const cur = [...CSS.highlights.entries()].find(([k]) => k.startsWith('wz-search-cur'))?.[1]; const r = cur ? [...cur][0]?.getBoundingClientRect() : null;
         return { scroll: Math.round(c.scrollTop), text: e?.innerText ?? null, keys: a === e, top: e ? Math.round(e.getBoundingClientRect().top - b.top) : null, lit: [...CSS.highlights.entries()].filter(([k]) => k.startsWith('wz-search-') && !k.startsWith('wz-search-cur')).reduce((n, [, v]) => n + v.size, 0), cur: r ? r.top >= b.top && r.bottom <= b.bottom : null, i: Number(e?.dataset.docIndex) }; })()`);
-      await ev("(() => { document.querySelector('.desk-frame-scroll-cap').scrollTop = 900; return true; })()"); await sleep(300);
+      // SUCCESSOR (TRUST, Dec 27: her script's sheet stands at the Page's size, so at 900 no action line may stand well inside the window; the sheet is stepped until one does (Fable, 5:14 am)). As it stood, verbatim:
+      //> await ev("(() => { document.querySelector('.desk-frame-scroll-cap').scrollTop = 900; return true; })()"); await sleep(300);
+      await ev("(() => { const c = document.querySelector('.desk-frame-scroll-cap'); for (let y = 900; y < 1500; y += 60) { c.scrollTop = y; const b = c.getBoundingClientRect(); if ([...document.querySelectorAll('.script-el[data-type=action]')].some((x) => { const r = x.getBoundingClientRect(); return r.top > b.top + 120 && r.bottom < b.bottom - 160; })) break; } return true; })()"); await sleep(300);
       const spot = await ev("(() => { const c = document.querySelector('.desk-frame-scroll-cap').getBoundingClientRect(); const e = [...document.querySelectorAll('.script-el[data-type=\"action\"]')].find((x) => { const r = x.getBoundingClientRect(); return r.top > c.top + 120 && r.bottom < c.bottom - 160; }); const r = e.getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; })()");
       await press(spot[0], spot[1]); await sleep(600);
       const mine = await line();

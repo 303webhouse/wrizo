@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../../store/flourish';
 import { useWritingGoal } from '../../store/writingGoal';
@@ -60,7 +60,8 @@ export function NewSky() {
   // the goal just reached, once; or one she asked to see again (Customize Nomad, Look up)
   const [moment, setMoment] = useState<Moment | null>(null), clock = useRef<number>(), done = snap?.moment ?? null, doneAt = done?.at ?? 0;
   const show = (m: Moment): void => { window.clearTimeout(clock.current); setMoment(m); clock.current = window.setTimeout(() => setMoment(null), MOMENT_MS); };
-  useEffect(() => { if (done && Date.now() - done.at < 2000) show({ seed: done.seed, figure: done.figure, at: done.at }); else setMoment(null);   // (another Page opened in that moment: nothing of it goes with her)
+  // (before it is painted: a step later the next map stood there first, for a frame or, on a slow machine, for longer, and her own stars blinked out and in at the very goal. NOMAD, Dec 27; nomad-goal-calm-dec27.mjs)
+  useLayoutEffect(() => { if (done && Date.now() - done.at < 2000) show({ seed: done.seed, figure: done.figure, at: done.at }); else setMoment(null);   // (another Page opened in that moment: nothing of it goes with her)
     return () => window.clearTimeout(clock.current); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [doneAt]);
   const kept = useMemo(() => (snap?.kept ?? []).map((g) => ({ seed: g.seed, figure: typeof g.figure === 'string' ? g.figure : 'star', lit: g.lit === true })), [snap?.kept]), last = kept[kept.length - 1];
   useEffect(() => { setFinishedGoals(last ? 1 : 0); }, [last]);

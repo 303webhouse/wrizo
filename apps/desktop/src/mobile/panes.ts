@@ -2,7 +2,8 @@
 // scrolls is then the right pane, not the window: the few things that move the page ask here. Nothing of the layout is remembered.
 import { useEffect, useState } from 'react';
 
-export const TWO = '(pointer: coarse) and (min-width: 700px)';
+// (by the screen's shorter side, not the window's width, so a phone held sideways stays a phone; the screen's size, so a tablet's keyboard changes nothing: Fable, Dec 27, 4:54 am)
+export const TWO = '(pointer: coarse) and (min-width: 700px) and (min-device-width: 600px) and (min-device-height: 600px)';
 
 export function useTwoPanes(): boolean {
   const [two, setTwo] = useState(() => window.matchMedia(TWO).matches);

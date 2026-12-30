@@ -5,8 +5,9 @@ import type { ReactNode } from 'react';
 export type ProseKind = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export type ScriptKind = 'pdf-page' | 'pdf-script' | 'fountain' | 'fdx';
 export type ComicKind = 'cbz' | 'strip';   // a Board's comic pages (PRESETS-B)
-export type ArtKind = ProseKind | ScriptKind | ComicKind;
-const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', epub: 'EPUB', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX', cbz: 'CBZ', strip: 'STRIP' };
+export type CastKind = 'cast';   // a Board's people in one picture (INK)
+export type ArtKind = ProseKind | ScriptKind | ComicKind | CastKind;
+const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', epub: 'EPUB', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX', cbz: 'CBZ', strip: 'STRIP', cast: 'PNG' };
 
 export function FileArt({ kind }: { kind: ArtKind }) {
   const word = LABEL[kind];
@@ -23,6 +24,8 @@ export function FileArt({ kind }: { kind: ArtKind }) {
     body = <>{sheet}{line(26)}{line(32)}{line(38)}{line(44, 14, 40)}</>;
   } else if (kind === 'cbz') {   // a comic book: its pages' panels
     body = <><path d="M12 0h40l14 14v54h-6" />{sheet}<path d="M12 24h19v17H12zM35 24h19v17H35zM12 45h42v17H12z" /></>;
+  } else if (kind === 'cast') {   // three of them in a row on one floor
+    body = <><path d="M3 8h62v64H3z" /><circle cx="17" cy="23" r="4.5" /><path d="M11 45v-9a6 6 0 0112 0v9" /><circle cx="34" cy="18" r="5" /><path d="M27 45V32a7 7 0 0114 0v13" /><circle cx="51" cy="27" r="4" /><path d="M46 45v-6a5 5 0 0110 0v6" /><path d="M7 45h54" /></>;
   } else if (kind === 'strip') {   // one tall column, panel under panel
     body = <><path d="M17 2h32v74H17z" /><path d="M22 8h22v13H22zM22 26h22v20H22zM22 51h22v20H22z" /></>;
   } else if (kind === 'pdf-script') {
@@ -35,8 +38,8 @@ export function FileArt({ kind }: { kind: ArtKind }) {
   return (
     <svg className="wz-export-art" data-export-art={kind} viewBox="-2 -2 84 82" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
       {body}
-      <rect className="wz-export-band" x="0" y="52" width={word.length * 8.2 + 10} height="17" />
-      <text x="5" y="65" fontSize="12" fontWeight="600" letterSpacing=".5" fill="currentColor" stroke="none">{word}</text>
+      <rect className="wz-export-band" x="0" y="52" width={word.length * 8.2 + 13} height="17" />
+      <text className="wz-export-tag" x="5" y="65" fontSize="12" fontWeight="600" letterSpacing=".5" fill="currentColor" stroke="none">{word}</text>
     </svg>
   );
 }

@@ -339,6 +339,15 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     // a note running on takes this page's foot, and leaves room for a line of hers above it
     if (carry.length) { page().notes = carry.splice(0, Math.max(1, Math.floor((geo.top - geo.pitch - geo.foot - NOTE_RULE) / NOTE_LEAD))); page().runOn = true; }
   };
+  // A HEAD (Fable, Dec 27): one and a half times its size over it and half under, its lines single; a heading of hers straight under a head takes none of its own
+  const headAt = (j: number): number | null => (blocks[j]?.headRoom ? wordsOf(blocks[j]!) : null);
+  const gapOver = (j: number): number => {
+    const own = headAt(j), over = headAt(j - 1);
+    if (own !== null && (over === null || blocks[j]!.mark?.startsWith('Name'))) return own * 1.5;
+    return over !== null ? over * 0.5 : blocks[j - 1]?.open ? GAP : how.gap;
+  };
+  const gapIn = (j: number): number => (headAt(j) !== null || headAt(j - 1) !== null ? gapOver(j) : how.gap);   // (between a head and what goes with it)
+  const stepOf = (j: number, pitch: number, k_: number): number => (headAt(j) !== null ? (measured ? 13.8 : 12) * (k_ === 1 ? 1 : k_) : pitch * k_);
   let before: Set | null = null;
   const gaps: Array<{ p: Page; y: number; from: number; to: number }> = [];   // where her breaks as room alone stand
   const widows = sized || !!how.widows;   // Word's widow and orphan control: the plain face's and a style guide's paper alike (the Word file says nothing, so it is on)
@@ -350,8 +359,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (blocks[i].fresh && (page().runs.length || page().images || page().held)) { turn(); before = null; }
     if (blocks[i].mark?.startsWith('Cover')) page().held = true;   // an empty one is a page all the same, as in Word and the count
     const one = (measured ? 13.8 : 12) * (k === 1 ? 1 : k);   // a single line, at her size
-    const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : sized ? geo.pitch : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
-    if (before && !(before.tight && !before.ends && (s.tight || s.cont) && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
+    const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : blocks[i].headRoom ? Math.max(one, sized ? 0 : (blocks[i].size ?? 0) * 1.25) : sized ? geo.pitch : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
+    if (before && !(before.tight && !before.ends && (s.tight || s.cont) && !blocks[i - 1].toc?.last) && y < geo.top) y -= gapOver(i);
     if (before && blocks[i - 1]?.more && y < geo.top) y -= blocks[i - 1]!.more! * geo.pitch;   // a poem's white space (lost at a page's top, as every room is)
     if (blocks[i].drop) y -= blocks[i].drop!;
     // a book's copyright stands at the foot of its page: its lines, and the room between its paragraphs, are counted up from the lowest place a line of hers may stand (at her size in the plain face that
@@ -368,13 +377,13 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       // (headings one under another go on together, as Word keeps them: what stands under the last is looked at for the first)
       let to = i + 1, more = 0;
-      if (widows && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * geos[at]!.pitch * pitchOf(blocks[to]!, how.tall ?? 1, how.mono) + how.gap;
+      if (widows && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * stepOf(to, geos[at]!.pitch, pitchOf(blocks[to]!, how.tall ?? 1, how.mono)) + gapIn(to);
       const after = lead === 'self' ? undefined : sets[to];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
-      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : after && blocks[to]!.steps && s.lines.length * step + how.gap + more + after.lines.length * geos[at]!.pitch <= geo.top - geo.foot ? after.lines.length : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
+      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : after && blocks[to]!.steps && s.lines.length * step + gapIn(to) + more + after.lines.length * geos[at]!.pitch <= geo.top - geo.foot ? after.lines.length : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
       const theirs = widows && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = widows && after ? { ...geo, low: lowOf(theirs) } : geo;
       const held = after?.table || after?.face || after?.cap || (widows && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
-      const next = () => (after ? y - s.lines.length * step - how.gap - more - held : y - (s.lines.length - 1) * step);
+      const next = () => (after ? y - s.lines.length * step - gapIn(to) - more - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       // (a stanza taller than a page cannot be kept whole: it runs on from where it stands, as the count has it)

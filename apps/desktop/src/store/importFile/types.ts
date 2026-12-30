@@ -27,7 +27,7 @@ export interface Para {
 /** In a file Wrizo wrote: this block is the first of a figure — `above` caption paragraphs, the table or picture, then `below`. */
 export interface FigureMark { above: number; below: number }
 /** The app's own marks in a Word file it wrote (store/proseDocx.ts): its title, a Section's name, an unnamed Section's first words. */
-export interface SectionMark { /** `line`: her next line of the same paragraph; `again`: a paper's title said over its text once more; `notes`: the head of its endnotes' page; `scene`: a break between scenes (store/proseDoc.ts) */ at: 'title' | 'name' | 'start' | 'keep' | 'line' | 'again' | 'notes' | 'scene'; level: number; /** a Title Page */ cover?: true; /** a name, or over a Title Page the file's title, that was not printed */ said?: string; saidTitle?: string }
+export interface SectionMark { /** `line`: her next line of the same paragraph; `again`: a paper's title said over its text once more; `notes`: the head of its endnotes' page; `scene`: a break between scenes; `between`: the file's own break between two Sections, dropped on the way back (store/proseDoc.ts) */ at: 'title' | 'name' | 'start' | 'keep' | 'line' | 'again' | 'notes' | 'scene' | 'between'; level: number; /** a Title Page */ cover?: true; /** a name, or over a Title Page the file's title, that was not printed */ said?: string; saidTitle?: string }
 export interface Table { kind: 'table'; rows: Run[][][]; breakBefore?: true; mark?: SectionMark; figure?: FigureMark; caption?: Run[]; note?: Run[] }
 /** `data` null: the picture is at an address or could not be had; nothing is asked for. */
 export interface Picture { kind: 'picture'; data: Uint8Array | null; type: string; w: number; h: number; alt: string; breakBefore?: true; mark?: SectionMark; figure?: FigureMark; caption?: Run[]; note?: Run[] }
@@ -37,6 +37,8 @@ export interface Note { kind: 'footnote' | 'endnote'; runs: Run[] }
 export interface Behind {
   comments: number; textBoxes: number; headers: number; footers: number; fonts: boolean; contents: number; hiddenText: number;
   linkedPictures: number; pictures: number; charts: number; objects: number; equations: number; frontMatter: boolean;
+  /** an e-book's cover: named as what it is (Fable, Dec 27, 12:34 am), not counted among her pictures */
+  cover?: boolean;
 }
 export const nothingBehind = (): Behind => ({ comments: 0, textBoxes: 0, headers: 0, footers: 0, fonts: false, contents: 0, hiddenText: 0, linkedPictures: 0, pictures: 0, charts: 0, objects: 0, equations: 0, frontMatter: false });
 export interface ReadFile { blocks: Block[]; notes: Map<string, Note>; behind: Behind; tracked: boolean; /** chapters may stand as lines of their own (plain text has no page breaks) */ chaptersAlone?: boolean; /** the book's own name, where the file keeps one */ title?: string }

@@ -31,55 +31,12 @@
 /* Drawers page header actions row. */
 .dz-pagehead-actions{ display:flex; align-items:center; gap:.9rem; }
 
-/* The Import door — a plain, non-generative paste surface at the binder edge. */
-.import-draft{ max-width:720px; margin:0 auto; padding:clamp(2.5rem,7vh,4rem) clamp(1.4rem,5vw,3rem) 4rem; }
-.import-back{ display:inline-block; margin-bottom:1.4rem; padding-left:0; }
-/* TRUST, Dec 19: under today's rail the screen stands in a DeskFrame's stage, which does not scroll; at 1366 x 768 the full-height text box pushed the Import as a page button below the fold. The framed text box is shorter at that height; 360px at 2560 as before. */
-/* the column fills the stage and the text box takes what is left of it (360px at 2560 as before; down to 140px where the stage is short), so the kinds and the Import button always stand on screen; a very short window scrolls inside the column */
-/* EXPORT, Dec 24: with Open a File above the paste box the floor is 110px (140px pushed the Import button off a 1366 x 768 screen, more so where a theme's words are wider). scripts/harness/import-file-live-dec24.mjs F18 */
-.import-draft.is-framed{ box-sizing:border-box; height:100%; display:flex; flex-direction:column; overflow-y:auto; padding-top:clamp(1rem,3vh,2.5rem); padding-bottom:1.2rem; }
-.import-draft.is-framed > :not(.import-textarea){ flex-shrink:0; }
-.import-draft.is-framed > .import-back{ align-self:flex-start; }
-/* BY DAY A CHOSEN THING KEEPS ITS WORDS IN THE LABEL COLOUR AND WEARS THE BRASS ON ITS OUTLINE (Fable, Dec 19, 5:02 pm: orange on cream is about 1.9:1; the Import screen carried its old dress forward). The chosen kind's name and the Import button's words, in Arbor, Machina and Nomad by day (Flux's day already reads); by night the orange words stand as they were, they read.
-   Measured from the picture, 4.5:1 or better, in four themes, day and night: scripts/harness/import-contrast-dec19.mjs */
-:root[data-theme='plateau'][data-arbor2-room='day'] .import-kind.sel .import-kind-label,
-[data-theme='machina'][data-room='light'] .import-kind.sel .import-kind-label,
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .import-kind.sel .import-kind-label,
-:root[data-theme='plateau'][data-arbor2-room='day'] .import-go:not(:disabled),
-[data-theme='machina'][data-room='light'] .import-go:not(:disabled),
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .import-go:not(:disabled),
-:root[data-theme='plateau'][data-arbor2-room='day'] .import-go:not(:disabled):hover,
-[data-theme='machina'][data-room='light'] .import-go:not(:disabled):hover,
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .import-go:not(:disabled):hover,
-:root[data-theme='plateau'][data-arbor2-room='day'] .import-go:not(:disabled):active,
-[data-theme='machina'][data-room='light'] .import-go:not(:disabled):active,
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .import-go:not(:disabled):active{ color:var(--text-hi); }
-.import-draft.is-framed .import-textarea{ flex:1 1 360px; min-height:110px; max-height:480px; }
-.import-eyebrow{ margin-bottom:.5rem; }
-.import-title{ font-family:var(--font-display); font-weight:500; font-size:1.7rem; letter-spacing:-.01em; color:var(--text-hi); margin-bottom:.35rem; }
-.import-sub{ font-family:var(--font-ui); font-size:.9rem; color:var(--text-mid); line-height:1.5; margin-bottom:1.6rem; max-width:56ch; }
+/* The words she pastes into Import (the Import window draws the rest of it: 75-import-window.css). */
 .import-textarea{ width:100%; min-height:min(42vh,360px); resize:vertical; background:var(--ink-900);
   border:1px solid var(--ink-border); border-radius:var(--radius-md); color:var(--text-hi);
   font-family:var(--font-prose); font-size:16px; line-height:1.7; padding:1rem 1.15rem; outline:none; }
 .import-textarea:focus{ border-color:var(--brass); }
 .import-textarea::placeholder{ color:var(--text-low); font-style:italic; }
-.import-kinds{ display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1.1rem; }
-.import-kind{ display:flex; flex-direction:column; gap:.2rem; text-align:left; flex:1; min-width:180px;
-  background:var(--ink-900); border:1px solid var(--ink-border); border-radius:var(--radius-md);
-  padding:.7rem .9rem; cursor:pointer; font-family:var(--font-ui); transition:border-color .2s; }
-.import-kind:hover{ border-color:var(--text-mid); }
-.import-kind.sel{ border-color:var(--choice); }
-.import-kind-label{ font-size:.9rem; font-weight:600; color:var(--text-hi); }
-.import-kind.sel .import-kind-label{ color:var(--choice); }
-.import-kind-hint{ font-size:.72rem; color:var(--text-low); line-height:1.4; }
-.import-kind:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
-.import-actions{ margin-top:1.4rem; display:flex; justify-content:flex-end; }
-.import-binders{ display:flex; flex-direction:column; gap:.5rem; margin-top:1rem; }
-.import-binder{ text-align:left; background:var(--ink-900); border:1px solid var(--ink-border); border-radius:var(--radius-md);
-  padding:.75rem 1rem; cursor:pointer; font-family:var(--font-ui); font-size:.95rem; color:var(--text-hi); transition:border-color .2s; }
-.import-binder:hover{ border-color:var(--brass); }
-.import-binder-words{ display:block; margin-top:.2rem; color:var(--text-low); font-size:.85em; }
-.import-empty{ color:var(--text-low); font-size:.9rem; }
 
 
 /* IMPORT A FOLDER OF NOTES (EXPORT; Fable's brief E; presets-dec6-G23): a window of the Export window's dress (58-export-window.css), her folder on the left and what it will make on the right. */
@@ -126,17 +83,6 @@
 /* Flux sets the window's words in capitals; the names from her folder stay as she wrote them */
 :root[data-flux3][data-theme='flux'] .wz-folder :is(.wz-folder-tree span, .wz-folder-list li, .wz-folder-list em){ text-transform:none; letter-spacing:normal; }
 
-/* IMPORT A DRAFT OPENS A FILE (EXPORT; Fable's import-file-brief-dec24.md): the button over the paste box, the mark while a file is dragged over the screen, and the plan's own lines (the window is the folder import's, above). */
-/* the kinds and the drop line stand beside the button, so the block is no taller than it need be; on a narrow screen they stand under it */
-.wz-import-file{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:1rem; margin:0 0 1rem; }
-.wz-import-file .wz-import-open{ grid-row:span 2; display:inline-flex; align-items:center; gap:.6rem; min-height:44px; }
-.wz-import-file > p:first-of-type{ align-self:end; }
-.wz-import-file > p:last-of-type{ align-self:start; }
-@media (max-width:640px){ .wz-import-file{ grid-template-columns:minmax(0,1fr); justify-items:start; row-gap:.35rem; } .wz-import-file .wz-import-open{ grid-row:auto; } }
-.wz-import-open svg{ width:20px; height:20px; flex:none; }
-.wz-import-types{ margin:0; font-family:var(--font-ui); font-size:.85rem; color:var(--text-mid); }
-.wz-import-drop{ position:fixed; inset:0; z-index:1199; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); pointer-events:none; font-family:var(--font-ui); font-size:clamp(18px, 1.2vw, 28px); }
-.wz-import-drop span{ padding:1.2rem 2.4rem; background:var(--chrome-surface); color:var(--text-hi); border-radius:var(--radius-md); }
 .wz-folder-cols h3.wz-file-next{ margin-top:22px; }
 .wz-file-behind li{ display:flex; align-items:center; gap:10px; min-height:var(--sz-menu-row-h); color:var(--text-mid); }
 .wz-file-where{ display:flex; align-items:center; gap:10px; margin:0 0 10px; overflow-wrap:anywhere; }

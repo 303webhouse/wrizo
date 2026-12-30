@@ -11,6 +11,7 @@
 //   G9  the four looks, night and day, at 2560, 1920 and 1366: the whole foot on screen
 //   GS  in Nomad the window is as tall as what it holds, and its plates are square and of one tone
 //   G0  every page and control was reached
+//   (Fable, Dec 27, 12:16 am: Import is the Export window's sister, one window over her page, the size of Export's; the app says Page. G1, G5, G8, G9 and GS have successors.)
 // Run: node scripts/harness/import-script-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
 import os from 'node:os';
@@ -59,11 +60,15 @@ await withHarness(async (app) => {
   const inProject = (s, id) => liveRows(s).filter((e) => e.projectId === id).sort((a, b) => (a.orderIndex ?? 1e9) - (b.orderIndex ?? 1e9) || a.createdAt.localeCompare(b.createdAt));
   const scriptLines = (e) => (e?.script?.scenes ?? []).flatMap((s) => [s.heading, ...s.body]).map((l) => [l.t, l.text]);
   const planReady = async (label) => (await until("!!document.querySelector('[data-file-go], [data-file-refused]')", label, 30000)) || (unreached.push(label), false);
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 2:50: the new Page's name is a field, so the line is read with what stands in it). The reader, as it stood in the line below:
+  //>   where: t('[data-file-where]')[0] ?? null,
   const readPlan = () => ev(`(() => { const w = document.querySelector('[data-import-file]'); if (!w) return null; const t = (s) => [...w.querySelectorAll(s)].map((e) => e.textContent.replace(/\\s+/g, ' ').trim());
     const rows = (s) => [...w.querySelectorAll(s)].map((l) => [l.querySelector('span')?.textContent, l.querySelector('i')?.textContent]);
-    return { yours: t('[data-file-yours] li'), behind: t('[data-file-behind] li'), where: t('[data-file-where]')[0] ?? null, counts: t('[data-script-counts] li'), sections: rows('[data-file-sections] li'), speaks: rows('[data-script-speakers] li'),
+    return { yours: t('[data-file-yours] li'), behind: t('[data-file-behind] li'), where: (() => { const e = w.querySelector('[data-file-where]'); return e ? (e.textContent + (e.querySelector('[data-import-name]')?.value ?? '')).replace(/\\s+/g, ' ').trim() : null; })(), counts: t('[data-script-counts] li'), sections: rows('[data-file-sections] li'), speaks: rows('[data-script-speakers] li'),
       dual: t('[data-file-dual]')[0] ?? null, go: t('[data-file-go]')[0] ?? null, refused: w.querySelector('[data-file-refused]')?.dataset.fileRefused ?? null, refusedSays: t('[data-file-refused]')[0] ?? null }; })()`);
-  const feet = () => ev("(() => { const w = document.querySelector('[data-import-file] .wz-export'), f = w?.querySelector('.wz-folder-foot'), go = w?.querySelector('[data-file-go]'); if (!w || !f || !go) return null; const a = w.getBoundingClientRect(), b = f.getBoundingClientRect(), g = go.getBoundingClientRect(); return { on: b.bottom <= innerHeight + 1 && b.bottom <= a.bottom + 1 && g.right <= innerWidth + 1 && g.width > 0 && a.top >= -1, window: [Math.round(a.top), Math.round(a.bottom)], foot: Math.round(b.bottom) }; })()");
+  // SUPERSEDED (Fable, Dec 27: the Import window has no foot of its own; the dark button stands under her page). As it stood:
+  //> const feet = () => ev("(() => { const w = document.querySelector('[data-import-file] .wz-export'), f = w?.querySelector('.wz-folder-foot'), go = w?.querySelector('[data-file-go]'); if (!w || !f || !go) return null; const a = w.getBoundingClientRect(), b = f.getBoundingClientRect(), g = go.getBoundingClientRect(); return { on: b.bottom <= innerHeight + 1 && b.bottom <= a.bottom + 1 && g.right <= innerWidth + 1 && g.width > 0 && a.top >= -1, window: [Math.round(a.top), Math.round(a.bottom)], foot: Math.round(b.bottom) }; })()");
+  const feet = () => ev("(() => { const w = document.querySelector('[data-import-window] .wz-export'), go = w?.querySelector('[data-file-go]'); if (!w || !go) return null; const a = w.getBoundingClientRect(), g = go.getBoundingClientRect(); return { on: g.bottom <= innerHeight + 1 && g.bottom <= a.bottom + 1 && g.right <= a.right + 1 && g.width > 0 && a.top >= -1, window: [Math.round(a.top), Math.round(a.bottom)], foot: Math.round(g.bottom) }; })()");
   const close = async () => { if (await ev("!!document.querySelector('[data-file-close]')")) await press('[data-file-close]', 500); };
   // her two Projects: the one the app keeps single pages in (a new Doc goes there), and a screenplay of hers with its Title Page and a Section
   const boot = async (theme = 'machina') => {
@@ -83,7 +88,9 @@ await withHarness(async (app) => {
     await sleep(600);
     return ids;
   };
-  const screen = async (projectId) => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('screen'); await sleep(300); };
+  // SUPERSEDED (Fable, Dec 27: the old address opens the window over where she is). As it stood:
+  //> const screen = async (projectId) => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('screen'); await sleep(300); };
+  const screen = async (projectId) => { await close(); await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-window] [data-import-open]')", 'the window', 10000))) unreached.push('window'); await sleep(300); };
   const makeNow = async (label) => { await press('[data-file-go]', 200); if (!(await until("!!document.querySelector('[data-file-done]')", label, 40000))) unreached.push(label); await sleep(400); };
   const newProjects = (after, before) => livingProjects(after).filter((p) => !before.projects.some((b) => b.id === p.id));
 
@@ -103,7 +110,9 @@ await withHarness(async (app) => {
   const yours = (plan?.yours ?? []).join(' | ');
   ok('G1 her file, what stays behind counted, two at once said, where, the counts and who speaks most; nothing written',
     !!plan && /script\.fountain/.test(yours) && /a title page/.test(yours) && J(plan.behind) === J(['1 note in the margins', '3 scene numbers', 'the italics of 1 line of song', 'the centering of 1 line'])
-    && plan.where === 'A new Doc: The Quay' && J(plan.counts) === J(['3 scenes', '1 page']) && J(plan.speaks) === J([['MAREN', '3'], ['JORY', '3']]) && /^One place where two speak at once/.test(plan.dual ?? '')
+    // SUPERSEDED (Fable, Dec 27, 12:59 am: the app says Page). As it stood:
+    //> && plan.where === 'A new Doc: The Quay' && J(plan.counts) === J(['3 scenes', '1 page']) && J(plan.speaks) === J([['MAREN', '3'], ['JORY', '3']]) && /^One place where two speak at once/.test(plan.dual ?? '')
+    && plan.where === 'A new Page: The Quay' && J(plan.counts) === J(['3 scenes', '1 page']) && J(plan.speaks) === J([['MAREN', '3'], ['JORY', '3']]) && /^One place where two speak at once/.test(plan.dual ?? '')
     && /Make the Script$/.test(plan.go ?? '') && liveRows(unchanged).length === liveRows(before).length && livingProjects(unchanged).length === livingProjects(before).length, plan);
 
   // G2
@@ -163,7 +172,9 @@ await withHarness(async (app) => {
   const intoMade = await store();
   const now = inProject(intoMade, ids.play);
   ok('G5 into her screenplay: "Into" it, its Title Page kept and said so, the new Section after hers',
-    intoPlan?.where === 'Into Tide Play' && (intoPlan.behind ?? []).includes('the title page: this Doc keeps its own') && livingProjects(intoMade).length === livingProjects(hers).length
+    // SUPERSEDED (Fable, Dec 27, 12:59 am: the app says Page). As it stood:
+    //> intoPlan?.where === 'Into Tide Play' && (intoPlan.behind ?? []).includes('the title page: this Doc keeps its own') && livingProjects(intoMade).length === livingProjects(hers).length
+    intoPlan?.where === 'Into Tide Play' && (intoPlan.behind ?? []).includes('the title page: this Page keeps its own') && livingProjects(intoMade).length === livingProjects(hers).length
     && now.length === 3 && now[0].id === 'tp-title' && now[0].text === 'Her own title page.' && now[1].id === 'tp-one' && now[2].pageType === 'script' && now.filter((e) => e.pageSettings?.template === 'title').length === 1,
     { intoPlan, pages: now.map((e) => [e.id, e.pageType, e.orderIndex]) });
   await close();
@@ -197,15 +208,21 @@ await withHarness(async (app) => {
   await planReady('escape plan');
   await app.key('Escape');
   await sleep(500);
-  const gone = await ev("({ window: !!document.querySelector('[data-import-file]'), box: !!document.querySelector('.import-textarea'), hash: location.hash })");
-  ok('G8 Escape closes the window and the screen is as it was', !gone.window && gone.box && gone.hash === `#/project/${ids.auto}/import`, gone);
+  // SUPERSEDED (Fable, Dec 27: Import is one window; there is no screen under it). As it stood:
+  //> const gone = await ev("({ window: !!document.querySelector('[data-import-file]'), box: !!document.querySelector('.import-textarea'), hash: location.hash })");
+  //> ok('G8 Escape closes the window and the screen is as it was', !gone.window && gone.box && gone.hash === `#/project/${ids.auto}/import`, gone);
+  const gone = await ev("({ window: !!document.querySelector('[data-import-window]'), hash: location.hash })");
+  ok('G8 [one window] Escape closes the window and she is where she was', !gone.window && gone.hash === '#/', gone);
 
   // G9: the four looks, night and day
   const shots = [];
   // the room left empty under what the window holds, and each plate's corner and tone
-  const shape = () => ev(`(() => { const w = document.querySelector('[data-import-file] .wz-export'), b = w?.querySelector('.wz-folder-body'), c = b?.firstElementChild; if (!b || !c) return null; const s = getComputedStyle(b);
-    return { spare: Math.round(b.clientHeight - c.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)),
-      plates: [...w.querySelectorAll('.wz-folder-tree, .wz-file-sections')].map((p) => { const q = getComputedStyle(p); return [q.borderTopLeftRadius, q.backgroundColor]; }) }; })()`);
+  // SUPERSEDED (Fable, Dec 27: the window is Export's size, whatever it holds). As it stood:
+  //> const shape = () => ev(`(() => { const w = document.querySelector('[data-import-file] .wz-export'), b = w?.querySelector('.wz-folder-body'), c = b?.firstElementChild; if (!b || !c) return null; const s = getComputedStyle(b);
+  //>   return { spare: Math.round(b.clientHeight - c.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)),
+  //>     plates: [...w.querySelectorAll('.wz-folder-tree, .wz-file-sections')].map((p) => { const q = getComputedStyle(p); return [q.borderTopLeftRadius, q.backgroundColor]; }) }; })()`);
+  const shape = () => ev(`(() => { const w = document.querySelector('[data-import-window] .wz-export'); if (!w) return null;
+    return { plates: [...w.querySelectorAll('.wz-folder-tree, .wz-file-sections')].map((p) => { const q = getComputedStyle(p); return [q.borderTopLeftRadius, q.backgroundColor]; }) }; })()`);
   for (const [w, h] of [[2560, 1250], [1920, 970], [1366, 768]]) {
     await app.emulateDpr(1, w, h);
     for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
@@ -225,8 +242,11 @@ await withHarness(async (app) => {
   }
   ok('G9 the four looks, night and day, at 2560, 1920 and 1366: the whole foot on screen', shots.length === 24 && shots.every((s) => s.on), shots.filter((s) => !s.on));
   const nomad = shots.filter((s) => s.theme === 'nomad');
-  ok('GS in Nomad the window is as tall as what it holds, and its plates are square and of one tone',
-    nomad.length === 6 && nomad.every((s) => s.shape && s.shape.spare <= 2 && s.shape.plates.length === 3 && s.shape.plates.every(([r, tone]) => r === '0px' && tone === s.shape.plates[0][1])), nomad.map((s) => [s.tone, s.w, s.shape]));
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: "the same size" as Export's). As it stood:
+  //> ok('GS in Nomad the window is as tall as what it holds, and its plates are square and of one tone',
+  //>   nomad.length === 6 && nomad.every((s) => s.shape && s.shape.spare <= 2 && s.shape.plates.length === 3 && s.shape.plates.every(([r, tone]) => r === '0px' && tone === s.shape.plates[0][1])), nomad.map((s) => [s.tone, s.w, s.shape]));
+  ok('GS [one window] in Nomad the plates are square and of one tone',
+    nomad.length === 6 && nomad.every((s) => s.shape && s.shape.plates.length === 3 && s.shape.plates.every(([r, tone]) => r === '0px' && tone === s.shape.plates[0][1])), nomad.map((s) => [s.tone, s.w, s.shape]));
   ok('G0 every page and control was reached', unreached.length === 0, unreached);
 
   const green = checks.every((c) => c.pass) && checks.length === NAMES.length;

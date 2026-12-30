@@ -94,10 +94,16 @@ const run = async () => {
   //> ok('C1', unmarked === 'cc9991d36cdd271ca51dc9335355d40a5f3138f3317944040013248c50e1a291', { unmarked });
   const LIST = '<w:pPr><w:contextualSpacing/></w:pPr></w:style>', styled = marked['word/styles.xml'] ?? '';
   const asWas = sum(Object.keys(marked).sort().map((k) => `${k}\n${(k === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : marked[k]).replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n'));
-  ok('C1', asWas === 'cc9991d36cdd271ca51dc9335355d40a5f3138f3317944040013248c50e1a291' && styled.split(LIST).length === 2, { unmarked, asWas });
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: a Section's name and her headings take a head's own room). The one difference in the Word parts is the two heads' spacing, put back here before the sum. The line as it stood:
+  //> ok('C1', asWas === 'cc9991d36cdd271ca51dc9335355d40a5f3138f3317944040013248c50e1a291' && styled.split(LIST).length === 2, { unmarked, asWas });
+  const HEAD = /<w:spacing w:before="(?:420|0)" w:after="140" w:line="240" w:lineRule="auto"\/>/g, AS_STOOD = '<w:spacing w:line="384" w:lineRule="auto"/>', bodyXml = marked['word/document.xml'] ?? '';
+  const beforeHeads = sum(Object.keys(marked).sort().map((k) => `${k}\n${(k === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : k === 'word/document.xml' ? bodyXml.replace(HEAD, AS_STOOD) : marked[k]).replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n'));
+  ok('C1', beforeHeads === 'cc9991d36cdd271ca51dc9335355d40a5f3138f3317944040013248c50e1a291' && (bodyXml.match(HEAD) ?? []).length === 2 && styled.split(LIST).length === 2, { unmarked, asWas, beforeHeads });
   // SUPERSEDED (EXPORT, Dec 26, the same): in its PDF the * * * moves from the left margin to the centre, nothing else. The line as it stood:
   //> ok('C2', pdfNow === 'd3063979c11580878bcbad3aeb00f037d8c1f19a3cf0cad8becc2f42fea9d6de', { pdfNow });
-  ok('C2', pdfNow === '906ff4e833d300eaa05700b122892fe114d06120819d45ff24d19354385f3e96', { pdfNow });
+  // SUPERSEDED (EXPORT, Dec 27, the same): in its PDF the lines under the two heads move, nothing else (compared run for run: the same words, places across, sizes and faces). The line as it stood:
+  //> ok('C2', pdfNow === '906ff4e833d300eaa05700b122892fe114d06120819d45ff24d19354385f3e96', { pdfNow });
+  ok('C2', pdfNow === '724b9c6430e71ff1714c99b840eddd48363f967a67eca84f472742c54744f11c', { pdfNow });
 
   let N;
   try { N = await bundle("export * from './store/submission'; export * from './store/submissionFacts'; export { submissionDocx, submissionPdf } from './store/submissionFiles'; export { tinosPdfFonts } from './store/prosePdfFonts';"); }

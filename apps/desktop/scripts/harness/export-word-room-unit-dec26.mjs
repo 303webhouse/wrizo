@@ -96,7 +96,10 @@ try {
   const own = paras(xml).filter((p) => p.includes('<w:pStyle w:val="ListParagraph"/>'));
   ok('WR1 Word\'s list style keeps the ordinary room after a list, and none between its own lines', /<w:contextualSpacing\/>/.test(list) && !/w:after="0"/.test(list) && own.length === 4 && own.every((p) => !/w:after="0"/.test(p)), { list, own: own.length });
   const before = (words) => /<w:spacing [^>]*w:before="240"/.test(pPr(xml, words) ?? '');
-  ok('WR2 a heading and a line after a table keep the room above them', before('Team') && before('A line after it.') && !before('Timeline') && !before('Two of them.'), ['Team', 'A line after it.', 'Timeline', 'Two of them.'].map((w) => [w, pPr(xml, w)]));
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: a 14 pt heading takes 21 pt over it, more than the 12 the table rule gave). The line as it stood:
+  //> ok('WR2 a heading and a line after a table keep the room above them', before('Team') && before('A line after it.') && !before('Timeline') && !before('Two of them.'), ['Team', 'A line after it.', 'Timeline', 'Two of them.'].map((w) => [w, pPr(xml, w)]));
+  const headBefore = (words) => /<w:spacing [^>]*w:before="420"/.test(pPr(xml, words) ?? '');
+  ok('WR2 a heading and a line after a table keep the room above them', headBefore('Team') && before('A line after it.') && !before('Timeline') && !before('Two of them.'), ['Team', 'A line after it.', 'Timeline', 'Two of them.'].map((w) => [w, pPr(xml, w)]));
   const nb = S.readPublication(make(null, NOTED));
   const nbx = partOf(S.proseDocx(nb.title, nb.parts, null), 'word/document.xml');
   ok('WR3 so does a line after a note under a table', /Counted by hand/.test(nbx) && /<w:spacing [^>]*w:before="240"/.test(pPr(nbx, 'After the nets came the sails.') ?? ''), pPr(nbx, 'After the nets came the sails.'));

@@ -134,7 +134,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     here: true,
     press: (value: CardValue) => {
       const was = liveBoxes(getJournalEntry(boardId)?.boxes ?? []).find((b) => b.id === cardId)?.fields?.[PORTRAIT];
-      apply((prev) => withKeptHere(prev, cardId, value));
+      apply((prev) => withKeptHere(prev, cardId, value, t, new Date().toISOString()));
       return () => apply((prev) => withKeptHereUndone(prev, cardId, value, was));
     },
   };

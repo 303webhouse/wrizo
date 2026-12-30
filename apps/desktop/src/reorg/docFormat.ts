@@ -35,6 +35,12 @@ export interface DocFormat {
   sceneNumbers?: 'left' | 'both';
   /** her book's PDF: her cover as its first sheet (her tick "Cover First"); absent: yes on Letter and A4, no at a book size (store/prosePdf.ts) */
   coverFirst?: boolean;
+  /** her Title row (reorg/titleFacts.ts): where the file's title stands, its size in points, and "by <her author>" under it. A lone Page's own name is its title */
+  titleAt?: 'left' | 'center' | 'none';
+  titleSize?: number;
+  byline?: boolean;
+  /** the author that by-line says, laid in by the window as it makes the file (withByline); never kept */
+  by?: string;
 }
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
@@ -55,12 +61,16 @@ export function headName(d: Pick<PubDoc, 'title' | 'docId' | 'parts'>): string {
 export const headsOf = (f: DocFormat, author: string, name: string): { left: string; right: string } => ({ left: f.heads?.left ?? author, right: f.heads?.right ?? name });
 /** Her picks as the writers take them: a book size has the pair laid into its setup (never a Page's); any other paper is as it was. */
 export const withHeads = (f: DocFormat, author: string, name: string): DocFormat => (isBook(f.setup?.stock) ? { ...f, setup: { ...f.setup, running: headsOf(f, author, name) } } : f);
+/** A lone Page (no made Doc, and not This Project's book): its own name is its title. */
+export const isLone = (doc: Pick<PubDoc, 'docId' | 'parts'>): boolean => !doc.docId && !doc.parts.some((p) => p.opens);
+/** With "Under the Title" on, the by-line's author goes with her picks. */
+export const withByline = (f: DocFormat, author: string): DocFormat => (f.byline && author.trim() ? { ...f, by: author.trim() } : f);
 
 // what keeps a form of its own: a script's lines, an in-world document's dress; and, for paragraphs and their edges, a verse's lines and the pages set apart (her Title Page, her heading block, her abstract, her lists)
 const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'script';
 
-/** Has what goes out a break of hers between scenes? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
-export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
+/** Has what goes out a break of hers between scenes, or two Sections a break stands between? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
+export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.filter((p) => (!ids || ids.includes(p.id)) && !!p.apart && !!p.md.trim()).length > 1 || doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
 export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && (!p.bare || p.unsaid) && !p.titlePage && !!p.name.trim());
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
@@ -76,7 +86,7 @@ const opensAsProse = (p: PubViewPart): boolean => !(p.story || p.dress || p.plai
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
 export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc {
   if (!isFormatted(f)) return doc;
-  const depth = doc.book ?? 0, project = doc.parts.some((p) => p.opens);
+  const depth = doc.book ?? 0, project = doc.parts.some((p) => p.opens), lone = isLone(doc);
   const parts = doc.parts.map((p): PubViewPart => {
     const own = !!p.story || isScript(p.id), lines = takesLines(p);
     const out: PubViewPart = { ...p };
@@ -88,10 +98,20 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (lines && f.align) out.justify = f.align === 'justify';
     if (lines && f.paras) out.firstLine = f.paras === 'indent';
     if (!own && f.breaks) out.breaks = f.breaks;
-    if (f.names === 'none') out.bare = true; else if (f.names) { out.nameAt = f.names; if (out.unsaid) delete out.bare; }   // (Left or Center asks for a preset's working names too)
+    if (f.names === 'none') out.bare = true; else if (f.names) { out.nameAt = f.names; if (out.unsaid && !out.headline) delete out.bare; }   // (Left or Center asks for a preset's working names too; her Headline is its own heading)
     if (f.nameSize) out.nameSize = f.nameSize;
     if (f.caps) out.nameCaps = true;
     if (f.third) out.nameThird = true;
+    // HER TITLE ROW. A lone Page's own name is its title; her Headline takes the picks as a made Doc's title does
+    if (lone && !p.headline) {
+      if (f.titleAt === 'none') out.bare = true; else if (f.titleAt) out.nameAt = f.titleAt;
+      if (f.titleSize) out.nameSize = f.titleSize;
+      if (f.by) { out.byline = f.by; out.lone = true; }
+    } else {
+      if (f.titleAt) out.titleAt = f.titleAt;
+      if (f.titleSize) out.titleSize = f.titleSize;
+      if (f.by) out.byline = f.by;
+    }
     if (f.opening && !out.bare && opensAsProse(p)) out.opening = f.opening;   // (no name printed over it, none opens unseen: with none picked, the row is gone too)
     // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
     if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }
@@ -101,15 +121,24 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
 }
 
 /** The same picks on the count's parts, so the pages said in the window are the file's. */
-export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | undefined, depth: number): DocPart[] {
+export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | undefined, depth: number, /** a lone Page: its name is its title */ lone = false): DocPart[] {
   if (!isFormatted(f)) return [...parts];
   return parts.map((p): DocPart => {
     const own = isScript(p.id), out: DocPart = { ...p };
     if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });
     if (!own) { if (f.face) out.face = f.face; if (f.points) { out.points = f.points; out.picked = true; } }
     if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
-    if (f.names === 'none') out.bare = true; else if (f.names && out.unsaid) delete out.bare;
+    if (f.names === 'none') out.bare = true; else if (f.names && out.unsaid && !out.headline) delete out.bare;
     if (f.nameSize) out.nameSize = f.nameSize;
+    if (lone && !p.headline) {
+      if (f.titleAt === 'none') out.bare = true;
+      if (f.titleSize) out.nameSize = f.titleSize;
+      if (f.by) { out.byline = f.by; out.lone = true; }
+    } else {
+      if (f.titleAt) out.titleAt = f.titleAt;
+      if (f.titleSize) out.titleSize = f.titleSize;
+      if (f.by) out.byline = f.by;
+    }
     if (f.third) out.nameThird = true;
     if (f.fresh !== undefined && !p.endsPage) { delete out.ownPage; if (f.fresh && p.level <= depth) out.ownPage = true; }
     return out;

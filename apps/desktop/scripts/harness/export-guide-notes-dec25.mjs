@@ -38,6 +38,8 @@ try {
         "export * as notes from './store/pageNotes';",
         "export { docRun, dressFor } from './store/pageMeasure';",
         "export { applyStyleGuide } from './reorg/docKindActs';",
+        "export { partsOfDoc } from './reorg/parts';",
+        "export { softDeleteEntry } from './store/persistence';",
         "export { paragraphUnits } from './store/pageBreaks';",
         "export { layoutText } from './store/titleTemplates';",
         "export { holds } from './components/usePageBreaks';",
@@ -81,6 +83,8 @@ try {
       return page.id;
     });
     if (guide) S.applyStyleGuide(ids[0], guide);
+    // (PRESETS-B, Dec 27: a guide picked brings its first page where there is none; these fixtures say their own pages, so it is taken away again)
+    for (const extra of S.partsOfDoc(doc.id)) if (!ids.includes(extra.id)) S.softDeleteEntry(extra.id);
     return { doc, ids };
   };
   const mla = (extra = {}) => make('mla', [

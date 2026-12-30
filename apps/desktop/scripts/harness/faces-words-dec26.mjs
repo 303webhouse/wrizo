@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/cardHints'; export { walkNear } from './studio/faces/walk'; export { KIT } from './people/cast.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/cardHints'; export { walkNear, someone } from './studio/faces/walk'; export { KIT } from './people/cast.js'; export { RACK } from './people/more/deal-court.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const J = (x) => JSON.stringify(x, Object.keys(x ?? {}).sort());
 const checks = [], EXPECTED = 5;
@@ -78,8 +78,17 @@ const missed = SEXES.flatMap(([said, want]) => { const got = F.hintsOf(said).sex
 ok(`FH4: a man or a woman, by those words or by the first line's own he or she (${SEXES.length})`, missed.length === 0, missed);
 const rows = (g, id) => F.KIT[g].find((o) => o.id === id)?.roll;
 const deals = (g, id, s) => { const r = rows(g, id); return !r || typeof r === 'number' || (g === 'beard' && id === null) || (typeof r === 'string' ? r.includes(s) || (s === 'm' && r.includes('o')) : !!(r[s] || (s === 'm' && r.o))); };
-const odd = ['w', 'm'].flatMap((sex) => [1, 500, 90000].flatMap((seed) => F.walkNear(seed, { sex }, {}, 12).filter((w) => w.head !== 'child' && !['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'].every((g) => deals(g, w[g] ?? null, sex))).map((w) => ({ sex, seed, w }))));
-ok('FH5: the first throw from such a Card is all men, or all women (72 thrown)', odd.length === 0, { n: odd.length, first: odd[0] });
+// SUPERSEDED (INK, Dec 27: The Court deals hair and faces from its own tables (people/more/deal-court.js), so the kit's letters say nothing of those; a Card's man or woman gets the clothes of that rack).
+// The former lines, verbatim:
+//> const odd = ['w', 'm'].flatMap((sex) => [1, 500, 90000].flatMap((seed) => F.walkNear(seed, { sex }, {}, 12).filter((w) => w.head !== 'child' && !['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'].every((g) => deals(g, w[g] ?? null, sex))).map((w) => ({ sex, seed, w }))));
+//> ok('FH5: the first throw from such a Card is all men, or all women (72 thrown)', odd.length === 0, { n: odd.length, first: odd[0] });
+const racked = new Set(F.RACK.flatMap((q) => q[3].split(' ')));
+const theirs = (w, sex) => (racked.has(w.top) ? F.RACK.some((q) => q[1].includes(sex) && q[3].split(' ').includes(w.top)) : ['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'].every((g) => deals(g, w[g] ?? null, sex)));
+const thrown = ['w', 'm'].flatMap((sex) => ['any', 'court'].flatMap((world) => [1, 500, 90000].flatMap((seed) => F.walkNear(seed, { sex }, {}, 12, world).map((w) => ({ sex, world, seed, w })))));
+// and many from The Court alone: the clothes are dealt by whom the seed makes, and about one throw in two hundred fell to the other sex's rack
+const many = ['w', 'm'].flatMap((sex) => Array.from({ length: 1500 }, (_, i) => ({ sex, world: 'court', seed: i + 1, w: F.someone(i + 1, {}, 'court', sex) })));
+const odd = [...thrown, ...many].filter(({ sex, w }) => w.head !== 'child' && !theirs(w, sex));
+ok(`FH5: the first throw from such a Card is all men, or all women, The Court's clothes with the rest (${thrown.length + many.length} thrown)`, thrown.length === 144 && many.length === 3000 && thrown.filter(({ w }) => racked.has(w.top)).length >= 72 && odd.length === 0, { n: odd.length, court: thrown.filter(({ w }) => racked.has(w.top)).length, first: odd[0] });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-WORDS VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-WORDS VERIFY: PASS (${checks.length} checks)`);
 process.exit(fails ? 1 : 0);

@@ -6,7 +6,7 @@ import { useDistractionFree } from '../../store/flourish';
 import { noteDoor } from '../../store/alphaRecord';
 import { DECKS } from '../../decks/library';
 import { askNew } from '../newWindow/newAsk';
-import { PRESETS, presetParts } from '../docKinds';
+import { bornParts, PRESETS } from '../docKinds';
 import { PRESET_NOTES } from '../presetNotes';
 import { emph } from '../PresetNote';
 import type { SearchKind } from '../searchWords';
@@ -219,7 +219,7 @@ export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps)
         </span>
         <span className="wz-plate" id={`wz-plate-${id}`} data-door-plate={id}>
           <span className="wz-plate-label">{t('doorItMakes')}</span>
-          {(preset ? presetParts(preset, 'none') : []).map((name, i) => (
+          {(preset ? bornParts(preset) : []).map((name, i) => (
             <span className="wz-plate-part" key={`${i}-${name}`} data-chip={i % 4}>
               {flux && <span className="wz-plate-code" aria-hidden="true">{`[${two(i + 1)}]`}</span>}
               <span className="wz-plate-chip" aria-hidden="true" />

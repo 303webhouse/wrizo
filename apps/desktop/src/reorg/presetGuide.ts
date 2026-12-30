@@ -1,4 +1,4 @@
-import { PRESETS, presetParts, type DocStyle } from './docKinds';
+import { BORN_GUIDE, PRESETS, presetParts, type DocStyle } from './docKinds';
 import { PLAN_PRESETS } from './backMenu/planPresets';
 import type { DeskTermId } from '../store/lexicon/terms';
 
@@ -20,7 +20,7 @@ export interface GuideLive { presets: ReadonlySet<string>; structures: ReadonlyS
 export const LIVE: GuideLive = { presets: new Set(PRESETS.map((p) => p.id)), structures: new Set(PLAN_PRESETS.map((p) => p.id)) };
 
 /** A style the Guide may set: the three a writer is asked about. */
-export type GuideStyle = 'mla' | 'apa' | 'chicago';
+export type GuideStyle = 'mla' | 'apa' | 'chicago' | 'none';   // 'none': she said no guide, so a paper is not born with one
 
 /** What Start does: the preset's Parts (null: Blank), at most one Plan structure, at most one style guide. */
 export interface GuidePick { preset: string | null; structure: string | null; style: GuideStyle | null }
@@ -124,7 +124,7 @@ export const STORY_SO_FAR: readonly { id: string; word: GuideTermId; plan: strin
 ];
 const STYLE_SCHOOL: readonly { id: string; word: GuideTermId; style: GuideStyle | null }[] = [
   { id: 'mla', word: 'guideAnsStyleMla', style: 'mla' }, { id: 'apa', word: 'guideAnsStyleApa', style: 'apa' }, { id: 'chicago', word: 'guideAnsStyleChicago', style: 'chicago' },
-  { id: 'no', word: 'guideAnsStyleNo', style: null }, { id: 'not-sure', word: 'guideAnsNotSure', style: null },
+  { id: 'no', word: 'guideAnsStyleNo', style: 'none' }, { id: 'not-sure', word: 'guideAnsNotSure', style: null },
 ];
 const STYLE_RESEARCH: readonly { id: string; word: GuideTermId; style: GuideStyle | null }[] = [
   { id: 'mla', word: 'guideAnsStyleMla', style: 'mla' }, { id: 'apa', word: 'guideAnsStyleApa', style: 'apa' }, { id: 'chicago', word: 'guideAnsStyleChicago', style: 'chicago' },
@@ -284,7 +284,7 @@ export interface PickFacts {
 export function factsOf(p: GuidePick): PickFacts {
   const preset = p.preset ? PRESETS.find((x) => x.id === p.preset) : undefined;
   const plan = p.structure ? PLAN_PRESETS.find((x) => x.id === p.structure) : undefined;
-  const style: DocStyle = p.style ?? 'none';
+  const style: DocStyle = p.style ?? (preset ? BORN_GUIDE[preset.id] : undefined) ?? 'none';
   return {
     presetLabel: preset ? preset.label : null,
     structureName: plan ? plan.name : null,

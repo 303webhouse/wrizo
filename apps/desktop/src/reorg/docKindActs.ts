@@ -9,7 +9,7 @@ import { ensureDoc, markPlayPart, newPart, partsOfDoc, renamePart, setPartTempla
 import { dropOwnStyleGuide, setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
 import { buildsOf } from '../store/worldSections';
 import {
-  PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, presetParts, quickPreset, specialName, specialOf, specialTemplate,
+  BORN_GUIDE, PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, presetParts, quickPreset, specialName, specialOf, specialTemplate,
   type DocStyle, type PageSetupPatch, type Preset, type SpecialKind,
 } from './docKinds';
 
@@ -55,7 +55,24 @@ export function applyStyleGuide(entryId: string, style: DocStyle): StyleResult {
     const next = followStyle(p.name, style);
     if (next !== p.name && renamePart(p.id, next)) renamed += 1;
   }
+  if (made && set) bringFirstPage(set.id, style);
   return { ok: true, setUp, renamed };
+}
+
+/** A GUIDE PICKED LATER BRINGS WHAT IT NEEDS (Fable, Dec 27, 5:30; the text Nick approved Nov 20: a guide changes the Parts): under MLA a Heading Block at the head, under APA and Chicago a Title Page, empty. The one the
+ * last guide brought becomes it while it holds no word; a page she has written on stays as it is, and a script's Sections are never touched. A Page with no Sections keeps to itself (its own first-page buttons offer the layout). */
+function bringFirstPage(docId: string, style: DocStyle): void {
+  const want = style === 'mla' ? 'Heading Block' : style === 'apa' || style === 'chicago' ? 'Title Page' : null;
+  const parts = partsOfDoc(docId);
+  if (!want || parts.length < 2 || parts.some((p) => p.kind === 'script')) return;
+  const front = parts.find((p) => specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template }) === 'title');
+  if (front) {
+    if (front.words === 0 && front.named && /^(title page|heading block)$/i.test(front.name.trim()) && front.name.trim() !== want) renamePart(front.id, want);
+    return;
+  }
+  const id = newPart(docId, { afterId: null, name: want, template: specialTemplate('title'), level: 0 });
+  const setup = pageSetupFor(style);
+  if (id && setup) patchSetup(id, setup);
 }
 
 export type SpecialResult = { ok: true; id: string; made: boolean } | { ok: false; reason: 'unknown' | 'no-doc' | 'no-sources' };
@@ -201,8 +218,10 @@ function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): Prese
   const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   if ((preset.kind === 'screenplay') !== isScreenplay) return { ok: false, reason: 'wrong-kind' };
   if (preset.play) return applyPlay(doc.docId, preset);
-  const style = asked ?? styleOf(entryId);
   const hadWords = partsOfDoc(doc.docId).some(p => p.words > 0);   // read before the preset adds its own: it adds none
+  // a paper is born with its guide (docKinds.ts BORN_GUIDE): only on a Page with no words and no guide yet, and never over one she asked for
+  const born = asked === undefined && !hadWords && !styleGuideOf(entryId) ? BORN_GUIDE[preset.id] : undefined;
+  const style = asked ?? born ?? styleOf(entryId);
   const plan = planPreset(preset, style, partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));
   const setup = preset.kind === 'standard' ? pageSetupFor(style) : null;
   const tplOf = (name: string) => { const s = specialOf({ id: '', name, template: null }); return s ? specialTemplate(s) : null; };
@@ -215,8 +234,10 @@ function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): Prese
     if (t) setPartTemplate(plan.reuse, t);
     if (setup) patchSetup(plan.reuse, setup);
   }
+  // one first page: a Doc that has its Title Page or Heading Block is not given a second by the preset's own list
+  const headed = partsOfDoc(doc.docId).some((p) => specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template }) === 'title');
   let prev = plan.after;
-  for (const name of plan.add) {
+  for (const name of headed ? plan.add.filter((n) => specialOf({ id: '', name: n, template: null }) !== 'title') : plan.add) {
     const id = newPart(doc.docId, { afterId: prev, name, template: tplOf(name), level: 0, seed: seed() });
     if (!id) break;
     if (setup) patchSetup(id, setup);
@@ -230,5 +251,6 @@ function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): Prese
   // that has none; on a Page with words of hers and a type it adds its Sections and leaves the type alone (Page Settings' Type row changes it). Blank and script give none; her typed list is not in the table
   const type = typeOfPreset(preset.id);
   if (type && (!hadWords || !menuTypeOf(entryId))) setDocSetting(entryId, { menuType: type });
+  if (born) setDocSetting(entryId, { styleGuide: born });
   return { ok: true, made, reused: plan.reuse };
 }

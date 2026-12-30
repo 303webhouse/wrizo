@@ -15,7 +15,7 @@ import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { RowMenu } from '../reorg/panels/RowMenu';
 import { openExportWindow } from '../reorg/exportDoor';
-import { holdsSheets } from '../store/inkSheet';
+import { goesOut } from '../store/boardGoesOut';
 import { AddToSheet } from './AddToSheet';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { routeForEntry } from '../store/routeForEntry';
@@ -254,7 +254,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
       {mode === 'boards' && inList && (
         <RowMenu row="[data-row-host]" entry={e} name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} open={() => open(e)} file={() => setFiling(e.id)}
           extra={() => [
-            ...(holdsSheets(e) && canExport ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []),
+            ...(goesOut(e) && canExport ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []),
             ...(!isJournal ? [{ label: t('sectionsTakeOut'), onSelect: () => takeOut(e) }] : []),
           ]} />
       )}

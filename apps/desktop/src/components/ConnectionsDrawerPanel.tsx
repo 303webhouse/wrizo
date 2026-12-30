@@ -6,7 +6,7 @@ import { severalPlansOn } from '../store/planShowing';
 import { requestDelete } from '../store/deleteGate';
 import { withoutFontMarks } from '../store/markRuns';
 import { setLinkDock } from '../store/linkDock';
-import { graftsOf, graftTo, hidePlanCard, isGrafted, pairedPageRow, placeLabelOf, planGroupOf, restorePageLink, unhidePlanCard, type GraftRow, type GraftSubject, type Grafts } from '../store/grafts';
+import { graftsOf, graftTo, hidePlanCard, isGrafted, isSource, pairedPageRow, placeLabelOf, planGroupOf, restorePageLink, unhidePlanCard, type GraftRow, type GraftSubject, type Grafts } from '../store/grafts';
 import { assetGroupsOf, type AssetGroup } from '../reorg/backMenu/assetGroups';
 import { AssetAddMenu } from '../reorg/backMenu/AssetAddMenu';
 import { ASSET_SORTS, setAssetsSort, sortSourceSections, useAssetsSort, type AssetSort } from '../reorg/backMenu/assetSort';
@@ -155,7 +155,7 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
     for (const a of docAssets) {
       const e = getJournalEntry(a.entryId);
       if (!e) continue;
-      const group: GraftRow['group'] = a.boxId ? 'Cards' : e.pageType === 'board' ? 'Boards' : (e.importedAt || e.pageSettings?.kind === 'research') ? 'Sources' : 'Pages';
+      const group: GraftRow['group'] = a.boxId ? 'Cards' : e.pageType === 'board' ? 'Boards' : isSource(e) ? 'Sources' : 'Pages';
       const key = `doc:${a.entryId}:${a.boxId ?? ''}`;
       at.set(key, a.at);
       rows[group].push({ key, group, entryId: a.entryId, ...(a.boxId ? { boxId: a.boxId } : {}), title: assetTitle(a) || t('reorgUntitled'), place: placeLabelOf(a.entryId), placeDiffers: false });

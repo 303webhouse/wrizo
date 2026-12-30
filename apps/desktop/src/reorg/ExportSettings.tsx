@@ -1,7 +1,7 @@
 // THE EXPORT WINDOW'S MIDDLE COLUMN (the Wrizors' export-01 to 05): what goes out, the Page's own settings, and what the chosen way does with them.
 // Its writes are the app's own and no new one: a tick is the Publish sheet's pick (publishPick.ts), a move is the Sections list's (parts.ts movePart),
 // and Margins, Line Spacing, Page Numbers, Header and Footer are Page Settings' (components/cascade/PagePanel.tsx). Folds are this window's alone.
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { getJournalEntry } from '../store/persistence';
 import { PageSetupZone } from '../components/cascade/PagePanel';
@@ -11,7 +11,7 @@ import { ManuscriptIcon, type ProseKind } from './exportArt';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
-import { BookHeads, ExportFormat } from './ExportFormat';
+import { BookHeads, ExportFormat, NameField } from './ExportFormat';
 import { authorOf, type BookPicks } from './bookCover';
 import { dresses, headName, headsOf, withFormat, type DocFormat } from './docFormat';
 import { isBook } from '../store/proseDoc';
@@ -32,6 +32,8 @@ export interface SubmissionUi {
   contact: string; setContact: (v: string) => void;
   /** a story of more than one Section: they run on, a # between */
   scenes: boolean;
+  /** nothing gives the manuscript its title: a field names the Page */
+  untitled: boolean;
 }
 
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -67,6 +69,7 @@ interface Props {
 
 export function ExportSettings({ entryId, doc, way, off, home, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub, read, format, onFormat, book }: Props) {
   const { t } = useDeskLexicon();
+  const [naming, setNaming] = useState(false);   // the Title field stays while she is in it (ExportFormat.tsx NameField)
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
   // the Sections that keep settings of their own (a screenplay or a Board has its own fixed page and keeps none)
@@ -145,6 +148,7 @@ export function ExportSettings({ entryId, doc, way, off, home, plan, attached, c
               </div>
               {sub.on && (
                 <>
+                  {(sub.untitled || naming) && <div className="wz-export-setup"><div className="wz-page-setup"><NameField entryId={entryId} onNamed={onWrote} onNaming={setNaming} /></div></div>}
                   {sub.asks.name && who('name', t('exportSubName'), sub.name, sub.setName)}
                   {sub.asks.contact && who('contact', t('exportSubContact'), sub.contact, sub.setContact)}
                   {(sub.asks.name || sub.asks.contact) && <p className="wz-export-note" data-export-sub-once="">{t('exportSubOnce')}</p>}
@@ -195,7 +199,8 @@ export function ExportSettings({ entryId, doc, way, off, home, plan, attached, c
           {fold('whole', t('formatTitle'))}
           {!closed.has('whole') && <ExportFormat doc={read} ids={many ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null} value={format} onChange={onFormat} way={way}
             {...(way === 'epub' || way === 'pdf' ? { cover: { value: book.cover, pick: book.pickCover } } : {})}
-            {...(way === 'epub' ? { author: { value: book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), set: book.say } } : {})} />}
+            {...(way === 'epub' ? { author: { value: book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), set: book.say } } : {})}
+            title={{ entryId, onNamed: onWrote, ...(way === 'epub' ? {} : { author: { value: book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), set: book.say } }) }} />}
         </>
       )}
       {paged && !ms && (

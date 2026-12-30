@@ -76,7 +76,9 @@ try {
     const frame = async (name) => writeFileSync(path.join(FRAMES, `${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
     const type = async (text) => { await js("(() => { const e = document.querySelector('[data-note-text]'); e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); return null; })()"); await app.typeKeys(text); };
     const size = (width, height) => app.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
-    const tiles = () => js(`[...document.querySelectorAll('[data-open-tile]')].map((e) => { const r = e.getBoundingClientRect(), s = e.querySelector('.mc-pcs'); return { id: e.dataset.openTile, kind: e.querySelector('.mc-tk')?.textContent.trim(), name: e.querySelector('.mc-tt')?.textContent.trim(), sheet: s?.textContent.trim().slice(0, 60), img: !!s?.querySelector('img'), canvas: !!s?.querySelector('canvas'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }; })`);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, 3:10 am: a note has no name under it now; a picture note is known by its picture's label). As it stood:
+    //> const tiles = () => js(`[...document.querySelectorAll('[data-open-tile]')].map((e) => { const r = e.getBoundingClientRect(), s = e.querySelector('.mc-pcs'); return { id: e.dataset.openTile, kind: e.querySelector('.mc-tk')?.textContent.trim(), name: e.querySelector('.mc-tt')?.textContent.trim(), sheet: s?.textContent.trim().slice(0, 60), img: !!s?.querySelector('img'), canvas: !!s?.querySelector('canvas'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }; })`);
+    const tiles = () => js(`[...document.querySelectorAll('[data-open-tile]')].map((e) => { const r = e.getBoundingClientRect(), s = e.querySelector('.mc-pcs'); return { id: e.dataset.openTile, kind: e.querySelector('.mc-tk')?.textContent.trim(), name: e.querySelector('.mc-tt')?.textContent.trim() ?? e.querySelector('.mc-pcs img')?.alt, sheet: s?.textContent.trim().slice(0, 60), img: !!s?.querySelector('img'), canvas: !!s?.querySelector('canvas'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }; })`);
     const openMenu = async () => { await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]', 900); };
 
     await size(390, 844);
@@ -108,7 +110,8 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: 6, y: 6, button: 'left', clickCount: 1 });
     await sleep(400);
     const shut = await js("!document.querySelector('[data-menu-row]') && !document.querySelector('[data-open-panel]') && !document.querySelector('[data-fog]')");
-    ok('O5 a long list scrolls inside itself; Open pressed again is the list; the faded edge shuts it all', long?.scrolls && long.moved && long.windowY === 0 && back.rows === 'new,open,notes,pages,search' && !back.panel && shut, { long, back, shut });
+    //> ok('O5 a long list scrolls inside itself; Open pressed again is the list; the faded edge shuts it all', long?.scrolls && long.moved && long.windowY === 0 && back.rows === 'new,open,notes,pages,search' && !back.panel && shut, { long, back, shut });
+    ok('O5 a long list scrolls inside itself; Open pressed again is the list; the faded edge shuts it all', long?.scrolls && long.moved && long.windowY === 0 && back.rows === 'new,open,notes,pages,search,themes,settings,minimal' && !back.panel && shut, { long, back, shut });
     await openMenu();
     await tap('[data-open-tile="p-lamp"]', 1200);
     const went = await js("({ hash: location.hash, panel: !!document.querySelector('[data-open-panel]'), text: (document.querySelector('.mc-page')?.textContent || '').includes('ferryman') })");

@@ -475,10 +475,16 @@ await withHarness(async (app) => {
   await app.evalJs("window.wrizoTheme.set('flux')");
   // SUPERSEDED (Nov 22, the Flux redesign is on by default: this file was written for the Flux of before, so its own addresses carry the pin ?flux3=0, as the Arbor files carry ?arbor2=0). The line as it stood, verbatim:
   // await app.goto('/import');
+  // SUPERSEDED (EXPORT, Dec 27 (Fable, 12:16 am: Import is one window): the picker and its question are gone). As it stood:
+  //> await app.goto('/import?flux3=0');
+  //> await app.waitFor("!!document.querySelector('.import-title')", { label: 'ImportDraft picker under Flux' });
+  //> const importHeading = await app.evalJs("document.querySelector('.import-title')?.textContent");
+  //> ok('check 2 (R3): ImportDraft\'s own heading now reads "Which cartridge?" under Flux', importHeading === 'Which cartridge?', String(importHeading));
   await app.goto('/import?flux3=0');
-  await app.waitFor("!!document.querySelector('.import-title')", { label: 'ImportDraft picker under Flux' });
-  const importHeading = await app.evalJs("document.querySelector('.import-title')?.textContent");
-  ok('check 2 (R3): ImportDraft\'s own heading now reads "Which cartridge?" under Flux', importHeading === 'Which cartridge?', String(importHeading));
+  await app.waitFor("!!document.querySelector('[data-import-window]')", { label: 'the Import window under Flux' });
+  const importHeading = await app.evalJs("document.querySelector('[data-import-window] .wz-export-title')?.textContent");
+  ok('check 2 (R3) [successor]: under Flux the old #/import opens the Import window, headed Import // Input as Export\'s is headed Export // Output; the heading that asked "Which cartridge?" went with the old screen', importHeading === 'Import // Input' && !(await app.evalJs("!!document.querySelector('.import-title')")), String(importHeading));
+  await app.evalJs("document.querySelector('[data-import-window] [data-file-close]')?.click()");
 
   // -- Firewall chip + block caret (Slice 5) ----------------------------------
   await app.evalJs("window.wrizoTheme.set('flux')");

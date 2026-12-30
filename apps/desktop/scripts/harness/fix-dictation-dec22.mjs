@@ -234,11 +234,11 @@ const phoneSurface = (which) => ({
     await bootDesk(app, 'flux', 390, 844);
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     if (!PHONE.url) { const sv = await servePhone(); PHONE.url = sv.url; PHONE.server = sv.server; }
-    await app.cdp('Page.navigate', { url: `${PHONE.url}/m/#/${which === 'pad' ? 'write' : 'desk'}` });
+    await app.cdp('Page.navigate', { url: `${PHONE.url}/m/?anew=0#/${which === 'pad' ? 'write' : 'desk'}` });
     await sleep(1200);
     // the stand-in's origin keeps its storage from one scenario to the next: start from none, so a waiting note of an earlier scenario is never counted as this one's
     await app.evalJs('localStorage.clear(); sessionStorage.clear(); null');
-    await app.cdp('Page.navigate', { url: `${PHONE.url}/m/#/${which === 'pad' ? 'write' : 'desk'}` });
+    await app.cdp('Page.navigate', { url: `${PHONE.url}/m/?anew=0#/${which === 'pad' ? 'write' : 'desk'}` });
     await app.cdp('Page.reload', {});
     await sleep(1500);
     if (which === 'pad') {
