@@ -3,3 +3,5 @@
 .desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph > svg, .desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph::before,
 .reorg-top :is(.reorg-top-search, .reorg-top-notes) > svg, .reorg-top :is(.reorg-top-search, .reorg-top-notes)::before, :root[data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab[data-mode-key], .page-plan-door)::before{ scale:1.2; }
 .desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph > svg:is(.theme-icon-pixels){ scale:1.25; }
+/* Flux's Notes mark is drawn in lines, in the pixel marks' 16: it read as the small one among them (Fable, Dec 30) */
+:root[data-theme='flux'] .desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph > svg.wz-note-glyph{ scale:1.5; }
