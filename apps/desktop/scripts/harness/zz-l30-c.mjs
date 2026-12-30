@@ -1,0 +1,4 @@
+import { run, sleep } from '../nomad-look30.mjs';
+await run(async (k) => { const { app, ev } = k; await app.emulateDpr(1.25, 2048, 1152); await k.rooms(app); await k.go('zp', { tone: 'light' }); await k.press('[data-nomad-one-sign]', 900);
+  for (const [n, to] of [['low-left', [330, 1000]], ['on-her-words', [1000, 560]], ['top-left', [180, 200]], ['edge', [2040, 500]]]) { await k.pull(to); k.say(n, [await ev("document.documentElement.getAttribute('data-nomad-box')"), await k.box('[data-nomad-one-sign], .wz-sliver[data-open="true"] .wz-drawer-slide')]); await k.shot(`c-${n}`); }
+  await k.pull([1650, 830]); await k.press('[data-sign-of="plan"]', 900); await k.shot('c-plan'); await k.press('[data-nomad-one-sign]', 600); await k.go('zb', { tone: 'light' }); await k.press('[data-nomad-one-sign]', 900); await k.shot('c-board'); await k.press('[data-sign-of="bring"]', 900); await k.shot('c-board-bring'); });

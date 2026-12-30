@@ -1,0 +1,2 @@
+import { run } from '../nomad-look30.mjs';
+await run(async (k) => { for (const [W, H, d] of [[2048, 1152, 1.25], [2560, 1250, 1], [1366, 768, 1]]) { await k.app.emulateDpr(d, W, H); await k.rooms(k.app); await k.go('zp', { tone: 'dark' }); await k.ev("document.querySelector('.mode-page .mode-scroll').scrollTop = 420; null"); await k.app.mouseMove(W - 200, 30); await k.shot('night-12-' + W); } }, 'window.__nomadLow = 0.12;');

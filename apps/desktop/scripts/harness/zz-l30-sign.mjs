@@ -1,0 +1,7 @@
+import { run, sleep } from '../nomad-look30.mjs';
+await run(async (k) => { const { app, ev } = k;
+  for (const [W, H, d] of [[2048, 1152, 1.25], [1366, 768, 1]]) { await app.emulateDpr(d, W, H); await k.rooms(app); await k.go('zp', { tone: 'dark' }); k.say(`${W} start`, await k.box('[data-nomad-one-sign]')); await k.press('[data-nomad-one-sign]', 1100); k.say(`${W} open`, [await ev("[document.documentElement.getAttribute('data-nomad-box'), document.documentElement.getAttribute('style')]"), await k.box('[data-nomad-one-sign], [data-sign-of], .wz-sliver-panel, .wz-sliver .wz-drawer-slide, .wz-sliver-grip, .mode-page')]); await k.shot(`sign-${W}-1-open`);
+    await k.press('[data-sign-of="tutor"]', 900); k.say(`${W} feedback`, await k.box('[data-nomad-one-sign], .wz-tutor-panel, .wz-tutor-panel > .wz-drawer-slide, .wz-tutor-grip, .wz-sliver-panel[data-open="true"], .mode-page')); await k.shot(`sign-${W}-2-feedback`);
+    await k.pull([Math.round(W * 0.2), Math.round(H * 0.8)]); k.say(`${W} pulled`, [await ev("document.documentElement.getAttribute('data-nomad-box')"), await k.box('[data-nomad-one-sign], .wz-tutor-panel > .wz-drawer-slide')]); await k.shot(`sign-${W}-3-pulled`);
+    await k.press('[data-sign-of="text"]', 900); await k.shot(`sign-${W}-4-text`); await k.press('[data-nomad-one-sign]', 700); k.say(`${W} shut`, await k.box('[data-nomad-one-sign], [data-sign-of]')); }
+});

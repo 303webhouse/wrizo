@@ -1,0 +1,2 @@
+import { run, sleep } from '../nomad-look30.mjs';
+await run(async (k) => { const { app, ev } = k; await app.emulateDpr(1, 1366, 768); await k.rooms(app); await ev("window.wrizoPrefs.set('nomadWords', { on: true }); null"); await k.go('zp', { tone: 'light' }); await k.press('[data-nomad-one-sign]', 900); await k.shot('d-words'); await k.press('[data-nomad-one-sign]', 600); await k.press('.wz-reorg-pin', 1200, 'right'); await k.shot('d-pin'); await k.go('zp', { tone: 'light' }); await k.press('.wz-reorg-rail [data-category="settings"]', 1200); await k.shot('d-settings'); });
