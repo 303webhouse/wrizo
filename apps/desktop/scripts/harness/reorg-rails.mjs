@@ -419,7 +419,7 @@ await withHarness(async (app) => {
   // ---- PROJECTS ------------------------------------------------------------------------------------------------------------------------
   const PROJECTS = `(() => { const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-projects'); if (!p) return null;
     return { title: document.querySelector('.desk-frame-cascade-anchor .wz-cascade-panel-title')?.textContent, count: document.querySelector('[data-reorg-count]')?.textContent,
-      pins: [...p.querySelectorAll('[data-pinned-group] [data-pin-kind="project"]')].map((r) => r.dataset.pinnedRow),
+      pins: [...document.querySelectorAll('[data-pinned-group] [data-pin-kind="project"]')].map((r) => r.dataset.pinnedRow),
       groups: [...p.querySelectorAll('[data-reorg-group]')].map((g) => [g.dataset.reorgGroup, [...g.querySelectorAll('[data-reorg-project]')].map((r) => r.dataset.reorgProject)]),
       rows: [...p.querySelectorAll('[data-reorg-project]')].map((r) => ({ id: r.dataset.reorgProject, name: r.querySelector('.wz-reorg-row-name').textContent, docs: Number(r.querySelector('[data-reorg-docs]').dataset.reorgDocs), meta: r.querySelector('.wz-reorg-row-meta').textContent, notebook: r.dataset.notebook === 'true', current: r.getAttribute('aria-current') })) }; })()`;
   // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins). The original, verbatim:

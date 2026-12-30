@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { openFind } from './find/findDoor';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
@@ -16,6 +16,8 @@ import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
 import { NoteGlyph } from '../components/notes/NoteGlyph';
 import { setOpenList, useOpenList, useRailMemory } from './railMemory';
 import { RailBox } from './RailBox';
+import { NEW_LAND } from '../nomad/newLand';
+import { noteHere } from '../nomad/pinPlaces';
 import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
@@ -105,6 +107,7 @@ export function ReorgRail({ entry, open, toggle, travel, reads = null }: { entry
   return <RailBody entry={entry} open={open} toggle={stableToggle} sig={railSignature(entry)} reads={reads} readSig={readSig} />;
 }
 
+const PinRing = lazy(() => import('../nomad/PinCircles'));
 const RailBody = memo(RailBodyImpl, (a, b) => a.open === b.open && a.sig === b.sig && a.readSig === b.readSig);
 
 function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; open: CategoryId | null; toggle: (id: CategoryId) => void; sig: string; reads: RailReads | null; readSig: string }) {
@@ -169,6 +172,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const moreSide = zig(3) ?? null;
   useLayoutEffect(() => { setRailMoreZig(moreSide); }, [moreSide]);
   const flux = theme === 'flux';
+  // IN NOMAD A PIN IS AN OPEN CIRCLE, and a pinned Project's opens under the pointer (nomad/PinCircles.tsx, fetched with it alone)
+  const rings = theme === 'nomad' && NEW_LAND;
+  useEffect(() => { noteHere(projectOfEntry(entry), entry); }, [entry.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // THE LOG ONCE (Fable, Nov 23, 6:14 pm; the L2 plan's "duplicate-Log fix"): in Flux, on a Log page, her place IS the LOG door, so it wears the place mark and the separate place box (which would read LOG again) is not drawn
   const logIsHere = flux && here === NOTEBOOK;
   // FLUX: every door counts what the reorg's OWN lists show (a set of Tracks is one Doc; the Log is the Notebook, its loose pages are Orphans), read when the rail
@@ -327,8 +333,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
               return (
                 <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} data-zig={zig(before + i)} onContextMenu={(e) => { e.preventDefault(); openPinRow(p.id); }}>
                   <button type="button" className="wz-reorg-pin" data-reorg-pin={p.id} aria-pressed={p.kind === 'project' ? listShown(p.id) : undefined} aria-current={p.kind !== 'project' && p.id === entry.id ? 'page' : undefined}
-                    aria-label={fill(t('reorgBoxOpen'), name)} title={wood ? undefined : name} data-rail-word={wood ? name : undefined} onClick={() => openPin(p)}>
-                    <RailBox id={p.id} name={name} size="pin" pin={p} />
+                    aria-label={fill(t('reorgBoxOpen'), name)} title={wood || rings ? undefined : name} data-rail-word={wood ? name : undefined} onClick={() => openPin(p)}>
+                    {rings ? <Suspense fallback={<RailBox id={p.id} name={name} size="pin" pin={p} />}><PinRing pin={p} name={name} travel={(e) => { if (e.id !== entry.id) stableTravel(e); }} /></Suspense> : <RailBox id={p.id} name={name} size="pin" pin={p} />}
                   </button>
                 </div>
               );

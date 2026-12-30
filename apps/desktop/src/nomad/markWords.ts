@@ -9,7 +9,8 @@ import { NEW_LAND } from './newLand';
 import { ownWords, wordsOn } from './wordsFact';
 
 const REST = 2000, NEXT = 350, GAP = 8, EDGE = 6;
-const RAIL = '.wz-reorg-rail :is(.wz-strip-item, .wz-reorg-pin)', TOP = '.desk-mode-strip > :is(.desk-mode-tab, .page-plan-door), .reorg-top-notes, .reorg-top-search, .wz-world-pages';
+// (a pin says its own title, at once: nomad/PinCircles.tsx)
+const RAIL = '.wz-reorg-rail .wz-strip-item', TOP = '.desk-mode-strip > :is(.desk-mode-tab, .page-plan-door), .reorg-top-notes, .reorg-top-search, .wz-world-pages';
 const MARKS = `[data-mark-word], ${RAIL}, ${TOP}, .wz-edge-btn, .wz-map-tools > button`;
 type Hand = 'left' | 'right' | 'under';
 const handOf = (el: HTMLElement): Hand => (el.dataset.markWord as Hand) || (el.matches(TOP) ? 'under' : el.closest('.wz-edge-right') ? 'left' : 'right');
@@ -29,8 +30,7 @@ const giveTitle = (): void => { if (titled) { if (titled[0].isConnected && !titl
 function show(el: HTMLElement): void {
   if (!el.isConnected || document.documentElement.getAttribute('data-wz-writing') === 'true') return;
   const text = wordOf(el); hide(); if (!text) return;
-  // drawn already (Floating Menu Text): said once; a pin has no word of its own drawn
-  if (wordsOn() && !el.matches('.wz-reorg-pin')) return;
+  if (wordsOn()) return;   // drawn already (Floating Menu Text): said once
   const hand = handOf(el), b = markBox(el), s = document.createElement('span');
   s.className = 'nomad-word'; s.setAttribute('data-nomad-tip', ''); s.setAttribute('aria-hidden', 'true'); s.textContent = text; document.body.appendChild(s);
   const w = s.offsetWidth, h = s.offsetHeight, pad = parseFloat(getComputedStyle(s).paddingLeft) || 0;

@@ -1,6 +1,6 @@
 // THE SIGN STAYS WHERE SHE PUTS IT, AND THERE IS ROOM AT THE TOP (NOMAD, Dec 30; Nick, 6:49 am: "anchoring the icon to exactly where it is when the User clicks it, keeping the tabs circling it in the same spots, and only adjusting whether the tab
 // menu box opens above, below, or to the side"; Fable, 6:52 am, a to f). On his own window (2048 x 1152 at 1.25) and on a laptop. The geometry alone is nomad-sign-place-unit-dec30.mjs; the hand and the keys nomad-one-sign-dec26.mjs
-//   A1  the sizes: 40 and 34 from 1900 wide (50 and 42 on his screen), 44 and 38 below
+//   A1  the sizes: 40 and 34 (50 and 42 on his screen)
 //   A2  opened, and with each sign pressed in turn, the sign has not moved by a pixel, nor any sign round it
 //   A3  pulled over her words, into a corner and to the edge it stands where it was let go; the same places round it; the menu came along and is never on it; her Page has not moved or changed its width through any of it
 //   A4  one box: a sign of the other side changes what is in it, on the same side of the ring; its × is at its head and shuts it
@@ -13,11 +13,11 @@ const SIGN = '[data-nomad-one-sign]', LOOK = `(() => { const b = (e) => { const 
 const TOP = `(() => { const m = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && [Math.round(r.top), Math.round(r.bottom)]; }, row = document.querySelector('.mode-page .wz-row')?.getBoundingClientRect(), bar = m('.desk-mode-tab'); return { bar: bar && Math.round((bar[0] + bar[1]) / 2), page: m('.mode-page')?.[0], first: row && Math.round((row.top + row.bottom) / 2 - m('.mode-page')[0]), count: m('.desk-frame-instrument'), over: document.documentElement.scrollHeight - innerHeight, low: getComputedStyle(document.documentElement).getPropertyValue('--nomad-land-low').trim() }; })()`;
 await hand('NOMAD-SIGN-STAYS-DEC30', 14, async (k) => { const { ev, ok } = k;
   for (const [W, H, d, tone] of [[2048, 1152, 1.25, 'dark'], [1366, 768, 1, 'light']]) {
-    const tag = `[${W} x ${H}]`, big = W >= 1900; await k.window(W, H, d); await k.fresh(); await k.go('zp', { tone });
+    const tag = `[${W} x ${H}]`; await k.window(W, H, d); await k.fresh(); await k.go('zp', { tone });
     await ev("document.querySelector('.mode-page .mode-scroll').scrollTop = 0; null"); await sleep(250); const top = await ev(TOP);
     ok(`${tag} A6 room at the top: the row at 37, the corners at 70, her first line about 67 under them; the count stays at the foot`, Math.abs(top.bar - 37) <= 1 && Math.abs(top.page - 70) <= 1 && Math.abs(top.first - 67) <= 12 && H - top.count[1] >= 8 && H - top.count[1] <= 40 && top.over <= 0, top);
     ok(`${tag} A7 the ${tone === 'dark' ? "night's land 8 percent lower" : "day's land as it was"}`, tone === 'dark' ? top.low === `${Math.round(H * 0.08)}px` : top.low === '' || top.low === '0px', top.low);
-    const rest = await ev(LOOK); await k.press(SIGN); const open = await ev(LOOK), size = big ? [40, 34] : [44, 38];
+    const rest = await ev(LOOK); await k.press(SIGN); const open = await ev(LOOK), size = [40, 34];
     ok(`${tag} A1 the sizes: ${size.join(' and ')}`, rest.sign[2] - rest.sign[0] === size[0] && open.spots.length >= 6 && open.spots.every((s) => s[3] === size[1]), { rest: rest.sign, spots: open.spots });
     const moved = []; for (const [id] of open.spots) { if ((await ev(LOOK)).lit !== id) await k.press(`[data-sign-of="${id}"]`, 650); const o = await ev(LOOK); if (J(o.sign) !== J(rest.sign) || J(o.spots) !== J(open.spots) || o.lit !== id || o.side !== open.side || !!o.front === !!o.back) moved.push([id, o]); if (id === 'plan') await k.shot(`stays-${W}-plan`); }
     ok(`${tag} A2 A4 with each sign pressed in turn, sign and signs where they were, one menu in the one box, on one side`, moved.length === 0 && open.lit === 'text', { moved: moved.slice(0, 2), lit: open.lit });
