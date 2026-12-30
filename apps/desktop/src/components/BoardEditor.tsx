@@ -212,6 +212,7 @@ import { colourPicks } from '../reorg/menuMarks';
 import { isColourSlot, type ColourSlot } from '../reorg/colourSlots';
 import { readClipboardData } from '../store/clipboard';
 import { docCalled } from '../store/docName';
+import { namesAPerson } from '../store/keptNew';
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
@@ -344,7 +345,7 @@ export function BoardEditor({ id }: { id: string }) {
   // THE TABLE (G22b; ?plans=1, Machina): one more view of a Board of her own that has a kind of Card, never on a narrow screen
   const tableHere = plansOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
   // THE PEOPLE CHART (Part C): one more view where a Board holds the Person kind, read from the Board, never saved; in every theme that has Plans (Fable, Dec 22, 7:32 pm: "the chart in the other three themes")
-  const chartHere = tableHere && kindsOn(boxes).some((k) => k.id === 'person' || k.name.trim().toLowerCase() === 'person');
+  const chartHere = tableHere && kindsOn(boxes).some((k) => k.id === 'person' || namesAPerson(k.name));
   // the Web (VISUAL-B, Dec 24): a Board of hers with two Cards or more; a Map draws its own
   const webHere = webOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && namedKind !== 'map' && boxes.filter((b) => b.kind === 'text').length >= 2;
   const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : []), ...(webHere ? ['web' as const] : []), ...(timeHere ? ['time' as const] : [])];

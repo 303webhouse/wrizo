@@ -1,6 +1,7 @@
 import type { Box, CardFieldDef, CardKindDef } from '../types';
 import { kindsOn } from './cardKinds';
 import { liveBoxes, isPurged } from './boxTombstones';
+import { namesAPerson } from './keptNew';
 
 // PEOPLE, HOUSES AND THE FAMILY CHART, THE ARITHMETIC (PRESETS-B; Fable, Dec 22; studio-people-brief-dec22.md Part A). Pure: it reads a Board's Cards and works the chart out. Nothing is guessed from a
 // name, nothing is written, and the chart is never saved. No screen reads this yet.
@@ -34,7 +35,7 @@ const BY_ID = new Map<string, Role>([['parent', 'parent'], ['parent2', 'parent']
 const BY_NAME = new Map<string, Role>([['parent', 'parent'], ['other parent', 'parent'], ['partner', 'partner'], ['house', 'house']]);
 const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 const roleOf = (f: CardFieldDef): Role | null => (f.type !== 'link' || f.to === 'page' ? null : BY_ID.get(f.id) ?? BY_NAME.get(plain(f.name)) ?? null);
-const isKind = (kindId: string | undefined, kind: CardKindDef | undefined, word: 'person' | 'house'): boolean => kindId === word || (!!kind && plain(kind.name) === word);
+const isKind = (kindId: string | undefined, kind: CardKindDef | undefined, word: 'person' | 'house'): boolean => kindId === word || (!!kind && (word === 'person' ? namesAPerson(kind.name) : plain(kind.name) === word));
 
 export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart {
   const all = boxes as Box[];

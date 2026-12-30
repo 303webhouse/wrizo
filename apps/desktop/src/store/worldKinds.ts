@@ -2,6 +2,7 @@ import type { Box } from '../types';
 import type { DeskTermId } from './lexicon/terms';
 import { kindsOn, withKind, withField } from './cardKinds';
 import { liveBoxes } from './boxTombstones';
+import { namesAPerson } from './keptNew';
 
 // RULES, CANON, FACTIONS (PRESETS-B; Fable, Dec 24, 4:15 am, next-wave brief 1). Pure. Three starting layouts beside People and Houses, and Places: each is one ordinary Card kind with its lines, and ONE Card
 // of it with the lines empty. Only the ids are fixed (as People's are), so a renamed kind or line still answers. Nothing new is saved.
@@ -34,7 +35,7 @@ export function withWorldKind(boxes: Box[], which: WorldWhich, say: (k: DeskTerm
   let out = boxes;
   if (!found) {
     // a link names the Board's own Person kind where she has one under another id
-    const person = have.find((k) => k.id === 'person') ?? have.find((k) => plain(k.name) === plain(say('peopleKindPerson')));
+    const person = have.find((k) => k.id === 'person') ?? have.find((k) => plain(k.name) === plain(say('peopleKindPerson'))) ?? have.find((k) => namesAPerson(k.name, say('peopleKindPerson')));
     // and her own Faction kind the same way (a Word's Whose Word): the kind being made is the faction only when it is Factions
     const faction = id === 'faction' ? kindId : (have.find((k) => k.id === 'faction') ?? have.find((k) => plain(k.name) === plain(say('worldKindFaction'))))?.id ?? 'faction';
     const to = { person: person?.id ?? 'person', faction, page: 'page' };

@@ -11,7 +11,7 @@ import type { BoardView } from '../../store/boardKind';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { freeSpot, type Area } from '../../studio/dice/freeSpot';
 import type { DiceCard, DiceHost, DiceKeep, DiceUndo } from '../../studio/dice/host';
-import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
+import { namesAPerson, keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
 import { faceOf } from '../../store/keptPerson';
 import { ADD_CARD_GAP, NEW_CARD_H, groupMembers, maxBottom } from './geometry';
 import { clearOfMenu } from './useBoardBox';
@@ -55,8 +55,8 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
   const chosen = boxes.find((b) => b.id === selectedId);
   const own = chosen && chosen.kind === 'text' && !chosen.sourceEntryId && !chosen.file && !chosen.talk && !sheetOf(chosen) && groupMembers(boxes, chosen.groupId).length <= 1 ? chosen : null;
   // on a Person Card, Role, Manner and Want are only to read (Fable, Dec 22, 8:18 pm): a press writes nothing, even into a field of that name she added herself. PRESETS-B's kind has the fixed id `person`
-  // (store/peopleKinds.ts); a kind of her own called Person counts as hers in the same way
-  const person = !!own?.cardKind && (own.cardKind === 'person' || kindsOn(boxes).some((k) => k.id === own.cardKind && k.name.trim().toLowerCase() === 'person'));
+  // (store/peopleKinds.ts); a kind of her own called Person or Character counts as hers in the same way
+  const person = !!own?.cardKind && (own.cardKind === 'person' || kindsOn(boxes).some((k) => k.id === own.cardKind && namesAPerson(k.name)));
   const card: DiceCard | null = own ? {
     id: own.id,
     empty: !(own.text ?? '').trim(),
