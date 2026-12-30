@@ -1,7 +1,7 @@
-// WHAT A PINNED PROJECT'S CIRCLES NEED TO KNOW, FOR THIS SITTING ONLY (NOMAD, Dec 30; Nick, 7:14 am; Fable, n and p; nomad/PinCircles.tsx). Nothing here is kept: it goes with the tab.
+// WHAT A PINNED PROJECT'S CIRCLES NEED TO KNOW OF THIS SITTING (NOMAD, Dec 30; Nick, 7:14 am; Fable, n and p; nomad/PinCircles.tsx). Nothing here is kept: it goes with the tab.
 //   where she last was in each Project: a Page and a Board. (Recent keeps what she CHANGED last, not where she was: that is what a circle shows for a Project she has not been in this sitting.)
-//   the AI's answers that came while Feedback was not in front of her. (The app keeps an answer and its time, and nowhere whether she has seen it; and no reader can leave a comment in it yet. To know either from one sitting to the next something
-//   new would have to be kept: that is Nick's to say.)
+//   the AI's answers that came while Feedback was not in front of her: the general talk's too, which is kept nowhere. (An answer that is kept on its Page is known on the next day as well, by the moment she last had
+//   Feedback open there: store/feedbackSeen.ts; Nick's yes, Dec 30, 10:51 am. No reader can leave a comment in Wrizo yet.)
 import { useSyncExternalStore } from 'react';
 
 interface Last { page?: string; board?: string }

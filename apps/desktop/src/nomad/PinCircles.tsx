@@ -15,6 +15,8 @@ import type { Pin } from '../reorg/pins';
 import type { JournalEntry } from '../types';
 import { Face, Letter } from './PinFace';
 import { lastOn, useAnswersWaiting } from './pinPlaces';
+import { unseenAmong } from '../store/feedbackSeen';
+import { noAiOn } from '../store/noAi';
 import '../styles/nomad-pins.css';
 
 const COME = 200, GO = 400, IN_SIGHT = 5;
@@ -60,7 +62,7 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
     const list = listOf(pin.id), had = lastOn(pin.id);
     const pages: (Place & { all: string[] })[] = list.docs.map((d) => { const lead = [...d.parts].sort(newest)[0]; return { id: lead.id, entry: lead, title: w.docName(d), all: d.parts.map((p) => p.id) }; }).sort((a, b) => newest(a.entry, b.entry));
     const boards: Place[] = [...list.docs.flatMap((d) => d.boards), ...list.boards.map((b) => b.board), ...(plansOfPages().get(pin.id) ?? [])].filter((e, i, all) => all.findIndex((x) => x.id === e.id) === i).sort(newest).map((e) => ({ id: e.id, entry: e, title: w.titleOf(e) }));
-    const page = pages.find((p) => had.page && p.all.includes(had.page)), then = page && had.page ? getJournalEntry(had.page) : null, answered = waiting.map((id) => getJournalEntry(id)).find((e) => e && !e.deletedAt && projectOfEntry(e) === pin.id);
+    const page = pages.find((p) => had.page && p.all.includes(had.page)), then = page && had.page ? getJournalEntry(had.page) : null, came = waiting.map((id) => getJournalEntry(id)).find((e) => e && !e.deletedAt && projectOfEntry(e) === pin.id), answered = noAiOn() ? undefined : came ?? unseenAmong([...list.docs.flatMap((d) => d.parts), ...boards.map((b) => b.entry)])[0];   // of this sitting, or kept from an earlier one; with No AI there is no Feedback to open
     return { page: page && then ? { ...page, id: then.id, entry: then } : pages[0], board: boards.find((b) => b.id === had.board) ?? boards[0], feedback: answered ? { id: answered.id, entry: answered, title: w.titleOf(answered) } : undefined, pages, boards };
   }, [open, project, pin.id, waiting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const row = held ? (['page', 'board', 'feedback'] as const).flatMap((kind) => (held[kind] ? [{ kind, place: held[kind] as Place }] : [])) : [];
