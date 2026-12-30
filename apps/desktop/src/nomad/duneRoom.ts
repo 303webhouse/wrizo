@@ -122,7 +122,7 @@ async function paint(mine: number, room: 'day' | 'night', step: number): Promise
   return () => {
     if (!back) return; laid = done.is; land = f; if (f) pen(done.to).drawImage(f, 0, Math.round(done.to.height * (1 + NIGHT_LOW)) - f.height);
     back.width = done.to.width; back.height = done.to.height; pen(back).drawImage(done.to, 0, 0);
-    if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${file || `${AT}night-${p.w}.webp`}")`); root.style.setProperty('--nomad-land-size', file ? '100% auto' : `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', file ? '1' : litAt(minute).toFixed(3)); root.style.setProperty('--nomad-land-low', `${Math.round(H * NIGHT_LOW)}px`); }
+    if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${file || `${AT}night-${p.w}.webp`}")`); root.style.setProperty('--nomad-land-size', file ? '100% auto' : `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', file ? '1' : litAt(minute).toFixed(3)); root.style.setProperty('--nomad-land-low', `${Math.round(H * NIGHT_LOW)}px`); } else root.style.removeProperty('--nomad-land-low');   // the day's land stands where it did
     if (front) { const old = front; window.setTimeout(() => URL.revokeObjectURL(old), GOES + 1000); } front = file;
     root.setAttribute('data-nomad-laid', room); tell(); more(); document.dispatchEvent(new Event('wz-nomad-laid'));   // and what she was told of while it was being painted
   };

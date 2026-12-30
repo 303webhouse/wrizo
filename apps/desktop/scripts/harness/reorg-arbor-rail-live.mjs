@@ -118,6 +118,15 @@ const ARBOR_SIX = [['#56632E', 'Olive'], ['#17454E', 'Sea'], ['#7FA0BC', 'Cold b
 //> const MACHINA_FIVE = ['Pale', 'Grey', 'Blue', 'Brass', 'Orange'];
 const MACHINA_FIVE = ['Pale', 'Gray', 'Blue', 'Brass', 'Orange'];
 // A18 / A19: a box AS PAINTED - its median pixel and the pixel farthest (in contrast) from it
+// A18's successor (NOMAD, Dec 30): the same reading with the ground taken as the box's COMMONEST color, not its middle pixel, over the whole mark
+async function paintedMost(app, b) {
+  if (!b || !(b.w > 8) || !(b.h > 8)) return null;
+  const data = (await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x: b.x, y: b.y, width: b.w, height: b.h, scale: 1 } })).data;
+  const px = await app.evalJs(`(async () => { const img = new Image(); img.src = 'data:image/png;base64,${data}'; await img.decode(); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const D = g.getImageData(0, 0, c.width, c.height).data, n = {}; for (let i = 0; i < D.length; i += 4) { const k = [D[i], D[i + 1], D[i + 2]].join(', '); n[k] = (n[k] || 0) + 1; } return Object.entries(n).sort((p, q) => q[1] - p[1]); })()`);
+  if (!Array.isArray(px) || !px.length) return null;
+  const med = `rgb(${px[0][0]})`, inks = px.filter(([, many]) => many >= 4).map(([k]) => `rgb(${k})`), far = inks.reduce((a, k) => (contrast(k, med) > contrast(a, med) ? k : a), med);   // an ink of four pixels or more, never one stray
+  return { med, far, r: +contrast(far, med).toFixed(2) };
+}
 async function paintedBox(app, b) {
   if (!b || !(b.w > 2) || !(b.h > 2)) return null;
   const data = (await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x: b.x, y: b.y, width: b.w, height: b.h, scale: 1 } })).data;
@@ -355,7 +364,7 @@ await withHarness(async (app) => {
     return { open: f ? f.getAttribute('aria-expanded') : null, foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, foldWide: !!f && !!p && Math.round(f.getBoundingClientRect().width) >= (() => { const b = f.closest('.wz-cascade-panel-body'), bs = getComputedStyle(b); return Math.round(b.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight)) - 2; })(), after,
       rows, goal: gs ? { edgeW: gs.borderTopWidth, edgeStyle: gs.borderTopStyle, bg: gs.backgroundColor, ink: gs.color, ground: ground(g.parentElement) } : null, turn: f ? getComputedStyle(f, '::after').transform : null }; })()`;
   const sess = {};
-  const goalEdge = {}; let nightDoor = null, nightBox = null, nightPlain = false;
+  const goalEdge = {}; let nightMost = null, nightDoor = null, nightBox = null, nightPlain = false;
   const sortR = {};
   for (const room of ['day', 'night']) {
     await visit(app, `/?reorg=1&arbor2room=${room}`);
@@ -391,6 +400,7 @@ await withHarness(async (app) => {
       nightPlain = await pergola(app, sleep, false); await sleep(600);   // A18 reads the cloth door
       const doorBox = await app.evalJs("(() => { const d = document.querySelector('[data-reorg-rail] [data-category=\\\"reorg-docs\\\"]'); if (!d || d.getAttribute('aria-pressed') !== 'true') return null; const l = d.querySelector('.wz-strip-label'); const r = (l || d).getBoundingClientRect(); return { x: Math.round(r.left) - 2, y: Math.round(r.top) - 2, w: Math.round(r.width) + 4, h: Math.round(r.height) + 4 }; })()");
       nightDoor = await paintedBox(app, doorBox);
+      nightMost = await paintedMost(app, await app.evalJs("(() => { const e = document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"][aria-pressed=\"true\"] .wz-strip-glyph > svg'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })()"));
       await pergola(app, sleep, true); await sleep(600);
       const whereBox = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] .wz-reorg-where .wz-reorg-box'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left) + 2, y: Math.round(r.top) + 2, w: Math.round(r.width) - 4, h: Math.round(r.height) - 4 }; })()");
       nightBox = await paintedBox(app, whereBox);
@@ -431,7 +441,9 @@ await withHarness(async (app) => {
   const a18 = (p) => !!p && p.r >= 4.5;
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A18 by night, PAGES open and the focus off the rail, the opened door\'s word reads 4.5:1 or better on its cloth, as painted', a18(nightDoor), nightDoor);
-  ok('A18 [Pergola off] by night, PAGES open and the focus off the rail, the opened door\'s word reads 4.5:1 or better on its cloth, as painted', nightPlain && a18(nightDoor), nightDoor);
+  // SUPERSEDED (NOMAD, Dec 30; Nick, 6:49 am: the rail's marks a fifth larger): the door's word is there for a reader alone, one pixel wide, so this read 5 x 5 pixels on the mark's own edge, and with the larger mark the middle one is half ink. The cloth and the ink are the same two colors as before. Verbatim:
+  //> ok('A18 [Pergola off] by night, PAGES open and the focus off the rail, the opened door\'s word reads 4.5:1 or better on its cloth, as painted', nightPlain && a18(nightDoor), nightDoor);
+  ok('A18 [successor] by night, PAGES open and the focus off the rail, the opened door\'s mark reads 4.5:1 or better on its cloth, as painted', nightPlain && a18(nightMost), nightMost);
   const dimmed = { med: 'rgb(77, 96, 113)', far: 'rgb(150, 140, 125)', r: 2.54 };
   ok('MUT-A18 the same reading at today\'s dimmed colours (2.54) turns A18\'s test red', !a18(dimmed), dimmed);
   // SUPERSEDED (Nov 22, Actions 45076858229 on 114b94dd: the Drawer box was SEA - A8 sets it earlier in this run - so its full cream could never hold;
