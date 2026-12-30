@@ -46,7 +46,7 @@ await withHarness(async (app) => {
   const tap = async (sel) => { const p = await centre(sel); if (!p) return false; await press(p.x, p.y); return true; };
   const drag = async (from, to, steps = 14) => { await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y); for (let i = 1; i <= steps; i += 1) { await app.mouseMove(Math.round(from.x + ((to.x - from.x) * i) / steps), Math.round(from.y + ((to.y - from.y) * i) / steps)); await sleep(30); } await app.mouseUp(to.x, to.y); await sleep(600); };
   let map = null;
-  const spot = (fx, fy) => ({ x: Math.round(map.left + map.w * fx), y: Math.round(map.top + map.h * fy) });
+  const spot = (fx, fy) => ({ x: Math.round((map?.left ?? 0) + (map?.w ?? 800) * fx), y: Math.round((map?.top ?? 0) + (map?.h ?? 600) * fy) });
 
   await fresh('plateau', false);
   await sleep(2500);
