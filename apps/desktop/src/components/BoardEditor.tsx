@@ -134,6 +134,8 @@ import { PlayBoard } from './animatic/PlayBoard';
 import { useShelfCardLines } from '../reorg/panels/shelfCard';
 import { ownName } from '../reorg/pageHead';
 import { useReorgPiece } from '../reorg/themeGate';
+import { openExportWindow } from '../reorg/exportDoor';
+import { goesOut } from '../store/boardGoesOut';
 import { isNomad } from '../nomad/flag';
 import { NEW_LAND } from '../nomad/newLand';
 import { NomadThread } from '../nomad/thread';
@@ -388,6 +390,7 @@ export function BoardEditor({ id }: { id: string }) {
   const startedInInk = cameToDraw && !openedAsMap;
   useEffect(() => { clearBoardInk(id); }, [id]);
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
+  const exportOn = useReorgPiece('uplink');   // where a theme has the Export window
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
   const canInk = reorgFrontOn && framed && !isSystemBoard && boardMode === 'open';
   // THE MENU BUILD, PIECE H (Dec 25; Machina first): the Board's tools on its edges, its views as words, its lines kept in sight
@@ -2434,6 +2437,8 @@ export function BoardEditor({ id }: { id: string }) {
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
       {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : undefined, family: holdsFamily, extra: (close) => <>
         <button type="button" className="show-as-btn" data-board-door="page" data-start={startsPages ? '' : undefined} onClick={() => { close(); travelToPage(); }}><span className="show-as-word">{startsPages ? t('boardPairWithPage') : t('boardPageDoor')}</span></button>
+        {/* a Board with Sheets or a cast goes out (ExportBoard.tsx): its door was in the top row, which is the views' alone since Nick's Dec 30; a Page's is under Publish */}
+        {exportOn && goesOut({ boxes }) && <button type="button" className="show-as-btn" data-board-export-door="" onClick={() => { close(); openExportWindow(id); }}><span className="show-as-word">{t('exportTitle')}</span></button>}
         {filterHere && <button type="button" className="show-as-btn" data-board-filter-door="" onClick={() => { close(); setFilterOpen(true); }}><span className="show-as-word">{t('boardViewFilter')}</span></button>}
         {/* a Plan Board in a book of a Project can be the whole Project's Plan: its door was the kind box beside the Board's name, which is gone (Fable, Dec 25) */}
         {(chipKind === 'series-plan' || (chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id))) && <button type="button" className="show-as-btn" data-board-series="" aria-pressed={chipKind === 'series-plan'} title={t('boardKindSeriesPlanLine')} onClick={() => { close(); pickKind(chipKind === 'series-plan' ? 'plan' : 'series-plan'); }}><span className="show-as-word">{t('boardKindSeriesPlan')}</span></button>}
