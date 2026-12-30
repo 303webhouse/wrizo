@@ -74,6 +74,7 @@ await withHarness(async (app) => {
 
     const swatch = await at('.wz-sliver-panel .wz-ink-swatch:nth-of-type(3)');
     await click(swatch, 600);
+    console.log('PROBEW after-colour ' + JSON.stringify(await ev('(() => { const X = ' + s.x + ', Y = ' + s.y + '; ' + "const at = (x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + String(e.className).slice(0, 50) : null; }; const box = (sel) => { const b = document.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }; return { X, Y, panel: box('.wz-sliver-panel'), sheet: box('.wz-ink-sheet'), pts: [[0, 0], [250, 60], [180, 100], [110, 60], [180, 20], [-260, 40], [-120, 120]].map(([dx, dy]) => [dx, dy, at(X + dx, Y + dy)]), editors: [...document.querySelectorAll('.wz-ink-sheet, .forward-only-editor, [contenteditable=true], textarea')].map((e) => String(e.className).slice(0, 40)), modepage: box('.mode-page'), hash: location.hash, w: innerWidth, h: innerHeight }; })()")));
     await drag(loop(s.x + 180, s.y + 60));
     say('06-colour', { eraserStill: await ev("document.querySelector('.wz-ink-eraser')?.getAttribute('aria-pressed') ?? null"), page: await settle(), seen: await seen() });
     await frame('06-colour');
@@ -89,6 +90,7 @@ await withHarness(async (app) => {
 
     // shut the menu and write
     const shut = await press('.wz-sliver-panel [data-doc-close], .wz-sliver-panel .wz-sliver-close, .wz-sliver-panel [aria-label="Close"]', 900);
+    console.log('PROBEW after-shut ' + JSON.stringify(await ev('(() => { const X = ' + s.x + ', Y = ' + s.y + '; ' + "const at = (x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + String(e.className).slice(0, 50) : null; }; const box = (sel) => { const b = document.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }; return { X, Y, panel: box('.wz-sliver-panel'), sheet: box('.wz-ink-sheet'), pts: [[0, 0], [250, 60], [180, 100], [110, 60], [180, 20], [-260, 40], [-120, 120]].map(([dx, dy]) => [dx, dy, at(X + dx, Y + dy)]), editors: [...document.querySelectorAll('.wz-ink-sheet, .forward-only-editor, [contenteditable=true], textarea')].map((e) => String(e.className).slice(0, 40)), modepage: box('.mode-page'), hash: location.hash, w: innerWidth, h: innerHeight }; })()")));
     const n0 = (await page()).strokes;
     s = await sheet();
     await click({ x: s.x, y: Math.max(s.top + 20, 160) }, 500);
