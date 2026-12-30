@@ -100,3 +100,4 @@
 .wz-one-pinned-head{ margin:0 0 2px; font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--one-quiet); }
 .wz-one-pin{ cursor:grab; }
 .wz-one-pin > .wz-one-open > .wz-reorg-box{ flex:none; }
+:root .wz-onelist .wz-one-pin > button.wz-one-open > .wz-one-name{ display:block; flex:1; }   /* (a line of its own: in a row of parts the dots do not come) */

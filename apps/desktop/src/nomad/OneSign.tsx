@@ -91,7 +91,7 @@ export default function OneSign() {
     const root = document.documentElement;
     if (!at) return undefined;
     const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`, long = (s: 'left' | 'right'): number => (words ? Math.max(0, ...names.split('|').filter((n) => n.startsWith(`${s} `)).map((n) => widthOf(n.slice(s.length + 1), font) + 8)) : 0);
-    const reach = { x: circle.radius + sizes.tab / 2, y: Math.max(sizes.sign / 2, ...circle.signs.map((p) => Math.abs(p.y) + sizes.tab / 2)), name: { left: long('left'), right: long('right') } }, wide = win.w >= 1600 ? menuWidthFor(win.w) : 320;
+    const reach = { x: circle.radius + sizes.tab / 2, y: Math.max(sizes.sign / 2, ...circle.signs.map((p) => Math.abs(p.y) + sizes.tab / 2)), name: { left: long('left'), right: long('right') } }, wide = win.w >= 1600 ? Math.max(320, Math.round(menuWidthFor(win.w) * 0.84)) : 320;   // (as wide as they stood beside her Page: 374 on his window, 470 at 2560)
     const held = boxAt(at, reach, { w: wide, h: win.h >= 1000 ? 620 : 560 }, win, seen(document.querySelector('.mode-page')), side.current);
     side.current = held.side;
     root.setAttribute('data-nomad-box', held.side);
