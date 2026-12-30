@@ -91,6 +91,10 @@ export interface PubPart {
   opening?: 'drop' | 'small';
   /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
   dress?: true;
+  /** To Read Aloud (reorg/docFormat.ts): its paragraphs are kept whole on a sheet and her stage words stand small and italic */
+  aloud?: true;
+  /** a source of an annotated bibliography (reorg/sectionAsks.ts): its citation hangs and her note is set in under it */
+  annot?: true;
 }
 
 export interface PubText {
@@ -355,12 +359,28 @@ export function webScenes(html: string, as: SceneAs | undefined): string {
   const made = as === 'space' ? '<hr class="wz-break" style="border:0;background:none;margin:0;height:1.6em;break-before:avoid;break-after:avoid;page-break-before:avoid;page-break-after:avoid">' : `<p class="wz-break" style="text-align:center;text-indent:0">${as === 'hash' ? '#' : '* * *'}</p>`;
   return html.replace(/<p class="wz-break" style="text-align:center;text-indent:0">[^<]*<\/p>/g, () => made);
 }
+/** An annotated bibliography's source on a web page (and so in an e-book): the citation hangs and her note stands set in under it, each of her lines a paragraph of its own, as in Word and the PDF. A line she
+ *  set centred or right, and a quotation, keep their own shape. */
+export function sourceHtml(html: string, note: '1in' | '.5in'): string {
+  let cited = false, quoted = 0;
+  return html.replace(/<blockquote[^>]*>|<\/blockquote>|<p( style="([^"]*)")?>([\s\S]*?)<\/p>/g, (m: string, _s: string | undefined, own: string | undefined, inner: string | undefined) => {
+    if (m.startsWith('<blockquote')) { quoted += 1; return m; }
+    if (m === '</blockquote>') { quoted -= 1; return m; }
+    if (quoted || /text-align:/.test(own ?? '') || !inner!.replace(/<[^>]*>/g, '').trim()) return m;
+    return inner!.split(/<br\s*\/?>\n?/).map((line) => {
+      const place = cited ? `margin-left:${note};text-indent:0` : 'margin-left:.5in;text-indent:-.5in';
+      if (line.replace(/<[^>]*>/g, '').trim()) cited = true;
+      return `<p style="${own ? `${own.replace(/;$/, '')};` : ''}${place}">${line}</p>`;
+    }).join('\n');
+  });
+}
+
 /** A Section's paragraphs as she picked them: justified, first lines in or room between. Each of her lines is then a paragraph of its own, as in Word and the PDF; a quote and a list are never indented, and a line she
  *  set centred or right is left as it is. A heading block, a Title Page, a poem, a screenplay and a list of sources keep their own shape (the list is justified). */
 export function webParas(p: PubPart, raw: string, w: WebPicks): string {
   const html = webScenes(raw, w.breaks);
-  const q = p as Picking, running = !(q.titlePage || q.blockHead || q.hang || q.poem || q.plain || q.contents);
-  const first = running ? w.firstLine : undefined, just = !!w.justify && (running || !!q.hang);
+  const q = p as Picking, running = !(q.titlePage || q.blockHead || q.hang || q.annot || q.poem || q.plain || q.contents);
+  const first = running ? w.firstLine : undefined, just = !!w.justify && (running || !!q.hang || !!q.annot);
   if (first === undefined && !just) return html;
   let quoted = 0;
   const made = html.replace(/<blockquote[^>]*>|<\/blockquote>|<li( style="[^"]*")?>|<p( style="([^"]*)")?>([\s\S]*?)<\/p>/g, (m: string, li: string | undefined, _s: string | undefined, own: string | undefined, inner: string | undefined) => {

@@ -95,7 +95,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.lead === 'next' || b.keepNext) p.push('<w:keepNext/>');
-  if (b.lead) p.push('<w:keepLines/>');
+  if (b.lead || b.whole) p.push('<w:keepLines/>');
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
   if (quiet) p.push('<w:suppressLineNumbers/>');   // a heading, or a paragraph that is no line of a poem, takes no line number (store/verse.ts)
@@ -296,6 +296,8 @@ const listLevels = (kind: NumberKind): string => Array.from({ length: WORD_LEVEL
 export const numbering = (more: boolean, lists: readonly WordList[] = []): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪', '–', '→', '✓'].slice(0, more ? 6 : 3).map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${WORD_KINDS.filter((k) => lists.some((l) => l.kind === k)).map((k) => `<w:abstractNum w:abstractNumId="${KIND_BASE + WORD_KINDS.indexOf(k)}"><w:multiLevelType w:val="multilevel"/>${listLevels(k)}</w:abstractNum>`).join('')}${[1, 2, 3, 4, 5, 6].slice(0, more ? 6 : 3).map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}${lists.map((l) => `<w:num w:numId="${l.numId}"><w:abstractNumId w:val="${KIND_BASE + WORD_KINDS.indexOf(l.kind)}"/><w:lvlOverride w:ilvl="${l.level}"><w:startOverride w:val="${l.start}"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`;
 // ---- her page setup: margins (the screen's own 0.684 and 1.526 inch), the head and the foot
 const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
+// (To Read Aloud: her sheet's number at 24 points, the mark of its paragraph with it)
+const LOUD = '<w:rPr><w:sz w:val="48"/><w:szCs w:val="48"/></w:rPr>', LOUD_FIELD = FIELD.replace('<w:r>', `<w:r>${LOUD}`);
 /** The head or the foot of one setup: her line (centred, small), then the page number where she put it. A foot with only a centred number is the file's first foot, written as it always was. Null: nothing stands there.
  *  A printed book (Fable, Dec 26): a number at a corner stands at the outside one on both sides, in a frame of its own as Word's own page numbers are placed; `first`: a chapter's first page, which wears no running head. */
 function edge(kind: 'head' | 'foot', s: PageSetup, first = false, /** a printed book's pair: this is the left-hand pages' head */ left = false): string | null {
@@ -307,7 +309,8 @@ function edge(kind: 'head' | 'foot', s: PageSetup, first = false, /** a printed 
   const cornered = (words: string): string => `<w:p><w:pPr><w:framePr w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:xAlign="outside" w:y="1"/><w:spacing w:after="0"/></w:pPr>${words}</w:p>`;
   if (mine && s.lead && kind === 'head') ps.push(outer ? cornered(`<w:r><w:t xml:space="preserve">${esc(s.lead)} </w:t></w:r>${FIELD}`) : `<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${esc(s.lead)} </w:t></w:r>${FIELD}</w:p>`);
   else if (text.on && words && !first) ps.push(`<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${esc(words)}</w:t></w:r></w:p>`);
-  if (mine && !(s.lead && kind === 'head')) ps.push(outer ? cornered(FIELD) : `<w:p><w:pPr>${ps.length || kind === 'head' ? '<w:spacing w:after="0"/>' : ''}<w:jc w:val="${s.pageNumbers.placement === 'bottom-center' ? 'center' : 'right'}"/></w:pPr>${FIELD}</w:p>`);
+  const number = s.loud ? LOUD_FIELD : FIELD;
+  if (mine && !(s.lead && kind === 'head')) ps.push(outer ? cornered(number) : `<w:p><w:pPr>${ps.length || kind === 'head' ? '<w:spacing w:after="0"/>' : ''}<w:jc w:val="${s.pageNumbers.placement === 'bottom-center' ? 'center' : 'right'}"/>${s.loud ? LOUD : ''}</w:pPr>${number}</w:p>`);
   // the frame's own line: it stands beside this one. At the head a hair of room under it, or Word wraps her first line round the frame when the head runs past the top margin
   if (outer) ps.push(`<w:p>${kind === 'head' ? '<w:pPr><w:spacing w:after="60"/></w:pPr>' : ''}</w:p>`);
   if (!ps.length) return null;

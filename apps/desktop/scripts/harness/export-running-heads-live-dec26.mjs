@@ -77,7 +77,9 @@ try {
     // view 0: the Title Page on the right of a blank; view 1: chapter 1's first page on the left (no head) and its second
     await toView(1); const v1 = await heads(); await toView(2); const v2 = await heads();
     await frame('heads-spread-2560');
-    ok('H3 the pictured pages: her Author on a left page, the name on a right one, none on a chapter\'s first', J(v1) === J(['', DOC]) && J(v2) === J([AUTHOR, DOC]), { v1, v2 });
+    // SUPERSEDED (EXPORT, Dec 27: no room over a Section name at the head of a page, so chapter 1 no longer spills a line and chapter 2 opens on the right of the second spread), the old line verbatim:
+    //   ok('H3 the pictured pages: her Author on a left page, the name on a right one, none on a chapter\'s first', J(v1) === J(['', DOC]) && J(v2) === J([AUTHOR, DOC]), { v1, v2 });
+    ok('H3 the pictured pages: her Author on a left page, the name on a right one, none on a chapter\'s first', J(v1) === J(['', DOC]) && J(v2) === J([AUTHOR, '']), { v1, v2 });
     await app.emulateDpr(1, 1366, 768); await sleep(900); await frame('heads-spread-1366'); await app.emulateDpr(1, 2560, 1250); await sleep(700);
 
     // typed over, Enter
@@ -86,7 +88,9 @@ try {
     for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await sleep(1500); await toView(2);
     const typed = await heads(), still = await ev(`!!document.querySelector('${W}')`), kept = await stored(), after = await fields('[data-export-setup]');
-    ok('H4 typed over, Enter: the window stays, the left page follows; the Page\'s own header text is as it was', still && J(typed) === J(['On the Sea', DOC]) && after.pair[0]?.[2] === 'On the Sea' && kept.length === 3 && kept.every(([, text]) => text === 'OWN HEAD'), { typed, still, kept, after });
+    // SUPERSEDED (EXPORT, Dec 27: no room over a Section name at the head of a page, so chapter 1 no longer spills a line and chapter 2 opens on the right of the second spread), the old line verbatim:
+    //   ok('H4 typed over, Enter: the window stays, the left page follows; the Page\'s own header text is as it was', still && J(typed) === J(['On the Sea', DOC]) && after.pair[0]?.[2] === 'On the Sea' && kept.length === 3 && kept.every(([, text]) => text === 'OWN HEAD'), { typed, still, kept, after });
+    ok('H4 typed over, Enter: the window stays, the left page follows; the Page\'s own header text is as it was', still && J(typed) === J(['On the Sea', '']) && after.pair[0]?.[2] === 'On the Sea' && kept.length === 3 && kept.every(([, text]) => text === 'OWN HEAD'), { typed, still, kept, after });
 
     await open('docx'); await sleep(1200);
     await ev(`(() => { window.__blobs = []; if (window.__spied) return null; window.__spied = 1; HTMLAnchorElement.prototype.click = function () {}; const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; return null; })()`);

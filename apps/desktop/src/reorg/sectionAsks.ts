@@ -190,6 +190,12 @@ export const takesHerTitle = (names: readonly string[], type: PageType | null, n
 const BROKEN: ReadonlySet<string> = new Set(['short-story', 'lyric-essay', 'collage-essay', 'podcast-episode']);   // (a podcast's Segments are only numbers too, and a host reads by them)
 export const breaksBetween = (names: readonly string[], type: PageType | null): boolean => BROKEN.has(presetOfNames(names, type) ?? '');
 
+/** AN ANNOTATED BIBLIOGRAPHY'S SOURCES, by the names the preset gave them (Fable, Dec 27, 5:30: "the source hanging, its note set in under it"): asked of one Section's name. Nothing is stored. */
+export function sourcesOf(names: readonly string[], type: PageType | null): (name: string) => boolean {
+  const on = presetOfNames(names, type) === 'annotated-bibliography';
+  return (name) => on && run(name) === 'source';
+}
+
 /** Are her first words in this Section set as its heading? A Headline, a Resume's first Section (her name), and every Section that takes her title. */
 export const isHeadline = (names: readonly string[], type: PageType | null, name: string): boolean => herNames(names, type).has(low(name))
   && (low(name) === 'headline' || takesHerTitle(names, type, name) || (low(name) === 'name and contact' && presetOfNames(names, type) === 'resume'));

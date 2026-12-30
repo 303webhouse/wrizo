@@ -5220,3 +5220,6 @@ winChooseFile=Choose a File
 winChooseFile@flux=Choose a File
 winFileKinds=.bib or .ris
 winFileKinds@flux=.bib or .ris
+exportAloud=To Read Aloud
+exportBxNoTitlePage=This Script Has No Title Page
+exportBxAddOne=Add One

@@ -53,6 +53,8 @@ export const CopyIcon = () => glyph(<><path d="M8 8h11v12H8z" /><path d="M5 16V4
 export const TickIcon = () => glyph(<path d="M5 12.5l4.5 4.5L19 7" />);
 /** A sheet with its running head at the top right and a title in the middle: the manuscript form. */
 export const ManuscriptIcon = () => glyph(<><path d="M5 3h14v18H5z" /><path d="M12.5 6.5h4M8.5 11.5h7M10.5 14.5h3" /></>);
+/** Somebody standing at a lectern: To Read Aloud (NOMAD's sign, Fable Dec 27, 4:15). */
+export const LecternIcon = () => glyph(<><circle cx="12" cy="4.6" r="2.1" /><path d="M7.4 11.6c.5-2.4 2.2-3.7 4.6-3.7s4.1 1.3 4.6 3.7" /><path d="M4.5 11.6h15l-2 3.2h-11z" /><path d="M12 14.8v6M8.5 20.8h7" /></>);
 export const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /><circle cx="15.5" cy="9" r="1.4" /></>);
 /** A sheet in its paper's own shape and size against the others, filled, beside its name (Fable, Dec 26): a printed book's three are smaller than Letter and A4. */
 export const PaperIcon = ({ w, h }: { w: number; h: number }) => <svg className="wz-export-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x={12 - (w * 11) / 842} y={12 - (h * 11) / 842} width={(w * 22) / 842} height={(h * 22) / 842} rx="1" /></svg>;
