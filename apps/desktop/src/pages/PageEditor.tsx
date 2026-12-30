@@ -1782,8 +1782,8 @@ function PageEditorView({ id }: { id: string }) {
     const offsets = getSelectionOffsets(el), noted = offsets && markCommentAt(id, offsets.start, offsets.end);
     const changes = trackMenu(id, offsets, dt);
     if (mode === 'revise') {
-      const chosen = r.toString();
-      openContextMenu(x ?? at.left, y ?? at.bottom, [{ label: dt('menuCopy'), group_: 'make', icon: 'copy', onSelect: () => { void navigator.clipboard?.writeText(chosen); } }, { label: dt('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id, chosen) }, ...(noted ? commented(noted) : []), ...changes]);
+      const chosen = r.toString(), held = r.cloneRange();
+      openContextMenu(x ?? at.left, y ?? at.bottom, [{ label: dt('menuCopy'), group_: 'make', icon: 'copy', onSelect: () => { el.focus({ preventScroll: true }); const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(held); document.execCommand('copy'); } }, { label: dt('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id, chosen) }, ...(noted ? commented(noted) : []), ...changes]);
       return true;
     }
     // ONE RIGHT-CLICK (TRUST; piece G): the small bar of chosen words gains Cut, Copy and Paste; a name gains Open and Every Line That Names Them; a Section can begin here
