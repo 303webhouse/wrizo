@@ -1,6 +1,6 @@
 // NOMAD'S OWN LETTERS (Fable, Dec 30, 2026; look\nomad-letters.js), for the circles of what she has pinned: the same hand as the fifteen signs, a box of 24, lines of 2 with square ends, a filled dot where a letter gives up a stroke. A to Z and 0 to 9.
-// OWN_LETTERS IS FALSE UNTIL NICK SAYS YES: he has seen them and has not answered (Fable, 8:09 am). While it is false the plain letter stands there, in Figtree 500. ?letters=1 in the address shows them, for a look.
-export const OWN_LETTERS: boolean = false || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('letters') === '1');
+// Nick said yes to them (Dec 30, 10:51 am). A letter that is not drawn here (an M of another alphabet, say) stays the plain one, in Figtree 500.
+export const OWN_LETTERS: boolean = true;
 interface Stroke { d: string } interface Dot { x: number; y: number; r: number }
 const L = (d: string): Stroke => ({ d }), dot = (x: number, y: number, r = 2.25): Dot => ({ x, y, r });
 const LETTERS: Record<string, readonly (Stroke | Dot)[]> = {
@@ -41,9 +41,9 @@ const LETTERS: Record<string, readonly (Stroke | Dot)[]> = {
   8: [L('M12 11.700a3.500 3.500 0 1 1 0-7a3.500 3.500 0 0 1 0 7a3.900 3.900 0 1 1 0 7.800a3.900 3.900 0 0 1 0-7.800z'), dot(12, 15.600, 1.6)],
   9: [L('M9.200 19C13.500 17 16.400 13.500 16.400 9.100a4.500 4.500 0 1 0-9 0a4.500 4.500 0 0 0 8.400 2.200'), dot(11.900, 9.100, 1.7)],
 };
-/** Her letter in his hand, an accent laid aside (É is his E); null for one he has not drawn. */
+/** Her letter in his hand, an accent laid aside (É is his E); null for one he has not drawn. It is a picture, so it says which letter of hers it stands for (data-letter: É for É). */
 export function OwnLetter({ letter }: { letter: string }) {
   const parts = LETTERS[letter.normalize('NFD').replace(/\p{M}/gu, '')]; if (!parts) return null;
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">{parts.map((p, i) => ('d' in p ? <path key={i} d={p.d} /> : <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="currentColor" stroke="none" />))}</svg>;
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true" data-letter={letter}>{parts.map((p, i) => ('d' in p ? <path key={i} d={p.d} /> : <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="currentColor" stroke="none" />))}</svg>;
 }
 export const drawnFor = (letter: string): boolean => OWN_LETTERS && !!LETTERS[letter.normalize('NFD').replace(/\p{M}/gu, '')];
