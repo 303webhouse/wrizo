@@ -180,7 +180,7 @@ export default function Atlas(p: AtlasProps) {
   useEffect(() => {
     const h = host.current!, around = h.parentElement!, cleared = new Set<Element>();
     let was = '';
-    const light = (el: Element) => { const [r = 0, g = 0, b = 0, a = 1] = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? []).map(Number); return a > .5 && .2126 * r + .7152 * g + .0722 * b > 180; };
+    const light = (el: Element) => { const c = getComputedStyle(el).backgroundColor, [r = 0, g = 0, b = 0, a = 1] = (c.match(/[\d.]+/g) ?? []).map(Number); return a > .5 && (.2126 * r + .7152 * g + .0722 * b) * (c.startsWith('color(') ? 255 : 1) > 180; };
     const look = () => {
       const r = h.getBoundingClientRect(), css = getComputedStyle(h);
       let edge = r.right;
