@@ -7,6 +7,7 @@
 //   B5  an old Board opens from `held`; the finer land is read while it fits and dropped when an older part changes the land or its woods
 //   B6  an older copy reads what the new one wrote: her land, her places and her lines
 //   B7  a star chart or a town keeps today's way
+//   B8  a place's building style, size, direction and layout are kept on its own Card, absent until she changes them
 //   M*  readings go red on something spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/atlas-board-unit.mjs
 import path from 'node:path';
@@ -20,7 +21,7 @@ const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
 const checks = [];
-const WANT = 36;
+const WANT = 39;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${String(J(detail)).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length; const clean = n === WANT && checks.length === WANT; console.log(clean ? `\nATLAS-BOARD-UNIT VERIFY: PASS (${n} checks)` : `\nATLAS-BOARD-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (${checks.length} of ${WANT} ran)`); process.exit(clean ? 0 : 1); };
 
@@ -157,6 +158,17 @@ ok('B5 the finer land is read while it fits', Math.abs(read(painted).land[(100 *
   ok('B7 a star chart keeps today\'s way', read(stars) === null);
   const blank = { boxes: [], strokes: [] }, q = read(blank), set = q && B.actOn(blank, { add: [{ is: 'place', sign: 'town', name: 'First', x: 0.5, y: 0.5 }] }, ctx);
   ok('B7 an empty Map Board opens with no land, and takes its first place with its kind', !!q && q.land === null && q.things.length === 0 && !!set && read(set).things[0]?.sign === 'town' && set.boxes.some((x) => x.cardKindDef?.name === 'Place'), q);
+}
+// ---- B8 how a place is drawn ----
+{
+  const b0 = { boxes: boxes(), strokes: strokes() }, raw = (d, id) => d.boxes.find((x) => x.id === id), FOUR = ['built', 'big', 'turn', 'roll'];
+  const changed = B.actOn(b0, { edit: { id: 'p-city', built: 'desert', big: 1.2, turn: 30, roll: 2 } }, ctx), t = changed && by(read(changed), 'p-city');
+  ok('B8 style, size, direction and layout are kept on the place and read back; its words and its Size line stay', !!t && t.built === 'desert' && t.big === 1.2 && t.turn === 30 && t.roll === 2 && raw(changed, 'p-city').text === raw(b0, 'p-city').text && same(raw(changed, 'p-city').fields, raw(b0, 'p-city').fields), t);
+  const back = changed && changed.undo(changed, LATER);
+  ok('B8 and one Undo takes all four off again', !!back && FOUR.every((k) => !(k in raw(back, 'p-city'))) && FOUR.every((k) => !(k in raw(b0, 'p-city'))), back && raw(back, 'p-city'));
+  const one = B.actOn(b0, { add: [{ is: 'place', sign: 'town', name: 'Plain', built: 'medieval', big: 1, x: 0.5, y: 0.5 }] }, ctx), two = B.actOn(b0, { add: [{ is: 'place', sign: 'town', name: 'Sand', built: 'desert', x: 0.5, y: 0.5 }] }, ctx);
+  const made = (d, name) => d?.boxes.find((x) => x.text === name);
+  ok('B8 a new place keeps none of the four as the map draws it by itself, and the style she built it in', FOUR.every((k) => !(k in made(one, 'Plain'))) && made(two, 'Sand')?.built === 'desert', { one: made(one, 'Plain'), two: made(two, 'Sand') });
 }
 { const spoiled = board(); spoiled.boxes[2] = { ...spoiled.boxes[2], x: 0.21 }; ok('M1 the reading of the Board goes red when one place is moved', !same(seen(spoiled), seen(board()))); }
 done();

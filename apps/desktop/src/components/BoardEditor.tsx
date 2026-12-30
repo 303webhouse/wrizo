@@ -2144,7 +2144,8 @@ export function BoardEditor({ id }: { id: string }) {
       </div>
       {atlas && <Suspense fallback={null}><Atlas key={id} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
-        newCard={onAddCard} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} /></Suspense>}
+        newCard={onAddCard} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
+        title={boardName(initialEntry.text, '')} rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
       {/* FX4 S4 — the board canvas's own quiet bottom-right resize handle,
           pinned to the WRAP's own visible corner (position:absolute against
           the outer position:relative wrapper, OUTSIDE the scrollable

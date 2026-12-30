@@ -205,3 +205,9 @@
 # THE HAND OF A CAST (INK, Dec 26; Fable's 10:44; NOT KEPT until Nick says): DocSettings (the line above) gains `castHand`, inside projects.doc_settings; a Board outside a Project keeps the same word on its board-meta box. Zero schema.
 +   // HOW THIS BOARD'S PEOPLE ARE DRAWN, for a Board outside a Project (Fable, Dec 26). NOT KEPT until Nick says (store/facesGate.ts HAND_KEPT). Additive inside the boxes jsonb; absent = the Graphic Novel.
 +   castHand?: 'novel' | 'lino';   // kind 'board-meta'
+# A PLACE ON THE NEW MAP (MAPS, Dec 30; Nick yes, 10:51 am, on keeping each place with its building style, size, direction and layout): four small fields on the place Card own box, each absent until she changes it.
++   // ON A PLACE CARD: how the new map draws it (Nick's yes, Dec 30; studio/atlas). Each absent until she changes it, and a place without them looks as the map draws it by itself
++   built?: string;   // its building style
++   big?: number;     // its size on the map
++   turn?: number;    // turned, in degrees
++   roll?: number;    // the number of its layout

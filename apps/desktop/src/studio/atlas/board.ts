@@ -21,7 +21,7 @@ import type { AtlasLine, Pt } from './roll';
 export interface MapData { boxes: Box[]; strokes: Stroke[] }
 export interface Ctx { now: string; newId: () => string; say: (key: DeskTermId) => string; /** how a map that had no land yet is being seen, kept with its first land */ view?: '3d' }
 export interface ReadMap { /** null: no land yet */ land: Float32Array | null; lines: AtlasLine[]; things: AtlasThing[] }
-export interface Edit { id: string; name?: string; text?: string; sign?: string; big?: number }
+export interface Edit { id: string; name?: string; text?: string; sign?: string; big?: number; built?: string; turn?: number; roll?: number }
 export type BoardAct = Act & { edit?: Edit };
 /** `boxes`, `strokes`: the Board after the act. `undo`: the Board, as it is by then, with this act taken back and nothing else */
 export interface Done extends MapData { undo: (later: MapData, now: string) => MapData }
@@ -129,7 +129,7 @@ function readThings(data: MapData, pinName: (entryId: string) => string, sea: (x
     const [x, y] = toAtlas(cx, cy), base = { id: b.id, x, y };
     if (place) {
       const field = sizeField(boxes, b.cardKind!), v = field ? b.fields?.[field.id] : undefined;
-      out.push({ box: b.id, thing: { ...base, is: 'place', sign: signOf(v), name: placeName(b.text ?? ''), big: 1 } });
+      out.push({ box: b.id, thing: { ...base, is: 'place', sign: signOf(v), name: placeName(b.text ?? ''), big: b.big ?? 1, ...(b.built ? { built: b.built } : {}), ...(b.turn !== undefined ? { turn: b.turn } : {}), ...(b.roll ? { roll: b.roll } : {}) } });
     } else if (isScale(b)) out.push({ box: b.id, thing: { ...base, is: 'name', text: plainLines(b.text ?? '').join(' ').replace(/#scale\b/i, '').replace(/\s+/g, ' ').trim(), sea: sea(x, y), big: (b.fontSize ?? CARD_PT) / CARD_PT } });
     else if (b.kind === 'text' && !b.cardKind && !b.file && !b.sourceEntryId) out.push({ box: b.id, thing: { ...base, is: 'box', text: b.text ?? '', big: (b.fontSize ?? CARD_PT) / CARD_PT } });
     else if (b.kind === 'ink' && !b.sheet) out.push({ box: b.id, thing: { ...base, is: 'box', ink: inkPath(b), w: b.w * BOX_PX, h: b.h * BOX_PX, big: 1 } });
@@ -224,7 +224,7 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
     if (t.is === 'place') {
       boxes = withPlaces(boxes, ctx.say, ctx.now);
       const kind = placeKindId(boxes), field = sizeField(boxes, kind);
-      push({ id: ctx.newId(), kind: 'text', cardKind: kind, text: t.name, ...(field ? { fields: { [field.id]: (SITE[t.sign] ?? SITE.village).name } } : {}), x, y, w: CARD_W, h: cardHeight(t.name), z: zTop(), updatedAt: ctx.now });
+      push({ id: ctx.newId(), kind: 'text', cardKind: kind, text: t.name, ...(field ? { fields: { [field.id]: (SITE[t.sign] ?? SITE.village).name } } : {}), ...(t.built && t.built !== 'medieval' ? { built: t.built } : {}), x, y, w: CARD_W, h: cardHeight(t.name), z: zTop(), updatedAt: ctx.now });
     } else if (t.is === 'name') add.push(nameStroke(t));
     else if (t.is === 'box' && t.ink) {
       const w = (t.w ?? 150) / BOX_PX, h = (t.h ?? 84) / BOX_PX;
@@ -263,7 +263,7 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
       if (e.sign !== undefined) boxes = withPlaces(boxes, ctx.say, ctx.now);
       change(h.box!, (b) => {
         const field = sizeField(boxes, b.cardKind!);
-        return { ...(e.name !== undefined && e.name !== t.name ? { text: renamed(b.text ?? '', e.name) } : {}), ...(e.sign !== undefined && e.sign !== t.sign && field ? { fields: { ...b.fields, [field.id]: (SITE[e.sign] ?? SITE.village).name } } : {}) };
+        return { ...(e.name !== undefined && e.name !== t.name ? { text: renamed(b.text ?? '', e.name) } : {}), ...(e.sign !== undefined && e.sign !== t.sign && field ? { fields: { ...b.fields, [field.id]: (SITE[e.sign] ?? SITE.village).name } } : {}), ...(e.built !== undefined && e.built !== (t.built ?? 'medieval') ? { built: e.built } : {}), ...(e.big !== undefined && e.big !== (t.big ?? 1) ? { big: round(e.big) } : {}), ...(e.turn !== undefined ? { turn: e.turn } : {}), ...(e.roll !== undefined ? { roll: e.roll } : {}) };
       });
     } else if (h && t && h.box) {
       change(h.box, (b) => {
