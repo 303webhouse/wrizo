@@ -1,6 +1,6 @@
 // A PIN IN NOMAD IS AN OPEN CIRCLE, AND A PINNED PROJECT'S OPENS (Nick, Dec 30, 7:14 am: "make the pinned project/page icons an open circle with a glyph corresponding to the first letter of the title (skipping "The" or "A", e.g.) or whatever
 // graphic/color the User has customized, and when the User rolls their mouse over it, in addition to a brass hover effect, a new group of circles should pop and populate out"; Fable, 7:21 am, m to q). Nomad alone for now.
-//   In the ring: the picture, the icon, the letters or the color she gave it, or else the first letter of its title (Fable draws Nomad's own letters; until Nick says yes it is the plain one in Figtree 500).
+//   In the ring: the picture, the icon, the letters or the color she gave it, or else the first letter of its title, in Nomad's own drawn letters (nomad/ownLetters.tsx).
 //   The pointer on a pinned Project: brass, and after a fifth of a second up to three circles at its right: the last Page she was on there, the last Board, and an answer she has not seen. What there is none of is not shown.
 //   The pointer on the Page's or the Board's: a column runs down from it, the Project's Pages or Boards as Projects has them, newest first, five in sight, the wheel for the rest. The title of what she is on stands beside it at once: it is hers.
 //   They stay while the pointer is on its way and go four tenths of a second after it has left them all. By keys: Right brings them out, Down goes along, Enter opens, Esc shuts. A press on the pin itself opens the Project as it always did.
