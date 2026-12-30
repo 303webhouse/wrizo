@@ -57,6 +57,9 @@
 .wz-atlas[data-own][data-look=nomad] :is(.wz-atlas-top,.wz-atlas-dock){ background:none }
 .wz-atlas[data-own][data-look=arbor][data-night=false] .wz-atlas-sl input{ color-scheme:light; accent-color:#5B6338 }
 :root [data-atlas-clear]{ background:transparent !important }
+/* Flux's white sheet, and what it says of Cards, are not true of a map (Fable, Dec 30) */
+:root:has(.wz-atlas[data-own][data-look=flux]) .board-canvas-dim::after{ display:none }
+:root:has(.wz-atlas[data-own][data-look=flux]) :is(.flux3-holo,.flux3-holo-beam,.flux-board-frame,.flux3-tele){ visibility:hidden !important }
 /* what stands beside the map is drawn like the other tools */
 [data-atlas-over] :is([data-board-ruler],[data-map-looks]){ background:color-mix(in srgb,var(--atlas-bar),transparent 5%) !important; border-color:transparent !important; box-shadow:none !important }
 [data-atlas-over] :is([data-board-ruler],[data-map-looks]) button{ background:transparent !important; border-color:transparent !important; color:var(--atlas-text) !important }

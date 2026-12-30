@@ -196,6 +196,8 @@ export default function Atlas(p: AtlasProps) {
       if (props.current.look !== 'flux' || !props.current.own) return;
       const under = new Set<Element>(document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2));
       for (let el: Element | null = around; el && el !== document.body; el = el.parentElement) under.add(el);
+      // a layer that takes no pointer is passed by there: the Board's own large layers are looked at too
+      for (const el of (h.closest('.board-canvas-blur-wrap') ?? around).querySelectorAll<HTMLElement>('div')) if (el.offsetWidth > r.width / 2 && el.offsetHeight > r.height / 2) under.add(el);
       for (const el of under) if (!h.contains(el) && el !== document.body && el !== document.documentElement && light(el)) { el.setAttribute('data-atlas-clear', ''); cleared.add(el); }
     };
     look();
