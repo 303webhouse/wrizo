@@ -60,7 +60,7 @@ export function boxAt(at: At, reach: { x: number; y: number; name: { left: numbe
   const over = (side: 'above' | 'below'): Held & { box: Box; shown: number } => {
     const line = side === 'above' ? at.y - reach.y - EDGE : at.y + reach.y + EDGE, room = Math.max(0, side === 'above' ? line - EDGE : win.h - EDGE - line), high = Math.min(tall, room), y = side === 'above' ? line - high : line;
     // it touches the ring's own width, and slides along it off her Page
-    const lo = Math.max(rail ? rail + 4 : EDGE, at.x + 30 - size.w), hi = Math.min(win.w - EDGE - size.w, at.x - 30), mid = within(at.x - size.w / 2, lo, hi), of = (left: number): Box => ({ left, top: y, right: left + size.w, bottom: y + high });
+    const first = rail ? rail + 4 : EDGE, end = Math.max(first, win.w - EDGE - size.w), lo = Math.min(end, Math.max(first, at.x + 30 - size.w)), hi = Math.max(lo, Math.min(end, at.x - 30)), mid = within(at.x - size.w / 2, lo, hi), of = (left: number): Box => ({ left, top: y, right: left + size.w, bottom: y + high });
     const left = [mid, within(lo, lo, hi), within(hi, lo, hi)].reduce((a, b) => (shared(of(b), hers) < shared(of(a), hers) - 1 ? b : a));
     return { side, left, top: side === 'below' ? line : null, bottom: side === 'above' ? win.h - line : null, max: room, box: of(left), shown: high / tall };
   };
