@@ -43,7 +43,9 @@ try {
       await ev("document.querySelector('.wz-strip-item[data-category=\"reorg-unfiled\"]').click(); null"); await until("/Nobody had asked/.test(document.querySelector('.wz-cascade-panel')?.textContent || '')", 'the Shelf list', 8000); await sleep(500);
       seen[theme] = { rows, shelf: await ev("(document.querySelector('.wz-cascade-panel')?.textContent || '').match(/Untitled|Unnamed/g)") }; await esc();
     }
-    ok('W2 in Flux and in Nomad: Untitled on the Shelf, and Paste, Copy All on bare paper', Object.values(seen).every((s) => J(s.rows) === J(['Paste', 'Copy All']) && s.shelf && s.shelf.every((w) => w === 'Untitled')), seen);
+    // SUCCESSOR (FIX; Nick, Dec 30: New Note is on the right click now (fix/new-note)). The old line, verbatim:
+    //> ok('W2 in Flux and in Nomad: Untitled on the Shelf, and Paste, Copy All on bare paper', Object.values(seen).every((s) => J(s.rows) === J(['Paste', 'Copy All']) && s.shelf && s.shelf.every((w) => w === 'Untitled')), seen);
+    ok('W2 in Flux and in Nomad: Untitled on the Shelf, and Paste, Copy All, New Note on bare paper', Object.values(seen).every((s) => J(s.rows) === J(['Paste', 'Copy All', 'New Note']) && s.shelf && s.shelf.every((w) => w === 'Untitled')), seen);
 
     await go('machina'); const box = "document.querySelector('.wz-reorg-where-item[data-reorg-where=\"unfiled\"]')", listed = "/Nobody had asked/.test(document.querySelector('.wz-cascade-panel[data-category=\"reorg-unfiled\"]')?.textContent || '')";
     const stood = await ev(`!!${box} && ${box}.getAttribute('aria-disabled') !== 'true'`); await ev(`${box}?.click(); null`); const opens = await until(listed, "the Shelf's list", 5000), says = await ev(`${box}?.getAttribute('aria-pressed')`); await sleep(400); await ev(`${box}?.click(); null`); await sleep(900);
