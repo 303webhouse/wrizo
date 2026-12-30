@@ -5,7 +5,7 @@ import type { DeskTermId } from '../store/lexicon/terms';
 import { generateId, saveJournalEntry, softDeleteEntry } from '../store/persistence';
 import { keptNote } from './sendNote';
 
-export function PhoneNewBoard({ t, onMade }: { t: (term: DeskTermId) => string; /** the Board stands: the row can offer another Card */ onMade: (id: string) => void }): ReactNode {
+export function PhoneNewBoard({ t, onMade }: { t: (term: DeskTermId) => string; /** the Board stands: the row can offer another Card; null while she has emptied it, for an empty Board is not kept */ onMade: (id: string | null) => void }): ReactNode {
   const [text, setText] = useState('');
   const made = useRef<{ id: string; keeping: ReturnType<typeof keptNote> } | null>(null);
   const now = useRef(''), timer = useRef(0);
@@ -37,7 +37,7 @@ export function PhoneNewBoard({ t, onMade }: { t: (term: DeskTermId) => string; 
       <ul className="mc-wall">
         <li>
           <textarea className="mc-card mc-newcard" data-new-card="" data-curls="" autoFocus aria-label={t('mobileNewCard')} value={text}
-            onChange={(e) => { now.current = e.target.value; setText(e.target.value); window.clearTimeout(timer.current); timer.current = window.setTimeout(keep, 600); }} />
+            onChange={(e) => { now.current = e.target.value; setText(e.target.value); if (made.current) onMade(now.current.trim() ? made.current.id : null); window.clearTimeout(timer.current); timer.current = window.setTimeout(keep, 600); }} />
         </li>
       </ul>
     </div>

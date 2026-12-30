@@ -43,6 +43,13 @@ const STUBS = {
   STUBS.persistence += [...all].filter((n) => !named.has(n)).map((n) => `\nexport const ${n} = () => null;`).join('');
 }
 
+// (L130, Fable, Dec 30: Import a Draft may now put a file into a Section, so the road of her words out asks store/place.ts for its makers too; every name it exports stands here, answering nothing)
+{
+  const named = new Set([...STUBS.place.matchAll(/export const (\w+)/g)].map((m) => m[1]));
+  const all = new Set([...read('store/place.ts').matchAll(/export (?:(?:async )?(?:function|const|let) (\w+)|\{([^}]*)\})/g)].flatMap((m) => (m[1] ? [m[1]] : m[2].split(',').map((n) => n.trim().split(/\s+as\s+/).pop()).filter((n) => /^\w+$/.test(n)))));
+  STUBS.place += [...all].filter((n) => !named.has(n)).map((n) => `\nexport const ${n} = () => null;`).join('');
+}
+
 // bundle `entry` (TypeScript source text); mutate = { 'store/x.ts': (text) => text } applies BEFORE bundling
 async function load(entry, mutate = {}) {
   const result = await build({
