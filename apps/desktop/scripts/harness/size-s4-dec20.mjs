@@ -137,7 +137,10 @@ try {
         const topIcon = await ev(`(() => { const mark = (item) => { const s = item.querySelector('.wz-strip-glyph svg'), r = s ? s.getBoundingClientRect().width : 0; if (r) return Math.round(r * 10) / 10; const g = item.querySelector('.wz-strip-glyph'), b = g && getComputedStyle(g, '::before'); return b && b.content !== 'none' ? Math.round(parseFloat(b.width) * (parseFloat(b.scale) || 1) * 10) / 10 : 0; }; const s = document.querySelector('.wz-reorg-rail [data-rail-search]'), o = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-category]')].find((e) => e.getBoundingClientRect().width > 0); if (!s || !o) return null; return { search: mark(s), rail: mark(o) }; })()`);
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item[data-category="reorg-projects"]'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
-        const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
+        // SUCCESSOR (FIX; Fable, Dec 30, 12:15; Nick, 6:53 am: Nomad draws no word beside a mark until the pointer has rested on it for two seconds (.nomad-word, nomad-one-sign.css: 13, and 14 from 1900 wide)). The old line, verbatim:
+        //> const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
+        if (theme.id === 'nomad') await sleep(2000);
+        const tipFs = await ev("(() => { const t = document.querySelector('" + (theme.id === 'nomad' ? '.nomad-word[data-nomad-tip]' : '.wz-rail-tip') + "'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
         await censusOf(`${tag} page`, W);
         // the Notes home with two notes picked
         await ev(`location.hash = '#/page/w-notes'; null`);
@@ -208,7 +211,9 @@ try {
       ok(`[nomad] N Search's icon is the size of the rail's other icons at 1366 and at 2560`, [a, b].every((x) => !!x.topIcon && x.topIcon.search > 0 && Math.abs(x.topIcon.search - x.topIcon.rail) <= 0.5), [a.topIcon, b.topIcon]);
       // PARKED (Fable, Dec 21, 9:23 pm; out of date since L99's Nomad expression in nomad-v1.css scales a rail name 13 -> 15.5 by Nomad's own rule):
       // ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]);
-      ok('[nomad] N a rail name\'s words are Nomad\'s own, 13 at 1366 and 15.5 at 2560 (nomad-v1.css, live since L99; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 15.5, [a.tipFs, b.tipFs]);
+      // SUCCESSOR (FIX; Fable, Dec 30, 12:15; Nick, 6:53 am: Nomad draws no word beside a mark until the pointer has rested on it for two seconds (.nomad-word, nomad-one-sign.css: 13, and 14 from 1900 wide)). The old line, verbatim:
+      //> ok('[nomad] N a rail name\'s words are Nomad\'s own, 13 at 1366 and 15.5 at 2560 (nomad-v1.css, live since L99; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 15.5, [a.tipFs, b.tipFs]);
+      ok('[nomad] N a rail name\'s words are Nomad\'s own, after a rest of two seconds, 13 at 1366 and 14 at 2560 (nomad-one-sign.css; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 14, [a.tipFs, b.tipFs]);
     } }
     // C: the census
     for (const [k, v] of Object.entries(census).sort()) console.log(`ROW  C  ${k}  x${v}`);
