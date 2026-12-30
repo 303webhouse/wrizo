@@ -525,3 +525,7 @@
   :root:root .wz-tone-seg{ margin-top:8px; margin-bottom:8px; }   /* a row's reach clear of the next row's */
 }
 @media (pointer:coarse){ :root:root:root[data-theme] .reorg-top-search-wrap{ margin-left:16px; } }   /* Search stands in its own box: its 8 and Export's 8 */
+
+/* THE ROW IS THE MODES' (Nick, Dec 30, 7:14). New Note, Export and Search left it; what they gave up in width is air round the modes. A tight row keeps its own narrow spacing */
+@media (min-width:1200px){ :root:root:root:not([data-top-tight]) .reorg-top .desk-mode-strip{ column-gap:16px; } }
+@media (min-width:1900px){ :root:root:root:not([data-top-tight]) .reorg-top .desk-mode-strip{ column-gap:28px; } }
