@@ -66,6 +66,8 @@ export function boxAt(at: At, reach: { x: number; y: number; name: { left: numbe
     return { side, left, top: side === 'below' ? line : null, bottom: side === 'above' ? win.h - line : null, max: room, box: of(left), shown: high / tall };
   };
   const all = [beside(away), over('above'), over('below'), beside(away === 'left' ? 'right' : 'left')];
-  const best = all.find((c) => c.side === keep) ?? all.reduce((a, b) => (b.shown > a.shown + 0.02 || (b.shown > a.shown - 0.02 && shared(b.box, hers) < shared(a.box, hers) - 1) ? b : a));
+  // (a side that shows all of it goes before one that is a few px short: the ring is a little wider since 7:50 am, and the box hung 6 px past the window's edge)
+  const of = (c: { shown: number }): number => (c.shown >= 0.999 ? 1.03 : c.shown);
+  const best = all.find((c) => c.side === keep) ?? all.reduce((a, b) => (of(b) > of(a) + 0.02 || (of(b) > of(a) - 0.02 && shared(b.box, hers) < shared(a.box, hers) - 1) ? b : a));
   return { side: best.side, left: Math.round(best.left), top: best.top === null ? null : Math.round(best.top), bottom: best.bottom === null ? null : Math.round(best.bottom), max: Math.max(160, Math.round(best.max)) };
 }
