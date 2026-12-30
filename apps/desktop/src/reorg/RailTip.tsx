@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { ownWords } from '../nomad/wordsFact';
 
 // WITH RAIL NAMES OFF (D8), a name comes out beside the rail while a pointer or the keyboard's focus rests on its icon. It is a drawing only (the button already carries its name for a screen
 // reader), laid over the room: it takes no press and moves nothing. A mouse press, a lifted finger, Escape or any typing takes it away; a finger on the icon shows it while it rests there. It is portalled to <body> so the rail's own clipping cannot cut it.
@@ -15,7 +16,7 @@ export function RailTip({ rail, doors = true, pins = false, wood = false }: { ra
     const itemOf = (t: EventTarget | null) => (named && t instanceof Element ? t.closest<HTMLElement>(named) : null);
     const show = (item: HTMLElement) => {
       const text = item.dataset.railWord;
-      if (!text) return;
+      if (!text || ownWords()) return;   // Nomad's marks have their words from nomad/markWords.ts
       const r = item.getBoundingClientRect();
       setTip({ text, left: Math.round(el.getBoundingClientRect().right + 6), top: Math.round(r.top + r.height / 2) });
       // opened by a key, a rail that slides out (Nomad's) hands the focus over on its way: the name is set right once it stands

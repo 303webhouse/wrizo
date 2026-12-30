@@ -1,4 +1,5 @@
 import { isNomad } from './flag';
+import { NEW_LAND } from './newLand';
 
 // THE POP-UP THAT NAMES A GLYPH (Fable, Dec 4: "Nomad's mode and menu tabs growing a word on hover: yes, the rail's pop-up instead"). Nomad draws the mode tabs, the Boards switch and the menu tabs
 // as glyphs alone, their words shrunk to nothing (styles/nomad-glyphs.css). A pointer or the keyboard's focus resting on one brings its name out beside it, in the rail's own pop-up (reorg/RailTip.tsx's
@@ -43,7 +44,7 @@ function show(item: HTMLElement): void {
 let started = false;
 /** Called once by mount.tsx. */
 export function initTabTip(): void {
-  if (started || typeof document === 'undefined') return;
+  if (started || typeof document === 'undefined' || NEW_LAND) return;   // on the land drawn again every mark's word is nomad/markWords.ts's
   started = true;
   document.addEventListener('pointerover', (e) => { const item = e.pointerType === 'touch' ? null : itemOf(e.target); if (item) show(item); else hide(); });
   document.addEventListener('pointerout', (e) => { const from = itemOf(e.target); if (from && itemOf(e.relatedTarget) !== from) hide(); });

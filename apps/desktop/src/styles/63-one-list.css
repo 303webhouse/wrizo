@@ -95,3 +95,10 @@
 :root .wz-onelist .wz-one-held .wz-set-head .wz-set-name{ flex:1; min-width:0; text-align:left; }
 /* a count under the Page is the door to the Session */
 [data-session-door]{ cursor:pointer; pointer-events:auto; }
+/* WHAT SHE HAS PINNED, over her Projects (panels/PinnedGroup.tsx; Fable, Dec 30, h): the box, the name, and the ⋯ that holds its box, its color and Unpin. A row is pulled to its place */
+.wz-one-pins{ display:flex; flex-direction:column; gap:4px; margin:0 0 14px; }
+.wz-one-pins-head{ margin:0 0 2px; font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--one-quiet); }
+.wz-one-pin{ cursor:grab; }
+.wz-one-pin > .wz-one-open > .wz-reorg-box{ flex:none; }
+:root .wz-onelist .wz-one-pin > button.wz-one-open{ color:var(--drawn-ink, inherit); }
+:root .wz-onelist .wz-one-pin > button.wz-one-open > .wz-one-name{ display:block; flex:1; }   /* (a line of its own: in a row of parts the dots do not come) */

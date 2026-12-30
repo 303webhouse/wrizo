@@ -1,0 +1,5 @@
+/* THE MARKS OF THE LEFT RAIL AND OF THE TOP ROW, A FIFTH LARGER, IN EVERY LOOK (Nick, Dec 30, 6:49 am: "let's make all of the rail menu icons (on the left and top) 20% bigger. They're a bit too small as is"; Fable, g). They grow where they stand:
+   no button, no gap and no width changes, so the rail keeps its place and More stays above the foot at every height. Flux's pixel marks grow by a quarter (16 to 20), so that a pixel stays a whole one. marks-larger-dec30.mjs */
+.desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph > svg, .desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph::before,
+.reorg-top :is(.reorg-top-search, .reorg-top-notes) > svg, .reorg-top :is(.reorg-top-search, .reorg-top-notes)::before, :root[data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab[data-mode-key], .page-plan-door)::before{ scale:1.2; }
+.desk-frame-strip .wz-reorg-rail .wz-strip-item > .wz-strip-glyph > svg:is(.theme-icon-pixels){ scale:1.25; }
