@@ -69,7 +69,8 @@ try {
     // one word, as she would choose it (a highlight lies within a line)
     await caret(); await ev("(() => { const e = document.querySelector('.forward-only-editor'), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && !n.data.includes('slanted')); const i = n.data.indexOf('slanted'); getSelection().setBaseAndExtent(n, i, n, i + 7); return null; })()"); await sleep(500); await menuAt(app, 'left', 'text'); await sleep(600); await ev("window.__asked = []; window.addEventListener('wrizo:mark', (e) => window.__asked.push([e.detail.id, e.detail.op, e.detail.c, String(getSelection())])); null"); const hit = await press('[data-text-menu] [data-hl="1"]', 2500); await ev('window.wrizoFlushNow(); null');
     const marked = await saved();
-    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { picked: await ev("String(getSelection())"), hit, asked: await ev('window.__asked'), ps: marked?.pageSettings, was: before?.pageSettings });
+    const made = (marked?.pageSettings?.marks ?? []).filter((m) => m.q === 'slanted' && m.c === 1);
+    ok('M8 a highlighter dot marks the word she chose, in that color', made.length === 1 && !(before?.pageSettings?.marks ?? []).length, { hit, asked: await ev('window.__asked'), marks: marked?.pageSettings?.marks });
     await selectAll(); await press('[data-text-menu] [data-clear-format]', 3000); await ev('window.wrizoFlushNow(); null');
     const plain = (await saved())?.text;
     ok('M7 Clear Formatting leaves her words plain', plain === 'Bold words\nstruck and slanted', plain);
