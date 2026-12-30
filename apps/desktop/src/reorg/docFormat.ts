@@ -47,7 +47,7 @@ export interface DocFormat {
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export const dresses = (way: Way): boolean => way !== 'md' && way !== 'txt';
-export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers' && k !== 'coverFirst' && k !== 'aloud');   // (a screenplay's choice, her cover's place and To Read Aloud are no setting of Whole Document's)
+export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers' && k !== 'coverFirst' && k !== 'aloud' && k !== 'byline');   // (a screenplay's choice, her cover's place and To Read Aloud are no setting of Whole Document's; a by-line is one once it has her name to say: `by`)
 /** One pick; `undefined` takes a key off, so what is put back is the file as it was. */
 export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
   const next: DocFormat = { ...f, ...patch };
