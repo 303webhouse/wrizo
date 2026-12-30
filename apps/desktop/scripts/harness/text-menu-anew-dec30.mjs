@@ -64,12 +64,12 @@ try {
     const s1 = await spacing('1.15'), s2 = await spacing('2');
     ok('M6 a spacing pressed is the one her Page is set in (1.15, then 2)', s1 === 1.15 && s2 === 2, { s1, s2 });
     // all her words, by the key a writer would use
-    const selectAll = async () => { await caret(); for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 65, modifiers: 2, ...(type === 'rawKeyDown' ? { commands: ['selectAll'] } : {}) }); await sleep(500); };
+    const selectAll = async () => { await caret(); for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 65, modifiers: 2, ...(type === 'rawKeyDown' ? { commands: ['selectAll'] } : {}) }); await sleep(500); await menuAt(app, 'left', 'text'); await sleep(600); };
     const before = await saved();
-    await selectAll(); await press('[data-text-menu] [data-hl="1"]', 1500); await ev('window.wrizoFlushNow(); null');
+    await selectAll(); const hit = await press('[data-text-menu] [data-hl="1"]', 2500); await ev('window.wrizoFlushNow(); null');
     const marked = await saved();
-    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { keys: Object.keys(marked || {}), picked: await ev("String(getSelection()).length") });
-    await selectAll(); await press('[data-text-menu] [data-clear-format]', 1500); await ev('window.wrizoFlushNow(); null');
+    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { keys: Object.keys(marked || {}), picked: await ev("String(getSelection()).length"), hit });
+    await selectAll(); await press('[data-text-menu] [data-clear-format]', 3000); await ev('window.wrizoFlushNow(); null');
     const plain = (await saved())?.text;
     ok('M7 Clear Formatting leaves her words plain', plain === 'Bold words\nstruck and slanted', plain);
   });
