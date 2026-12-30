@@ -1,0 +1,23 @@
+/* A PIN IS AN OPEN CIRCLE, AND A PINNED PROJECT'S OPENS (nomad/PinCircles.tsx; Nick, Dec 30, 7:14 am; Fable, m to q). The ring is as large as the rail's marks, in the room's ink; brass under the pointer and by the keys */
+.nomad-pin{ position:relative; display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:calc(26px + 4px * var(--wz-t, 0)); height:calc(26px + 4px * var(--wz-t, 0)); border:1.5px solid currentColor; border-radius:50%; color:var(--nomad-ink); }
+.nomad-pin > i, .nomad-pin-circle > i:not(.nomad-pin-mark){ display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%; font:500 13px/1 var(--font-ui, 'Figtree', sans-serif); letter-spacing:0; text-transform:none; }
+.nomad-pin > .nomad-pin-picture{ background-size:cover; background-position:center; }
+.nomad-pin > .nomad-pin-color{ width:calc(100% - 6px); height:calc(100% - 6px); }
+.wz-reorg-pin:is(:hover, :focus-visible, [aria-current='page'], [aria-pressed='true']) > .nomad-pin, .nomad-pin[data-out]{ color:var(--nomad-act); }
+.wz-reorg-pin:focus-visible > .nomad-pin{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-grid{ gap:8px; overflow:visible; }
+/* what comes out of it: a layer of its own over the desk; only the circles and the way to them take the pointer */
+.nomad-pins{ position:fixed; inset:0; z-index:214; pointer-events:none; }
+.nomad-pins-way{ position:fixed; pointer-events:auto; }
+.nomad-pin-circle{ position:fixed; box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:var(--pin-size, 34px); height:var(--pin-size, 34px); margin:0; padding:0; translate:-50% -50%; border:1.5px solid currentColor; border-radius:50%; background:color-mix(in srgb, var(--nomad-pane, var(--nomad-ground)) 90%, transparent); color:var(--nomad-ink); cursor:pointer; pointer-events:auto; animation:nomad-pin-out .16s ease-out backwards; }
+.nomad-pin-circle:is(:hover, :focus-visible){ color:var(--nomad-act); outline:none; }
+.nomad-pin-circle:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+.nomad-pin-mark{ width:54%; height:54%; background:currentColor; -webkit-mask:var(--pin-mark) center / contain no-repeat; mask:var(--pin-mark) center / contain no-repeat; }
+.nomad-pins-column{ position:fixed; box-sizing:border-box; padding:4px; overflow:hidden auto; scrollbar-width:none; overscroll-behavior:contain; pointer-events:auto; display:flex; flex-direction:column; gap:8px; }
+.nomad-pins-column > .nomad-pin-circle{ position:static; flex:none; translate:none; }
+.nomad-pins-title{ translate:0 -50%; max-width:min(420px, 40vw); overflow:hidden; text-overflow:ellipsis; }
+@keyframes nomad-pin-out{ from{ opacity:0; scale:.6; } }
+/* an answer she has not seen breathes, slowly, in brass */
+.nomad-pin-circle[data-unseen]{ color:var(--nomad-act); animation:nomad-pin-out .16s ease-out backwards, nomad-pin-breath 3.2s ease-in-out .2s infinite; }
+@keyframes nomad-pin-breath{ 50%{ box-shadow:0 0 0 5px color-mix(in srgb, var(--nomad-act) 30%, transparent); background:color-mix(in srgb, var(--nomad-act) 22%, var(--nomad-pane, var(--nomad-ground))); } }
+@media (prefers-reduced-motion:reduce){ .nomad-pin-circle, .nomad-pin-circle[data-unseen]{ animation:none; } .nomad-pin-circle[data-unseen]{ box-shadow:0 0 0 3px color-mix(in srgb, var(--nomad-act) 30%, transparent); } }
