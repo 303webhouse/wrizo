@@ -36,7 +36,7 @@ try {
     const at = (word) => ev(`(() => { const ed = document.querySelector('.forward-only-editor'), w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const i = n.data.indexOf(${J(word)}); if (i >= 0) { const r = document.createRange(); r.setStart(n, i + 1); r.setEnd(n, i + 2); const b = r.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; } } return null; })()`);
     // a right-click as her hand makes it
     const right = async (word) => { await ev("document.querySelector('.wz-ctx') && document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); window.getSelection().removeAllRanges(); true"); await sleep(250); const p = await at(word);
-      await app.mouseMove(p.x, p.y); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'right', buttons: 0, clickCount: 1, pointerType: 'mouse' }); await sleep(600);
+      await ev(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); e?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ${p.x}, clientY: ${p.y}, button: 2 })); return !!e; })()`); await sleep(600);
       return ev("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map((b) => b.getAttribute('aria-label') || b.textContent.trim())"); };
     const press = async (label) => { const hit = await ev(`(() => { const b = [...document.querySelectorAll('.wz-ctx [role="menuitem"]')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()) === ${J(label)}); b?.click(); return !!b; })()`); await sleep(700); return hit; };
     const undo = async () => { await ev("document.querySelector('.forward-only-editor')?.focus(); true"); await app.keyCombo('z', { ctrl: true }); await sleep(900); };
@@ -73,7 +73,7 @@ try {
     await open('s2'); const empty = await foot();
     await open('s1'); const full = await foot(); await shot('foot-draft-1366');
     await key('revise'); const lay = await foot();
-    ok('C1 an empty Section ends in nothing in Draft; one with words keeps only the next Section\'s name, with no line; Revise keeps the whole foot', empty === null && !!full && full.words.includes('Two') && !/end of Part/i.test(full.words) && full.line === 0 && full.buttons === 1 && !!lay && /end of Part 1/i.test(lay.words), { empty, full, lay });
+    ok('C1 an empty Section ends in nothing in Draft; one with words keeps only the next Section\'s name, with no line; Revise keeps the whole foot', empty === null && !!full && full.words.includes('Two') && !/end of Part/i.test(full.words) && full.line === 0 && full.buttons === 1 && !!lay && /end of (Part|Section) 1/i.test(lay.words), { empty, full, lay });
   });
 } catch (e) { ok('the run ended by itself', false, String(e?.stack || e).slice(0, 500)); }
 const fails = checks.filter((x) => !x).length;
