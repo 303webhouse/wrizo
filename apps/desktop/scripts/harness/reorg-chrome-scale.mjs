@@ -209,7 +209,9 @@ await withHarness(async (app) => {
   //> SIZES.map(([w]) => ({ w, tab: read[w].back.tab && read[w].back.tab.h, panel: read[w].back.panel && read[w].back.panel.w, desk: read[w].back.stage && read[w].back.paper ? read[w].back.stage.r - read[w].back.paper.r : null })));
   ok('K5-B [successor] the Back menu\'s icon is a square of 36 px at 1366 and of 46 at 1920 and 2560, and it opens 320 px wide or more, wider at 2560', SIZES.every(([w]) => { const t = read[w].back.tab, p = read[w].back.panel; return !!t && !!p && Math.abs(t.h - ICON_H[w]) <= 1 && Math.abs(t.w - ICON_H[w]) <= 1 && p.w >= 319 && (w < 2560 || p.w > read[1366].back.panel.w + 100); }),
     SIZES.map(([w]) => ({ w, tab: read[w].back.tab, panel: read[w].back.panel && read[w].back.panel.w })));
-  ok('K6 the Doc beside the page: its kind label is k times as tall as at 1366 (5%)', SIZES.every(([w]) => !!read[w].split.kind && ratioOk(read[w].split.kind.h, b.split.kind && b.split.kind.h, WANT_K[w])),
+  // SUCCESSOR (Fable, Dec 30, L132; VISUAL-B's second walk: the label over the split's other side stood at 11 px on a big screen): it stands on the size table's floor, 11 at 1366 and 13 at 2560, so it is a little taller there. As it stood, verbatim:
+  //>ok('K6 the Doc beside the page: its kind label is k times as tall as at 1366 (5%)', SIZES.every(([w]) => !!read[w].split.kind && ratioOk(read[w].split.kind.h, b.split.kind && b.split.kind.h, WANT_K[w])),
+  ok('K6 the Doc beside the page: its kind label is no shorter than at 1366, and no taller than one line of 13 px', SIZES.every(([w]) => !!read[w].split.kind && !!b.split.kind && read[w].split.kind.h >= b.split.kind.h - 0.5 && read[w].split.kind.h <= 17.5),
     SIZES.map(([w]) => ({ w, kind: read[w].split.kind && read[w].split.kind.h })));
   const big = read[2560];
   // ---- PASS 2 --------------------------------------------------------------------------------------------------------------------------
@@ -227,7 +229,9 @@ await withHarness(async (app) => {
   // const k11 = (p, k) => !!p && ['dots', 'search', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
   // SUCCESSOR (FIX; Nick, Dec 30, 7:14: Search left the top bar for the rail, whose doors have their own sizes; what K11 asked of the bar's search door has no successor). The old line, verbatim:
   //> const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k)) && !!p.search && !!b2.search && p.search.h >= b2.search.h - 0.5 && p.search.h <= 28.5;
-  const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
+  // SUCCESSOR (Fable, Dec 30, L131): with Search in the rail its doors give way together on a laptop's height (28-rail-short.css, under 860 px), the "..." with them: 30 there, 44 on a taller window. As it stood, verbatim:
+  //>const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
+  const k11 = (p, k) => !!p && !!p.run && !!b2.run && ratioOk(p.run.h, b2.run.h, k) && !!p.dots && Math.abs(p.dots.h - (p.ih <= 860 ? 30 : 44)) <= 1;
   ok('K11 the "..." and the readout under the page are as tall as at 1366 (5%) and the search door no shorter and no taller than 28 px', SIZES.every(([w]) => k11(read[w].pass2, WANT_K[w])),
     SIZES.map(([w]) => ({ w, dots: read[w].pass2 && read[w].pass2.dots, search: read[w].pass2 && read[w].pass2.search, run: read[w].pass2 && read[w].pass2.run })));
   const cap = Number.isFinite(big.barH) && Number.isFinite(b.barH) ? big.barH - b.barH + 2 : NaN;

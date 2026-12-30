@@ -16,7 +16,9 @@ await hand('NOMAD-SIGN-STAYS-DEC30', 16, async (k) => { const { ev, ok } = k;
   for (const [W, H, d, tone] of [[2048, 1152, 1.25, 'dark'], [1366, 768, 1, 'light']]) {
     const tag = `[${W} x ${H}]`; await k.window(W, H, d); await k.fresh(); await k.go('zp', { tone });
     await ev("document.querySelector('.mode-page .mode-scroll').scrollTop = 0; null"); await sleep(250); const top = await ev(TOP);
-    ok(`${tag} A6 room at the top: the row at 37, the corners at 70, her first line about 67 under them; the count stays at the foot`, Math.abs(top.bar - 37) <= 1 && Math.abs(top.page - 70) <= 1 && Math.abs(top.first - 67) <= 12 && H - top.count[1] >= 8 && H - top.count[1] <= 40 && top.over <= 0, top);
+    // SUCCESSOR (Fable, Dec 30, L132): the names stand at one height wherever she goes, 29 over a Page as over a Board, and the Page has the 16 px. As it stood, verbatim:
+    //>ok(`${tag} A6 room at the top: the row at 37, the corners at 70, her first line about 67 under them; the count stays at the foot`, Math.abs(top.bar - 37) <= 1 && Math.abs(top.page - 70) <= 1 && Math.abs(top.first - 67) <= 12 && H - top.count[1] >= 8 && H - top.count[1] <= 40 && top.over <= 0, top);
+    ok(`${tag} A6 room at the top: the row at 29 as over a Board, the corners at 54, her first line about 67 under the row's place; the count stays at the foot`, Math.abs(top.bar - 29) <= 1 && Math.abs(top.page - 54) <= 1 && Math.abs(top.first - 67) <= 12 && H - top.count[1] >= 8 && H - top.count[1] <= 40 && top.over <= 0, top);
     ok(`${tag} A7 the ${tone === 'dark' ? "night's land 8 percent lower" : "day's land as it was"}`, tone === 'dark' ? top.low === `${Math.round(H * 0.08)}px` : top.low === '' || top.low === '0px', top.low);
     const rest = await ev(LOOK); await k.press(SIGN); const open = await ev(LOOK), size = [40, 34];
     ok(`${tag} A1 the sizes: ${size.join(' and ')}`, rest.sign[2] - rest.sign[0] === size[0] && open.spots.length >= 6 && open.spots.every((s) => s[3] === size[1]), { rest: rest.sign, spots: open.spots });
