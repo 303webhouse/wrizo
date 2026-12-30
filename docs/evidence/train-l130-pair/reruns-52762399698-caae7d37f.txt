@@ -1,0 +1,23 @@
+default 1: failure lines 3/3 | NOT CLEAN — tree=caae7d37f bundle=index-CsbgLZes.js/2890440b
+     FAIL opening-dressed-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; OPENING-DRESSED-DEC26 VERIFY: FAIL - 2/9 failed
+default 2: failure lines 4/4 | NOT CLEAN — tree=caae7d37f bundle=index-CsbgLZes.js/2890440b
+     FAIL faces-own-card-dec27.mjs :: FACES-OWN-CARD VERIFY: FAIL - 1/4 failed
+     FAIL nomad-answers-dec27.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-ANSWERS-DEC27 VERIFY: FAIL - 19 of 21, 21 expected
+default 6: failure lines 7/7 | NOT CLEAN — tree=caae7d37f bundle=index-CsbgLZes.js/2890440b
+     FAIL contents-gap-unit-dec24.mjs :: CONTENTS-GAP-UNIT VERIFY: FAIL - 1/3 failed
+     FAIL fix-press-work.mjs :: ROWS-SHADOW VERIFY: PASS (24 renders checked, shadow == DOM on every one) ;; FIX-PRESS-WORK VERIFY: FAIL (4/5)
+     FAIL prose-docx-unit.mjs :: PROSE-DOCX-UNIT VERIFY: FAIL - 1/11 failed
+     FAIL prose-export-settings-unit.mjs :: PROSE-EXPORT-SETTINGS-UNIT VERIFY: FAIL - 4/8 failed
+     FAIL script-hands-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SCRIPT-HANDS-DEC26 VERIFY: FAIL - 33 of 34, 34 expected
+default 5: failure lines 9/9 | NOT CLEAN — tree=caae7d37f bundle=index-CsbgLZes.js/2890440b
+     FAIL ask-for-it-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ASK-FOR-IT-DEC26 LIVE VERIFY: FAIL - 1/5 failed
+     FAIL figures-out-unit-dec23.mjs :: FIGURES-OUT-UNIT VERIFY: FAIL - 1/8 failed
+     FAIL machina-doc-word.mjs :: MACHINA-DOC-WORD VERIFY: FAIL - 5/15 failed
+     FAIL prose-pdf-settings-unit.mjs :: PROSE-PDF-SETTINGS-UNIT VERIFY: FAIL - 1/9 failed
+     FAIL reorg-attach-unit.mjs :: REORG-ATTACH-UNIT VERIFY: FAIL - 4/13 failed
+default 3: failure lines 5/5 | NOT CLEAN — tree=caae7d37f bundle=index-CsbgLZes.js/2890440b
+     FAIL find-or-do-unit-dec25.mjs :: FIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - 1/4 failed (of 15)
+     FAIL nomad-small-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-SMALL-LAPTOP-DEC26 VERIFY: FAIL - 14 of 19, 19 expected
+default 4: success lines 5/5 | CLEAN — tree=caae7d37f bundle=index-CsbgLZes.js/2890440b
+RED 15 default:opening-dressed-dec26.mjs default:faces-own-card-dec27.mjs default:nomad-answers-dec27.mjs default:contents-gap-unit-dec24.mjs default:fix-press-work.mjs default:prose-docx-unit.mjs default:prose-export-settings-unit.mjs default:script-hands-dec26.mjs default:ask-for-it-dec26.mjs default:figures-out-unit-dec23.mjs default:machina-doc-word.mjs default:prose-pdf-settings-unit.mjs default:reorg-attach-unit.mjs default:find-or-do-unit-dec25.mjs default:nomad-small-laptop-dec26.mjs
+UNFINISHED 0 

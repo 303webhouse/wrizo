@@ -1,0 +1,15 @@
+L130 way-back rehearsal for /m/, L130 122a8951b -> L129 658f9289b, on this PC, local server and a made-up account, Dec 27 about 6:35-6:40 am.
+--- the phone's offline helper (public/m/sw.js), run as shipped against the local server, no browser
+PASS  the offline helper is the same file in both builds
+PASS  on the new build the phone opens the new file, and keeps it  [m-CxMWp3x3.js]
+PASS  with no signal it opens the kept copy  [m-CxMWp3x3.js]
+PASS  after going back, the next open with signal gives the old build's file  [m-CxMWp3x3.js -> m-CcS96MBR.js]
+PASS  and with no signal after that, the old build, not the new one  [m-CcS96MBR.js]
+--- signed in, in the built-in browser (it takes no service worker, so the above is separate)
+new phone (L130): a note with words and one drawn line; it reached the server (1 entry, 1 stroke)
+served files swapped to L129 under the running server
+old phone (L129): signed in still; Notes shows the note; it reads it and says "Drawings are on the computer."; Write at the End saves
+server after: the added words and the 1 stroke both kept
+computer app (L129): the note shows its words and the drawn line
+--- not tried
+a real phone; the app installed on a home screen; a picture note; something shared in; a new-phone note not yet sent when the build goes back
