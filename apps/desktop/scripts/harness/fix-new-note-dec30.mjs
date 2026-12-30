@@ -32,7 +32,7 @@ try {
     const field = () => ev("(() => { const f = document.querySelector('[data-notes-here-blank]'); if (!f) return null; const r = f.getBoundingClientRect(); return { focus: document.activeElement === f, value: f.value, at: f.selectionStart, seen: r.width > 40 && r.right <= window.innerWidth + 1 }; })()");
     const rows = () => ev("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map((b) => b.getAttribute('aria-label') || b.textContent.trim())");
     const press = async (label) => { const hit = await ev(`(() => { const b = [...document.querySelectorAll('.wz-ctx [role="menuitem"]')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()) === ${J(label)}); b?.click(); return !!b; })()`); await sleep(1400); return hit; };
-    const rightAt = async (x, y) => { await app.mouseMove(x, y); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'right', buttons: 0, clickCount: 1, pointerType: 'mouse' }); await sleep(600); };
+    const rightAt = async (x, y) => { await ev(`(() => { const e = document.elementFromPoint(${x}, ${y}); e?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ${x}, clientY: ${y}, button: 2 })); return !!e; })()`); await sleep(600); };
     const enter = async () => { await ev("(() => { const f = document.querySelector('[data-notes-here-blank]'); f?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); return true; })()"); await sleep(900); };
 
     for (const [W, H] of [[2560, 1250], [1366, 768]]) {
