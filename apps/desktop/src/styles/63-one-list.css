@@ -100,5 +100,8 @@
 .wz-one-pins-head{ margin:0 0 2px; font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--one-quiet); }
 .wz-one-pin{ cursor:grab; }
 .wz-one-pin > .wz-one-open > .wz-reorg-box{ flex:none; }
+/* in line with the Projects under them: their box stands 16 in (13 in Nomad, where a row has no edge of its own), and their name 10 after it */
+:root .wz-onelist li.wz-one-pin > button.wz-one-open{ padding-left:16px; gap:10px; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-onelist li.wz-one-pin > button.wz-one-open{ padding-left:13px; }
 :root .wz-onelist .wz-one-pin > button.wz-one-open{ color:var(--drawn-ink, inherit); }
 :root .wz-onelist .wz-one-pin > button.wz-one-open > .wz-one-name{ display:block; flex:1; }   /* (a line of its own: in a row of parts the dots do not come) */

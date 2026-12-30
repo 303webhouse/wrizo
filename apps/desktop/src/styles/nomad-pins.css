@@ -1,6 +1,10 @@
 /* A PIN IS AN OPEN CIRCLE, AND A PINNED PROJECT'S OPENS (nomad/PinCircles.tsx; Nick, Dec 30, 7:14 am; Fable, m to q). The ring is 36, what is in it 20, in the room's ink; brass under the pointer and by the keys */
 .nomad-pin{ position:relative; display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:36px; height:36px; border:1.5px solid currentColor; border-radius:50%; color:var(--nomad-ink); }
 .nomad-pin > i, .nomad-pin-circle > i:not(.nomad-pin-mark){ display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%; font:500 16px/1 var(--font-ui, 'Figtree', sans-serif); letter-spacing:0; text-transform:none; }
+.nomad-pin--row{ flex:none; width:30px; height:30px; color:inherit; }   /* its row in Projects */
+.nomad-pin--row > i{ font-size:14px; }
+.nomad-pin--row > .nomad-pin-color{ width:18px; height:18px; }
+.nomad-pin--row svg{ width:17px; height:17px; }
 .nomad-pin > .nomad-pin-picture{ background-size:cover; background-position:center; }
 .nomad-pin > .nomad-pin-color{ width:20px; height:20px; }
 .wz-reorg-pin:is(:hover, :focus-visible, [aria-current='page'], [aria-pressed='true']) > .nomad-pin, .nomad-pin[data-out]{ color:var(--nomad-act); }

@@ -9,22 +9,15 @@ import type { CSSProperties, KeyboardEvent as Keys } from 'react';
 import { createPortal } from 'react-dom';
 import { getJournalEntry } from '../store/persistence';
 import { openMenuAt } from '../store/menusDrawers';
-import { PinGlyph } from '../reorg/pinIcons';
 import { listOf, plansOfPages, projectOfEntry } from '../reorg/railData';
 import { useOneWords } from '../reorg/panels/onePages';
-import { chosenColour, letterInk } from '../reorg/RailBox';
-import { useBoxes } from '../reorg/railMemory';
 import type { Pin } from '../reorg/pins';
 import type { JournalEntry } from '../types';
-import { drawnFor, OwnLetter } from './ownLetters';
+import { Face, Letter } from './PinFace';
 import { lastOn, useAnswersWaiting } from './pinPlaces';
 import '../styles/nomad-pins.css';
 
 const COME = 200, GO = 400, IN_SIGHT = 5;
-/** Its first letter: The, An and A do not count, unless they are all there is. */
-export const firstLetter = (title: string): string => { const t = title.replace(/^[^\p{L}\p{N}]+/u, ''), rest = t.replace(/^(the|an|a)\s+(?=.*[\p{L}\p{N}])/iu, ''); return ((rest.match(/[\p{L}\p{N}]/u) ?? t.match(/[\p{L}\p{N}]/u))?.[0] ?? '·').toUpperCase(); };
-/** What stands in a circle for a title. */
-const Letter = ({ of }: { of: string }) => { const l = firstLetter(of); return drawnFor(l) ? <OwnLetter letter={l} /> : <>{l}</>; };
 const newest = (a: JournalEntry, b: JournalEntry): number => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id);
 /** A mark as Nomad's sheets draw it somewhere on the screen, asked of the thing itself. */
 const maskOf = (q: string): string => { const e = document.querySelector(q), m = e ? getComputedStyle(e, '::before').webkitMaskImage : ''; return m && m !== 'none' ? m : ''; };
@@ -34,7 +27,7 @@ type Kind = 'page' | 'board' | 'feedback';
 let shutOther: (() => void) | null = null;   // one Project's circles at a time
 
 export default function PinRing({ pin, name, travel }: { pin: Pin; name: string; travel: (e: JournalEntry) => void }) {
-  const w = useOneWords(), look = useBoxes()[pin.id] ?? {}, waiting = useAnswersWaiting();
+  const w = useOneWords(), waiting = useAnswersWaiting();
   const ring = useRef<HTMLSpanElement>(null), host = useRef<HTMLDivElement>(null), come = useRef(0), go = useRef(0), byKey = useRef(false);
   const [at, setAt] = useState<{ x: number; y: number; rail: number; size: number } | null>(null);
   const [on, setOn] = useState<Kind | null>(null);   // whose column runs down
@@ -93,13 +86,9 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
     if (/^Arrow/.test(e.key)) { e.preventDefault(); e.stopPropagation(); } if (to === 'pin') shut(true); else to?.focus();
   };
 
-  // what is in the ring: her own choice, or else the letter
-  const colour = chosenColour(look.colour), own = look.show === 'icon' && look.icon ? 'icon' : look.show === 'letters' && look.letters ? 'letters' : null;
-  const face = look.picture && (look.show === 'picture' || !look.show) ? <i className="nomad-pin-picture" style={{ backgroundImage: `url("${look.picture}")` }} />
-    : <i className={colour ? 'nomad-pin-color' : undefined} style={colour ? { background: colour, color: letterInk(colour) } : undefined}>{own === 'icon' ? <PinGlyph icon={look.icon!} size={20} /> : own === 'letters' ? look.letters : colour ? '' : <Letter of={name} />}</i>;
   const mark = (k: Kind): string => maskOf(k === 'page' ? '.wz-reorg-rail [data-category="reorg-docs"] > .wz-strip-glyph' : k === 'board' ? '.wz-reorg-rail [data-category="plan"] > .wz-strip-glyph' : '#wz-tutor-tab-tutor, [data-board-edge="feedback"]');
   return (
-    <span ref={ring} className="nomad-pin" aria-hidden="true" data-pin-ring={pin.id} data-out={open ? '' : undefined}>{face}
+    <span ref={ring} className="nomad-pin" aria-hidden="true" data-pin-ring={pin.id} data-out={open ? '' : undefined}><Face id={pin.id} name={name} />
       {at && createPortal(
         <div ref={host} className="nomad-pins" data-nomad-pins={pin.id} role="group" aria-label={name} onKeyDown={walk} onBlur={(e) => { if (byKey.current && !e.currentTarget.contains(e.relatedTarget as Node | null)) leave(); }} onFocus={stay} style={{ '--pin-size': `${S}px` } as CSSProperties}>
           {row.length > 0 && <span className="nomad-pins-way" style={{ left: at.rail - 4, top: at.y - S / 2 - 4, width: at.x - at.rail + (row.length - 1) * (S + 10) + S / 2 + 8, height: S + 8 }} />}

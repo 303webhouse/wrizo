@@ -4,14 +4,15 @@
 //   G3  the box stands against the ring, never on it, whole in the window for every place of the sign where a side has the room, and never less than another side would show
 //   G4  a tie goes to the side away from her Page
 //   G5  it keeps the side it has when it is asked to, and thinks again when it is not
+//   G7  beside the ring and up to 12 px short of room it leans on the window's edge, never onto the ring;  G8  from where it starts it stands over the ring with its top under the top row (62), at every size from 1366 x 768 up
 //   G6  the sign itself stays whole in the window, and nothing else moves it
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json')), { build } = createRequire(require.resolve('vite'))('esbuild');
 const out = await build({ entryPoints: [path.join(DESKTOP, 'src/nomad/signPlace.ts')], bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
-const { sizesFor, ringFor, boxAt, inside, startAt } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
-let n = 0, bad = 0; const EXPECTED = 9, ok = (name, pass, got) => { n += 1; if (!pass) bad += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 700)}`}`); };
+const { sizesFor, ringFor, boxAt, boxHigh, inside, startAt, UNDER_TOP } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
+let n = 0, bad = 0; const EXPECTED = 11, ok = (name, pass, got) => { n += 1; if (!pass) bad += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 700)}`}`); };
 const some = (l, r) => [...Array.from({ length: l }, (_, i) => ({ id: `l${i}`, side: 'left' })), ...Array.from({ length: r }, (_, i) => ({ id: `r${i}`, side: 'right' }))];
 const WINS = [[2560, 1250, [724, 90, 1836]], [2048, 1152, [512, 70, 1536]], [1366, 768, [232, 90, 1134]], [1280, 590, [190, 90, 1090]]], ROWS = [[3, 3], [4, 3], [5, 3], [6, 2], [0, 2]];
 ok('G1 the sizes with a mouse, and by touch alone', JSON.stringify([false, true].map((t) => Object.values(sizesFor(t)))) === '[[40,34],[48,44]]');
@@ -42,4 +43,10 @@ ok('G4 a tie goes away from her Page: right of it to the right, left of it to th
 const kept = boxAt({ x: 2060, y: 625 }, reach, size, win, null, 'above').side, free = boxAt({ x: 2060, y: 625 }, reach, size, win, { left: 724, top: 90, right: 1836, bottom: 1250 }).side; ok('G5 it keeps its side when asked, and thinks again when not', kept === 'above' && free === 'right', [kept, free]);
 const e = [inside({ x: -50, y: 5000 }, 1366, 768, 22), inside({ x: 400, y: 300 }, 1366, 768, 22), startAt(1366, 768, { left: 232, top: 90, right: 1134, bottom: 768 }, 22)]; ok('G6 whole in the window, and otherwise where she put it', e[0].x === 26 && e[0].y === 742 && e[1].x === 400 && e[1].y === 300 && e[2].x > 1134 && e[2].y < 742, e);
 const starts = [[2560, 1250, 1836], [2048, 1152, 1536], [1366, 768, 1134], [1280, 590, 1090], [1024, 768, 960], [820, 1180, 800]].filter(([w, h, r]) => { const { sign, tab } = sizesFor(false), g = ringFor(some(3, 3), sign, tab), at = startAt(w, h, { left: w - r, top: 70, right: r, bottom: h }, sign / 2); return g.signs.some((p) => at.x + p.x + tab / 2 > w || at.y + p.y + tab / 2 > h); }); ok('G6 from where it starts every sign can be pressed, on every window', starts.length === 0, starts);
+// where it is a few px short of room beside the ring it leans on the window's edge, and never onto the ring; from where it starts it stays under the top row (Fable, Dec 30, 8:49 am)
+{ const { sign, tab } = sizesFor(false), g = ringFor(some(3, 3), sign, tab), reach = { x: g.radius + tab / 2, y: Math.max(...g.signs.map((p) => Math.abs(p.y))) + tab / 2, name: { left: 0, right: 0 } }, off = [];
+  for (let short = 0; short <= 12; short += 1) for (const side of ['left', 'right']) { const x = side === 'right' ? 2560 - 371 - 12 - reach.x + short : 371 + 12 + reach.x - short, b = boxAt({ x, y: 625 }, reach, { w: 371, h: 620 }, { w: 2560, h: 1250 }, null, side); if (b.left < 0 || b.left + 371 > 2560 || (side === 'right' ? b.left < x + reach.x : b.left + 371 > x - reach.x)) off.push([side, short, b.left]); }
+  ok('G7 up to 12 px short it leans on the window, off the ring', off.length === 0, off);
+  const high = [[2560, 1250, 724, 1836, 440], [2048, 1152, 512, 1536, 374], [1920, 1080, 440, 1480, 360], [1536, 864, 260, 1270, 320], [1366, 768, 232, 1134, 320]].map(([w, h, l, r, wide]) => { const page = { left: l, top: 70, right: r, bottom: h }, at = startAt(w, h, page, sign / 2), most = h >= 1000 ? 620 : 560, tall = boxHigh(most, at, reach.y), b = boxAt(at, reach, { w: wide, h: tall }, { w, h }, page, null, 84, UNDER_TOP); return [w, b.side, b.top ?? h - b.bottom - Math.min(tall, b.max), tall]; });
+  ok('G8 from where it starts it stands over the ring, its top under the top row', high.every(([, side, top, tall]) => side === 'above' && top >= UNDER_TOP - 1 && tall >= 420), high); }
 console.log(`NOMAD-SIGN-PLACE-UNIT-DEC30 VERIFY: ${bad || n !== EXPECTED ? 'FAIL' : 'PASS'} - ${n - bad} of ${n}, ${EXPECTED} expected`); process.exitCode = bad || n !== EXPECTED ? 1 : 0;
