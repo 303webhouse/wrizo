@@ -12,12 +12,13 @@ export const sizesAt = (w: number): { sign: number; tab: number } => (w >= 1900 
 /** The sign stays whole in the window. Nothing else moves it but her hand. */
 export const inside = (p: At, w: number, h: number, half: number): At => { const m = half + 4; return { x: Math.min(Math.max(p.x, m), Math.max(m, w - m)), y: Math.min(Math.max(p.y, m), Math.max(m, h - m)) }; };
 
-/** Where it starts, until she has put it anywhere: in the margin at her Page's right, seven tenths down; where there is no margin, above the count at the right. */
+/** Where it starts, until she has put it anywhere: in the margin at her Page's right, seven tenths down; where there is no margin, above the count at the right. Its signs all fall inside the window from there (a tablet held upright: the right ones
+ *  were past its edge, and no hand could reach them). */
 export function startAt(w: number, h: number, words: Box | null, half: number): At {
-  const room = words ? w - words.right : w * 0.3;
-  if (room < 2 * half + 24) return inside({ x: w - half - 14, y: h - 96 }, w, h, half);
+  const room = words ? w - words.right : w * 0.3, most = { x: w - 104, y: h - 104 }, held = (p: At): At => inside({ x: Math.min(p.x, most.x), y: Math.min(p.y, most.y) }, w, h, half);
+  if (room < 2 * half + 24) return held({ x: w - half - 14, y: h - 96 });
   // (a laptop's a little lower: its box then stands over it, off her words)
-  return inside({ x: w >= 1600 ? w - Math.max(half + 12, Math.min(room - half - 12, w * 0.195)) : w - room / 2, y: w >= 1600 ? h * 0.72 : h - 110 }, w, h, half);
+  return held({ x: w >= 1600 ? w - Math.max(half + 12, Math.min(room - half - 12, w * 0.195)) : w - room / 2, y: w >= 1600 ? h * 0.72 : h - 110 });
 }
 
 export interface Sign { id: string; side: 'left' | 'right' }
@@ -60,7 +61,7 @@ export function boxAt(at: At, reach: { x: number; y: number; name: { left: numbe
   const over = (side: 'above' | 'below'): Held & { box: Box; shown: number } => {
     const line = side === 'above' ? at.y - reach.y - EDGE : at.y + reach.y + EDGE, room = Math.max(0, side === 'above' ? line - EDGE : win.h - EDGE - line), high = Math.min(tall, room), y = side === 'above' ? line - high : line;
     // it touches the ring's own width, and slides along it off her Page
-    const lo = Math.max(rail ? rail + 4 : EDGE, at.x + 30 - size.w), hi = Math.min(win.w - EDGE - size.w, at.x - 30), mid = within(at.x - size.w / 2, lo, hi), of = (left: number): Box => ({ left, top: y, right: left + size.w, bottom: y + high });
+    const first = rail ? rail + 4 : EDGE, end = Math.max(first, win.w - EDGE - size.w), lo = Math.min(end, Math.max(first, at.x + 30 - size.w)), hi = Math.max(lo, Math.min(end, at.x - 30)), mid = within(at.x - size.w / 2, lo, hi), of = (left: number): Box => ({ left, top: y, right: left + size.w, bottom: y + high });
     const left = [mid, within(lo, lo, hi), within(hi, lo, hi)].reduce((a, b) => (shared(of(b), hers) < shared(of(a), hers) - 1 ? b : a));
     return { side, left, top: side === 'below' ? line : null, bottom: side === 'above' ? win.h - line : null, max: room, box: of(left), shown: high / tall };
   };
