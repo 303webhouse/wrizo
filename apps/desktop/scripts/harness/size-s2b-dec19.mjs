@@ -104,7 +104,9 @@ try {
           //   ok(`[${at}] a fold's row is at least the table's row height${wide ? ` (${V(W, 28, 36, 1)})` : ''}`, wide ? m.foldH >= V(W, 28, 36, 1) - 0.5 : m.foldH < 28, m.foldH);
           ok(`[${at}] a foot row is at least the drawn row height (${V(W, 28, 36, 1)})`, !!m.dw && m.footH >= V(W, 28, 36, 1) - 0.5 && m.footH >= m.dw[1] - 0.5, [m.footH, m.dw]);
           ok(`[${at}] the rail's track follows the table`, near(m.stripW, wide ? Math.max(84, V(W, 84, 104, 1)) : 84, 1), m.stripW);
-          if (!arbor) ok(`[${at}] the rail's icons follow the table`, near(m.glyphW, wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6, 0.1), m.glyphW);
+          // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). The rail's marks are a fifth larger (Nick, Dec 30, 6:49 am; 77-marks-larger.css): the drawn size is the table's times 1.2. As it stood, verbatim:
+          //> if (!arbor) ok(`[${at}] the rail's icons follow the table`, near(m.glyphW, wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6, 0.1), m.glyphW);
+          if (!arbor) ok(`[${at}] the rail's icons follow the table, a fifth larger`, near(m.glyphW, 1.2 * (wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6), 0.15), m.glyphW);
           ok(`[${at}] the top bar's words follow the table`, near(m.barTab, wide ? Math.max(arbor ? 12 : 11, arbor ? V(W, 11, 14, 0.5) : V(W, 11, 13, 0.5)) : (arbor ? 12 : 11)), m.barTab);
           // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
           //> ok(`[${at}] the top bar's search button follows the table`, near(m.btnW, wide ? Math.max(28, V(W, 28, 36, 1)) : 28, 0.5), m.btnW);

@@ -126,6 +126,8 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     //   ok(`F1 [${name}] Find is a drawing (the glass), named to a screen reader`, !!find && find.text === '' && find.icon && !!find.label, find);
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> const top = await ev("(() => { const b = document.querySelector('.reorg-top-search'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    // on a laptop the open menu stands over the rail: it is shut first, as she would, and opened again below
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) await press("document.querySelector('.wz-sliver-grip')", 900);
     const top = await ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), tip: b.getAttribute('data-tip'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('F1 [' + name + "] [successor] Find left the menu's foot for the top bar: there it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.text === '' && top.icon && !!top.label && !top.front, top);
@@ -136,7 +138,8 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     //   ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
-    ok('F2 [' + name + "] [successor 2] its name is said there too: the word beside it, or the pop-up", !!top && (top.text === top.label || top.title === top.label || top.tip === top.label || top.text.length > 0), top);
+    const said = await hover("document.querySelector('.wz-reorg-rail [data-rail-search]')");
+    ok('F2 [' + name + "] [successor 2] its name is said there too: the word beside it, or the rail's pop-up under a pointer", !!top && (top.text === top.label || said === top.label), { said, top });
     const pressed = await press(q('.wz-sliver-panel [data-front-find]'), 900);
     const finder = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
@@ -150,6 +153,7 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     const fdr = await ev("(() => { const i = document.querySelector('[data-find-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
     ok('F3 [' + name + '] [successor 2] pressed, it opens Find or Do with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
     await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await sleep(300); await menuOpen();
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await sleep(600);
 
