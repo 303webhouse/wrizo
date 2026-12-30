@@ -2144,7 +2144,7 @@ export function BoardEditor({ id }: { id: string }) {
         )}
       </div>
       </div>
-      {atlas && <Suspense fallback={null}><Atlas key={id} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
+      {atlas && <Suspense fallback={null}><Atlas key={id} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
         newCard={onAddCard} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
         title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet} onPicture={(make) => { atlasShot.current = make; }}
@@ -2238,7 +2238,7 @@ export function BoardEditor({ id }: { id: string }) {
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { if (choice.view === '3d' && mapLifts && (mapTool !== null || inkNow === 'ink')) { takeMapTool(null); penWas.current = false; setBoardInstrument('text'); } void mapLand.see(choice); }} onTry={mapLand.tryLook}
         made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes, ...(atlas && atlasShot.current ? { atlas: atlasShot.current } : {}) })} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
-      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
+      {STUDIO_GATE && !isSystemBoard && !atlas && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 

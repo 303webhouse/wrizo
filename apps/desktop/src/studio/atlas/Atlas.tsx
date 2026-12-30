@@ -26,6 +26,8 @@ export interface AtlasProps extends MapData {
   /** a place or a Card of hers is opened: the Board's own Card pop-up */
   open: (id: string) => void;
   undo: () => void;
+  /** the look is her theme's own: the map stands on her desk, with no ground of its own */
+  own: boolean;
   canUndo: boolean;
   /** a Card pop-up stands over the map: its keys are its own */
   busy: boolean;
@@ -136,6 +138,7 @@ export default function Atlas(p: AtlasProps) {
       word: (...args) => wordRef.current(...args),
       open: (id) => openRef.current(id),
       choose: (id, r) => { rect.current = r; setPicked(id); follow(); },
+      camera: () => cast.current(),
     }, { look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
     stage.current = s;
     given.current = { land: '', lines: '' };
@@ -157,6 +160,33 @@ export default function Atlas(p: AtlasProps) {
 
   useEffect(() => { stage.current?.set({ look: p.look, night: p.night && p.look !== 'nomad' }); }, [p.look, p.night]);
   const view = p.flat ? '2d' : p.view;
+  const shadow = useRef<SVGSVGElement>(null);
+  /** its shadow on her desk: the tray's foot (in 2D the sheet), thrown away from the sun, drawn behind the canvas and blurred */
+  const cast = useRef(() => {});
+  cast.current = () => {
+    const s = stage.current, poly = shadow.current?.firstElementChild;
+    if (!s || !poly) return;
+    const [sx, sy] = s.view.sun, far = s.view.cam.tilt > .05 ? .06 : .025, foot = s.view.cam.tilt > .05 ? -.085 : 0;
+    poly.setAttribute('points', [[0, 0], [A, 0], [A, 1], [0, 1]].map(([x, y]) => s.screen(x - sx * far, y - sy * far, foot).join(',')).join(' '));
+  };
+  // the top row and the legend keep clear of the Back menu's tabs, and of the open Back menu; and what stands beside the map (Ruler, 2D, 3D, Look) is drawn in the map's own colours
+  useEffect(() => {
+    const h = host.current!, around = h.parentElement!;
+    const look = () => {
+      const r = h.getBoundingClientRect(), css = getComputedStyle(h);
+      let edge = r.right;
+      for (const el of document.querySelectorAll('.wz-drawer-slide--right, .wz-drawer-slide--right .wz-drawer-tabbar, .wz-drawer-slide--right .wz-drawer-tab, [data-board-edge]')) {
+        const b = el.getBoundingClientRect();
+        if (b.width > 0 && b.height > 0 && b.left > r.left + r.width / 2 && b.left < edge && b.right > r.right - r.width / 2 && b.top < r.top + r.height / 2 && b.bottom > r.top) edge = b.left;
+      }
+      h.style.setProperty('--clear', `${Math.max(10, Math.ceil(r.right - edge) + 8)}px`);
+      around.dataset.atlasOver = props.current.look;
+      for (const k of ['--bar', '--text', '--on', '--onink']) around.style.setProperty(`--atlas${k.slice(1)}`, css.getPropertyValue(k));
+    };
+    look();
+    const every = window.setInterval(look, 400);
+    return () => { window.clearInterval(every); delete around.dataset.atlasOver; for (const k of ['-bar', '-text', '-on', '-onink']) around.style.removeProperty(`--atlas${k}`); };
+  }, []);
   const stood = useRef(view);
   useEffect(() => { if (stood.current !== view) { stood.current = view; stage.current?.stand(view); } }, [view]);
   const sheet = useRef<HTMLDivElement>(null);
@@ -297,12 +327,13 @@ export default function Atlas(p: AtlasProps) {
   const top = (k: string, name: string, f: () => void, on?: boolean, off?: boolean) => <button type="button" data-atlas-act={k} title={name} aria-label={name} aria-pressed={on} disabled={off} onClick={f}><Icon k={k} /><span>{name}</span></button>;
 
   return (
-    <div ref={host} className="wz-atlas" data-atlas="" data-look={p.look} data-night={p.night && p.look !== 'nomad'} data-wide={wide} style={{ zIndex: p.zTop }}
+    <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={p.night && p.look !== 'nomad'} data-wide={wide} style={{ zIndex: p.zTop }}
       onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
       <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs>
         <linearGradient id="gf"><stop offset=".25" stopColor="var(--paper)" /><stop offset="1" stopColor="var(--shade)" /></linearGradient>
         <linearGradient id="gr"><stop offset=".2" stopColor="var(--roof)" /><stop offset="1" stopColor="var(--roof2)" /></linearGradient>
       </defs></svg>
+      <svg ref={shadow} className="wz-atlas-shadow" aria-hidden="true"><polygon /></svg>
       <canvas ref={canvas} />
       <svg ref={over} className="wz-atlas-over" />
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
@@ -310,7 +341,6 @@ export default function Atlas(p: AtlasProps) {
         {top('dice', t('terrainDoor'), () => { if (!dicing) setDicing(true); random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}
-        {top('undo', t('ccUndo'), p.undo, undefined, !p.canUndo)}
         {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}
       </div>
       <div className="wz-atlas-dock" data-atlas-ui="" role="toolbar" aria-label={t('mapTools')}>

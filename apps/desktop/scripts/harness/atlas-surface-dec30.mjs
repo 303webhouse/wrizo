@@ -95,7 +95,7 @@ await withHarness(async (app) => {
   const named = await after();
   ok('A6: a name typed is a name of hers', named.names.includes('Vale of Salt'), named.names);
 
-  await tap('[data-atlas-act=undo]');
+  await q("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Undo' && !b.closest('[data-atlas]'))?.click(); null");
   const undone = await after();
   ok('A7: Undo takes back the last act, and that alone', !undone.names.includes('Vale of Salt') && undone.lines.length === named.lines.length && undone.places.length === 1, { names: undone.names, lines: undone.lines.length, places: undone.places.length });
 
@@ -112,7 +112,7 @@ await withHarness(async (app) => {
   const village = await stands();
   if (village) await drag({ x: village.x - 40, y: village.y }, { x: village.x + 40, y: village.y }, 10);
   const rubbed = await after();
-  await tap('[data-atlas-act=undo]');
+  await q("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Undo' && !b.closest('[data-atlas]'))?.click(); null");
   const back = await after();
   ok('A9: the Eraser takes a place to the Trash, and Undo gives it back', !!takePlaces && !!village && rubbed.places.length === 0 && rubbed.gone >= 1 && back.places.length === 1, { village, rubbed: rubbed.places.length, gone: rubbed.gone, back: back.places.length });
 

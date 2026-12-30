@@ -1,4 +1,4 @@
-// PICTURES OF THE NEW MAP over a Map Board, for Fable's eyes (MAPS, Dec 30): four looks and two windows. It checks only that each map stood.
+// PICTURES OF THE NEW MAP over a Map Board, for Fable's eyes (MAPS, Dec 30): four looks and two windows. It checks that each map stood, and that in each theme a place, a typed name and the Eraser work.
 import fs from 'node:fs';
 import path from 'node:path';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_WEBGL: '1' });
@@ -8,7 +8,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AT = '2026-04-01T00:00:00.000Z';
 const OUT = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'shots') : process.env.WS_SHOTS;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
-let stood = 0;
+let stood = 0, worked = 0;
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
@@ -36,10 +36,30 @@ await withHarness(async (app) => {
     await app.mouseMove(c.x, c.y); await app.mouseDown(c.x, c.y); await app.mouseUp(c.x, c.y);
     await sleep(9000);
     await save(`${theme}-${w}-place`);
+    // and in this theme too: a place stands, a name of hers is typed, and the Eraser takes it
+    const count = (is) => q(`(window.wrizoAtlas?.things() ?? []).filter((t) => t.is === ${J(is)}).length`);
+    const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); };
+    const places = await count('place');
+    await tap('[data-atlas-tool=words]');
+    await sleep(1500);
+    await press(c.x, c.y + 90);
+    if (await until("!!document.querySelector('.wz-atlas-typing')", 'the line to write on', 15000)) { await app.typeKeys('Vale of Salt'); await app.key('Enter'); }
+    await until("(window.wrizoAtlas?.things() ?? []).some((t) => t.is === 'name')", 'the name', 30000);
+    const named = await count('name');
+    await sleep(3000);
+    await save(`${theme}-${w}-named`);
+    await tap('[data-atlas-tool=rub]');
+    await sleep(1500);
+    await press(c.x, c.y + 90);
+    await until("!(window.wrizoAtlas?.things() ?? []).some((t) => t.is === 'name')", 'the name gone', 30000);
+    const left = await count('name');
+    const good = places > 0 && named > 0 && left === 0;
+    if (good) worked += 1;
+    console.log(`${good ? 'PASS' : 'FAIL'}  ${theme}: a place, a typed name, and the Eraser  [${J({ places, named, left })}]`);
   }
 });
 
-const pass = stood === 4;
-console.log(pass ? '\nATLAS-PICTURES-DEC30 VERIFY: PASS (4 checks)' : `\nATLAS-PICTURES-DEC30 VERIFY: FAIL - ${4 - stood}/4 failed`);
+const pass = stood === 4 && worked === 4;
+console.log(pass ? '\nATLAS-PICTURES-DEC30 VERIFY: PASS (8 checks)' : `\nATLAS-PICTURES-DEC30 VERIFY: FAIL - ${8 - stood - worked}/8 failed`);
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-PICTURES-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
 process.exit(pass ? 0 : 1);
