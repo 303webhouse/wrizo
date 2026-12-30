@@ -268,7 +268,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // #145: a box open beside the page (the Doc's + or a connection's square) takes its room from the page too, from the right
       const note = zoomed ? null : stage.querySelector<HTMLElement>('[data-flux3-port-box], [data-flux3-plus-box]');
       // NOMAD N2: a Front or Back menu floating from the point she pressed (nomad/keys.ts sets data-nomad-front-at / data-nomad-back-at, Nomad worn only) stands over the sky and takes no room from the page
-      const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute(a);
+      // and since Dec 30 every menu there does: one box against the floating sign, over her Page if she put the sign so (nomad/OneSign.tsx; Nick: "It's fine in Nomad if the menu overlaps the page")
+      const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && (ONE_SIGN || document.documentElement.hasAttribute(a));
       // beside something (a Board, the Workshop) both menus are out of sight (23-reorg-back.css) and take no room: an open one left the Page at the size it had given up, for a menu nobody sees (Fable, Dec 25)
       const alone = !stage.hasAttribute('data-split');
       const tools = alone && hands.tools && !floats('data-nomad-front-at'), tutor = alone && hands.tutor && !floats('data-nomad-back-at');
@@ -456,7 +457,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-script-w', `${w}px`);
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
-      const floats = (a: string): boolean => root.getAttribute('data-theme') === 'nomad' && root.hasAttribute(a);
+      const floats = (a: string): boolean => root.getAttribute('data-theme') === 'nomad' && (ONE_SIGN || root.hasAttribute(a));
       if (!((hands.tools && !floats('data-nomad-front-at')) || (hands.tutor && !floats('data-nomad-back-at'))) || !col) return;
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const cr = col.getBoundingClientRect(), centre = cr.left + cr.width / 2;

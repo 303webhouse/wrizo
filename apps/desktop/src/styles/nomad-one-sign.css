@@ -1,4 +1,4 @@
-/* NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx; Fable, Dec 26; the brief: 30 px in a ring of 60, line 1.8, in the room's ink; orange while a menu is open; no fill at rest, no shadow, no glow). Nick, Dec 26, 6:02 pm: yes.
+/* NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx; Fable, Dec 26; the brief: a mark half as wide as its ring, line 1.8, in the room's ink; orange while a menu is open; no fill at rest, no shadow, no glow). Nick, Dec 26, 6:02 pm: yes.
    data-nomad-one-on stays on the root once Nomad has been worn: the three rules that put the Page's own handles away ask for the look too, or they were away in every other look for the rest of that sitting. */
 :root[data-nomad-one-on][data-theme='nomad'] :is([data-edge]:not([data-edge='board'])) > .wz-pgedge{ display:none; }
 :root[data-nomad-one-on][data-theme='nomad'] :is([data-edge]:not([data-edge='board'])) > :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ display:none !important; }
@@ -7,7 +7,8 @@
 .nomad-one{ position:relative; z-index:54; }
 .nomad-one[data-away]{ display:none; }
 .nomad-one-sign, .nomad-one-of{ font-size:inherit; position:fixed; z-index:54; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid currentColor; border-radius:50%; background:none; color:var(--nomad-ink); translate:-50% -50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.nomad-one-sign{ width:60px; height:60px; touch-action:none; }
+.nomad-one-sign{ width:var(--one-sign, 40px); height:var(--one-sign, 40px); touch-action:none; }
+.nomad-one-of{ width:var(--one-tab, 34px); height:var(--one-tab, 34px); }
 /* faded while she writes, it takes a press again as soon as her hand has moved, as a menu's handle does: it came back over seven tenths of a second, and a hand that went straight to it pressed the Page behind it */
 :root:not([data-wz-writing='true']) :is(.nomad-one-sign, .nomad-one-of){ pointer-events:auto; }
 .nomad-one-sign > svg{ display:block; pointer-events:none; }
@@ -19,10 +20,53 @@
 :root[data-nomad-room='light'] .nomad-one-of[data-on] > span{ color:var(--nomad-act-word); }
 .nomad-one-sign:is(:hover, :focus-visible):not([data-on='true']), .nomad-one-of:is(:hover, :focus-visible){ outline:none; background:color-mix(in srgb, var(--nomad-ink) 14%, transparent); }
 .nomad-one-sign:focus-visible, .nomad-one-of:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:4px; }
-.nomad-one-of > i{ width:24px; height:24px; background:currentColor; -webkit-mask:var(--one-mask) center / contain no-repeat; mask:var(--one-mask) center / contain no-repeat; }
-.nomad-one-of > span{ position:absolute; top:50%; translate:0 -50%; font:500 1em/1.2 var(--font-ui); white-space:nowrap; color:var(--nomad-ink); }
+.nomad-one[data-by-hand] .nomad-one-sign:focus-visible{ outline:none; }   /* pressed by hand it holds the keys on a Board, for Esc, and shows no second ring */
+.nomad-one-of[data-over]:not(:hover, :focus-visible){ background:color-mix(in srgb, var(--nomad-pane, var(--nomad-ground)) 86%, transparent); }
+.nomad-one-of > i{ width:54%; height:54%; background:currentColor; -webkit-mask:var(--one-mask) center / contain no-repeat; mask:var(--one-mask) center / contain no-repeat; }
+.nomad-one-of > span{ display:none; position:absolute; top:50%; translate:0 -50%; font:500 1em/1.2 var(--font-ui); white-space:nowrap; color:var(--nomad-ink); }
 .nomad-one-of[data-hand='left'] > span{ right:calc(100% + 8px); }
 .nomad-one-of[data-hand='right'] > span{ left:calc(100% + 8px); }
-/* on the middle sizes: a column or a row with each name under its sign; or one row along the window's foot, in the place of the count */
-.nomad-one-of[data-hand='under'] > span{ top:calc(100% + 1px); left:50%; translate:-50% 0; }
-:root[data-nomad-foot-row][data-theme='nomad'] .desk-frame-instrument{ visibility:hidden; }
+
+/* THE MENUS ARE ONE BOX AGAINST THE RING (Nick, Dec 30, 6:49 am; Fable, d). Which side, and how high it may be, is nomad/signPlace.ts boxAt; nothing under it moves. Over the anchors that stood it beside the Page */
+:root:not(#_):not(#_):not(#_)[data-nomad-box][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ position:fixed !important; inset:var(--one-top, auto) auto var(--one-bottom, auto) var(--one-left, 0) !important; width:var(--one-w, 320px) !important; min-width:0 !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:var(--one-max, 600px) !important; margin:0 !important; transform:none !important; z-index:56; }
+:root:not(#_):not(#_):not(#_)[data-nomad-box][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel) > :is(.wz-drawer-slide, .reorg-search){ min-height:0; max-height:var(--one-max, 600px); transform:none; }
+/* its × at its head, wherever that is */
+:root:not(#_):not(#_):not(#_)[data-nomad-box][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ position:fixed !important; top:calc(var(--one-head, var(--one-top, 0px)) + var(--pe-head-top, 24px)) !important; left:calc(var(--one-left, 0px) + var(--one-w, 320px) - 53px) !important; right:auto !important; margin:0 !important; z-index:57; }
+
+/* ---- the words (nomad/markWords.ts): none stands beside a mark until the pointer has rested on it; then 8 px from it, on as little ground as it needs ---- */
+.nomad-word{ position:fixed; z-index:215; padding:1px 5px; border-radius:0; pointer-events:none; white-space:nowrap; font:500 13px/18px var(--font-ui); letter-spacing:0; text-transform:none; color:var(--nomad-ink); background:color-mix(in srgb, var(--nomad-pane, var(--nomad-ground)) 82%, transparent); }
+@media (min-width:1900px){ .nomad-word{ font-size:14px; } }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']:not([data-nomad-words]) .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after{ content:none; }
+/* "Floating Menu Text": every one of them stands, at the same 8 px. The rail's step aside while something of its own stands open beside it (nomad/markWords.ts tells) */
+:root[data-nomad-words][data-theme='nomad'] .nomad-one-of > span{ display:block; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] :is(.desk-frame-strip, .desk-frame-strip .wz-reorg-rail, .wz-reorg-rail .wz-strip-item){ overflow:visible; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item{ position:relative; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-rail-out][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-label{ visibility:hidden !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-label:not([style*='none']){ display:block !important; position:absolute !important; overflow:visible !important; left:calc(50% + var(--nomad-rail-mark, 24px) / 2 + 8px); top:50%; width:auto !important; height:auto !important; max-width:none; margin:0 !important; clip:auto; clip-path:none; translate:0 -50%; opacity:1; visibility:visible; white-space:nowrap; font-size:13px; line-height:16px; color:var(--nomad-ink); pointer-events:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip{ gap:26px; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door)::after{ content:attr(data-mode-word); position:absolute; left:50%; top:calc(50% + var(--nomad-top-glyph, 24px) / 2 + 6px); width:auto; height:auto; margin:0; translate:-50% 0; background:none; -webkit-mask:none; mask:none; border:0; border-radius:0; color:var(--nomad-muted); font:500 13px/16px var(--font-ui); letter-spacing:0; text-transform:none; white-space:nowrap; opacity:1; scale:1; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip > .page-plan-door::after{ content:'Plan'; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after{ color:var(--nomad-act-word, var(--nomad-act)); }
+
+/* ---- ROOM AT THE TOP (Nick, Dec 30, 6:49 am: "possible some real estate at the top of the screen too if we move the rail up a bit and don't have such a wide top margin on the page"; Fable, f). On his window the top row's middle comes from 86 down to 46,
+   the Page's corners from 143 to 88 and her first line from 157 under the corner to 84: at true size (he reads at 1.25) 37, 70 and 67. By day and by night, and the count at the foot stays where it is ---- */
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake){ padding-top:8px; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .desk-frame{ margin-top:-12px; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page{ padding-top:22px; }
+/* what the stage takes off the window's height goes with it (it was 167: 01-tokens.css), so that the count at the foot stands where it stood; a low laptop's top had given 28 of it already (13-desk-frame.css) */
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(123px + var(--wz-chrome-extra, 0px)); }
+@media (min-width:1100px) and (max-width:1600px) and (max-height:699px){ :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(151px + var(--wz-chrome-extra, 0px)); } }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host.wz-intake{ --fx3-chrome-budget:calc(167px + var(--wz-chrome-extra, 0px)); }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .desk-frame-strip{ top:60px; }
+
+/* ---- a pin's own window, in Projects: pale squares, the chosen one orange with its line, no head in capitals ---- */
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-pin-menu :is(.wz-pin-menu-chip, .wz-pin-menu-icon, .wz-pin-menu-unpin, .wz-pin-menu-letters, .wz-pin-menu-own){ border-color:transparent; border-radius:0; background:var(--nomad-tone, var(--nomad-tint)); box-shadow:none; color:var(--nomad-ink); }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-pin-menu :is(.wz-pin-menu-chip, .wz-pin-menu-icon)[aria-checked='true']{ border-color:transparent; color:var(--nomad-act-word, var(--nomad-act)); box-shadow:inset 0 -2px 0 var(--nomad-act); outline:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-pin-menu :is(.wz-pin-menu-head, .wz-pin-menu-hint){ font-size:13px; letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-pin-menu .wz-pin-menu-swatch{ border-radius:50%; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-pin-menu .wz-pin-menu-swatch[aria-checked='true']{ outline:2px solid var(--nomad-act); outline-offset:2px; border-color:transparent; box-shadow:none; }
+
+/* ---- by night the land stands lower and the count under her Page stood on the glow itself: 2 to 1. It has the land's own dark under it, thinning out, and the room's full ink; and in the day's last light the crumbs, higher up now, are as dark as the rail (nomad-turn-dec26 T4) ---- */
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .desk-frame-stage:is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) > .desk-frame-rhizome-anchor .desk-frame-instrument .mode-pmeta{ width:max-content; margin-inline:auto; padding:0 8px; border-radius:9px; color:var(--nomad-ink); background:rgba(16, 6, 6, .84); box-shadow:0 0 12px 5px rgba(16, 6, 6, .84); }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .desk-frame-stage > .desk-frame-rhizome-anchor .desk-frame-instrument .mode-pmeta *{ color:var(--nomad-ink); }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'][data-nomad-room='light'][data-nomad-step='4'] .reorg-top :is(.reorg-top-names, .reorg-top-name, .reorg-top-name-btn, .reorg-top-name-btn *){ color:#050302; }

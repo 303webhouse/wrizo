@@ -43,6 +43,9 @@
 .wz-marks-words{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-marks-bin{ position:static; flex:none; width:calc(24px + 6px * var(--wz-t, 0)); height:calc(24px + 6px * var(--wz-t, 0)); padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:calc(14px + 3px * var(--wz-t, 0)); line-height:1; cursor:pointer; }
 .wz-marks-bin:hover, .wz-marks-bin:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
+/* Delete Comment: the x's own square, but in plain sight (Fable, Dec 30: not only under the pointer) */
+.wz-marks-uncomment{ position:static; flex:none; display:inline-flex; align-items:center; justify-content:center; width:calc(24px + 6px * var(--wz-t, 0)); height:calc(24px + 6px * var(--wz-t, 0)); padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }
+.wz-marks-uncomment:hover, .wz-marks-uncomment:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
 .wz-marks-1{ --wz-sw-ground:color-mix(in srgb, var(--wz-mk-fill-1) var(--wz-mk-p), var(--paper, #fff)); --wz-sw-line:var(--wz-mk-line-1); --wz-sw-style:solid; }
 .wz-marks-2{ --wz-sw-ground:color-mix(in srgb, var(--wz-mk-fill-2) var(--wz-mk-p), var(--paper, #fff)); --wz-sw-line:var(--wz-mk-line-2); --wz-sw-style:double; }
 .wz-marks-3{ --wz-sw-ground:color-mix(in srgb, var(--wz-mk-fill-3) var(--wz-mk-p), var(--paper, #fff)); --wz-sw-line:var(--wz-mk-line-3); --wz-sw-style:dotted; }

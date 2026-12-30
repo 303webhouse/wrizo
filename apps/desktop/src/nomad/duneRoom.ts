@@ -1,6 +1,6 @@
 // NOMAD'S LAND, LAID (nomad/dunes.ts is the recipe; nomad/newLand.ts the switch). One canvas behind everything, in #nomad-room: the night sky, its stars and the land, or the day's sand. The land that stands in FRONT of
 // her Page's foot by night is the same picture again, by styles/nomad-land.css (--nomad-land, --nomad-land-size, --nomad-land-lit on the root). Plain DOM, no React, no frame loop, no key or input listener. It paints on a canvas nobody sees, a slice at a time, never while she writes, and lays the finished picture in one step.
-import { always, dayPic, drawStar, glowAt, hueOf, keeper, lie, litAt, nightHorizon, nightPic, skyRows, warmAt, type Calm } from './dunes';
+import { always, NIGHT_LOW, dayPic, drawStar, glowAt, hueOf, keeper, lie, litAt, nightHorizon, nightPic, skyRows, warmAt, type Calm } from './dunes';
 import { HUES, type Sky } from './sky/map';
 import { SIGNS } from './sky/ground';
 import { DAWN, heldDown, HOUR } from './lights';
@@ -108,7 +108,7 @@ function veil(): void {
   const was = canvas(back.width, back.height); was.className = 'nomad-land-back nomad-land-was'; pen(was).drawImage(back, 0, 0); back.after(was); window.setTimeout(() => was.remove(), GOES);
   const stage = laid?.room === 'night' ? document.querySelector(':is(.desk-frame-stage--prose, .desk-frame-stage--screenplay)') : null; if (!stage) return;
   const foot = document.createElement('div'), css2 = root.style; foot.className = 'nomad-foot-was'; foot.setAttribute('aria-hidden', 'true');
-  foot.style.cssText = `background-image:${css2.getPropertyValue('--nomad-land')};background-size:${css2.getPropertyValue('--nomad-land-size')};filter:brightness(${css2.getPropertyValue('--nomad-land-lit') || 1})`;
+  foot.style.cssText = `background-image:${css2.getPropertyValue('--nomad-land')};background-size:${css2.getPropertyValue('--nomad-land-size')};background-position:center bottom calc(-1 * ${css2.getPropertyValue('--nomad-land-low') || '0px'});filter:brightness(${css2.getPropertyValue('--nomad-land-lit') || 1})`;
   stage.appendChild(foot); window.setTimeout(() => foot.remove(), GOES);
 }
 
@@ -120,9 +120,9 @@ async function paint(mine: number, room: 'day' | 'night', step: number): Promise
   const f = room === 'night' ? await crest(W, H, dpr, minute, step) : null, file = f && step ? await asFile(f) : '';
   if (mine !== turn) { if (file) URL.revokeObjectURL(file); return null; }
   return () => {
-    if (!back) return; laid = done.is; land = f; if (f) pen(done.to).drawImage(f, 0, done.to.height - f.height);
+    if (!back) return; laid = done.is; land = f; if (f) pen(done.to).drawImage(f, 0, Math.round(done.to.height * (1 + NIGHT_LOW)) - f.height);
     back.width = done.to.width; back.height = done.to.height; pen(back).drawImage(done.to, 0, 0);
-    if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${file || `${AT}night-${p.w}.webp`}")`); root.style.setProperty('--nomad-land-size', file ? '100% auto' : `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', file ? '1' : litAt(minute).toFixed(3)); }
+    if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${file || `${AT}night-${p.w}.webp`}")`); root.style.setProperty('--nomad-land-size', file ? '100% auto' : `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', file ? '1' : litAt(minute).toFixed(3)); root.style.setProperty('--nomad-land-low', `${Math.round(H * NIGHT_LOW)}px`); } else root.style.removeProperty('--nomad-land-low');   // the day's land stands where it did
     if (front) { const old = front; window.setTimeout(() => URL.revokeObjectURL(old), GOES + 1000); } front = file;
     root.setAttribute('data-nomad-laid', room); tell(); more(); document.dispatchEvent(new Event('wz-nomad-laid'));   // and what she was told of while it was being painted
   };

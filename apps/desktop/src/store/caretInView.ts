@@ -10,7 +10,9 @@ const PAD = 12;   // px of the sheet left between the line and its edge, so the 
 
 // NOMAD'S LAND STANDS IN FRONT OF THE PAGE'S FOOT (nomad/newLand.ts; Fable's redraw brief, Dec 25: her words go down behind the crest, "Her cursor never does: the scroller keeps it above 84 percent of the window's height").
 const LAND_FOOT = 0.84;
-export const windowFoot = (): number => window.innerHeight * (document.documentElement.hasAttribute('data-nomad-land') && document.documentElement.getAttribute('data-theme') === 'nomad' ? LAND_FOOT : 1);
+// by night the land stands lower (nomad/dunes.ts NIGHT_LOW; Nick, Dec 30): her words have the room it gave, down to where they thin out over the count (styles/nomad-land.css)
+const NIGHT_FOOT = 0.92, OVER_COUNT = 88;
+export const windowFoot = (): number => { const root = document.documentElement, h = window.innerHeight; if (!root.hasAttribute('data-nomad-land') || root.getAttribute('data-theme') !== 'nomad') return h; return root.getAttribute('data-nomad-room') === 'dark' ? Math.min(h * NIGHT_FOOT, h - OVER_COUNT) : h * LAND_FOOT; };
 
 /** What scrolls her page, where it is taller than its sheet. */
 export function scrollerOf(el: HTMLElement): HTMLElement | null {

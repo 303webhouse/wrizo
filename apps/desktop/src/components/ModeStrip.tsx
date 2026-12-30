@@ -52,7 +52,7 @@ export function ModeStrip({ mode, onSwitch, onPublish, freeWriteEnabled = true, 
           type="button"
           role="tab"
           // data-mode-key is a behaviour-free contract marker: the labels are themeable, so an instrument binds to the key, not the word [ModeStrip §3]
-          data-mode-key={it.key}
+          data-mode-key={it.key} data-mode-word={typeof it.label === 'string' ? it.label : undefined}
           aria-selected={it.active}
           aria-disabled={!it.live}
           className={`desk-mode-tab${it.active ? ' active' : ''}${it.live ? '' : ' deferred'}`}

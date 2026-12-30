@@ -58,8 +58,12 @@ export const warmAt = (minutes: number): RGB => keyed(WARM, dayMinute(minutes), 
 export const dayPic = (w: number): DayPic => (LAND.day as DayPic[])[w >= 2200 ? 2 : w >= 1650 ? 1 : 0];
 export const nightPic = (w: number): NightPic => (LAND.night as NightPic[])[w >= 1650 ? 1 : 0];
 export interface Lie { k: number; x: number; y: number }
+/** THE NIGHT'S LAND STANDS LOWER (Nick, Dec 30, 6:49 am: "wondering if the horizon in night mode on Nomad should be lowered by 10-20% to make more space for the page text"; Fable, 6:52 am, e): the picture goes down past the window's
+ *  foot by this share of its height, and all that stands on it or over it with it: the horizon, the glow, her stars' lowest place. TEST-ONLY PIN: window.__nomadLow, for the two frames he is shown. */
+const pinned = (globalThis as unknown as { __nomadLow?: number }).__nomadLow;
+export const NIGHT_LOW = typeof pinned === 'number' ? pinned : 0.08;
 /** It covers the window: by day hung from the top (the horizon high), by night stood on the foot (the horizon low). */
-export function lie(pic: { w: number; h: number }, W: number, H: number, from: 'top' | 'foot'): Lie { const k = Math.max(W / pic.w, H / pic.h); return { k, x: (W - pic.w * k) / 2, y: from === 'top' ? 0 : H - pic.h * k }; }
+export function lie(pic: { w: number; h: number }, W: number, H: number, from: 'top' | 'foot'): Lie { const k = Math.max(W / pic.w, H / pic.h); return { k, x: (W - pic.w * k) / 2, y: from === 'top' ? 0 : H - pic.h * k + NIGHT_LOW * H }; }
 const HOR = 0.905;   // where the horizon stands in the night picture
 const SUN = 0.55;   // and where along it the light is
 export const nightHorizon = (W: number, H: number): number => { const p = nightPic(W), l = lie(p, W, H, 'foot'); return (l.y + HOR * p.h * l.k) / H; };

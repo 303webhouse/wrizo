@@ -6,6 +6,7 @@ import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
 import { forgetBoardPlace, keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
+import { noteHere } from '../store/newNote';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
@@ -1656,6 +1657,7 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [
       { label: t('menuPaste'), group_: 'make', icon: 'paste', onSelect: () => { void pasteOnto(); } },
       { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
+      { label: t('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id) },
       { label: t('boardEdgePicture'), group_: 'make', icon: 'picture', onSelect: () => pictureFile.current?.click() },
       { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen('boardEdgePage') },
       { label: t('menuFromPreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },

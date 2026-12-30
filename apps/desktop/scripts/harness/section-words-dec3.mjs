@@ -42,14 +42,20 @@ await withHarness(async (app) => {
     W.wrizoFlushNow(); return true; })()`);
 
   for (const [theme, name] of THEMES) {
-    const open = async (id) => {
+    // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+    //> const open = async (id) => {
+    const open = async (id, mode = 'drafting') => {
       await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
-      await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+      // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+      //> await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+      await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
       await app.reload();
       await app.waitFor("!!document.querySelector('.mode-page')", { label: 'the page', timeout: 20000 }).catch(() => {});
       await sleep(1400);
     };
-    await open('sw-2');
+    // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+    //> await open('sw-2');
+    await open('sw-2', 'revise');
     const f = await ev(FOOT);
     ok(`F1 [${name}]: the foot names the Section before and after, with their arrows and no numbers`, !!f && f.prev === '‹ The ferry' && f.next === 'The orchard ›', f);
     ok(`F2 [${name}]: "end of Section" stands on its own line below the two, and the two are apart`, !!f && !!f.p && !!f.n && !!f.e && f.e[1] >= Math.max(f.p[3], f.n[3]) - 1 && f.p[2] <= f.n[0], f);

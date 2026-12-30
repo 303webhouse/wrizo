@@ -12,6 +12,7 @@ import { HereSign } from './HereSign';
 import { initKeys } from './keys';
 import { LAND_ATTR, NEW_LAND, ONE_SIGN } from './newLand';
 import { SIGNS, SIGNS_ATTR } from './signs';
+import { initMarkWords } from './markWords';
 import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
 import { NewSky } from './sky/NewSky';
@@ -76,6 +77,7 @@ doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
 ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? <SkyHands /> : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
 if (!NEW_LAND) initKeys();   // drawn again, its menus open where every look's do, and answer the same keys (Sliver.tsx, Tutor.tsx)
-initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts)
+initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts): Nomad as it was
+initMarkWords();   // and on the land drawn again every mark says its word after two seconds (nomad/markWords.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });

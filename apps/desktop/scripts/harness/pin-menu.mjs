@@ -93,6 +93,11 @@ await withHarness(async (app) => {
   ok("P2 a Page's row and a Board's row carry the pin; each press puts a pin of that kind in the rail", rowPage && rowBoard && p2.map((p) => `${p.id}:${p.kind}`).join() === 'pg-1:page,pg-2:page,bd-1:board' && p2[2].icon === 'board' && p2[1].icon === 'page', { rowPage, rowBoard, p2 });
   await escape(app);
 
+  // SUPERSEDED (NOMAD, Dec 30; Nick, 6:49 am: nothing is edited in the rail; the pins' own menu, their order and the keys that move them live in Projects, reorg/panels/PinnedGroup.tsx). The lines as they stood, verbatim:
+  //> const before = await app.evalJs(RECTS);
+  //> await rightClick(app, cell('bd-1'));
+  const openPins = async () => { if (!(await app.evalJs("!!document.querySelector('[data-pinned-group]')"))) await click(app, '[data-reorg-rail] [data-category=reorg-projects]', 900); };
+  await openPins();   // the list has taken its room before anything is measured
   const before = await app.evalJs(RECTS);
   await rightClick(app, cell('bd-1'));
   const m = await app.evalJs(MENU);
@@ -100,7 +105,8 @@ await withHarness(async (app) => {
   ok('P3 right-click opens the pin\'s own menu with everything in it, whole on the screen, and the page does not move', !!m && m.id === 'bd-1' && m.name === 'Harbour board' && m.shows.join() === 'Letters,Icon,Picture' && m.icons.join() === 'quill,map,page,book,board,leaf,flag,bulb' && m.swatches >= 5 && m.plus && m.unpin === 'Unpin' && m.hint === 'Move by dragging' && m.on && during === before, { m, before, during });
   await escape(app);
   const closed = await app.evalJs(MENU);
-  await click(app, `[data-reorg-rail] [data-pin-more="bd-1"]`, 500);
+  //> await click(app, `[data-reorg-rail] [data-pin-more="bd-1"]`, 500);
+  await click(app, `[data-pinned-group] [data-pin-more="bd-1"]`, 500);
   const again = await app.evalJs(MENU);
   ok('P4 Escape closes it, and the "..." button opens it again', closed === null && !!again && again.id === 'bd-1', { closed, again });
 
@@ -118,7 +124,8 @@ await withHarness(async (app) => {
   const rgb = colour ? `rgb(${[1, 3, 5].map((k) => parseInt(colour.slice(k, k + 2), 16)).join(', ')})` : '';
   ok('P5 an icon, then her own letters, then a colour: the box follows each, and a reload keeps them', i1?.icon === 'flag' && i2?.icon === null && i2?.text === 'HB' && i2?.bg === rgb && i3?.text === 'HB' && i3?.bg === rgb, { i1, i2, i3, colour });
 
-  await drag(app, wrap('bd-1'), wrap('pg-1'));
+  //> await drag(app, wrap('bd-1'), wrap('pg-1'));
+  await openPins(); await drag(app, '[data-pinned-row="bd-1"]', '[data-pinned-row="pg-1"]');
   const o1 = (await app.evalJs(PINS)).map((p) => p.id).join();
   await load(app, 'machina');
   const o2 = (await app.evalJs(PINS)).map((p) => p.id).join();
@@ -126,9 +133,11 @@ await withHarness(async (app) => {
 
   // real keys, with Alt held
   const altArrow = async (dir) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Arrow' + dir, code: 'Arrow' + dir, windowsVirtualKeyCode: dir === 'Up' ? 38 : 40, modifiers: 1 }); await sleep(500); };
-  const focusPin = (id) => app.evalJs(`document.querySelector('[data-reorg-rail] [data-reorg-pin="${id}"]')?.focus(); null`);
+  //> const focusPin = (id) => app.evalJs(`document.querySelector('[data-reorg-rail] [data-reorg-pin="${id}"]')?.focus(); null`);
+  const focusPin = async (id) => { await openPins(); await app.evalJs(`document.querySelector('[data-pinned-row="${id}"] .wz-one-open')?.focus(); null`); };
   const order = async () => (await app.evalJs(PINS)).map((p) => p.id).join();
-  const held = () => app.evalJs("document.activeElement?.dataset?.reorgPin ?? null");
+  //> const held = () => app.evalJs("document.activeElement?.dataset?.reorgPin ?? null");
+  const held = () => app.evalJs("document.activeElement?.closest('[data-pinned-row]')?.dataset.pinnedRow ?? null");
   await focusPin('pg-2');
   await altArrow('Up');
   const k1 = await order(), f1 = await held();

@@ -1,4 +1,5 @@
 import { backToScript } from '../reorg/search/openScript';
+import { NOTE_HERE } from '../store/newNote';
 import { liveBoxes } from '../store/boxTombstones';
 import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
@@ -52,6 +53,7 @@ import { scriptFormOf } from '../store/scriptMetrics';
 import { AiMark } from './AiMark';
 import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
+import { answerCame, answerSeen } from '../nomad/pinPlaces';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
@@ -267,6 +269,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
+  // NEW NOTE HERE (store/newNote.ts): the menu opens on Notes, where the note begun takes the caret; stopping the event says this menu has it
+  useEffect(() => { const show = (e: Event) => { if (promptsOnly) return; e.preventDefault(); setRightTab('links'); setOpen(true); }; window.addEventListener(NOTE_HERE, show); return () => window.removeEventListener(NOTE_HERE, show); });
   // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
   useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
   // Track Changes' line in the Text tab ("Since December 24, 7 Changes") is a press: the drawer opens on Feedback, where the list is
@@ -1062,6 +1066,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     await attemptSend({ ...args, read });
   };
 
+  const inFront = useRef(false); inFront.current = open && rightTab === 'tutor';
+  useEffect(() => { if (open && rightTab === 'tutor') answerSeen(entry.id); }, [open, rightTab, entry.id]);
   const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid | null }) => {
     setSending(true);
     const result = await apiTutorChat(args.history, args.delta, args.bible, args.selection);
@@ -1074,6 +1080,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     setReadSaid(args.read && { ...args.read, on: entry.id });
     if (result.reply) {
       say({ id: generateId(), role: 'tutor', text: result.reply, at: new Date().toISOString(), ...(args.formal ? { kind: 'feedback' as const, lens: args.formal } : {}) });
+      if (!inFront.current) answerCame(entry.id);   // it came while Feedback was not in front of her: her Project's pin says so (nomad/PinCircles.tsx; for this sitting, nothing kept)
       // A11Y AUDIT A8 — the one and only place this fires: a genuine new
       // reply, received. A repeated identical reply (an edge case, not a
       // real one today) would not re-announce from React state alone

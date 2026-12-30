@@ -12,11 +12,11 @@
    are the diamond's upper edges.) */
 :root[data-arbor2][data-theme='plateau']{ --dia-press-dark:rgba(20,12,4,.50); --dia-press-light:rgba(246,238,218,.55); }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='night']{ --dia-press-dark:rgba(0,0,0,.72); --dia-press-light:rgba(239,228,203,.42); }
-:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):active{
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):active{
   border:1px solid var(--dia-seam); box-shadow:inset 2.5px 2.5px 0 var(--dia-press-dark), inset -2px -2px 0 var(--dia-press-light); }
 /* and while a door's menu is open it is a green outline with nothing behind it (Nick, Dec 26, 6:52 pm: "the open toggle menu should have button with a green outline with a transparent background") */
-:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):is([aria-pressed='true'], [aria-expanded='true']){ background:transparent; border:2px solid var(--dia-open); box-shadow:none; z-index:1; }
-:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):is([aria-pressed='true'], [aria-expanded='true']) > .wz-strip-glyph{ color:var(--dia-open); -webkit-text-fill-color:var(--dia-open); }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):is([aria-pressed='true'], [aria-expanded='true']){ background:transparent; border:2px solid var(--dia-open); box-shadow:none; z-index:1; }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):is([aria-pressed='true'], [aria-expanded='true']) > .wz-strip-glyph{ color:var(--dia-open); -webkit-text-fill-color:var(--dia-open); }
 
 /* 3. THE FOOT: the Trash alone, a space, then the group of three */
 :root:root .wz-reorg-rail .wz-strip-foot > .wz-rail-foot-group{ margin-top:16px; }

@@ -248,7 +248,7 @@ export type DeskTermId =
   // MY PRESETS (P2): the picker (mockup A1) and its two doors
   // the one window behind every + New (PRESETS-B)
   // THE ONE LIST (FIX; the menu review's piece E)
-  | 'olFind' | 'olFindShort' | 'olBoxSettings' | 'rowActRoom' | 'projTrashAskBoth' | 'projTrashAskOne' | 'restoreAllOf' | 'olJustNow' | 'olToday' | 'olYesterday' | 'olOpenNow' | 'olNotBegun' | 'olSceneOne' | 'olSceneMany' | 'olPoemOne' | 'olPoemMany' | 'olScriptOne' | 'olScriptMany' | 'olNotIn' | 'olOnShelf' | 'olInTrash' | 'olLookWords' | 'olSortChanged' | 'olSortName' | 'olSortWords' | 'olPage' | 'olPages' | 'olPageOne' | 'olPageMany' | 'olBoard' | 'olBoards' | 'olBoardOne' | 'olBoardMany' | 'olProjects' | 'olShelf' | 'olTrash' | 'olNewFolder' | 'olFolderName'
+  | 'olPinned' | 'olFind' | 'olFindShort' | 'olBoxSettings' | 'rowActRoom' | 'projTrashAskBoth' | 'projTrashAskOne' | 'restoreAllOf' | 'olJustNow' | 'olToday' | 'olYesterday' | 'olOpenNow' | 'olNotBegun' | 'olSceneOne' | 'olSceneMany' | 'olPoemOne' | 'olPoemMany' | 'olScriptOne' | 'olScriptMany' | 'olNotIn' | 'olOnShelf' | 'olInTrash' | 'olLookWords' | 'olSortChanged' | 'olSortName' | 'olSortWords' | 'olPage' | 'olPages' | 'olPageOne' | 'olPageMany' | 'olBoard' | 'olBoards' | 'olBoardOne' | 'olBoardMany' | 'olProjects' | 'olShelf' | 'olTrash' | 'olNewFolder' | 'olFolderName'
   | 'nwTitle' | 'nwGoesIn' | 'nwOnItsOwn' | 'nwEvery' | 'nwBlankLine' | 'nwStoryLine' | 'nwScriptLine' | 'nwPoem' | 'nwPoemLine' | 'nwPaperLine' | 'nwWorkLine' | 'nwBoard' | 'nwBoardLine' | 'nwNotSure' | 'nwNotSureLine' | 'nwPresetsOf' | 'nwCards' | 'nwTimeline' | 'nwFamily' | 'nwMore' | 'nwSearch' | 'nwNothing' | 'nwBack' | 'nwClose' | 'nwNew' | 'nwPlan' | 'nwPage' | 'partsMore' | 'partsFromPreset'
   | 'myPresets' | 'myPresetDelete' | 'myPresetDeleted' | 'myPresetBlank' | 'myPresetNewPage' | 'myPresetSearch' | 'myPresetMakePage' | 'myPresetFill' | 'myPresetCardRows' | 'myPresetCardRowOne' | 'myPresetCardSections' | 'myPresetCardSectionOne' | 'myPresetQuestions' | 'myPresetMade' | 'myPresetSum' | 'myPresetSumAsk' | 'myPresetSumAskOne' | 'myPresetSumColours' | 'myPresetSumColourOne' | 'myPresetNone' | 'myPresetNoMatch' | 'myPresetFilled' | 'myPresetFilledOne'
   | 'myPresetNew' | 'notesDoor' | 'notesSignedOut' | 'notesYours' | 'notesBoxHint' | 'notesBoxCount' | 'notesFull' | 'notesProposed' | 'notesEmpty' | 'notesDashed' | 'notesAsk' | 'notesAsking' | 'notesAskAgain' | 'notesReplaced' | 'notesNothing' | 'notesLimit' | 'notesOff' | 'notesOffline' | 'notesTryLater' | 'notesSideHead' | 'notesSideOwn' | 'notesSideAsks' | 'notesSideNoAi' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
@@ -290,6 +290,7 @@ export type DeskTermId =
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
+  | 'settingsFloatingText'
   | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsFadeMenus' | 'settingsOfferNames' | 'settingsHeadWriting' | 'settingsHeadAi' | 'settingsHeadPages' | 'settingsYourAccount' | 'settingsNoErasing' | 'nameOfferKeys' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
@@ -431,7 +432,7 @@ export type DeskTermId =
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
   | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
   // THE TEXT MENU (EXPORT, Dec 25)
-  | 'reorgMoreTools' | 'reorgMoreLists' | 'reorgMoreCount' | 'reorgPageLetter' | 'reorgSceneBreak' | 'reorgAaQuote' | 'settingsNoErasing'
+  | 'reorgMoreTools' | 'reorgMoreLists' | 'reorgMoreCount' | 'reorgPageLetter' | 'reorgSceneBreak' | 'reorgAaQuote' | 'reorgClearFormat' | 'reorgHeadings' | 'settingsNoErasing'
   // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
   | 'figuresHead' | 'figuresOnPage' | 'figuresNone'
   | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
@@ -439,7 +440,7 @@ export type DeskTermId =
   | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
   // THE CHART FROM THE FIGURES TAB (Figures tip 4, FIX)
   | 'figuresChart' | 'figuresFigure' | 'chartBars' | 'chartLine' | 'chartPie' | 'chartDots' | 'chartColours' | 'chartAllEight' | 'chartInkBlue' | 'chartClay' | 'chartPine' | 'chartOchre' | 'chartPlum' | 'chartSea' | 'chartMadder' | 'chartHeather' | 'chartInk' | 'chartOwnColour' | 'chartName' | 'chartNumber' | 'chartHint' | 'chartCaptionHint' | 'chartHere' | 'chartEightAtMost' | 'chartNoNegative'
-  | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
+  | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksCommentDelete' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
   // ITEM 83 M6 (R13.ii) — the board's Place-page list. The heading is a VERB

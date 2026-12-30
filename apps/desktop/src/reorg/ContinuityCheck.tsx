@@ -113,10 +113,11 @@ export function CheckView({ entryId }: { entryId: string }) {
   useEffect(() => {
     if (!asked) { setMargin([]); return undefined; }
     let frame = 0;
-    let found: { range: Range; word: string }[] = [];
+    let found: { range: Range; word: string }[] = [], looked = false;   // (a scroll in the first frame put `place` before the look for her lines, and they were never looked for: nothing lit, no word in the margin. NOMAD, Dec 30)
     const find = () => {
       const editor = document.querySelector<HTMLElement>('.forward-only-editor');
       if (!editor) return;
+      looked = true;
       const words = editorPlainText(editor);
       const here: Range[] = [], other: Range[] = [];
       found = [];
@@ -136,7 +137,7 @@ export function CheckView({ entryId }: { entryId: string }) {
     const place = () => {
       const editor = document.querySelector<HTMLElement>('.forward-only-editor');
       if (!editor) return;
-      if (found.some((f) => f.range.collapsed || !f.range.startContainer.isConnected)) find();   // the editor laid her words out anew: the old places are gone
+      if (!looked || found.some((f) => f.range.collapsed || !f.range.startContainer.isConnected)) find();   // the editor laid her words out anew: the old places are gone
       const sheet = sheetOf(editor), seen = seenFrom(editor, sheet);
       const words = editor.getBoundingClientRect().right - (parseFloat(getComputedStyle(editor).paddingRight) || 0);
       const numbers = Array.from(document.querySelectorAll<HTMLElement>('.wz-marknums .wz-marknum'), (n) => n.getBoundingClientRect());

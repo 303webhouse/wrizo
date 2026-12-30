@@ -180,10 +180,15 @@ await withHarness(async (app) => {
     const tip = await app.evalJs(TIP);
     ok(`D9 [${room}]: a pin's name comes out beside the rail under the pointer`, !!tip && tip.word === 'Grants' && tip.beside && !!grants && tip.top < grants.y && tip.top + tip.height > grants.y, { tip, grants: grants && brief([grants]) });
 
-    const more = `${RAIL} [data-pin-more="${ids.grants}"]`;
-    await press(more, 700);
+    // SUPERSEDED (NOMAD, Dec 30; Nick, 6:49 am: nothing is edited in the rail, in every look), verbatim:
+    //> const more = `${RAIL} [data-pin-more="${ids.grants}"]`;
+    //> await press(more, 700);
+    //> const menu = await app.evalJs("document.querySelector('[data-pin-menu]')?.getAttribute('data-pin-menu') ?? null");
+    //> ok(`D10 [${room}]: a pin's "..." is reached from its diamond and opens its menu`, menu === ids.grants, { menu });
+    { const p = await app.evalJs(`(() => { const r = document.querySelector('${pinSel(ids.grants)}').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })()`); await app.mouseMove(...p); await sleep(120); for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'right', clickCount: 1, pointerType: 'mouse' }); await sleep(1100); }
     const menu = await app.evalJs("document.querySelector('[data-pin-menu]')?.getAttribute('data-pin-menu') ?? null");
-    ok(`D10 [${room}]: a pin's "..." is reached from its diamond and opens its menu`, menu === ids.grants, { menu });
+    ok(`D10 [${room}]: a right-click on a pin's diamond opens Projects on its row, with its menu open, and the rail itself has no "..."`, menu === ids.grants && (await app.evalJs(`document.querySelectorAll('${RAIL} [data-pin-more]').length`)) === 0, { menu });
+    await app.key('Escape'); await sleep(300);
     await app.key('Escape'); await sleep(400);
     await app.mouseMove(800, 420); await sleep(400);
 
@@ -286,7 +291,9 @@ await withHarness(async (app) => {
     own.push({ pin: pin.id, hit: m?.hit ?? false, inside: !!m && m.box[0] >= 0 && m.box[2] <= 84, on, box: m?.box.map(Math.round) });
     await app.mouseMove(800, 420); await sleep(300);
   }
-  ok('D15: each pin\'s "..." is met by the pointer, stands on the screen and covers no other diamond', own.length >= 4 && own.every((o) => o.hit && o.inside && o.on.length === 0), own);
+  // SUPERSEDED (NOMAD, Dec 30; the rail's "..." is gone, in every look), verbatim:
+  //> ok('D15: each pin\'s "..." is met by the pointer, stands on the screen and covers no other diamond', own.length >= 4 && own.every((o) => o.hit && o.inside && o.on.length === 0), own);
+  ok('D15 [successor]: no pin in the rail has a "..." of its own', own.length >= 4 && own.every((o) => !o.hit && !o.box), own);
 
   // D16: the foot wears no block of its own
   const blocks = await app.evalJs(`(() => { const H = innerHeight; const found = new Map();

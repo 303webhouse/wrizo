@@ -210,6 +210,8 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
         // NOTES, slice 3: From This Page leads the tab (the old "+ Source…" row above the Sources head is gone, Fable Dec 17 5:25 pm: the head's + is the one way to add; the one "?" stands beside it). A row opens the Notes Board by the Board trip, so its Back brings her to this Page whole (caret, scroll, stage)
         <NotesHere pageId={page.id} places={docParts} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
       )}
+      {/* A BOARD'S OWN NOTES (Fable, Dec 30): once she has made one on it, or is making one */}
+      {!page && !!snap && <NotesHere quiet pageId={snap.boardId} onOpen={(n) => { const bid = snap.boardId; flushNow(); startBoardTrip(bid, n.boardId); navigate(`/page/${n.boardId}`); }} />}
       {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
       {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && (() => { const add = (
       <button ref={addRef} type="button" className="wz-graft-add" data-graft-add="" disabled={!subject} aria-expanded={pickerOpen ? 'true' : 'false'}

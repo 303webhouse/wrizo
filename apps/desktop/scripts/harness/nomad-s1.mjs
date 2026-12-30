@@ -258,7 +258,9 @@ const typingBad = (files) => { const bad = []; for (const [name, text] of files)
 // keys.ts holds the ONE key listener (Ctrl+[ and Ctrl+]); nomad-s2.mjs K3-K4 hold it to an early return and to one listener. Every other file is read here.
 // PARKED, NOT DELETED (NOMAD, Dec 26: the one floating sign, nomad/OneSign.tsx, has a key handler on itself, for the hand that is on it; P2b holds it to that):
 //> const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, read('nomad/' + f)]);
-const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, f === 'OneSign.tsx' ? read('nomad/' + f).replace(' onKeyDown={walk}', '') : read('nomad/' + f)]);
+// (NOMAD, Dec 30: the circles of a pinned Project, nomad/PinCircles.tsx, have two: one on the pin itself, one on the circles. Both are heard only while the hand is on them; that they are on nothing wider is asked right here.)
+//> const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, f === 'OneSign.tsx' ? read('nomad/' + f).replace(' onKeyDown={walk}', '') : read('nomad/' + f)]);
+const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, f === 'OneSign.tsx' ? read('nomad/' + f).replace(' onKeyDown={walk}', '') : f === 'PinCircles.tsx' ? read('nomad/' + f).replace(' onKeyDown={walk}', '').replace("const el = button(); if (!el) return undefined;", 'OWN').replace(/OWN([\s\S]*?)el\.addEventListener\('keydown', key\);([\s\S]*?)el\.removeEventListener\('keydown', key\);/, '$1$2') : read('nomad/' + f)]);
 ok('P1 src/nomad exists and is built (premise)', nomadFiles.length >= 4, nomadFiles.join(','));
 ok('P2 nothing Nomad draws is on the typing path: no frame loop, no key or input listener in src/nomad', files.length > 0 && typingBad(files).length === 0, typingBad(files).join(' | '));
 { const one = read('nomad/OneSign.tsx'), bare = one.replace(/\/\/.*$/gm, ''); ok('P2b the floating sign: its one key handler is on its own box, and it listens for no key on the document or the window', (bare.match(/onKeyDown=/g) ?? []).length === 1 && /<div ref=\{host\} className="nomad-one[^>]*onKeyDown=\{walk\}/.test(bare) && !/addEventListener\(\s*['"]key/.test(bare)); }

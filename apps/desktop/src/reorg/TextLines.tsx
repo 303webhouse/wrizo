@@ -13,7 +13,7 @@ export interface TextMenuFormat {
 export type Mark = (kind: 'outdent' | 'indent' | 'left' | 'center' | 'right') => ReactNode;
 const hold = (e: MouseEvent) => e.preventDefault();
 
-export function TextLines({ format, face, mark }: { format: TextMenuFormat; /** the words' own face: the Aa's wear it */ face: StoredFace | undefined; /** the drawer's own glyphs */ mark: Mark }) {
+export function AaRow({ format, face, headingsOnly }: { format: TextMenuFormat; /** the words' own face: the Aa's wear it */ face: StoredFace | undefined; /** the Text menu's Headings fold: the three headings and Paragraph (the quote and the break have their own row there) */ headingsOnly?: boolean }) {
   const { t } = useDeskLexicon();
   const level = format.headingLevel ?? 0;
   const f = (a: FormatAction) => () => format.onFormat(a);
@@ -29,17 +29,26 @@ export function TextLines({ format, face, mark }: { format: TextMenuFormat; /** 
   );
   const paragraph = () => format.onFormat(!level && format.quoteOn ? 'quote' : 'para');
 
-  return (<>
+  return (
     <div className="reorg-tm-aas" data-aa-row="" role="group" onMouseDown={hold}>
       {aa('h1', 'Aa', 'reorgParaH1', f('h1'))}
       {aa('h2', 'Aa', 'reorgParaH2', f('h2'))}
       {aa('h3', 'Aa', 'reorgParaH3', f('h3'))}
       {aa('para', 'Aa', 'reorgParaP', paragraph)}
-      {aa('quote', '“Aa”', 'reorgAaQuote', f('quote'))}
-      <button type="button" className="mode-tbtn reorg-aa" data-size="break" data-scene-break="" data-tip={t('reorgSceneBreak')} aria-label={t('reorgSceneBreak')} onClick={f('scene-break')}>
+      {!headingsOnly && aa('quote', '“Aa”', 'reorgAaQuote', f('quote'))}
+      {!headingsOnly && <button type="button" className="mode-tbtn reorg-aa" data-size="break" data-scene-break="" data-tip={t('reorgSceneBreak')} aria-label={t('reorgSceneBreak')} onClick={f('scene-break')}>
         <span className="reorg-aa-word" aria-hidden="true">⁂</span>
-      </button>
+      </button>}
     </div>
+  );
+}
+
+export function TextLines({ format, face, mark }: { format: TextMenuFormat; face: StoredFace | undefined; /** the drawer's own glyphs */ mark: Mark }) {
+  const { t } = useDeskLexicon();
+  const f = (a: FormatAction) => () => format.onFormat(a);
+  const on = (v: boolean | undefined) => ({ 'data-on': v ? 'true' : 'false', 'aria-pressed': !!v });
+  return (<>
+    <AaRow format={format} face={face} />
     <div className="reorg-tm-eight" data-eight="" role="group" onMouseDown={hold}>
       <span className="reorg-tm-run">
         <button type="button" className="mode-tbtn" {...on(format.boldOn)} data-tip={t('stylingBold')} aria-label={t('stylingBold')} onClick={f('bold')}><b>B</b></button>

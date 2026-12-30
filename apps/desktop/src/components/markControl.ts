@@ -5,7 +5,7 @@
 import { getSelectionOffsets, setSelectionOffsets } from '../store/caretOffset';
 import { editorPlainText, redrawRows, rowsFor, rowsPointFor } from '../store/lineRows';
 import { MARK_EVENT, type MarkAsk } from '../store/markEvents';
-import { markBin, markBox, markFlush, markCloseBox, markMarkAt, markOffset, markOpenBox, markPlaces, markRecolour, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
+import { markBin, markBox, markFlush, markCloseBox, markMarkAt, markOffset, markOpenBox, markPlaces, markRecolour, markUncomment, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
 import type { MarkStep } from '../store/markActs';
 import type { TextUndoStack } from '../store/textUndo';
 import { subscribe as subscribeStore } from '../store/persistence';
@@ -93,6 +93,7 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
     if (d.op === 'unbox') { closeBox(true); return; }
     if (d.op === 'recolour') { const p = markRecolour(id, d.mark, d.c); if (p.act && markBox(id)?.mark !== d.mark) undo.recordMark(p.act); return; }
     if (d.op === 'bin') { const p = markBin(id, d.mark); if (p.act) undo.recordMark(p.act); return; }
+    if (d.op === 'uncomment') { if (markBox(id)?.mark === d.mark) closeBox(true); const act = markUncomment(id, d.mark); if (act) undo.recordMark(act); return; }
     if (d.op === 'eye') { markSetEye(id, !markEye(id)); return; }
     if (d.op === 'jump') {
       const at = markOffset(id, d.mark);
