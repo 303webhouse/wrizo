@@ -1,0 +1,446 @@
+diff --git a/apps/desktop/src/components/BoardEditor.tsx b/apps/desktop/src/components/BoardEditor.tsx
+index 5aadf9e10..e28c54f8e 100644
+--- a/apps/desktop/src/components/BoardEditor.tsx
++++ b/apps/desktop/src/components/BoardEditor.tsx
+@@ -93,7 +93,7 @@ import { hasMadeDoc } from '../reorg/docSettings';
+ import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
+ import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
+ import { useTheme } from '../store/theme';
+-import { drawsNorth, lookInForce } from '../studio/map/looks/names';
++import { dayLit, drawsNorth, lookInForce } from '../studio/map/looks/names';
+ import { cardSizes, cardSizeVars } from '../store/boardCardSize';
+ import { BoardFaceMark, boardFaces, boardMeanings, faceFits } from '../reorg/boardFace';
+ import { getNotebookPages } from '../store/persistence';
+@@ -1316,6 +1316,7 @@ export function BoardEditor({ id }: { id: string }) {
+   // saved view is untouched, and it stands up again by itself as she puts the tool away (Fable, Dec 25, 2:20 am)
+   const mapLifts = ['ink', 'hex', 'flux'].includes(lookInForce(mapLand.tried ?? mapLand.look, theme));
+   const mapView = mapLifts && (mapTool !== null || inkNow === 'ink') ? undefined : mapLand.view;
++  const mapDayLit = dayLit(lookInForce(mapLand.tried ?? mapLand.look, theme), mapView);   // Nomad's sand standing is the day's in a dark room too: her brushes and her ruler on it take the day's tone
+   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
+   // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
+   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
+@@ -2154,7 +2155,7 @@ export function BoardEditor({ id }: { id: string }) {
+         }} /></Suspense>}
+       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapStrip key={id} area={areaRef} noGround={!!sceneKind(mapLand.held)} noInk={!canInk}
+         board={{ tool: mapTool, takeTool: takeMapTool, penWas, column: mapColumn, setBrush: pickBrush, terrain: terrainOpen, setTerrain: setTerrainOpen, ink: inkNow === 'ink', setInk: (on) => (on ? takePen() : setBoardInstrument('text')), newCard: onAddCard, addPage: () => setExistingPageOpen('boardEdgePage') }} /></Suspense>}
+-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
++      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current) && !mapDayLit} width={pageWidthPx}
+         picked={mapBrush} onPicked={pickBrush} only={mapColumn === 'river' || mapColumn === 'road' || mapColumn === 'border' || mapColumn === 'place' ? [mapColumn, 'clear'] : SHAPE_BRUSHES}
+         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t(mapColumn === 'river' ? 'drawRiver' : mapColumn === 'road' ? 'drawRoad' : mapColumn === 'border' ? 'drawBorder' : mapColumn === 'place' ? 'drawPlace' : 'mapShape'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), woods: t('drawWoods'), marsh: t('drawMarsh'), river: t('drawRiver'), road: t('drawRoad'), border: t('drawBorder'), place: t('drawPlace'), clear: t('drawClear'), size: t('drawSize'), close: t('terrainClose'), random: t('terrainDoor'), name: t('drawName'), kinds: { hamlet: t('drawHamlet'), village: t('drawVillage'), town: t('drawTown'), city: t('drawCity'), tower: t('drawTower'), bridge: t('drawBridge'), ruin: t('drawRuin') } }}
+         strokes={boardStrokes} places={sorted.filter((b) => { const at = onLand?.get(b.id); return !!at && at.sign.kind !== 'words'; }).map((b): [number, number] => [b.x * 1600, b.y * 1600])}
+@@ -2184,7 +2185,7 @@ export function BoardEditor({ id }: { id: string }) {
+           setCanUndo(true);
+           setBoxes([...kinds, card]);
+         }} /></Suspense>}
+-      {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} land={mapLand.held !== ''} look={lookInForce(mapLand.tried ?? mapLand.look, theme)}
++      {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} land={mapLand.held !== ''} look={lookInForce(mapLand.tried ?? mapLand.look, theme)} view={mapView}
+         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
+         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up
+           const had = boardStrokes;
+diff --git a/apps/desktop/src/studio/map/MapRuler.tsx b/apps/desktop/src/studio/map/MapRuler.tsx
+index de450ca80..52c9f26b6 100644
+--- a/apps/desktop/src/studio/map/MapRuler.tsx
++++ b/apps/desktop/src/studio/map/MapRuler.tsx
+@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
+ import type { Box, Stroke } from '../../types';
+ import { makeScale, reading, scaleOf } from './ruler';
+ import { darkSheetInk } from '../../store/ink';
+-import type { LookName } from './looks/names';
++import { dayLit, type LookName } from './looks/names';
+ 
+ type Pt = { x: number; y: number };
+ export interface RulerWords { ruler: string; none: string; ask: string; set: string }
+@@ -13,13 +13,13 @@ export interface RulerWords { ruler: string; none: string; ask: string; set: str
+ const PAPER: Partial<Record<LookName, string>> = { ink: '#F3EAD6', chart: '#F6F4EA', hex: '#F1EAD6', arbor: '#EFE4CB', flux: '#0A1420', sand: '#FAF1D8' };
+ const long = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y);
+ 
+-export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet, land, look }: {
++export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet, land, look, view }: {
+   canvas: HTMLElement | null; boxes: readonly Box[]; strokes: readonly Stroke[]; width: number; height: number; zTop: number; words: RulerWords;
+   /** whether the ruler is the tool in hand: the Board keeps that, so that one tool at a time is in hand */
+   on: boolean; setOn: (on: boolean) => void;
+   newId: () => string; onSet: (stroke: Stroke, card: Box) => void;
+-  /** whether the Map keeps a land, and the look it is drawn in */
+-  land?: boolean; look?: LookName;
++  /** whether the Map keeps a land, the look it is drawn in, and whether it stands up */
++  land?: boolean; look?: LookName; view?: '3d';
+ }) {
+   const [line, setLine] = useState<{ a: Pt; b: Pt } | null>(null);
+   const [asking, setAsking] = useState(false);
+@@ -38,7 +38,8 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
+   const scale = on ? scaleOf(boxes, strokes) : null;
+   // green for what the ruler answers, brass while her line is hers to name, each dark enough for the sheet or the button it lies on: a light sheet in a dark room kept the room's pale ones (Fable, Dec 23, 9:16 pm)
+   // a land drawn dark (Flux) takes the light ones, and so does a dark sheet with no land; every look drawn light keeps the dark ones, whatever the room (Fable, Dec 24, 11:18 pm)
+-  const night = !!darkSheetInk(canvas), onDark = land && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
++  // and Nomad's sand standing is the day's in a dark room too (looks/names.ts's dayLit): the dark ones, on the day's paper
++  const night = !!darkSheetInk(canvas) && !(land && look && dayLit(look, view)), onDark = land && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
+   const green = onDark ? '#7FB069' : '#256238', brass = onDark ? '#FFB347' : '#8A5300';
+   const paper = (land && look === 'sand' && night ? '#190809' : land && look && PAPER[look]) || 'var(--paper)';
+   const button = useRef<HTMLButtonElement>(null), bar = useRef<HTMLDivElement>(null);
+diff --git a/apps/desktop/src/studio/map/TerrainTray.tsx b/apps/desktop/src/studio/map/TerrainTray.tsx
+index d5360c22e..28ba601f7 100644
+--- a/apps/desktop/src/studio/map/TerrainTray.tsx
++++ b/apps/desktop/src/studio/map/TerrainTray.tsx
+@@ -9,7 +9,7 @@ import type { SceneKind } from '../../store/sceneKind';
+ import { InkTip } from '../../components/ink/InkTip';
+ import { pictureOf } from './paint';
+ import { painter, type Painter, type Picture } from './looks/door';
+-import { lookInForce, type LookName } from './looks/names';
++import { dayLit, lookInForce, type LookName } from './looks/names';
+ import { coloursFor } from './looks/MapPicture';
+ import { plainLand } from './looks/plain';
+ import { useTheme } from '../../store/theme';
+@@ -97,6 +97,8 @@ export default function TerrainTray({ open, start, night, look, view, zTop, word
+   const wide = window.innerWidth >= 1900 ? 183 : 135, size = window.innerWidth >= 1900 ? 15 : 13;
+   // the five in the look in force (Fable, Dec 24, 12:40 am): one painter, one land at a time
+   const name = lookInForce(look, useTheme());
++  // Nomad's sand standing is the day's in a dark room too (looks/names.ts's dayLit): each of the five as it would stand on her map. A star chart or a town lies flat there, and turns with the room
++  const shade = (land: Land): boolean => night && !(!land.scene && dayLit(name, view));
+   const colours = coloursFor(name), colourKey = colours ? JSON.stringify(colours) : '';
+   const [drawn, setDrawn] = useState<{ of: string; images: (ImageData | null)[] }>({ of: '', images: [] });
+   const of = lands ? `${name} ${view ?? ''} ${night} ${wide} ${colourKey} ${lands.map(hold).join()}` : '';
+@@ -106,7 +108,7 @@ export default function TerrainTray({ open, start, night, look, view, zTop, word
+     const by: Painter = painter(undefined, shelf, 20), images: (ImageData | null)[] = lands.map(() => null);
+     void (async () => {
+       for (let i = 0; i < lands.length && live; i += 1) {
+-        const picture = await by.paint({ held: hold(lands[i]), look: name, view, night, colours, w: wide * 3, h: Math.round(wide / 1.6) * 3 });
++        const picture = await by.paint({ held: hold(lands[i]), look: name, view, night: shade(lands[i]), colours, w: wide * 3, h: Math.round(wide / 1.6) * 3 });
+         if (!live || !picture) continue;
+         images[i] = picture.image;
+         setDrawn({ of, images: images.slice() });
+@@ -128,7 +130,7 @@ export default function TerrainTray({ open, start, night, look, view, zTop, word
+           <button key={i} type="button" data-terrain-land={scene ?? land.shape} aria-pressed={pick === i} title={says} aria-label={says}
+             style={{ flex: 'none', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'pointer', outline: pick === i ? '2px solid var(--brass)' : '1px solid var(--ink-border-strong)', outlineOffset: 0 }}
+             onPointerEnter={() => setOver(i)} onFocus={() => setOver(i)} onBlur={() => setOver(null)} onClick={() => setPick(i)}>
+-            <Small land={land} wide={wide} night={night} look={name} drawn={drawn.of === of ? drawn.images[i] ?? null : null} />
++            <Small land={land} wide={wide} night={shade(land)} look={name} drawn={drawn.of === of ? drawn.images[i] ?? null : null} />
+           </button>
+           );
+         })}
+diff --git a/apps/desktop/src/studio/map/follow/WorldFollow.tsx b/apps/desktop/src/studio/map/follow/WorldFollow.tsx
+index 3b3dcce7e..ab7109218 100644
+--- a/apps/desktop/src/studio/map/follow/WorldFollow.tsx
++++ b/apps/desktop/src/studio/map/follow/WorldFollow.tsx
+@@ -11,7 +11,8 @@ import { canFollow, followingOf, roadOf, type Following } from '../../../store/f
+ import { getJournalEntry } from '../../../store/persistence';
+ import { useTheme } from '../../../store/theme';
+ import type { WorldBoard } from '../../../store/worldRoom';
+-import { lookInForce } from '../looks/names';
++import { sceneKind } from '../../../store/sceneKind';
++import { dayLit, lookInForce } from '../looks/names';
+ import { FollowDoor } from './FollowDoor';
+ import { useLift } from './lift';
+ import { useLegDays } from './useLegDays';
+@@ -182,9 +183,11 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
+   const events = useMemo(() => new Map((f?.events ?? []).map((e) => [e.card, e] as const)), [f]);
+   const said = (card: string): string => { const e = events.get(card); return e ? [e.when, e.name || t('reorgUntitled')].filter(Boolean).join(' · ') : ''; };
+   const tipOf = (cards: readonly string[]): string => cards.map(said).join('; ');
++  // Nomad's sand standing is the day's in a dark room too (looks/names.ts's dayLit; a star chart or a town is flat whatever its record keeps): a road on it is in the day's colours
++  const dayLand = !!land?.held && dayLit(look, sceneKind(land.held) ? undefined : land.view);
+   const drawn = (w: number, h: number, s: number, night: boolean): Drawing => ({
+     f: f!, following, steps, upTo: play && !still() ? play.step : steps.length, drawing: play?.running && !still() ? play.step : null,
+-    lit: here ? here.events : null, w, h, s, look, night, square, lift, days: daysSaidOf,
++    lit: here ? here.events : null, w, h, s, look, night: night && !dayLand, square, lift, days: daysSaidOf,
+   });
+ 
+   // only a picture she saves while the road stands carries it (looks/savePicture.tsx)
+diff --git a/apps/desktop/src/studio/map/howlong/HowLong.tsx b/apps/desktop/src/studio/map/howlong/HowLong.tsx
+index e6d4b9381..5abaa870f 100644
+--- a/apps/desktop/src/studio/map/howlong/HowLong.tsx
++++ b/apps/desktop/src/studio/map/howlong/HowLong.tsx
+@@ -11,7 +11,7 @@ import { placesOn } from '../../../store/peoplePickers';
+ import type { Box, Stroke } from '../../../types';
+ import { read } from '../../land/land';
+ import { useLift } from '../follow/lift';
+-import type { LookName } from '../looks/names';
++import { dayLit, type LookName } from '../looks/names';
+ import { makeScale, scaleOf } from '../ruler';
+ import { sceneOf } from '../worlds/scene';
+ import { BOARD_DAYS, countryOf, daysOf, daysSaid, farSaid, FORD_DAYS, inHalves, MARCH, MODES, sayDays, starWay, townWay, together, unitOf, wayOn, WEIGHTS, type Mode, type Pt, type Way } from './way';
+@@ -155,7 +155,8 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
+ 
+   const id = useId().replace(/\W/g, '');
+   // the ground under the way: a look with its own paper keeps it by day and by night (looks/names.ts), and Flux's is dark; Nomad's sand and Machina's lines turn with the room, as a Map with no land does
+-  const night = darkSheetInk(canvas), onDark = held && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
++  // (standing, Nomad's sand is the day's in a dark room too: looks/names.ts's dayLit)
++  const night = !!darkSheetInk(canvas) && !(held && look && dayLit(look, view)), onDark = held && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
+   const green = onDark ? '#7FB069' : '#256238', brass = onDark ? '#FFB347' : '#8A5300';
+   const asking = !scale && stops.length > 1 && !!way;
+   const nameOf = (b: Box): string => (b.text ?? '').split('\n')[0].trim() || t('reorgUntitled');
+diff --git a/apps/desktop/src/studio/map/looks/MapPicture.tsx b/apps/desktop/src/studio/map/looks/MapPicture.tsx
+index cb9b053da..c1d19220b 100644
+--- a/apps/desktop/src/studio/map/looks/MapPicture.tsx
++++ b/apps/desktop/src/studio/map/looks/MapPicture.tsx
+@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+ import { printedOn } from './cardSheet';
+ import { painter, sizeFor, type Painter, type Picture } from './door';
+ import { turned } from './hexLines';
+-import type { Colours, Drawn, LookName } from './names';
++import { dayLit, type Colours, type Drawn, type LookName } from './names';
+ import { plainLand } from './plain';
+ import './map-looks.css';
+ 
+@@ -42,14 +42,16 @@ export default function MapPicture({ held, cover, look, view, night, w, h, width
+   const [laid, setLaid] = useState<Laid[]>([]);
+   const count = useRef(0), shownLook = useRef<Drawn>();
+   useEffect(() => () => { paints.current?.end(); paints.current = undefined; onCover('', false); }, []);
+-  const colours = coloursFor(look), colourKey = colours ? JSON.stringify(colours) : '';
++  // Nomad's sand standing is the day's in a dark room too (names.ts's dayLit): asked for as by day, in the worker's own day colours, so that a room that turns finds the same picture and lays it again at once
++  const lit = dayLit(look, view), shade = night && !lit;
++  const colours = lit ? null : coloursFor(look), colourKey = colours ? JSON.stringify(colours) : '';
+   useEffect(() => {
+     let live = true;
+-    const size = sizeFor(w, h, Math.min(2, window.devicePixelRatio || 1)), wish = { held, cover, look, view, night, colours, ...size };
++    const size = sizeFor(w, h, Math.min(2, window.devicePixelRatio || 1)), wish = { held, cover, look, view, night: shade, colours, ...size };
+     const by = (paints.current ??= painter());
+     const lay = (entry: Omit<Laid, 'n' | 'held' | 'look' | 'view'>) => setLaid((was) => [...was.filter((p) => p.held === held).slice(-1), { ...entry, n: (count.current += 1), held, look, view }]);
+     if (plainFirst && shownLook.current !== look && !by.peek(wish)) {
+-      const plain = plainLand(held, size.w, size.h, look, night);
++      const plain = plainLand(held, size.w, size.h, look, shade);
+       if (plain) lay({ plain, ms: 0 });
+     }
+     shownLook.current = look;
+@@ -84,5 +86,6 @@ function Shown({ laid, at, night, width, onCover, onShown }: { laid: Laid; at: n
+     fade.onfinish = done;
+     return () => { fade.onfinish = null; fade.cancel(); };
+   }, []);
+-  return <canvas ref={canvas} data-map-look={laid.look} data-view={laid.view ?? '2d'} data-ms={laid.ms} data-plain={laid.plain ? '' : undefined} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none' }} />;
++  // data-lit: a picture of the day standing in a dark room. Her ink, her names and her signs on it take the day's colours (map-looks.css)
++  return <canvas ref={canvas} data-map-look={laid.look} data-view={laid.view ?? '2d'} data-lit={night && dayLit(laid.look, laid.view) ? '' : undefined} data-ms={laid.ms} data-plain={laid.plain ? '' : undefined} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none' }} />;
+ }
+diff --git a/apps/desktop/src/studio/map/looks/draws.ts b/apps/desktop/src/studio/map/looks/draws.ts
+index 889a090be..77ecb47d5 100644
+--- a/apps/desktop/src/studio/map/looks/draws.ts
++++ b/apps/desktop/src/studio/map/looks/draws.ts
+@@ -4,21 +4,24 @@ import type { Ground } from '../ground';
+ import { chartPicture } from './chart';
+ import { hexPicture } from './hex';
+ import { inkPicture } from './ink';
+-import type { Choices, Colours, Drawn } from './names';
++import { dayLit, type Choices, type Colours, type Drawn } from './names';
+ import { bytes, type Img } from './pen';
+ 
+ export type Draw = (g: Ground, c: Choices) => Uint8ClampedArray;
+ 
+ /** Nomad's five sand colours where its theme is not the one on the screen (nomad/nomad-world.css has them for the theme itself): by day and by night */
+-const SAND: Record<'day' | 'night', Colours> = {
++export const SAND: Record<'day' | 'night', Colours> = {
+   day: { lo: [169, 141, 94], mid: [230, 213, 174], hi: [250, 241, 216], top: [255, 253, 243], sea: [217, 199, 159] },
+   night: { lo: [25, 8, 9], mid: [52, 20, 19], hi: [140, 58, 45], top: [216, 115, 90], sea: [36, 13, 14] },
+ };
++/** whether a set of sand colours is the night's: its resting sand is a dark one */
++const dark = (sand: Colours): boolean => { const [r, g, b] = sand.mid ?? [0, 0, 0]; return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128; };
+ 
+ export function drawsOf(found: Record<string, Record<string, unknown> | undefined>): Partial<Record<Drawn, Draw>> {
+   const table: Partial<Record<Drawn, Draw>> = { ink: inkPicture, chart: chartPicture, hex: hexPicture };
+   const sand = found['./sand.ts']?.sandPicture as ((g: Ground, look: { night: boolean; raised: boolean; sand: Colours }) => Uint8ClampedArray) | undefined;
+-  if (sand) table.sand = (g, c) => sand(g, { night: c.night, raised: c.view === '3d', sand: c.colours ?? SAND[c.night ? 'night' : 'day'] });
++  // standing, it is the sand of its day in a dark room too (names.ts's dayLit). The colours it is handed are the page's, and the page is then in the night's: they are taken only where they are of the light it is drawn in
++  if (sand) table.sand = (g, c) => { const night = c.night && !dayLit('sand', c.view); return sand(g, { night, raised: c.view === '3d', sand: c.colours && dark(c.colours) === night ? c.colours : SAND[night ? 'night' : 'day'] }); };
+   const arbor = found['./arbor.ts']?.arborPicture as ((g: Ground, look: { raised: boolean }) => Uint8ClampedArray) | undefined;
+   if (arbor) table.arbor = (g, c) => arbor(g, { raised: c.view === '3d' });
+   const flux = found['./flux.ts']?.flux as ((g: Ground, opts: { view?: '3d' }) => Img) | undefined;
+diff --git a/apps/desktop/src/studio/map/looks/map-looks.css b/apps/desktop/src/studio/map/looks/map-looks.css
+index eb31d8f15..76e5a73c1 100644
+--- a/apps/desktop/src/studio/map/looks/map-looks.css
++++ b/apps/desktop/src/studio/map/looks/map-looks.css
+@@ -80,6 +80,12 @@
+ .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']) ~ .wz-map-looks--foot button{ color:#7FB8D8; }
+ .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']) ~ .wz-map-looks--foot button:is([aria-pressed='true'], [aria-expanded='true'], :hover, :focus-visible){ color:#A9ECFF; border-bottom-color:#A9ECFF; }
+ .board-canvas:has(> canvas[data-map-look='flux']) > .wz-studio-north{ color:#7FB8D8; }
++/* NOMAD'S SAND, STANDING, IS THE SAND OF ITS DAY IN A DARK ROOM TOO (Nick, Dec 28: "I would like the Nomad 3D map to look like light-colored sand, even if the user is in dark mode"; names.ts's dayLit). The picture
++   says so itself (MapPicture's data-lit, in a dark room only), and what lies on it takes the day's ink with a little of the sand round it: her places' signs and names, the Board's N, and further down her own ink
++   and the line she drags. By day, and lying flat, none of this is in force. In Nomad's own theme her names and her Cards take the day room's inks (styles/nomad-world.css) */
++.board-canvas:has(> canvas[data-map-look='sand'][data-lit]) .board-box.wz-place{ --ink-on-paper:#262216; color:#262216; }
++.board-canvas:has(> canvas[data-map-look='sand'][data-lit]) :is(.wz-place-name, .wz-place-words){ color:#262216; text-shadow:.1em 0 0 #FAF1D8, -.1em 0 0 #FAF1D8, 0 .1em 0 #FAF1D8, 0 -.1em 0 #FAF1D8, .07em .07em 0 #FAF1D8, -.07em .07em 0 #FAF1D8, .07em -.07em 0 #FAF1D8, -.07em -.07em 0 #FAF1D8, 0 0 .3em #FAF1D8, 0 0 .45em #FAF1D8; }
++.board-canvas:has(> canvas[data-map-look='sand'][data-lit]) > .wz-studio-north{ color:#262216; }
+ /* standing in Machina's model a place is a block on the card, and throws its shadow (MAPS, Dec 24, the Wrizors' 3D) */
+ .board-canvas:has(> canvas[data-map-look='machina'][data-view='3d']) .wz-place-sign{ filter:drop-shadow(3px 4px 2px rgba(38,50,59,.42)); }
+ /* under a look the sheet takes that look's paper, so that no white shows round a torn or a clear edge (Fable, Dec 23, 9:16 pm): looks/names.ts's LOOK_COLOURS, held to them by map-looks-unit L13 */
+@@ -104,12 +110,14 @@
+ /* Arbor's first lines are on its parchment too (looks/first.ts): her ink over them is the same */
+ .board-canvas:has(> canvas[data-map-land][data-first='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
+ .board-canvas:has(> canvas[data-map-look='flux']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#FFFFFF; }
++.board-canvas:has(> canvas[data-map-look='sand'][data-lit]) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#262216; }   /* Nomad's sand standing in a dark room: the day's ink, as by day (above) */
+ /* and the sheet she drags a river, road or border on, so the line shows in the ink it will have (TUTOR-B, Dec 24) */
+ .board-canvas:has(> canvas[data-map-look='ink']) > [data-draw-sheet]{ --ink-on-paper:#2B2320; }
+ .board-canvas:has(> canvas[data-map-look='chart']) > [data-draw-sheet]{ --ink-on-paper:#1F2428; }
+ .board-canvas:has(> canvas[data-map-look='hex']) > [data-draw-sheet]{ --ink-on-paper:#2C2A24; }
+ .board-canvas:has(> canvas[data-map-look='arbor']) > [data-draw-sheet]{ --ink-on-paper:#241A10; }
+ .board-canvas:has(> canvas[data-map-look='flux']) > [data-draw-sheet]{ --ink-on-paper:#FFFFFF; }
++.board-canvas:has(> canvas[data-map-look='sand'][data-lit]) > [data-draw-sheet]{ --ink-on-paper:#262216; }
+ /* UNDER FLUX'S LOOK the line at the Board's foot and the hint at its head take the look's paper (VISUAL-B; Fable, Dec 23, 10:55 pm: they stood white on the dark sheet) */
+ :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux3-tele{ background:#0B1B2A; border-top-color:#1F5878; color:#7FB8D8; }
+ :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) :is(.flux3-tele b, .flux3-tele-lvl, .flux3-tele-you){ color:#A9ECFF; }
+diff --git a/apps/desktop/src/studio/map/looks/names.ts b/apps/desktop/src/studio/map/looks/names.ts
+index 292772b99..caaeafe0b 100644
+--- a/apps/desktop/src/studio/map/looks/names.ts
++++ b/apps/desktop/src/studio/map/looks/names.ts
+@@ -15,6 +15,9 @@ export const lookInForce = (pick: string | undefined, theme: string): LookName =
+ /** does a land seen in this look draw a north of its own? Machina's lines and model and Arbor's frame do, and Sea Chart's rose over a land (not over a star chart or a town); the others draw none.
+  *  Where it does, the Board's N is not drawn: one North (Fable, Dec 25, 2:20 am) */
+ export const drawsNorth = (look: LookName, scene: boolean): boolean => look === 'machina' || look === 'arbor' || (look === 'chart' && !scene);
++/** Nomad's sand, standing, is the light sand of its day in a dark room too (Nick, Dec 28: "I would like the Nomad 3D map to look like light-colored sand, even if the user is in dark mode"). Lying flat it turns with
++ *  the room, as it did. `view` is the land's own: a star chart or a town is flat whatever its record keeps. What lies on such a picture in a dark room is told by the picture itself (MapPicture's data-lit) */
++export const dayLit = (look: LookName, view?: '3d'): boolean => look === 'sand' && view === '3d';
+ 
+ /** a box her names take, in picture points: a drawing may keep clear of it */
+ export interface Keep { x0: number; y0: number; x1: number; y1: number }
+diff --git a/apps/desktop/src/studio/map/looks/sandLines.ts b/apps/desktop/src/studio/map/looks/sandLines.ts
+index a8e0a967a..dcf0f054a 100644
+--- a/apps/desktop/src/studio/map/looks/sandLines.ts
++++ b/apps/desktop/src/studio/map/looks/sandLines.ts
+@@ -10,11 +10,14 @@ interface Sand { lo: string; mid: string; hi: string; top: string }
+ type Pt = { x: number; y: number };
+ /** where another theme wears this look: the figures of looks/draws.ts */
+ const WORN: Record<'day' | 'night', Sand> = { day: { lo: '#A98D5E', mid: '#E6D5AE', hi: '#FAF1D8', top: '#FFFDF3' }, night: { lo: '#190809', mid: '#341413', hi: '#8C3A2D', top: '#D8735A' } };
+-function sandNow(night: boolean): Sand {
++/** whether a sand colour is a pale one: the day's resting sand is, the night's is not */
++const pale = (hex: string): boolean => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex); return !!m && 0.2126 * parseInt(m[1], 16) + 0.7152 * parseInt(m[2], 16) + 0.0722 * parseInt(m[3], 16) >= 128; };
++export function sandNow(night: boolean): Sand {
+   const worn = WORN[night ? 'night' : 'day'];
+   if (typeof document === 'undefined') return worn;
+   const s = getComputedStyle(document.documentElement), at = (k: string) => s.getPropertyValue(`--nomad-sand-${k}`).trim(), live = { lo: at('lo'), mid: at('mid'), hi: at('hi'), top: at('top') };
+-  return Object.values(live).every(Boolean) ? live : worn;
++  // the page's own sand, where the page is in the light the line is asked in: on the sand that stands as by day in a dark room (names.ts's dayLit) the page's is the night's, and the line takes the day's
++  return Object.values(live).every(Boolean) && pale(live.mid) !== night ? live : worn;
+ }
+ 
+ const REACHES = 8;   // a river widens in this many steps, each a little over the last
+diff --git a/apps/desktop/src/studio/map/looks/savePicture.tsx b/apps/desktop/src/studio/map/looks/savePicture.tsx
+index d1a6dc503..10f805423 100644
+--- a/apps/desktop/src/studio/map/looks/savePicture.tsx
++++ b/apps/desktop/src/studio/map/looks/savePicture.tsx
+@@ -22,7 +22,7 @@ import { paint } from '../paint';
+ import { printedOn } from './cardSheet';
+ import { painter } from './door';
+ import { coloursFor } from './MapPicture';
+-import { drawsNorth, lookInForce, pictured, type LookName } from './names';
++import { dayLit, drawsNorth, lookInForce, pictured, type LookName } from './names';
+ import { atDpi, pictureName } from './pictureFile';
+ 
+ const WIDE = 3000, HIGH = 1875, DPI = 300;   // ten inches by six and a quarter
+@@ -51,6 +51,8 @@ function sheetOff(wide: number): { wrap: HTMLElement; sheet: HTMLElement } {
+   document.body.appendChild(wrap);
+   return { wrap, sheet };
+ }
++/** whether this land is drawn as by day on a sheet of a dark room (Nomad's sand, standing: names.ts's dayLit). The picture on the screen says so to the page's rules (MapPicture's data-lit), and so must the one here */
++const litIn = (sheet: HTMLElement, w: Wanted, look: LookName): boolean => dayLit(look, w.view) && !sceneKind(w.held) && !!darkSheetInk(sheet);
+ 
+ async function landOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, night: boolean, wide = WIDE, high = HIGH): Promise<boolean> {
+   const land = read(w.held);
+@@ -77,7 +79,8 @@ export async function landPicture(w: Wanted, wide: number, high: number): Promis
+   const look = lookInForce(w.look, w.theme), stage = sheetOff(SHEET);
+   try {
+     // the page's own rules dress this sheet as they dress hers, so its paper and its night are read, never guessed
+-    if (pictured(look, w.view)) { const c = document.createElement('canvas'); c.dataset.mapLook = look; c.dataset.view = w.view ?? '2d'; c.style.display = 'none'; stage.sheet.appendChild(c); }
++    // (and a land drawn as by day in a dark room says so, as the screen's picture does: names.ts's dayLit)
++    if (pictured(look, w.view)) { const c = document.createElement('canvas'); c.dataset.mapLook = look; c.dataset.view = w.view ?? '2d'; if (litIn(stage.sheet, w, look)) c.dataset.lit = ''; c.style.display = 'none'; stage.sheet.appendChild(c); }
+     const ink = document.createElement('div');
+     ink.className = 'wz-board-ink-sheet';
+     stage.sheet.appendChild(ink);
+@@ -192,8 +195,9 @@ export async function savePicture(w: Wanted): Promise<boolean> {
+   try {
+     // the Board's north mark, where it shows one, and her places as the Board renders them, their names where the plan puts them on a sheet this wide
+     const road = standingOn(w.held)?.draw(px);   // a person's road, only while it stands on the Map
++    const lit = litIn(stage.sheet, w, look);
+     flushSync(() => signs.render(<>
+-      {pictured(look, w.view) ? <canvas data-map-look={look} data-view={w.view ?? '2d'} style={{ display: 'none' }} /> : null}
++      {pictured(look, w.view) ? <canvas data-map-look={look} data-view={w.view ?? '2d'} data-lit={lit ? '' : undefined} style={{ display: 'none' }} /> : null}
+       {road?.under}
+       {drawsNorth(look, !!sceneKind(w.held)) ? null : <NorthMark boxes={boxes} pageWidthPx={px} />}
+       <div className="wz-board-ink-sheet" />
+diff --git a/apps/desktop/src/studio/map/looks/thumbs.ts b/apps/desktop/src/studio/map/looks/thumbs.ts
+index 293ba6339..e00902960 100644
+--- a/apps/desktop/src/studio/map/looks/thumbs.ts
++++ b/apps/desktop/src/studio/map/looks/thumbs.ts
+@@ -1,12 +1,13 @@
+ // THE SMALL PICTURES OF THE STRIP (MAPS; map-looks-dec23.md: "Each small picture is her land in 2D/3D as she has it now", drawn once a visit, the first time she opens the strip). Each is a look's own drawing at three
+ // times the size it is shown at; Machina's is its lines, as on the Board. Kept here for the visit.
++import { sceneKind } from '../../../store/sceneKind';
+ import { read } from '../../land/land';
+ import { drawLand } from '../draw';
+ import { paint } from '../paint';
+ import { printedOn } from './cardSheet';
+ import type { Painter } from './door';
+ import { coloursFor } from './MapPicture';
+-import type { LookName } from './names';
++import { dayLit, type LookName } from './names';
+ import { PLAIN } from './plain';
+ 
+ export const SMALL_W = 300, SMALL_H = 228;
+@@ -35,8 +36,8 @@ export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HT
+     const bytes = document.createElement('canvas');
+     bytes.width = SMALL_W; bytes.height = SMALL_H;
+     bytes.getContext('2d')!.putImageData(picture.image, 0, 0);
+-    const under = PLAIN[look];   // a picture clear at its edges stands on its own sea
+-    if (under && picture.image.data[3] < 255) { ctx.fillStyle = (night && under.night ? under.night : under).sea; ctx.fillRect(0, 0, SMALL_W, SMALL_H); }
++    const under = PLAIN[look];   // a picture clear at its edges stands on its own sea: the day's, where it is drawn as by day in a dark room (names.ts's dayLit)
++    if (under && picture.image.data[3] < 255) { ctx.fillStyle = (night && !(dayLit(look, view) && !sceneKind(held)) && under.night ? under.night : under).sea; ctx.fillRect(0, 0, SMALL_W, SMALL_H); }
+     ctx.drawImage(bytes, 0, 0);
+     if (look === 'machina') { ctx.translate((SMALL_W - full) / 2, 0); printedOn(ctx, full, SMALL_H, night); ctx.translate((full - SMALL_W) / 2, 0); }
+   }
+diff --git a/apps/desktop/src/studio/zoomOut/art.tsx b/apps/desktop/src/studio/zoomOut/art.tsx
+index 78418146e..82191aa29 100644
+--- a/apps/desktop/src/studio/zoomOut/art.tsx
++++ b/apps/desktop/src/studio/zoomOut/art.tsx
+@@ -1,13 +1,14 @@
+ // ZOOMING OUT PAST THE BOARD: THE TILES' OWN PICTURES (MOBILE-B; Fable, Dec 24, zoom-out-build-brief-dec24.md and Fable's ten notes, 6:36 am). A Board is the Board itself seen from far: its own paper and its Cards'
+ // paper as the theme has them, her ties as thin lines; on a land, a small mark at each place and nothing for the rest. A Page is a sheet of the page's own paper with the shape of her lines: never a letter.
+ import { useEffect, useRef, type CSSProperties } from 'react';
++import { sceneKind } from '../../store/sceneKind';
+ import { read } from '../land/land';
+ import { drawLand } from '../map/draw';
+ import { paint } from '../map/paint';
+ import { painter, type Painter } from '../map/looks/door';
+ import { coloursFor } from '../map/looks/MapPicture';
+ import { PLAIN } from '../map/looks/plain';
+-import { lookInForce } from '../map/looks/names';
++import { dayLit, lookInForce } from '../map/looks/names';
+ import type { BoardTile, PageTile, Sheet } from './read';
+ import { layout } from './layout';
+ 
+@@ -34,8 +35,8 @@ async function landPicture(paints: Painter, held: string, look: ReturnType<typeo
+   const bytes = document.createElement('canvas');
+   bytes.width = w; bytes.height = h;
+   bytes.getContext('2d')!.putImageData(picture.image, 0, 0);
+-  const under = PLAIN[look];
+-  if (under && picture.image.data[3] < 255) { ctx.fillStyle = (night && under.night ? under.night : under).sea; ctx.fillRect(0, 0, w, h); }
++  const under = PLAIN[look];   // its own sea under a picture clear at its edges: the day's, where it is drawn as by day in a dark room (names.ts's dayLit)
++  if (under && picture.image.data[3] < 255) { ctx.fillStyle = (night && !(dayLit(look, view) && !sceneKind(held)) && under.night ? under.night : under).sea; ctx.fillRect(0, 0, w, h); }
+   ctx.drawImage(bytes, 0, 0);
+   return out;
+ }
+diff --git a/apps/desktop/src/styles/nomad-world.css b/apps/desktop/src/styles/nomad-world.css
+index ec5d686fb..2dc33f328 100644
+--- a/apps/desktop/src/styles/nomad-world.css
++++ b/apps/desktop/src/styles/nomad-world.css
+@@ -87,13 +87,15 @@
+ /* a place on the Map is a point of light with its name (until Nick draws signs for places); a small star by day. Under the pointer, chosen or focused it wears the Board's own ring */
+ :root[data-nomad][data-theme='nomad'] .wz-world [data-split-box][data-kind]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ top:6px; border-color:transparent; }
+ :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-world [data-split-box][data-kind]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ background:radial-gradient(circle closest-side, var(--nomad-ink) 0 34%, color-mix(in srgb, var(--nomad-muted) 52%, transparent) 40%, transparent); }
+-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-world [data-split-box][data-kind]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ background:var(--nomad-ink); border:0; border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; }
++:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-world [data-split-box][data-kind]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before,
++:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-world .board-canvas:has(> canvas[data-map-look='sand'][data-lit]) [data-split-box][data-kind]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ background:var(--nomad-ink); border:0; border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; }
+ /* PARKED (VISUAL-B, Dec 26; a Card's head is her first line, store/cardHead.ts): :root[data-nomad][data-theme='nomad'] .wz-world [data-split-box][data-kind='text'] .board-text::first-line ( font-weight:600; color:var(--nomad-ink); )  */
+ :root[data-nomad][data-theme='nomad'] .wz-world [data-split-box][data-kind='text'] .board-text .wz-head{ color:var(--nomad-ink); }
+ /* on the Map's own Board too, once it has a land */
+ :root[data-nomad][data-theme='nomad'] .board-canvas:has(> [data-map-land]) .board-box[data-box-id]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not([data-selected='true']):not([data-target='true']):not(:focus-visible)::before{ top:6px; border-color:transparent; }
+ :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-canvas:has(> [data-map-land]) .board-box[data-box-id]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not([data-selected='true']):not([data-target='true']):not(:focus-visible)::before{ background:radial-gradient(circle closest-side, var(--nomad-ink) 0 34%, color-mix(in srgb, var(--nomad-muted) 52%, transparent) 40%, transparent); box-shadow:0 0 9px 5px color-mix(in srgb, var(--nomad-ground) 72%, transparent); }
+-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .board-canvas:has(> [data-map-land]) .board-box[data-box-id]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not([data-selected='true']):not([data-target='true']):not(:focus-visible)::before{ background:var(--nomad-ink); border:0; border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; }
++:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .board-canvas:has(> [data-map-land]) .board-box[data-box-id]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not([data-selected='true']):not([data-target='true']):not(:focus-visible)::before,
++:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-canvas:has(> canvas[data-map-look='sand'][data-lit]) .board-box[data-box-id]:not(.wz-place):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not([data-selected='true']):not([data-target='true']):not(:focus-visible)::before{ background:var(--nomad-ink); border:0; border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; }
+ :root[data-nomad][data-theme='nomad'] .board-canvas:has(> [data-map-land]) .board-box[data-box-id][data-kind='text'] .board-text{ --nomad-first-weight:600; }
+ /* PARKED (VISUAL-B, Dec 26; the head is her first line and is wrapped, so no ::first-line, and a Card of one paragraph has none): :root[data-nomad][data-theme='nomad'] .board-box[data-kind='text'] .board-text::first-line ( color:var(--nomad-first-ink, inherit); font-weight:var(--nomad-first-weight, inherit); )  */
+ :root[data-nomad][data-theme='nomad'] .board-box[data-kind='text'] .board-text .wz-head{ color:var(--nomad-first-ink, inherit); }
+@@ -104,6 +106,10 @@
+ :root[data-nomad][data-theme='nomad'] .board-canvas .board-box.wz-place[data-kind][data-sign]::before{ left:50%; top:50%; width:146%; height:146%; min-width:28px; min-height:28px; translate:-50% -50%; background:none; filter:none; }
+ :root[data-nomad][data-theme='nomad'] .board-canvas .board-box.wz-place[data-kind][data-sign]{ outline:none; }
+ :root[data-nomad][data-theme='nomad'] .board-canvas .board-box.wz-place :is(.wz-place-name, .wz-place-words){ color:var(--nomad-ink); text-shadow:0 0 2px var(--nomad-ground), 0 0 5px var(--nomad-ground), 0 0 9px var(--nomad-ground), 0 0 14px var(--nomad-ground); }
++/* THE SAND STANDING IS THE SAND OF THE DAY, IN THE DARK ROOM TOO (Nick, Dec 28: "I would like the Nomad 3D map to look like light-colored sand, even if the user is in dark mode"; studio/map/looks/names.ts's dayLit).
++   The picture says so itself (data-lit), and what lies on it with no paper of its own takes the day room's inks, for that Card or place alone: her words and their ground's light, her points (the day's small star,
++   above), a place's sign, name and ring. A Card with paper of its own keeps the night's. As a Card on a drawing does (nomad-board.css, "WORDS ON A DRAWING, BY NIGHT") */
++:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-canvas:has(> canvas[data-map-look='sand'][data-lit]) .board-box:is(.wz-place, [data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-ink:#262216; --nomad-muted:#61523A; --nomad-ground:#F5F4E6; --nomad-act:#A65300; --nomad-act-word:#824000; --nomad-choice-keyline:#262B19; --ink-on-card:#262216; --ink-on-paper:#262216; }
+ :root[data-nomad][data-theme='nomad'] .wz-world-draw{ position:absolute; left:50%; top:44%; z-index:3; translate:-50% -50%; display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:0 14px; border:0; background:none; color:var(--nomad-ink); font-family:var(--font-ui); font-size:calc(15px + 3px * var(--wt, 0)); font-weight:500; cursor:pointer; }
+ :root[data-nomad][data-theme='nomad'] .wz-world-draw:hover{ color:var(--nomad-act-word, var(--nomad-act)); }
+ /* ▾: her other Boards for this place, in the menus' own dress */
