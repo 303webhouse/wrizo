@@ -98,6 +98,7 @@ import { BackBox } from '../reorg/BackBox';
 import { backPath } from '../reorg/world/worldTrip';
 import { notePlace } from '../store/lastPlaces';
 import { markCommentAt } from '../store/markState';
+import { noteHere } from '../store/newNote';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
 import type { Stroke } from '../types';
@@ -1758,6 +1759,7 @@ function PageEditorView({ id }: { id: string }) {
       openContextMenu(x, y, [
         ...(mode === 'drafting' ? [{ label: dt('menuPaste'), group_: 'make' as const, icon: 'paste' as const, onSelect: () => { void readClipboardText().then((words) => { if (!words) return; if (!shadowAllows(words)) { notePasteBlocked(); return; } stand(); document.execCommand('insertText', false, words); }); } }] : []),
         { label: dt('actionCopy'), group_: 'make' as const, icon: 'copy' as const, onSelect: () => { void doCopy('words'); } },
+        { label: dt('notesNew'), group_: 'make' as const, icon: 'add' as const, onSelect: () => noteHere(id) },
       ]);
       return true;
     }
@@ -1772,14 +1774,18 @@ function PageEditorView({ id }: { id: string }) {
       if (point && el.contains(point.startContainer)) { const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(point); }
       const here = getSelectionOffsets(el), noted = here && markCommentAt(id, here.start, here.end);
       if (!noted) return false;
-      openContextMenu(x, y, commented(noted));
+      openContextMenu(x, y, [...commented(noted), { label: dt('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id) }]);
       return true;
     }
     if (!r || (x !== null && y !== null && !pointOnRange(r, x, y))) return false;
     const at = r.getBoundingClientRect();
     const offsets = getSelectionOffsets(el), noted = offsets && markCommentAt(id, offsets.start, offsets.end);
     const changes = trackMenu(id, offsets, dt);
-    if (mode === 'revise') { const items = [...(noted ? commented(noted) : []), ...changes]; if (!items.length) return false; openContextMenu(x ?? at.left, y ?? at.bottom, items); return true; }
+    if (mode === 'revise') {
+      const chosen = r.toString();
+      openContextMenu(x ?? at.left, y ?? at.bottom, [{ label: dt('menuCopy'), group_: 'make', icon: 'copy', onSelect: () => { void navigator.clipboard?.writeText(chosen); } }, { label: dt('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id, chosen) }, ...(noted ? commented(noted) : []), ...changes]);
+      return true;
+    }
     // ONE RIGHT-CLICK (TRUST; piece G): the small bar of chosen words gains Cut, Copy and Paste; a name gains Open and Every Line That Names Them; a Section can begin here
     const keep = r.cloneRange();
     const again = () => { el.focus({ preventScroll: true }); const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(keep); };
@@ -1804,6 +1810,7 @@ function PageEditorView({ id }: { id: string }) {
       ] },
       null,
       // the marks of her words (store/markEvents.ts), as the small bar over them has them
+      { label: dt('notesNew'), icon: 'add', onSelect: () => noteHere(id, keep.toString()) },
       { label: dt('marksComment'), icon: 'comment', onSelect: () => { again(); askMarks(id, { op: 'comment' }); } },
       ...(noted ? [{ label: dt('marksCommentDelete'), icon: 'trash' as const, onSelect: () => { again(); askMarks(id, { op: 'uncomment', mark: noted }); } }] : []),
       { group: dt('menuHighlight'), word: dt('menuHighlight'), icon: 'highlight', picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },

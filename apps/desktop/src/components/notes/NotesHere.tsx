@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { NOTE_HERE, NOTE_KEPT, takeNote } from '../../store/newNote';
 import type { ReactNode } from 'react';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { subscribe } from '../../store/persistence';
@@ -30,21 +31,46 @@ export function noteWords(text: string): ReactNode {
   return out;
 }
 
-export function NotesHere({ pageId, onOpen, head, places }: { pageId: string; onOpen: (note: Note) => void; head?: string; places?: { id: string; name: string }[] }) {
+export function NotesHere({ pageId, onOpen, head, places, quiet }: { pageId: string; onOpen: (note: Note) => void; head?: string; places?: { id: string; name: string }[]; /** drawn only once there is something to show (a Board's) */ quiet?: boolean }) {
   const { t } = useDeskLexicon();
   const [, tick] = useState(0);
   useEffect(() => subscribe(() => tick((n) => n + 1)), []);
   const [words, setWords] = useState('');
-  const keep = () => { if (addNote(words, { from: pageId })) setWords(''); };
+  // NEW NOTE HERE: the blank note takes her chosen words, in quotes, and the caret after them
+  const field = useRef<HTMLTextAreaElement>(null);
+  const asked = useRef(false);
+  const [called, setCalled] = useState(false);
+  useEffect(() => {
+    const take = () => {
+      const text = takeNote(new Set([pageId, ...(places ?? []).map((p) => p.id)]));
+      if (text === null) return;
+      asked.current = true;
+      setCalled(true);
+      setWords(text);
+      // after the menu has opened: a field that is not yet shown takes no focus
+      window.setTimeout(() => { const f = field.current; if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }, 120);
+    };
+    take();
+    window.addEventListener(NOTE_HERE, take);
+    return () => window.removeEventListener(NOTE_HERE, take);
+  }, [pageId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const keep = () => {
+    const at = addNote(words, { from: pageId });
+    if (!at) return;
+    setWords('');
+    if (asked.current) window.dispatchEvent(new CustomEvent(NOTE_KEPT, { detail: { at, text: words } }));
+    asked.current = false;
+  };
   // this Page's notes are its Sections' notes too, and each says where it hangs: its Section, when the Page has more than one
   const ids = new Set([pageId, ...(places ?? []).map((p) => p.id)]);
   const here = getNotes().filter((n) => !!n.box.fromPage && ids.has(n.box.fromPage));
   const whereOf = (n: Note): string => ((places?.length ?? 0) > 1 ? places?.find((p) => p.id === n.box.fromPage)?.name || t('reorgUntitled') : when(n.box.madeAt ?? n.box.updatedAt));
+  if (quiet && !called && !here.length) return null;
   return (
     <section className="wz-notes-here" data-notes-here="">
       {head && <div className="wz-graft-gh wz-notes-here-head"><span data-notes-here-head="">{head}</span></div>}
       {/* first a blank note she can type in at once (Fable, Dec 25, 3:11 am): Enter keeps it, and so does leaving it; a blank one keeps nothing */}
-      <textarea className="wz-notes-here-blank" data-notes-here-blank="" rows={2} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
+      <textarea ref={field} className="wz-notes-here-blank" data-notes-here-blank="" rows={2} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
         onChange={(e) => setWords(e.target.value)} onBlur={keep} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); keep(); } }} />
       {here.length > 0 && (
         <ul className="wz-links-list wz-notes-here-list">

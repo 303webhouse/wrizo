@@ -5,7 +5,8 @@ import { useLocation } from 'react-router-dom';
 import { getJournalEntry, getSystemKind } from '../../store/persistence';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { addNote, undoNote, type NoteAt } from '../../store/notes';
-import { NEW_NOTE, openNewNote } from '../../store/newNote';
+import { NEW_NOTE, NOTE_KEPT, noteHere, openNewNote } from '../../store/newNote';
+import { onMac } from '../../store/shortcuts';
 import { NoteGlyph } from './NoteGlyph';
 import { NoteTagList } from './NoteTagList';
 import { useTheme } from '../../store/theme';
@@ -50,6 +51,18 @@ const isTheKey = (e: KeyboardEvent): boolean => {
   return !at?.closest(FIELD) || !!at.closest(HERS);
 };
 
+// NEW NOTE'S OWN KEY (Fable, Dec 30): Alt N, and Control Option N on a Mac. Ctrl N is the browser's own (a new window) and stays for the desktop app.
+const isNewKey = (e: KeyboardEvent): boolean => {
+  if (e.code !== 'KeyN' || !e.altKey || e.metaKey || e.shiftKey || e.repeat || e.isComposing || e.ctrlKey !== onMac()) return false;
+  const at = e.target instanceof Element ? e.target : null;
+  return !at?.closest(FIELD) || !!at.closest(HERS);
+};
+/** The Page or Board she is on, if a note can hang from it (not Notes, the Trash or another built-in place). */
+const hereForNote = (pathname: string): string | null => {
+  const id = pageHere(pathname), e = id ? getJournalEntry(id) : null;
+  return id && e && !e.deletedAt && !getSystemKind(e) ? id : null;
+};
+
 export function NewNoteBox() {
   const { t } = useDeskLexicon();
   const { pathname } = useLocation();
@@ -73,6 +86,22 @@ export function NewNoteBox() {
     const on = (e: KeyboardEvent) => { if (!isTheKey(e)) return; e.preventDefault(); openNewNote(); };
     window.addEventListener('keydown', on, true);
     return () => window.removeEventListener('keydown', on, true);
+  }, []);
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!isNewKey(e)) return;
+      e.preventDefault();
+      const here = hereForNote(pathname), sel = window.getSelection();
+      const chosen = sel && !sel.isCollapsed && sel.anchorNode?.parentElement?.closest(HERS) ? sel.toString() : '';
+      if (here) noteHere(here, chosen); else openNewNote();
+    };
+    window.addEventListener('keydown', on, true);
+    return () => window.removeEventListener('keydown', on, true);
+  }, [pathname]);
+  useEffect(() => {
+    const on = (e: Event) => setKept((e as CustomEvent<{ at: NoteAt; text: string }>).detail);
+    window.addEventListener(NOTE_KEPT, on);
+    return () => window.removeEventListener(NOTE_KEPT, on);
   }, []);
   useLayoutEffect(() => {
     const b = box.current;

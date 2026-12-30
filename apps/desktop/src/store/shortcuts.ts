@@ -38,6 +38,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   row('writing', 'script-next', ['Tab'], 'keysScriptNext', 'keysAtScript'),
   row('writing', 'script-back', ['Shift+Tab'], 'keysScriptBack', 'keysAtScript'),
   row('writing', 'offer-name', ['Tab'], 'keysOfferName', 'keysAtOffer'),
+  row('writing', 'new-note-here', ['Alt+N'], 'keysNewNote', 'keysAtAnywhere', ['Ctrl+Option+N']),
   row('writing', 'new-note', ['Alt+J'], 'keysNewNote', 'keysAtAnywhere'),
   row('writing', 'new-note-rail', ['N'], 'keysNewNote', 'keysAtPlainRail'),
   row('writing', 'new-section', ['Mod+Enter'], 'keysNewSection', 'keysAtDraft'),

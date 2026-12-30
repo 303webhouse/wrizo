@@ -1,4 +1,5 @@
 import { backToScript } from '../reorg/search/openScript';
+import { NOTE_HERE } from '../store/newNote';
 import { liveBoxes } from '../store/boxTombstones';
 import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
@@ -267,6 +268,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
+  // NEW NOTE HERE (store/newNote.ts): the menu opens on Notes, where the note begun takes the caret; stopping the event says this menu has it
+  useEffect(() => { const show = (e: Event) => { if (promptsOnly) return; e.preventDefault(); setRightTab('links'); setOpen(true); }; window.addEventListener(NOTE_HERE, show); return () => window.removeEventListener(NOTE_HERE, show); });
   // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
   useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
   // Track Changes' line in the Text tab ("Since December 24, 7 Changes") is a press: the drawer opens on Feedback, where the list is
