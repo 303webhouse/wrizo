@@ -36,7 +36,8 @@
 .wz-atlas button.wz-atlas-sign{ flex:0 0 auto; min-width:78px; padding:5px 6px 7px; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:13px; line-height:1.15; background:var(--halo); color:var(--ink) } .wz-atlas-sign svg{ width:50px; height:50px } .wz-atlas button.wz-atlas-sign[aria-pressed=true]{ box-shadow:inset 0 0 0 2.5px var(--brass) }
 .wz-atlas-typing{ position:absolute; z-index:6; box-sizing:border-box; font:600 18px/1.3 var(--face); padding:9px 12px; text-align:center; color:var(--ink); background:var(--paper); border:1px solid var(--brass); outline:0; border-radius:var(--r) } textarea.wz-atlas-typing{ height:112px; text-align:left; font-weight:500; font-size:16px; resize:none }
 .wz-atlas-pad{ z-index:6; background:var(--paper); color:var(--ink) } .wz-atlas-pad svg{ display:block; width:100%; height:150px; touch-action:none; cursor:crosshair } .wz-atlas .wz-atlas-pad button{ display:block; width:100%; min-height:42px; font-weight:600; background:color-mix(in srgb,var(--ink),transparent 90%) }
-.wz-atlas-hint{ position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); padding:7px 13px; color:var(--dim); pointer-events:none }
+.wz-atlas-hint{ position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); padding:7px 13px; color:var(--sea); pointer-events:none }
+.wz-atlas-start{ position:absolute; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; gap:10px } .wz-atlas .wz-atlas-start button{ min-height:46px; padding:0 20px; font-weight:600; background:var(--bar); color:var(--text) } .wz-atlas:not([data-stands]) > .wz-atlas-start{ visibility:hidden }
 .wz-atlas:not([data-stands])::after{ content:''; position:absolute; inset:0; pointer-events:none }
 
 /* the legend, and what is picked */
@@ -52,8 +53,10 @@
 .wz-atlas[data-own]{ background:none }
 .wz-atlas-shadow{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; filter:blur(18px) } .wz-atlas-shadow polygon{ fill:#000; opacity:.3 } .wz-atlas:not([data-stands]) > .wz-atlas-shadow{ visibility:hidden }
 .wz-atlas[data-own][data-look=arbor][data-night=false]{ --bar:#F3ECDC; --text:#2E3A1C; --dim:#5B6338; --on:#3E4A22; --onink:#F4EAD2 }
-.wz-atlas[data-own][data-look=nomad][data-night=false]{ --text:#2A170D; --dim:#4F3320; --on:#3A2214; --onink:#FFF6E3 }
+.wz-atlas[data-own][data-look=nomad][data-night=false]{ --bar:#F6E6CE; --text:#2A170D; --dim:#4F3320; --on:#3A2214; --onink:#FFF6E3 }
 .wz-atlas[data-own][data-look=nomad] :is(.wz-atlas-top,.wz-atlas-dock){ background:none }
+.wz-atlas[data-own][data-look=arbor][data-night=false] .wz-atlas-sl input{ color-scheme:light; accent-color:#5B6338 }
+:root [data-atlas-clear]{ background:transparent !important }
 /* what stands beside the map is drawn like the other tools */
 [data-atlas-over] :is([data-board-ruler],[data-map-looks]){ background:color-mix(in srgb,var(--atlas-bar),transparent 5%) !important; border-color:transparent !important; box-shadow:none !important }
 [data-atlas-over] :is([data-board-ruler],[data-map-looks]) button{ background:transparent !important; border-color:transparent !important; color:var(--atlas-text) !important }

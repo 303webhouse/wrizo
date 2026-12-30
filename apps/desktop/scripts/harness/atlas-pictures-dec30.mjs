@@ -25,6 +25,8 @@ await withHarness(async (app) => {
     await q(`window.wrizoCreateJournalPage({ id: 'as-map', text: 'The Salt Road', createdAt: ${J(AT)}, pageType: 'board', boxes: ${J([meta])}, source: 'page', origin: 'journal' }); window.wrizoFlushNow(); location.hash = '#/page/as-map'; null`);
     if (!(await until("!!document.querySelector('[data-atlas][data-stands]')", 'the map stands', 90000))) continue;
     stood += 1;
+    await sleep(4000);
+    if (OUT) fs.writeFileSync(path.join(OUT, `${theme}-${w}-empty.png`), Buffer.from(await app.screenshot(), 'base64'));
     const tap = (sel) => q(`(() => { const e = document.querySelector(${J(sel)}); e?.click(); return !!e; })()`);
     const save = async (name) => { if (OUT) fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); console.log(`picture ${name}`); };
     await tap('[data-atlas-act=dice]');
@@ -50,6 +52,8 @@ await withHarness(async (app) => {
     await save(`${theme}-${w}-named`);
     await tap('[data-atlas-tool=rub]');
     await sleep(1500);
+    await q("[...document.querySelectorAll('[data-atlas] .wz-atlas-chip')].find((b) => b.textContent.trim() === 'Words')?.click(); null");   // the Eraser takes woods until she says otherwise
+    await sleep(1000);
     await press(c.x, c.y + 90);
     await until("!(window.wrizoAtlas?.things() ?? []).some((t) => t.is === 'name')", 'the name gone', 30000);
     const left = await count('name');

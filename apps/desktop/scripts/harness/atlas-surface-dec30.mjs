@@ -90,8 +90,10 @@ await withHarness(async (app) => {
 
   await tap('[data-atlas-tool=words]');
   await press(spot(.58, .34).x, spot(.58, .34).y);
+  await until("!!document.querySelector('.wz-atlas-typing')", 'the line to write on', 15000);
   await app.typeKeys('Vale of Salt');
   await app.key('Enter');
+  await until("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map')?.strokes?.some((k) => k.letter)", 'the name kept', 30000);
   const named = await after();
   ok('A6: a name typed is a name of hers', named.names.includes('Vale of Salt'), named.names);
 
