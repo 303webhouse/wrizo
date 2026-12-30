@@ -33,6 +33,12 @@ import { liveQueryAll, registerLiveSite } from '../store/liveDom';
 const GUST_DELAY = '0s';
 const gusting = (svg: string) => svg.replace(/animation-delay:\s*[\d.]+s/g, `animation-delay:${GUST_DELAY}`);
 
+// THE SHADE IS KEPT (Fable, Dec 27): drawn once for a window's size and this drawing, and kept in this browser; nothing about the writer is in it. A browser with no such
+// store (the desktop's own file pages among them) draws it at every load, as before.
+const KEPT = 'wz-arbor-shade';
+const stamp = (): string => { let h = 5381; for (let i = 0; i < svgText.length; i += 1) h = ((h << 5) + h + svgText.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const keptShade = async (key: string): Promise<Blob | null> => { try { const hit = await (await caches.open(KEPT)).match(key); return hit ? await hit.blob() : null; } catch { return null; } };
+const keepShade = async (key: string, b: Blob): Promise<void> => { try { const store = await caches.open(KEPT); const old = await store.keys(); for (const k of old.slice(0, Math.max(0, old.length - 3))) await store.delete(k); await store.put(key, new Response(b, { headers: { 'content-type': 'image/png' } })); } catch { /* no room, or no store: drawn again next time */ } };
 let bitmap: string | null = null;
 const bitmapWait: ((url: string) => void)[] = [];
 function withBitmap(use: (url: string) => void): void {
@@ -43,17 +49,22 @@ function withBitmap(use: (url: string) => void): void {
   // once, at the size the window's covering fit asks (device pixels; capped): a later, larger window stretches a blurred shade a little
   const k = Math.min(4096 / vw, Math.max((innerWidth + 32) / vw, (innerHeight + 32) / vh) * (window.devicePixelRatio || 1));
   const W = Math.max(1, Math.round(vw * k)), H = Math.max(1, Math.round(vh * k));
-  // full strength (the group's own 20% goes; each copy's element carries the page's alpha, so the bitmap keeps its 8-bit precision)
-  const src = svgText.replace(/<style>[\s\S]*?<\/style>/, '').replace(/ width="[^"]*" height="[^"]*"/, ` width="${W}" height="${H}"`).replace(/(<g filter="[^"]*") opacity="[^"]*"/, '$1 opacity="1"');
-  const img = new Image();
-  const url = URL.createObjectURL(new Blob([src], { type: 'image/svg+xml' }));
-  img.onload = () => {
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    c.getContext('2d')?.drawImage(img, 0, 0, W, H);
-    URL.revokeObjectURL(url);
-    c.toBlob((b) => { if (!b) return; bitmap = URL.createObjectURL(b); bitmapWait.splice(0).forEach((f) => f(bitmap!)); }, 'image/png');
+  const key = `./__shade/${W}x${H}-${stamp()}`;
+  const give = (b: Blob): void => { bitmap = URL.createObjectURL(b); bitmapWait.splice(0).forEach((f) => f(bitmap!)); };
+  const draw = (): void => {
+    // full strength (the group's own 20% goes; each copy's element carries the page's alpha, so the bitmap keeps its 8-bit precision)
+    const src = svgText.replace(/<style>[\s\S]*?<\/style>/, '').replace(/ width="[^"]*" height="[^"]*"/, ` width="${W}" height="${H}"`).replace(/(<g filter="[^"]*") opacity="[^"]*"/, '$1 opacity="1"');
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([src], { type: 'image/svg+xml' }));
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d')?.drawImage(img, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => { if (!b) return; give(b); void keepShade(key, b); }, 'image/png');
+    };
+    img.src = url;
   };
-  img.src = url;
+  void keptShade(key).then((b) => { if (b) give(b); else draw(); });
 }
 
 // the shade across the paper. §18.1 asks 4% ("the page's text holds 14.1:1"); on this page (paper #F3EDE1, ink #241A10) 4% measured 13.78:1
