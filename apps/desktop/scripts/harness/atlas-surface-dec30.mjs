@@ -1,0 +1,176 @@
+// THE NEW MAP OVER A MAP BOARD (MAPS; Fable, Dec 30: part 2 (a)). Behind its gate, a Map Board wears the new surface: her hand makes land, a place, a river, a road and a name; each is saved in her own Board's terms
+// (a Place Card, marked lines, a name along a line, the finer land beside today's), one act one Undo, and all of it opens again. With the gate off she has today's map.
+//   A1  gate off: today's Map, no new surface          A2  gate on: the surface stands, today's tools aside
+//   A3  Randomize Terrain keeps a land, held and finer  A4  a place pressed down is her Place Card with its Size line
+//   A5  a river and a road drawn are her marked lines   A6  a name typed is a name of hers
+//   A7  Undo takes back the last act alone              A8  the brush paints her land
+//   A9  the Eraser takes a place to the Trash, and Undo gives it back
+//   A10 it all opens again                              A11 the hand, pressing a place twice, opens its Card
+//   A12 her Ruler: the map lies flat, a sheet over its land, and her first measure is kept as a line and a #scale Card
+//   A14 Save as Picture gives her the new map
+//   A13 a picked place: Larger is kept on its Card; the legend names what is on the map
+// RED before studio/atlas/Atlas.tsx (A2 on). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-surface-dec30.mjs. Pictures go to the runner's kept folder, else $WS_SHOTS.
+import fs from 'node:fs';
+import path from 'node:path';
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_WEBGL: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const J = (v) => JSON.stringify(v);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const AT = '2026-04-01T00:00:00.000Z';
+const OUT = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'shots') : process.env.WS_SHOTS;
+if (OUT) fs.mkdirSync(OUT, { recursive: true });
+const checks = [];
+// said as it goes, so that a run that is cut short shows how far it came
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${J(detail).slice(0, 900)}]`}`); };
+
+await withHarness(async (app) => {
+  const q = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 30000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const shot = async (name) => { if (OUT) fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
+  const small = () => q('window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.6 }; null');
+  const go = async (hash) => {
+    await q(`window.__was = 1; history.replaceState(null, '', '/?reorg=1${hash}'); null`);
+    await app.reload();
+    const came = await until("!window.__was && document.readyState === 'complete' && !document.querySelector('.wz-splash')", hash, 60000);
+    await small();
+    return came;
+  };
+  // the runner has no graphics chip: a small window, motion reduced and a small picture, so that the run is about what she keeps. The pictures are atlas-pictures-dec30's
+  const fresh = async (theme, gate) => {
+    await app.emulateDpr(1, 1366, 768);
+    await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await app.goto('/');
+    await q(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme',${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} ${gate ? "localStorage.setItem('wrizo-atlas','1');" : ''} null`);
+    await go('#/');
+    await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
+    const meta = { id: 'as-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT };
+    await q(`window.wrizoCreateJournalPage({ id: 'as-map', text: 'The Salt Road', createdAt: ${J(AT)}, pageType: 'board', boxes: ${J([meta])}, source: 'page', origin: 'journal' }); window.wrizoFlushNow(); null`);
+    await q("location.hash = '#/page/as-map'; null");   // no reload: the small picture is asked for before the map is first drawn
+  };
+  const stood = () => until("!!document.querySelector('[data-atlas][data-stands]')", 'the new map stands', 60000);
+  const kept = () => q("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); const boxes = e?.boxes || [], live = boxes.filter((b) => !b.deletedAt && !b.purgedAt); const meta = live.find((b) => b.kind === 'board-meta'); return { land: meta?.land ? { held: meta.land.held.length, fine: meta.land.fine?.d?.length ?? 0, at: meta.land.at, d: meta.land.fine?.d ?? '' } : null, places: live.filter((b) => b.cardKind === 'studio-place').map((b) => ({ id: b.id, text: b.text, size: b.fields?.size })), gone: boxes.filter((b) => b.deletedAt).length, lines: (e?.strokes || []).filter((s) => s.line).map((s) => s.line), names: (e?.strokes || []).filter((s) => s.letter).map((s) => s.letter.text) }; })()");
+  const after = async (ms = 2600) => { await sleep(ms); return kept(); };   // the Board's own save is a moment behind
+  const centre = (sel) => q(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: r.width, h: r.height, left: r.left, top: r.top }; })()`);
+  const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(500); };
+  const tap = async (sel) => { const p = await centre(sel); if (!p) return false; await press(p.x, p.y); return true; };
+  const drag = async (from, to, steps = 14) => { await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y); for (let i = 1; i <= steps; i += 1) { await app.mouseMove(Math.round(from.x + ((to.x - from.x) * i) / steps), Math.round(from.y + ((to.y - from.y) * i) / steps)); await sleep(30); } await app.mouseUp(to.x, to.y); await sleep(600); };
+  let map = null;
+  const spot = (fx, fy) => ({ x: Math.round((map?.left ?? 0) + (map?.w ?? 800) * fx), y: Math.round((map?.top ?? 0) + (map?.h ?? 600) * fy) });
+
+  await fresh('plateau', false);
+  await sleep(2500);
+  ok('A1: the gate off: today\'s Map, and no new surface', await q("!document.querySelector('[data-atlas]') && !!document.querySelector('[data-map-tools]')"));
+
+  await fresh('plateau', true);
+  const up = await stood();
+  const before = await kept();
+  ok('A2: the gate on: the surface stands over the Board and today\'s tools stand aside', up && await q("!document.querySelector('[data-map-tools]') && getComputedStyle(document.querySelector('.board-canvas-wrap')).visibility === 'hidden'") && before.land === null, { up, before });
+  await shot('arbor-2048-empty');
+
+  await tap('[data-atlas-act=dice]');
+  const rolled = await after();
+  ok('A3: Randomize Terrain keeps a land: today\'s, and the finer beside it', !!rolled.land && rolled.land.held > 100 && rolled.land.fine > 100, { held: rolled.land?.held, fine: rolled.land?.fine });
+  await sleep(1500);
+  await shot('arbor-2048-rolled');
+
+  await tap('[data-atlas-tool=site]');
+  map = await centre('[data-atlas] canvas');
+  await press(spot(.5, .45).x, spot(.5, .45).y);
+  const placed = await after();
+  ok('A4: a place pressed down is her Place Card, its sign on its Size line', placed.places.length === 1 && placed.places[0].size === 'Village', placed.places);
+  await shot('arbor-2048-place');
+
+  await tap('[data-atlas-tool=river]');
+  await drag(spot(.34, .35), spot(.5, .62));
+  await tap('[data-atlas-tool=road]');
+  const had = (await after()).lines.length;
+  await drag(spot(.36, .6), spot(.66, .5));
+  const lined = await after();
+  ok('A5: a river and a road drawn are her marked lines', lined.lines.includes('river') && lined.lines.includes('road') && lined.lines.length === had + 1, { had, lines: lined.lines.length });
+
+  await tap('[data-atlas-tool=words]');
+  await press(spot(.58, .34).x, spot(.58, .34).y);
+  await app.typeKeys('Vale of Salt');
+  await app.key('Enter');
+  const named = await after();
+  ok('A6: a name typed is a name of hers', named.names.includes('Vale of Salt'), named.names);
+
+  await q("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Undo' && !b.closest('[data-atlas]'))?.click(); null");
+  const undone = await after();
+  ok('A7: Undo takes back the last act, and that alone', !undone.names.includes('Vale of Salt') && undone.lines.length === named.lines.length && undone.places.length === 1, { names: undone.names, lines: undone.lines.length, places: undone.places.length });
+
+  await tap('[data-atlas-tool=land]');
+  const was = (await kept()).land;
+  await drag(spot(.3, .5), spot(.62, .52), 24);
+  const painted = await after();
+  ok('A8: the brush paints her land', !!painted.land && painted.land.d !== was.d && painted.places.length === 1, { changed: painted.land?.d !== was.d });
+
+  await tap('[data-atlas-tool=rub]');
+  const takePlaces = await q("(() => { const b = [...document.querySelectorAll('[data-atlas] .wz-atlas-chip')].find((c) => c.textContent === 'Places'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  if (takePlaces) await press(takePlaces.x, takePlaces.y);
+  const stands = () => q("(() => { const g = document.querySelector('[data-atlas] g.atlas-place'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  const village = await stands();
+  if (village) await drag({ x: village.x - 40, y: village.y }, { x: village.x + 40, y: village.y }, 10);
+  const rubbed = await after();
+  await q("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Undo' && !b.closest('[data-atlas]'))?.click(); null");
+  const back = await after();
+  ok('A9: the Eraser takes a place to the Trash, and Undo gives it back', !!takePlaces && !!village && rubbed.places.length === 0 && rubbed.gone >= 1 && back.places.length === 1, { village, rubbed: rubbed.places.length, gone: rubbed.gone, back: back.places.length });
+
+  await go('#/');
+  await sleep(600);
+  await go('#/page/as-map');
+  const again = await stood();
+  await sleep(1500);
+  const reopened = await q("({ places: document.querySelectorAll('[data-atlas] g.atlas-place').length, atlas: window.wrizoAtlas?.things().length ?? 0, lines: window.wrizoAtlas?.land().lines.length ?? 0 })");
+  ok('A10: it all opens again: the place, the lines and the land', again && reopened.places === 1 && reopened.lines >= 2 && (await kept()).land?.d === back.land?.d, reopened);
+  await shot('arbor-2048-reopened');
+
+  map = await centre('[data-atlas] canvas');
+  await tap('[data-atlas-tool=hand]');
+  const at = await stands();
+  if (at) await app.doubleClick(at.x, at.y);
+  const card = await until("!!document.querySelector('[role=dialog]')", 'the Card', 8000);
+  ok('A11: the hand, pressing a place twice, opens its Card', !!at && card, { at, card });
+  await shot('arbor-2048-card');
+
+  await app.key('Escape');
+  await go('#/page/as-map');
+  await stood();
+  await sleep(1500);
+  const rows = await q("[...document.querySelectorAll('.wz-atlas-row span')].map((e) => e.textContent)");
+  const v = await stands();
+  if (v) await press(v.x, v.y);
+  const larger = await tap('[data-atlas-pick=more]');
+  // the Board saves a little after a change, and a runner with no graphics chip is slow to get to it
+  await until("!!JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'as-map')?.boxes.some((b) => !b.deletedAt && b.big)", 'the larger place kept', 30000);
+  const big = await q("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'as-map')?.boxes.find((b) => b.cardKind === 'studio-place' && !b.deletedAt)?.big ?? null");
+  ok('A13: a picked place: Larger is kept on its Card, and the legend names what is on the map', larger && big > 1 && rows.includes('Village') && rows.includes('River') && rows.includes('Road'), { larger, big, rows });
+  await shot('arbor-2048-picked');
+  await q("(() => { window.__saved = []; const was = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { window.__saved.push(b); return was(b); }; return true; })()");
+  await tap('[data-map-look-door]');
+  await sleep(1200);
+  const offered = await tap('[data-map-save]');
+  const came = await until("window.__saved.some((b) => b.type === 'image/png')", 'the picture', 90000);
+  const got = came ? await q("(async () => { const b = window.__saved.find((v) => v.type === 'image/png'), i = await createImageBitmap(b), c = document.createElement('canvas'); c.width = 300; c.height = 188; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 300, 188); const d = x.getImageData(0, 0, 300, 188).data, seen = new Set(); for (let k = 0; k < d.length; k += 16) seen.add(`${d[k] >> 4},${d[k + 1] >> 4},${d[k + 2] >> 4}`); return { w: i.width, h: i.height, colours: seen.size, url: c.toDataURL() }; })()") : null;
+  ok('A14: Save as Picture gives her the new map, 3000 by 1875', offered && !!got && got.w === 3000 && got.h === 1875 && got.colours > 40, { offered, came, w: got?.w, h: got?.h, colours: got?.colours });
+  if (got && OUT) fs.writeFileSync(path.join(OUT, 'saved-picture-small.png'), Buffer.from(got.url.split(',')[1], 'base64'));
+  await app.key('Escape');
+  await sleep(800);
+  await tap('[data-board-ruler] button');
+  await sleep(1500);
+  const sheet = await centre('.wz-atlas-sheet');
+  if (sheet) await drag({ x: Math.round(sheet.left + sheet.w * .2), y: Math.round(sheet.top + sheet.h * .8) }, { x: Math.round(sheet.left + sheet.w * .45), y: Math.round(sheet.top + sheet.h * .8) });
+  const asked = await until("!!document.querySelector('[data-ruler-ask] input')", 'the question', 8000);
+  if (asked) { await app.typeKeys('a day'); await tap('[data-ruler-ask] button[type=submit]'); }
+  await until("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map')?.boxes.some((b) => !b.deletedAt && /#scale/.test(b.text || ''))", 'the scale kept', 30000);
+  const scale = await q("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); return { card: (e?.boxes || []).find((b) => !b.deletedAt && /#scale/.test(b.text || ''))?.text ?? null, plain: (e?.strokes || []).filter((s) => !s.line && !s.letter && !s.eraser).length }; })()");
+  ok('A12: her Ruler: the map lies flat with a sheet over its land, and her first measure is a line and a #scale Card', !!sheet && Math.abs(sheet.h / sheet.w - .625) < .02 && asked && scale.card === 'a day #scale' && scale.plain === 1, { sheet, asked, scale });
+  await shot('arbor-2048-ruler');
+
+});
+
+let fails = 0;
+for (const c of checks) if (!c.pass) fails += 1;
+console.log(fails === 0 && checks.length === 14 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
+if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-SURFACE-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
+process.exit(fails === 0 && checks.length === 14 ? 0 : 1);
