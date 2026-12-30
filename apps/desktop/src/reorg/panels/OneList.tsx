@@ -36,6 +36,7 @@ import { SaveProjectPreset } from '../backMenu/saveProjectPresetLater';
 import { BoxSettings } from './BoxSettings';
 import { ContinueGuide } from './ContinueGuide';
 import { liveBoxes } from '../../store/boxTombstones';
+import { PinnedGroup } from './PinnedGroup';
 import { ProjectsPanel } from './ProjectsPanel';
 import { RowMenu, RowTag } from './RowMenu';
 import { MoreMenu } from './MoreMenu';
@@ -248,7 +249,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
             entryMenu={entryMenu} />
         </div>
       ) : at === 'projects' ? (
-        <div className="wz-one-held"><ProjectsPanel {...ctx} inList newTick={newTick} onPick={pickProject} menuFor={(p) => projectItems(p, false, 'row')} fieldFor={(p) => nameField(p, 'row')} /></div>
+        <div className="wz-one-held"><PinnedGroup projectName={(id) => projects.find((p) => p.id === id)?.name ?? ''} onOpen={(p) => { const e = p.kind === 'project' ? null : getJournalEntry(p.id); if (e) go(e); else if (p.kind === 'project') pickProject(p.id); }} /><ProjectsPanel {...ctx} inList newTick={newTick} onPick={pickProject} menuFor={(p) => projectItems(p, false, 'row')} fieldFor={(p) => nameField(p, 'row')} /></div>
       ) : at === 'boards' ? (
         <div className="wz-one-pages">
           {head(false)}

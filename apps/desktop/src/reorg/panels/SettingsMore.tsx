@@ -3,6 +3,9 @@ import type { JournalEntry } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { pageStageOf } from '../pageStage';
+import { setWordsOn, useWordsOn } from '../../nomad/wordsFact';
+import { oldNomad } from '../../nomad/newLand';
+import { useTheme } from '../../store/theme';
 import { setRailNames, useRailNames } from '../railNames';
 import { setSectionQuestions, useSectionQuestions } from '../sectionAskHere';
 import { SessionGroup } from '../session/SessionGroup';
@@ -14,7 +17,16 @@ import { AppSwitch } from '../../components/settings/Seg';
 // TWO ROWS' GROUPS STAND APART (Fable, Dec 23: Settings in groups): the rail's names stand with the look-of-things switches, the two folds in a group of their own.
 export function RailNamesRow() {
   const { t } = useDeskLexicon();
-  const named = useRailNames();
+  const named = useRailNames(), theme = useTheme(), words = useWordsOn();
+  // in Nomad the words beside every mark have a switch of their own in this place (Nick, Dec 30, 6:53 am; nomad/markWords.ts)
+  if (theme === 'nomad' && !oldNomad(theme)) {
+    return (
+      <button type="button" className="wz-cascade-switch" role="switch" data-nomad-words-switch="" aria-checked={words ? 'true' : 'false'} onClick={() => setWordsOn(!words)}>
+        <span>{t('settingsFloatingText')}</span>
+        <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+      </button>
+    );
+  }
   return (
     /* D8: the rail's names, on until she takes them off; saved with the account */
     <button type="button" className="wz-cascade-switch" role="switch" data-rail-names-switch aria-checked={named ? 'true' : 'false'} onClick={() => setRailNames(!named)}>

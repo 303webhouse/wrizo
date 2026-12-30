@@ -5196,3 +5196,5 @@ formatTitleRow=Title
 formatNamePage=Name This Page
 formatUnderTitle=Under the Title
 exportBxNoTitle=This Page Has No Title
+settingsFloatingText=Floating Menu Text
+olPinned=Pinned

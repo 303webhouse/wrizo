@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -6,14 +6,14 @@ import { useLexicon } from '../store/themeLexicon';
 import { getDrawer, getDrawers, getJournalEntry, getSystemKind } from '../store/persistence';
 import { planName } from '../components/PlanFlag';
 import { entryName, pinFirstPageOnce, pinStands, usePins, type Pin } from './pins';
-import { PinMenu } from './PinMenu';
-import { allPinsOf, getSavedRail, movePinSaved } from './railSaved';
+import { askPin } from './pinAsked';
+import { allPinsOf, getSavedRail } from './railSaved';
 import { railHint, railReadout } from '../store/fluxReadouts';
 import { isDefaultRoot, UNSORTED } from '../store/place';
 import { usePlace } from '../store/usePlace';
 import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
 import { NoteGlyph } from '../components/notes/NoteGlyph';
-import { setOpenList, setPinView, useOpenList, useRailMemory } from './railMemory';
+import { setOpenList, useOpenList, useRailMemory } from './railMemory';
 import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
@@ -124,55 +124,19 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   // her pins, as she pinned them (Projects, Pages and Boards); what is gone drops out, and the Project she is in shows once, at the top
   const pins = usePins().filter((p) => pinStands(p.id, p.kind) && !(p.kind === 'project' && p.id === here));
   useEffect(() => { pinFirstPageOnce(); });   // her first Page, once; it asks nothing once that has happened
-  // a pin's own menu (PinMenu.tsx): right-click, or its "..." button
-  const [menu, setMenu] = useState<{ id: string; left: number; top: number } | null>(null);
-  const openMenu = (id: string, from: Element) => {
-    const r = from.getBoundingClientRect(), rail = from.closest('.wz-reorg-rail')?.getBoundingClientRect();
-    setMenu({ id, left: Math.round((rail?.right ?? r.right) + 8), top: Math.round(r.top) });
-  };
-  const closeMenu = () => {
-    const id = menu?.id;
-    setMenu(null);
-    if (id) requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>(`[data-reorg-pin="${id}"]`)?.focus(); });
-  };
+  // THE RAIL ONLY OPENS A PIN (Nick, Dec 30, 6:49 am; Fable, h; every look): its ⋯, its menu under a right-click, List and Boxes, and the arranging by dragging and by Alt and the arrows live in Projects, in its Pinned group (panels/PinnedGroup.tsx).
+  // A right-click brings that list up on the pin's own row, with its menu open
+  const openPinRow = (id: string) => { askPin(id); if (open !== 'reorg-projects') toggle('reorg-projects'); };
   const nameOfPin = (p: Pin): string => {
     if (p.kind === 'project') return nameOf(p.id);
     const e = getJournalEntry(p.id);
     return (e && planName(e, t('cascadePlanOwnSuffix'))) || entryName(e, t(p.kind === 'board' ? 'reorgUntitledBoard' : 'reorgUntitled'));
-  };
-  // MOVE BY DRAGGING: a pin dropped on another stands before it (its upper half) or after it
-  const PIN_DRAG = 'application/x-wz-pin';
-  const dragOver = (e: DragEvent) => { if (e.dataTransfer.types.includes(PIN_DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } };
-  const drop = (e: DragEvent<HTMLElement>, onto: string) => {
-    const id = e.dataTransfer.getData(PIN_DRAG);
-    if (!id) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (id === onto) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const ids = pins.map((p) => p.id).filter((x) => x !== id);
-    const at = ids.indexOf(onto) + (e.clientY > r.top + r.height / 2 ? 1 : 0);
-    movePinSaved(id, ids[at] ?? null);
-  };
-  // ALT+UP AND ALT+DOWN move the focused pin one place (Fable, Dec 1: as the Sections list has); it keeps the focus
-  const nudge = (e: KeyboardEvent, id: string) => {
-    if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const ids = pins.map((p) => p.id);
-    const from = ids.indexOf(id), to = from + (e.key === 'ArrowUp' ? -1 : 1);
-    if (to < 0 || to >= ids.length) return;
-    ids.splice(from, 1);
-    movePinSaved(id, ids[to] ?? null);
-    const el = e.target as HTMLElement;
-    requestAnimationFrame(() => { if (el.isConnected && document.activeElement !== el) el.focus(); });
   };
   const openPin = (p: Pin) => {
     if (p.kind === 'project') { openListOf(p.id); return; }
     const e = getJournalEntry(p.id);
     if (e && e.id !== entry.id) stableTravel(e);
   };
-  const menuPin = menu ? pins.find((p) => p.id === menu.id) : undefined;
   // her first Page's own pin waits with Projects: with one Page there is nowhere to travel to
   const pinsShown = pins.length > 0 && (has.projects || pins.some((p) => p.kind !== 'page'));
   const hereName = nameOf(here);
@@ -269,7 +233,6 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       </div>}
       {/* the plain rail: her pins, then the places. The diamonds: the places first, the pins carrying the same zigzag on */}
       {wood ? <>{placesSection()}{pinsSection()}</> : <>{pinsSection()}{placesSection()}</>}
-      {menu && menuPin ? <PinMenu pin={menuPin} name={nameOfPin(menuPin)} at={menu} onClose={closeMenu} /> : null}
       {/* 4. THE FOOT (Nick, Dec 15), every theme: the Trash alone, a space, then Themes, Settings and the three dots. The dots are App.tsx's own corner button, put into this group (store/deskFrameActive.ts). */}
       <div className="wz-strip-foot">
         {/* the eye: every place, for this sitting */}
@@ -336,37 +299,27 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     );
   }
 
-  /* 2. her pins (none on day one, frame R3), as boxes or as a list, with the small switch under them */
+  /* 2. her pins (none on day one, frame R3), as boxes: a press opens one, and nothing else is done to them here */
   function pinsSection() {
     const before = shown.filter((d) => d.id !== 'trash').length + (worldDoor ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
     if (!pinsShown) return null;
-    // ONE OR TWO PINS STAND CENTERED AS BOXES, with no marks to arrange them: those come with the third (Fable, Dec 25, 4:39 am)
+    // ONE OR TWO PINS STAND CENTERED (Fable, Dec 25, 4:39 am)
     const few = pins.length < 3 && !wood && !railAsBefore();
-    const view = few ? 'boxes' : memory.pinView;
     return (
-        <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={view} data-pin-few={few ? '' : undefined} role="group" aria-label={t('reorgPinsLabel')}>
+        <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view="boxes" data-pin-few={few ? '' : undefined} role="group" aria-label={t('reorgPinsLabel')}>
           <div className="wz-reorg-pin-grid">
             {pins.map((p, i) => {
               const name = nameOfPin(p);
               return (
-                <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} data-zig={zig(before + i)} draggable
-                  onDragStart={(e) => { setMenu(null); e.dataTransfer.setData(PIN_DRAG, p.id); e.dataTransfer.effectAllowed = 'move'; }} onDragOver={dragOver} onDrop={(e) => drop(e, p.id)}
-                  onContextMenu={(e) => { e.preventDefault(); openMenu(p.id, e.currentTarget); }} onKeyDown={(e) => nudge(e, p.id)}>
+                <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} data-zig={zig(before + i)} onContextMenu={(e) => { e.preventDefault(); openPinRow(p.id); }}>
                   <button type="button" className="wz-reorg-pin" data-reorg-pin={p.id} aria-pressed={p.kind === 'project' ? listShown(p.id) : undefined} aria-current={p.kind !== 'project' && p.id === entry.id ? 'page' : undefined}
                     aria-label={fill(t('reorgBoxOpen'), name)} title={wood ? undefined : name} data-rail-word={wood ? name : undefined} onClick={() => openPin(p)}>
                     <RailBox id={p.id} name={name} size="pin" pin={p} />
-                    {view === 'list' && !wood ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
                   </button>
-                  <button type="button" className="wz-reorg-pin-more" data-pin-more={p.id} aria-haspopup="dialog" aria-expanded={menu?.id === p.id} aria-label={fill(t('pinOptions'), name)} title={fill(t('pinOptions'), name)}
-                    onClick={(e) => { if (menu?.id === p.id) { setMenu(null); return; } openMenu(p.id, e.currentTarget); }}>&#8943;</button>
                 </div>
               );
             })}
           </div>
-          {!few && <div className="wz-reorg-pin-view">
-            <button type="button" className="wz-reorg-pin-view-btn" data-pin-view-btn="list" aria-pressed={memory.pinView === 'list'} aria-label={t('reorgPinsAsList')} title={t('reorgPinsAsList')} onClick={() => setPinView('list')}><ListIcon /></button>
-            <button type="button" className="wz-reorg-pin-view-btn" data-pin-view-btn="boxes" aria-pressed={memory.pinView === 'boxes'} aria-label={t('reorgPinsAsBoxes')} title={t('reorgPinsAsBoxes')} onClick={() => setPinView('boxes')}><BoxesIcon /></button>
-          </div>}
         </div>
     );
   }
@@ -385,5 +338,3 @@ function SettingsIcon() { return svg(<><path d="M4 8h16M4 16h16" /><circle cx="9
 function BoardsIcon() { return svg(<><path d="M4 4h6v6H4zM14 4h6v6h-6zM9 14h6v6H9z" /><path d="M10 7h4M7 10l3 4M17 10l-3 4" /></>); }
 function EyeIcon() { return svg(<><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.5" /></>); }
 function BinIcon() { return svg(<><path d="M5 7h14M10 7V4h4v3M7 7v13h10V7" /></>); }
-function ListIcon() { return svg(<path d="M6 8h12M6 12h12M6 16h12" />); }
-function BoxesIcon() { return svg(<><path d="M6 6h5v5H6zM13 6h5v5h-5zM6 13h5v5H6zM13 13h5v5h-5z" /></>); }
