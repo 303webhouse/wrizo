@@ -66,7 +66,7 @@ const VERT = `#version 300 es
 precision highp float; precision highp sampler2D; layout(location=0) in vec3 at; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up,floorz; const float A=${A.toFixed(4)};
 void main(){ uv=at.xy; side=at.z; vec2 q=min(uv,1.-uv)*vec2(A,1.); float h=max(textureLod(shape,uv,0.).r,0.)*up*smoothstep(.026,.060,min(q.x,q.y)); float z=at.z>1.5?floorz:h; wp=vec3((uv.x-.5)*A,uv.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
 const HEAD = `#version 300 es
-precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,style,night,flat2,frame,px,time,alive; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
+precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,night,frame,time,alive; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
 ${NOISE}
 vec3 hex(int c){ vec3 v=vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.; return pow(v,vec3(2.2)); }
 float H(vec2 u){ return textureLod(shape,u,0.).r; }
@@ -115,7 +115,7 @@ void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
   vec2 p=uv*K, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
   // come closer and the ground has a grain of its own: worked out here, point by point, so it stays sharp however near she is
   float pix=length(vec2(length(dFdx(p)),length(dFdy(p)))), near=(1.-smoothstep(.0006,.0016,pix))*step(0.,h); if(near>.01){ float steep=smoothstep(.06,.40,1.-n.z); vec2 g=vec2(gn(p*240.),gn(p*240.+31.))*.5+vec2(gn(p*530.),gn(p*530.+7.))*.34+vec2(gn(p*1150.),gn(p*1150.+3.))*.22; n=normalize(vec3(n.xy+g*near*mix(.10,.42,steep)*n.z,n.z)); }
-  vec3 c; if(style<.5) c=arbor(p,h,L,n,S,ln); else if(style<1.5) c=nomad(p,h,L,n,S,ln); else if(style<2.5) c=machina(p,h,L,n,S,ln); else c=flux(p,h,L,n,S,ln);
+  vec3 c=LOOKS_LIKE(p,h,L,n,S,ln);
   if(alive>.01&&style<1.5){ vec2 w=p*1.7+vec2(time*.020,time*.009); float cl=smoothstep(.04,.24,fbm(w+fbm(w*1.6+4.,2)*.5,4)); c*=1.-(style<.5?.36:.20)*cl*alive; if(style<.5) c+=vec3(.010,.014,.024)*cl*alive; }
   if(frame>.5){ vec2 q=min(uv,1.-uv)*K; float b=min(q.x,q.y); 
     if(style<.5){ float w=.030; if(b<w){ vec3 pa=hex(0xD9BC84)*(1.+fbm(p*20.,4)*.22); float t=b/w; float along=(q.x<q.y?p.y:p.x)*20.; float bar=step(.5,fract(along*.5)); if(t>.62&&t<.84) pa=mix(pa,bar>.5?hex(0x241A10):hex(0xEFE4CB),.92); pa=mix(pa,hex(0x241A10),max(max(line(b-w*.62,1.3),line(b-w*.84,1.3)),line(b-w*.97,1.8))*.95); pa=mix(pa,hex(0x8A5F2C),line(b-w*.36,1.2)*.8); pa*=.62+.42*smoothstep(0.,.25,t); c=pa; } else c*=1.-.40*exp(-(b-w)*85.); }
@@ -124,19 +124,18 @@ void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
     else { float w=.012; c=mix(c,hex(0x07111A),1.-step(w,b)); c+=hex(0x2AA7E0)*(line(b-w,1.6)+exp(-abs(b-w)*210.)*.6); } }
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
-const FOV = 28 * Math.PI / 180;
+const LOOK = [ARBOR, NOMAD, MACHINA, FLUX], FOV = 28 * Math.PI / 180;
 export class MapView {
   gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; tw: number; th: number; jw: number; jh: number; count = 0; vao: WebGLVertexArrayObject; empty: WebGLVertexArrayObject;
-  P: Record<string, { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }>; T: Record<string, WebGLTexture>; F: Record<string, WebGLFramebuffer>;
+  P: Record<string, { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }> = {}; T: Record<string, WebGLTexture>; F: Record<string, WebGLFramebuffer>;
   sun: number[]; sunN: number[] = [0, 0, 1]; seed: number; rough: number; gully: number; zs: number; style: number; night: number; frame: number; cam: Camera; relief: number; pad: Pad; alive = 0;
-  stale = true; part: Rect | null = null; m: Float32Array | null = null;
+  stale = true; part: Rect | null = null; m: Float32Array | null = null; private ahead: { COMPLETION_STATUS_KHR: number } | null; private making: Record<string, { p: WebGLProgram; S: WebGLShader[] }> = {}; private stood = '';
   constructor(canvas: HTMLCanvasElement, { tw = 1536, jw = 768 }: { tw?: number; jw?: number } = {}) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no webgl2'); this.gl = gl; this.canvas = canvas;
     gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
     this.tw = tw; this.th = Math.round(tw / A); this.jw = jw; this.jh = Math.round(jw / A);
-    const sh = (t: number, s: string) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) + s.split('\n').slice(0, 4).join('\n')); return o; };
-    const pr = (v: string, f: string) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u: Record<string, WebGLUniformLocation> = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i += 1) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
-    this.P = { shape: pr(QUAD, SHAPE), seedj: pr(QUAD, SEEDJ), flood: pr(QUAD, FLOOD), light: pr(QUAD, LIGHT), map: pr(VERT, HEAD + ARBOR + NOMAD + MACHINA + FLUX + MAIN) };
+    this.ahead = gl.getExtension('KHR_parallel_shader_compile');
+    for (const [k, f] of [['shape', SHAPE], ['seedj', SEEDJ], ['flood', FLOOD], ['light', LIGHT]]) this.begin(k, QUAD, f);
     const tex = (w: number, h: number, ifmt: number, fmt: number, type: number, min: number, mag: number, mip?: number) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (mip) gl.texStorage2D(gl.TEXTURE_2D, mip, ifmt, w, h); else gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
     const fb = (t: WebGLTexture) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
     const HF = gl.HALF_FLOAT, F16 = gl.RGBA16F, LIN = gl.LINEAR;
@@ -144,6 +143,15 @@ export class MapView {
     gl.bindTexture(gl.TEXTURE_2D, this.T.lines); gl.generateMipmap(gl.TEXTURE_2D);
     this.F = { shape: fb(this.T.shape), a: fb(this.T.a), b: fb(this.T.b), light: fb(this.T.light) }; this.empty = gl.createVertexArray(); this.mesh(640, 400);
     this.sun = [-.55, .60, .62]; this.seed = 3; this.rough = 1; this.gully = 1; this.zs = .25; this.style = 0; this.night = 0; this.frame = 1; this.cam = { x: A / 2, y: .5, zoom: 1, tilt: 0, turn: 0 }; this.relief = .155; this.pad = { l: 0, r: 0, t: 0, b: 0 };
+  }
+  // A GRAPHICS DRIVER CAN TAKE SECONDS OVER A PROGRAM (Windows above all), and must not hold her window while it does. So each is begun and left alone, each look is a program of its own, begun when it is first asked for,
+  // and until it is ready the look before it stands.
+  private begin(k: string, v: string, f: string): void { const gl = this.gl, p = gl.createProgram()!, S = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, text]) => { const o = gl.createShader(t as number)!; gl.shaderSource(o, text as string); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); this.making[k] = { p, S }; }
+  /** is this one ready to draw with? */
+  private made(k: string): boolean {
+    if (this.P[k]) return true; const m = this.making[k], gl = this.gl; if (!m) return false; if (this.ahead && !gl.getProgramParameter(m.p, this.ahead.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(m.p, gl.LINK_STATUS)) throw new Error(`${k}: ${gl.getProgramInfoLog(m.p)} ${m.S.map((o) => gl.getShaderInfoLog(o)).join(' ')}`);
+    const u: Record<string, WebGLUniformLocation> = {}, n = gl.getProgramParameter(m.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i += 1) { const a = gl.getActiveUniform(m.p, i)!.name; u[a] = gl.getUniformLocation(m.p, a)!; } this.P[k] = { p: m.p, u }; delete this.making[k]; return true;
   }
   mesh(nx: number, ny: number): void { const gl = this.gl, v: number[] = [], ix: number[] = []; for (let j = 0; j <= ny; j += 1) for (let i = 0; i <= nx; i += 1) v.push(i / nx, j / ny, 0); for (let j = 0; j < ny; j += 1) for (let i = 0; i < nx; i += 1) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
     const edge = (f: (t: number) => [number, number], n: number) => { let at = v.length / 3; for (let i = 0; i <= n; i += 1) { const [x, y] = f(i / n); v.push(x, y, 1, x, y, 2); if (i) { const k = at + i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } } }; edge((t) => [t, 0], nx); edge((t) => [t, 1], nx); edge((t) => [0, t], ny); edge((t) => [1, t], ny);
@@ -178,6 +186,9 @@ export class MapView {
     for (let k = 0; k < 7; k += 1) { this.m = this.matrix(); const C = [[0, 0, 0], [A, 0, 0], [0, 1, 0], [A, 1, 0], [A / 2, .86, .6]].map(([x, y, h]) => this.project(x, y, h)), xs = C.map((c) => c[0] * W), ys = C.map((c) => c[1] * H), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys) + (tilt > .02 ? 26 : 0); const s = Math.min((R - L) / (x1 - x0), (B - T) / (y1 - y0)), px = (x1 - x0) / 2.2; this.cam.zoom *= s * .985; const dx = ((x0 + x1) - (L + R)) / 2 / px, dy = ((y0 + y1) - (T + B)) / 2 / px * (1 / Math.max(.4, Math.cos(tilt))), c = Math.cos(turn), q = Math.sin(turn); this.cam.x += dx * c - dy * q; this.cam.y += -dx * q - dy * c; }
     const got = { ...this.cam }; Object.assign(this.cam, was); this.m = this.matrix(); return got; }
   up(): number { return this.relief * Math.min(1, this.cam.tilt / .5); }
-  draw(time = 0): void { const gl = this.gl, c = this.canvas; if (this.stale || this.part) this.work(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); this.m = this.matrix();
-    this.use('map', { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, style: this.style, night: this.night, frame: this.frame, time, alive: this.alive, mvp: this.m, up: this.up(), floorz: this.cam.tilt > .01 ? -.085 : 0 }); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null); }
+  /** the picture, now. False: something is still being made ready (the look asked for, or everything), so ask again at the next frame */
+  draw(time = 0): boolean {
+    const gl = this.gl, c = this.canvas, want = `look${this.style}`; if (!this.P[want] && !this.making[want]) this.begin(want, VERT, `${HEAD}\nconst float style=${this.style}.;\n${LOOK[this.style]}\n#define LOOKS_LIKE ${STYLES[this.style]}\n${MAIN}`);
+    const base = ['shape', 'seedj', 'flood', 'light'].map((k) => this.made(k)).every(Boolean), there = this.made(want); if (!base || (!there && !this.stood)) return false; if (there) this.stood = want; if (this.stale || this.part) this.work(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); this.m = this.matrix();
+    this.use(this.stood, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, night: this.night, frame: this.frame, time, alive: this.alive, mvp: this.m, up: this.up(), floorz: this.cam.tilt > .01 ? -.085 : 0 }); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null); return there; }
 }

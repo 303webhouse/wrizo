@@ -29,6 +29,8 @@ export interface Asks {
   /** a thing is picked, or none; `rect` is where it stands on the screen, again whenever it moves there */
   choose: (id: string | null, rect: DOMRect | null) => void;
   camera?: (tilt: number, whole: boolean) => void;
+  /** the first picture stands (a graphics driver may take a second or two to make itself ready) */
+  stands?: () => void;
 }
 export interface Holding { tool: AtlasTool; /** the brush's width, in the map's own measure (the map is 1.6 wide) */ size: number; /** outline a place and all of it is done at once */ around: boolean; take: Take; sign: string }
 export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean }
@@ -45,7 +47,7 @@ export class AtlasStage {
   private things: AtlasThing[] = []; private land: AtlasLand = blank(); private over: SVGSVGElement; private ring: HTMLElement; private ends: (() => void)[] = [];
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
-  private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; private picked: string | null = null;
+  private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; private picked: string | null = null; private stood = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
   private down: { x: number; y: number; g: Pt; moved: boolean; t?: AtlasThing; off?: Pt; poly?: Pt[]; from?: AtlasThing } | null = null;
   private line: AtlasLine | null = null; private ink: Extract<AtlasThing, { is: 'ink' }> | null = null; private settling = 0; private gone: string[] = []; private was: { d: Float32Array; lines: AtlasLine[] } | null = null;
@@ -194,12 +196,12 @@ export class AtlasStage {
 
   // ---------- the clock ----------
   private tick = (now: number): void => {
-    if (this.rise < 1) { const u = clamp((now - this.risen) / this.riseMs, 0, 1); this.rise = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3); this.view.relief = 0.155 * this.rise; this.dirty = true; }
+    if (this.rise < 1 && this.stood) { const u = clamp((now - this.risen) / this.riseMs, 0, 1); this.rise = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3); this.view.relief = 0.155 * this.rise; this.dirty = true; }
     // a map standing up is alive: its sea breathes and the shadows of clouds go over it, about twenty times a second, until she has left it alone for half a minute
     const live = !this.calm.matches && this.shown.view === '3d' && this.shown.look !== 'machina' && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
     if (this.dirty || (live && now - this.drawn > 48)) {
       this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.land.lines); this.view.setLines(this.paper); this.dueLines = false; }
-      this.view.draw(now / 1000); this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 70 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
+      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 70 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
     }
     this.last = now; this.frame = requestAnimationFrame(this.tick);
   };
