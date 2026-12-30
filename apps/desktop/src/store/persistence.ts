@@ -20,4 +20,4 @@ import './persistence/syncBase';
 import './persistence/cloneJson';
 import './persistence/copies';
 export { type RemoteRecords, applyRemoteRecords, resetLocalData } from './persistence/syncApply';
-export { type PurgeAck, isPurged, purgedEntryIds, subscribePurgedElsewhere, purgeEntry, purgeProject, purgeDrawer, purgeStoryPlan, emptyTrash, purgeAllDeleted, softDeleteProject, softDeleteStoryPlan, applyAcknowledgedPurged } from './persistence/purge';
+export { type PurgeAck, isPurged, subscribePurgedElsewhere, purgeEntry, purgeProject, purgeDrawer, purgeStoryPlan, emptyTrash, purgeAllDeleted, softDeleteProject, softDeleteStoryPlan, applyAcknowledgedPurged } from './persistence/purge';

@@ -8,7 +8,8 @@
 import { getPref, SEEN_FACT, setPref, setSeenGone } from '../reorg/prefsSaved';
 import type { JournalEntry } from '../types';
 import type { TutorMessage } from '../types/tutor';
-import { getJournalEntry, purgedEntryIds } from './persistence';
+import { getJournalEntry } from './persistence';
+import { purgedEntryIds } from './persistence/purge';
 
 setSeenGone(purgedEntryIds);
 
