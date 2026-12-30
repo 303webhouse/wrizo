@@ -92,7 +92,7 @@ export default function OneSign() {
     if (!at) return undefined;
     const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`, long = (s: 'left' | 'right'): number => (words ? Math.max(0, ...names.split('|').filter((n) => n.startsWith(`${s} `)).map((n) => widthOf(n.slice(s.length + 1), font) + 8)) : 0);
     const reach = { x: circle.radius + sizes.tab / 2, y: Math.max(sizes.sign / 2, ...circle.signs.map((p) => Math.abs(p.y) + sizes.tab / 2)), name: { left: long('left'), right: long('right') } }, wide = win.w >= 1600 ? Math.max(320, Math.round(menuWidthFor(win.w) * 0.84)) : 320;   // (as wide as they stood beside her Page: 374 on his window, 470 at 2560)
-    const held = boxAt(at, reach, { w: wide, h: win.h >= 1000 ? 620 : 560 }, win, seen(document.querySelector('.mode-page')), side.current);
+    const held = boxAt(at, reach, { w: wide, h: win.h >= 1000 ? 620 : 560 }, win, seen(document.querySelector('.mode-page')), side.current, seen(document.querySelector('.desk-frame-strip'))?.right ?? 0);
     side.current = held.side;
     root.setAttribute('data-nomad-box', held.side);
     [`${held.left}px`, held.top === null ? 'auto' : `${held.top}px`, held.bottom === null ? 'auto' : `${held.bottom}px`, `${wide}px`, `${held.max}px`].forEach((v, i) => root.style.setProperty(VARS[i], v));
@@ -173,14 +173,16 @@ export default function OneSign() {
   const hold = (e: React.MouseEvent): void => e.preventDefault();   // her caret stays in her words
 
   if (!rows.length || !at) return <div ref={host} hidden />;
+  // over her words, or on a Board, whose Cards may lie under it, a sign has a ground to be read on; on the bare land it has none
+  const under = ring ? (board ? 'all' : wordsBox()) : null, over = (p: { x: number; y: number }): boolean => { const r = sizes.tab / 2, x = at.x + p.x, y = at.y + p.y; return under === 'all' || (!!under && x + r > under.left && x - r < under.right && y + r > under.top && y - r < under.bottom); };
   const placed = ring ? circle.signs : [];
   return (
     <div ref={host} className="nomad-one chrome-fade desk-dissolve" data-nomad-one="" data-away={away ? '' : undefined} data-arc={ring ? '' : undefined} onKeyDown={walk} style={{ '--one-sign': `${sizes.sign}px`, '--one-tab': `${sizes.tab}px` } as CSSProperties}>
       <button ref={button} type="button" className="nomad-one-sign" data-nomad-one-sign="" data-on={open ? 'true' : undefined} aria-label={t('nomadOneSign')} aria-expanded={ring || !!open}
-        style={{ left: at.x, top: at.y }} onMouseDown={hold} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { byKey.current = e.detail === 0; press(); }}>{MARK}</button>
+        style={{ left: at.x, top: at.y }} onMouseDown={hold} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { byKey.current = e.detail === 0; host.current?.toggleAttribute('data-by-hand', !byKey.current); press(); }}>{MARK}</button>
       {ring && <div role="toolbar" aria-label={t('nomadOneSign')} className="nomad-one-arc" style={{ fontSize: namePx() }}>
         {placed.map((p) => { const i = items.find((x) => x.id === p.id && x.row.side === p.side); if (!i) return null; const mask = maskOf(i.row.mark, p.id), carry = i.row.carry?.id === p.id ? i.row.carry.as : null, lit = i.row.open && i.row.value === p.id; return (
-          <button key={`${p.side} ${p.id}`} type="button" aria-label={i.word} aria-pressed={lit} tabIndex={-1} className="nomad-one-of" data-sign-of={p.id} data-side={p.side} data-hand={p.side} data-mark-word={p.side} data-on={lit ? '' : undefined} style={{ left: at.x + p.x, top: at.y + p.y, '--one-mask': mask } as CSSProperties}
+          <button key={`${p.side} ${p.id}`} type="button" aria-label={i.word} aria-pressed={lit} tabIndex={-1} className="nomad-one-of" data-sign-of={p.id} data-side={p.side} data-hand={p.side} data-mark-word={p.side} data-on={lit ? '' : undefined} data-over={over(p) ? '' : undefined} style={{ left: at.x + p.x, top: at.y + p.y, '--one-mask': mask } as CSSProperties}
             draggable={carry ? true : undefined} onDragStart={carry ? (e) => { e.dataTransfer.setData(carry, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined} onDragEnd={carry ? () => { if (!open) setRing(false); } : undefined}
             onMouseDown={carry ? undefined : hold} onClick={(e) => { byKey.current = e.detail === 0; pick(i); }}><i aria-hidden="true" /><span aria-hidden="true">{i.word}</span></button>); })}
       </div>}

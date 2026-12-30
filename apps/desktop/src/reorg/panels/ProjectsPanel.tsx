@@ -85,7 +85,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
   const asked = useRef(newTick ?? 0);
   useEffect(() => { if (newTick && newTick !== asked.current) { asked.current = newTick; setGuideOpen(true); } }, [newTick]);
   const pinned = memory.pins.map((id) => rows.find((r) => r.id === id)).filter((r): r is RailProject => !!r);
-  const rest = rows.filter((r) => !memory.pins.includes(r.id));
+  const rest = inList ? rows : rows.filter((r) => !memory.pins.includes(r.id));
   // THE PROJECTS GUIDE (Nick, Nov 30, 5:42 pm: "wherever the Pages guide is, the Projects guide is too"): "+" opens it; Start makes the Project and takes her to what it opens on, with one tap back to what she left
   const arrive = (made: ProjectStart | null, typeId?: string) => {
     setGuideOpen(false);
@@ -167,7 +167,8 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
           ...(ownOn ? { mine: { count: mineCount, open: () => { setGuideOpen(false); setMineOpen(true); } } } : {}) }} />}
       {mineOpen && <PresetPicker title="reorgPlanPresets" action="myPresetStartProject" projects builtInDoors={projectDoors(t, { start: (id, pilot) => { setMineOpen(false); arrive(startProject(id, null, readTicksNow().plan, t, pilot), id); }, guide: () => { setMineOpen(false); setGuideOpen(true); } })} onClose={() => setMineOpen(false)} onStartProject={(preset) => arriveFromMine(makeProjectFromPreset(preset, t('reorgUntitled')).openId)} />}
       {saving && <SaveProjectPreset drawerId={saving} onClose={() => setSaving(null)} onSaved={(name) => { setSaving(null); setSaved(name); }} />}
-      {pinned.length > 0 && (
+      {/* in the one list the pins stand in a group of their own over this one, Pages and Boards among them (PinnedGroup.tsx): a pinned Project keeps its row here too, with its pin and its own ⋯, in the order it has */}
+      {!inList && pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
           {!inList && <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>}
           <ul className="wz-reorg-rows">{pinned.map(row)}</ul>

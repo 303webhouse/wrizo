@@ -20,6 +20,8 @@
 :root[data-nomad-room='light'] .nomad-one-of[data-on] > span{ color:var(--nomad-act-word); }
 .nomad-one-sign:is(:hover, :focus-visible):not([data-on='true']), .nomad-one-of:is(:hover, :focus-visible){ outline:none; background:color-mix(in srgb, var(--nomad-ink) 14%, transparent); }
 .nomad-one-sign:focus-visible, .nomad-one-of:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:4px; }
+.nomad-one[data-by-hand] .nomad-one-sign:focus-visible{ outline:none; }   /* pressed by hand it holds the keys on a Board, for Esc, and shows no second ring */
+.nomad-one-of[data-over]:not(:hover, :focus-visible){ background:color-mix(in srgb, var(--nomad-pane, var(--nomad-ground)) 86%, transparent); }
 .nomad-one-of > i{ width:54%; height:54%; background:currentColor; -webkit-mask:var(--one-mask) center / contain no-repeat; mask:var(--one-mask) center / contain no-repeat; }
 .nomad-one-of > span{ display:none; position:absolute; top:50%; translate:0 -50%; font:500 1em/1.2 var(--font-ui); white-space:nowrap; color:var(--nomad-ink); }
 .nomad-one-of[data-hand='left'] > span{ right:calc(100% + 8px); }
@@ -35,11 +37,12 @@
 .nomad-word{ position:fixed; z-index:215; padding:1px 5px; border-radius:0; pointer-events:none; white-space:nowrap; font:500 13px/18px var(--font-ui); letter-spacing:0; text-transform:none; color:var(--nomad-ink); background:color-mix(in srgb, var(--nomad-pane, var(--nomad-ground)) 82%, transparent); }
 @media (min-width:1900px){ .nomad-word{ font-size:14px; } }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']:not([data-nomad-words]) .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after{ content:none; }
-/* "Floating Menu Text": every one of them stands, at the same 8 px */
+/* "Floating Menu Text": every one of them stands, at the same 8 px. The rail's step aside while something of its own stands open beside it (nomad/markWords.ts tells) */
 :root[data-nomad-words][data-theme='nomad'] .nomad-one-of > span{ display:block; }
 :root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] :is(.desk-frame-strip, .desk-frame-strip .wz-reorg-rail, .wz-reorg-rail .wz-strip-item){ overflow:visible; }
 :root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item{ position:relative; }
-:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-label{ display:block !important; position:absolute !important; overflow:visible !important; left:calc(50% + var(--nomad-rail-mark, 24px) / 2 + 8px); top:50%; width:auto !important; height:auto !important; max-width:none; margin:0 !important; clip:auto; clip-path:none; translate:0 -50%; opacity:1; visibility:visible; white-space:nowrap; font-size:13px; line-height:16px; color:var(--nomad-ink); pointer-events:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-rail-out][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-label{ visibility:hidden !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-label:not([style*='none']){ display:block !important; position:absolute !important; overflow:visible !important; left:calc(50% + var(--nomad-rail-mark, 24px) / 2 + 8px); top:50%; width:auto !important; height:auto !important; max-width:none; margin:0 !important; clip:auto; clip-path:none; translate:0 -50%; opacity:1; visibility:visible; white-space:nowrap; font-size:13px; line-height:16px; color:var(--nomad-ink); pointer-events:none; }
 :root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip{ gap:26px; }
 :root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door)::after{ content:attr(data-mode-word); position:absolute; left:50%; top:calc(50% + var(--nomad-top-glyph, 24px) / 2 + 6px); width:auto; height:auto; margin:0; translate:-50% 0; background:none; -webkit-mask:none; mask:none; border:0; border-radius:0; color:var(--nomad-muted); font:500 13px/16px var(--font-ui); letter-spacing:0; text-transform:none; white-space:nowrap; opacity:1; scale:1; }
 :root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip > .page-plan-door::after{ content:'Plan'; }
@@ -49,7 +52,7 @@
    the Page's corners from 143 to 88 and her first line from 157 under the corner to 84: at true size (he reads at 1.25) 37, 70 and 67. By day and by night, and the count at the foot stays where it is ---- */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake){ padding-top:8px; }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .desk-frame{ margin-top:-12px; }
-:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page{ padding-top:28px; }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page{ padding-top:22px; }
 /* what the stage takes off the window's height goes with it (it was 167: 01-tokens.css), so that the count at the foot stands where it stood; a low laptop's top had given 28 of it already (13-desk-frame.css) */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(123px + var(--wz-chrome-extra, 0px)); }
 @media (min-width:1100px) and (max-width:1600px) and (max-height:699px){ :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(151px + var(--wz-chrome-extra, 0px)); } }

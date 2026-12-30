@@ -48,6 +48,7 @@ export function initMarkWords(): void {
   started = true;
   const tell = (): void => { document.documentElement.toggleAttribute('data-nomad-words', wordsOn()); };
   tell(); subscribePrefs(tell);
+  document.addEventListener('wz-rail-popout', () => { document.documentElement.toggleAttribute('data-nomad-rail-out', !!document.querySelector('.wz-cascade-panel:not([data-visible="false"]):not([data-leaving])')); });
   document.addEventListener('pointerover', (e) => {
     const el = e.pointerType === 'touch' ? null : markOf(e.target);
     if (el === of && el) return;

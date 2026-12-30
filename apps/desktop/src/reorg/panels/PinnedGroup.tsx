@@ -49,8 +49,8 @@ export function PinnedGroup({ onOpen, projectName }: { onOpen: (pin: Pin) => voi
   const shown = menu && pins.find((p) => p.id === menu.id);
   const shut = (): void => { const id = menu?.id; setMenu(null); if (id) requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) row(id)?.querySelector<HTMLElement>('[data-pin-more]')?.focus(); }); };
   return (
-    <section ref={host} className="wz-one-pinned" data-pinned-group="" aria-label={t('olPinned')}>
-      <h4 className="wz-one-pinned-head">{t('olPinned')}</h4>
+    <section ref={host} className="wz-one-pins" data-pinned-group="" aria-label={t('olPinned')}>
+      <h4 className="wz-one-pins-head">{t('olPinned')}</h4>
       <ul className="wz-one-rows">
         {pins.map((p) => { const name = nameOf(p); return (
           <li key={p.id} className="wz-one-row wz-one-pin" data-pinned-row={p.id} data-pin-kind={p.kind} draggable
