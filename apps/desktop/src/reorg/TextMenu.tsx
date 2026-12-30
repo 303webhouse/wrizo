@@ -141,13 +141,14 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
           </div>
           {/* (4) the page: line spacing, a block quote, a scene break, and her words plain again */}
           <div className="reorg-tm-eight" data-row="page" role="group">
-            <span className="reorg-tm-run" data-spacings="">
+            <span className="reorg-tm-run" data-spacings="" role="group" aria-label={t('pageSetupLineSpacing')}>
+              <svg className="wz-format-mark reorg-tm-lead" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M3.500 2.500v11M1.500 4.500l2-2 2 2M1.500 11.500l2 2 2-2M8 3.500h7M8 8h7M8 12.500h7" /></svg>
               {SPACINGS.map((v) => (
                 <button key={v} type="button" className="mode-tbtn reorg-tm-space" data-spacing-is={v} {...on(Math.abs(spacing - v) < 0.001)} data-tip={`${t('pageSetupLineSpacing')} ${v}`} aria-label={`${t('pageSetupLineSpacing')} ${v}`} onClick={space(v)}>{v}</button>
               ))}
             </span>
             <span className="reorg-tm-run">
-              {press('quote', t('reorgAaQuote'), <span aria-hidden="true">“</span>, { 'data-format-glyph': 'quote', ...on(!level && format.quoteOn) })}
+              {press('quote', t('reorgAaQuote'), <svg className="wz-format-mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 8.200C2 5.600 3.500 3.900 6 3.300l.6 1.200C5.200 5 4.500 5.800 4.400 7H7v5H2zM9 8.200c0-2.600 1.500-4.300 4-4.900l.6 1.200c-1.400.5-2.100 1.300-2.200 2.500H14v5H9z" /></svg>, { 'data-format-glyph': 'quote', ...on(!level && format.quoteOn) })}
               {press('scene-break', t('reorgSceneBreak'), <span aria-hidden="true">⁂</span>, { 'data-scene-break': '' })}
               {press('clear', t('reorgClearFormat'), <svg className="wz-format-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M3 3.5h8M7 3.5v9M10.5 10l3.5 3.5M14 10l-3.5 3.5" /></svg>, { 'data-clear-format': '' })}
             </span>
@@ -183,7 +184,7 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
             {actions && <FootFold k="tags" label={t('actionTags')}><TagsArea actions={actions} /></FootFold>}
           </FootFold>
         )}
-        <FootFold k="settings" label={t('stripSettings')}>
+        <FootFold k="settings" label={t('stripSettings')} down>
           <PageSetupFolds entryId={entry.id} fallback={entry} seamHint={mode === 'draft'} flush={flush} foot />
           {/* SAVE A COPY (Nick, Dec 26) */}
           <SavedCopies key={`copies-${entry.id}`} entryId={entry.id} foot />

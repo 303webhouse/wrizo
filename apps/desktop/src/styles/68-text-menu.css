@@ -112,3 +112,6 @@
 @container (max-width: 240px){ :root[data-theme] .board-popup-dock[data-text-lines] .reorg-tm-aas{ display:grid; grid-template-columns:repeat(3, 1fr); justify-items:center; } }
 :root[data-theme] .board-popup--fields{ --wz-card-half:min(calc(450px + 110px * var(--wz-t, 0)), 46vw); }
 :root[data-theme] .board-popup-backdrop.wz-pc-beside .board-popup > .board-popup-dock[data-text-lines]{ max-width:none; }
+/* a drop-down's rows stand under it, a step in; the spacing's sign is a sign and not a button (Fable, Dec 30) */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-foot-under{ padding-left:14px; }
+[data-text-menu] .reorg-tm-lead{ flex:none; opacity:.66; margin-right:round(nearest, calc(2px + 3px * var(--wz-t, 0)), 1px); }
