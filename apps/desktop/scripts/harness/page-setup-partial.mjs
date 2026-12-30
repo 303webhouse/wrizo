@@ -71,6 +71,8 @@ try { await withHarness(async (app) => {
   const tab = await menuAt(app, 'left', 'text', 700);
 // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). P1, P3 and P4 reached it by the icon and by the kind button's row. As they stood, verbatim:
 //   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: in the Text menu Page Settings and Section Settings stand under Settings, shut as the menu comes; it is pressed first, as she would)
+  await press("document.querySelector('[data-text-fold=\"settings\"][aria-expanded=\"false\"]')", 'the Settings row');
   await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
   await stands();
   const s1 = await state();
@@ -86,6 +88,8 @@ try { await withHarness(async (app) => {
 //   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
 //   const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
 // P3 now presses Narrow in SECTION SETUP: it writes this Section only, so the other two Pages of the Doc stay as P5 reads them (Page Setup would dress all three; PS3 in page-section-setup-dec18.mjs reads that)
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: in the Text menu Page Settings and Section Settings stand under Settings, shut as the menu comes; it is pressed first, as she would)
+  await press("document.querySelector('[data-text-fold=\"settings\"][aria-expanded=\"false\"]')", 'the Settings row');
   await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');
   // what is inside a fold is fetched when it first opens: wait for its Narrow (Fable, Dec 25)
   await app.waitFor("[...document.querySelectorAll('[data-text-fold-body=\"sectionsetup\"] .wz-page-setup [role=\"radio\"]')].some((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", { label: 'Narrow inside the Section Setup fold', timeout: 8000 }).catch(() => {});
@@ -102,6 +106,8 @@ try { await withHarness(async (app) => {
     const sec = await menuAt(app, 'left', 'text', 700);
     const kind = true;
     // P3 wrote Narrow to the first Section, which is the Page's reading; each Page here is read in its own Section Setup fold
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: in the Text menu Page Settings and Section Settings stand under Settings, shut as the menu comes; it is pressed first, as she would)
+    await press("document.querySelector('[data-text-fold=\"settings\"][aria-expanded=\"false\"]')", 'the Settings row');
     const item = await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');
     await stands();
     const s = await state();
