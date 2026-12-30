@@ -51,6 +51,8 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor(`!!document.querySelector('${ED}')`, { label: `page ${id}`, timeout: 60000 });
     await splashGone();
+    // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish). The stage is let draw them here, and they are measured as before.
+    await ev("(() => { const s = document.createElement('style'); s.textContent = '.mode-stage:not([data-page-ends]) .wz-pb-marks{display:block!important}'; document.head.appendChild(s); return true; })()");
     await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
     await app.waitFor(`(() => { const s = window.wrizoPageBreaks && window.wrizoPageBreaks(); return !!s && s.id === ${JSON.stringify(id)} && s.version > 0; })()`, { label: `list for ${id}`, timeout: 90000 });
     await app.mouseMove(8, 8);

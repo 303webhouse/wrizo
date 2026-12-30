@@ -1,4 +1,5 @@
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { buildsContents, buildsItself } from '../store/builtSources';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -117,7 +118,8 @@ function PartFootImpl({ entry, beforeLeave, onNew = null, story = false, whole =
   const one = parts.length < 2;
   if (one && !(onNew && story && parts[0]?.words)) return null;
   // WHERE SHE IS NOT LAYING OUT (Fable, Dec 30): an empty Section ends in nothing, and one with words keeps only the way on: the next Section's name (or a new one, at the last)
-  if (!whole && !parts[here - 1]?.words) return null;
+  // (a Contents or a References that builds itself has its words, though she typed none)
+  if (!whole && !parts[here - 1]?.words && !buildsItself(entry) && !buildsContents(entry)) return null;
   const prev = whole ? parts[here - 2] : undefined;
   const next = parts[here];
   if (!whole && !next && !onNew) return null;

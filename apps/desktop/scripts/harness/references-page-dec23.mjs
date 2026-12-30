@@ -47,7 +47,10 @@ try {
     const over = await js(OVER), built = await js(FIRST);
     ok('P9 nothing lies over the list: the empty Page\'s offers stand aside', !!over && over.length === 0, over);
     ok('P10 Import References has its place in the list\'s own head', await js("!!document.querySelector('[data-built-head] [data-built-import]')"), await js("(document.querySelector('[data-built-head]') || {}).textContent || null"));
+    // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish): read in Revise.
+    await js("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1200);
     const hands = await js("(() => { const of = (e) => { if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.color, Math.round(e.getBoundingClientRect().height)]; }; return { head: of(document.querySelector('[data-built-head] [data-built-edit]')), end: of(document.querySelector('.reorg-part-foot-end')), foot: (document.querySelector('.reorg-part-foot') || {}).textContent || null }; })()");
+    await js("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
     ok('P12 the head is the hand of "end of Section 2": its size', !!hands.head && !!hands.end && hands.head[0] === hands.end[0], hands);
     ok('P13 the page\'s foot names the Section before with no cite code in it', !!hands.foot && hands.foot.includes('A claim') && !hands.foot.includes('[@'), hands.foot);
     await js("document.querySelector('[data-built-edit]')?.click(); null"); await sleep(900);
@@ -73,7 +76,10 @@ try {
     await app.emulateDpr(1, 2560, 1250); await open('prefs');
     // the size variables are written as the page mounts: read them only once they are there
     await app.waitFor("getComputedStyle(document.documentElement).getPropertyValue('--wz-t').trim() !== '' && getComputedStyle(document.documentElement).getPropertyValue('--wz-k').trim() !== ''", { label: 'the size variables', timeout: 10000 }).catch(() => {}); await sleep(600);
+    // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish): read in Revise.
+    await js("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1200);
     const wide = await js("(() => { const of = (q) => { const e = document.querySelector(q); return e ? getComputedStyle(e).fontSize : null; }; return [of('[data-built-head] [data-built-edit]'), of('.reorg-part-foot-end')]; })()");
+    await js("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
     const why = await js("(() => { const h = document.querySelector('[data-built-head]'), s = getComputedStyle(document.documentElement); const rules = []; for (const ss of document.styleSheets) { try { for (const r of ss.cssRules) if (r.selectorText && r.selectorText.includes('wz-built-head, .wz-built-back)')) rules.push(r.cssText.slice(0, 200)); } catch (e) {} } return { theme: document.documentElement.getAttribute('data-theme'), k: s.getPropertyValue('--wz-k'), t: s.getPropertyValue('--wz-t'), head: h ? getComputedStyle(h).fontSize : null, inline: h ? h.parentElement.getAttribute('style') : null, rules }; })()");
     ok('P14 at 2560 too the head is the size of "end of Section 2"', !!wide[0] && wide[0] === wide[1], { wide, why });
   }, {});
