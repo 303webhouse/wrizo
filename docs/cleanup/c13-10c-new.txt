@@ -5197,3 +5197,6 @@ formatNamePage=Name This Page
 formatUnderTitle=Under the Title
 exportBxNoTitle=This Page Has No Title
 marksCommentDelete=Delete Comment
+# (VISUAL-B, Dec 30: the Text menu laid anew)
+reorgClearFormat=Clear Formatting
+reorgHeadings=Headings
