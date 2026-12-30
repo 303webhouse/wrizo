@@ -224,6 +224,7 @@ const RAW_BASELINE = {
   'store/familyTree.ts': 1,
   // MAPS, Dec 30: a Board to the new map and back. What it shows comes through liveBoxes; an act and its Undo are read-modify-writes of the whole stored list, so tombstones stay
   'studio/atlas/board.ts': 5,
+  'studio/atlas/Atlas.tsx': 2,   // MAPS: the open Board's own live boxes, through liveBoxes for the land and handed to board.ts, which reads them through liveBoxes
   // THE WORLD PACK (EXPORT, Dec 24; Fable, the L115 join): the folder of notes has a shape of its own ({ id, name, boxes }), and these read that. Going out it is made by worldFolder.ts keptWorld from liveBoxes;
   // coming in it is read from the file and checked. worldPack.ts names its rows' `boxes` after the same live list. No stored Board is read past the door.
   'pages/ImportNotes.tsx': 2,
@@ -244,7 +245,7 @@ const RAW_BASELINE = {
                                     // + delete-for-good's clearReferencesTo (ledger 107): it REWRITES a board's stored array - the pins to a purged entry and
                                     //   their connectors become purge markers - so it must see every tombstone and marker already there and carry them
   'components/ConnectionsDrawerPanel.tsx': 1,   // connector-b: the board's own published snapshot (the editor's LIVE boxes), handed to getLinkPeersOfCard
-  'components/BoardEditor.tsx': 2,   // the board-meta lookup on open; a deck result's boxes (not stored ones)
+  'components/BoardEditor.tsx': 5,   // the board-meta lookup on open; a deck result's boxes (not stored ones); keepMap (MAPS): an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'pages/CreateProject.tsx': 1,      // a deck result's boxes
   'store/boardKind.ts': 2,           // step 4 S1 (FIX, Dec 9): withNamedKind spreads the caller's own list the same way when it adds the board-meta (it read 1). W1: withHomeView's spread of the caller's own list when it adds the board-meta (a WRITE path: it must carry every tombstone it was handed; its kind / home-view reads go through liveBoxes)
   'store/boardStructure.ts': 1,      // a spread of the caller's own list

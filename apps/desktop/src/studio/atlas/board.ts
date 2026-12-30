@@ -19,7 +19,7 @@ import { curve, type Act, type AtlasThing, type NewThing } from './stage';
 import type { AtlasLine, Pt } from './roll';
 
 export interface MapData { boxes: Box[]; strokes: Stroke[] }
-export interface Ctx { now: string; newId: () => string; say: (key: DeskTermId) => string }
+export interface Ctx { now: string; newId: () => string; say: (key: DeskTermId) => string; /** how a map that had no land yet is being seen, kept with its first land */ view?: '3d' }
 export interface ReadMap { /** null: no land yet */ land: Float32Array | null; lines: AtlasLine[]; things: AtlasThing[] }
 export interface Edit { id: string; name?: string; text?: string; sign?: string; big?: number }
 export type BoardAct = Act & { edit?: Edit };
@@ -202,7 +202,7 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
   if (act.land) {
     const older = toHeld(act.land, land.old ?? undefined), text = hold(older.land), cover = holdCover(older.cover), d = holdFine(act.land);
     if (!was || was.held !== text || was.cover !== cover || was.fine?.d !== d) {
-      const record: BoardLand = { held: text, ...(was?.look ? { look: was.look } : {}), ...(was?.view ? { view: was.view } : {}), cover, fine: { d, of: landSum(text, cover) }, at: after(ctx.now, was?.at) };
+      const record: BoardLand = { held: text, ...(was?.look ? { look: was.look } : {}), ...(was?.view ? { view: was.view } : !was && ctx.view ? { view: ctx.view } : {}), cover, fine: { d, of: landSum(text, cover) }, at: after(ctx.now, was?.at) };
       const meta = liveBoxes(boxes).find((b) => b.kind === 'board-meta');
       if (meta) change(meta.id, () => ({ land: record })); else push({ id: ctx.newId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: ctx.now, land: record });
     }
