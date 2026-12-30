@@ -130,7 +130,9 @@ await withHarness(async (app) => {
           await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
           await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
           await sleep(300);
-          const asked = await press('.reorg-top [data-top-search]');
+          // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+          //> const asked = await press('.reorg-top [data-top-search]');
+          const asked = await press('[data-rail-search]');
           // SUPERSEDED (TRUST; Fable, Dec 25: Search opens on a Board, it no longer says it comes later), the old lines verbatim:
           // await sleep(200);
           // const s = await ev(`(() => { const e = document.querySelector('.reorg-top-soon'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);

@@ -5,7 +5,9 @@ const byClick = (app) => (sel) => app.evalJs(`(() => { const b = document.queryS
 
 /** Press the top row's Search and wait for the box. True when its field stands. `press` is the check's own way of pressing (a real press where it has one). */
 export async function openBox(app, press = byClick(app)) {
-  await press('.reorg-top [data-top-search]');
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+  //> await press('.reorg-top [data-top-search]');
+  await press('[data-rail-search]');
   return app.waitFor("!!document.querySelector('[data-find-or-do] [data-find-q]')", { label: 'the box', timeout: 8000 }).then(() => true, () => false);
 }
 
