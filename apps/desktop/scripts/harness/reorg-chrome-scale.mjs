@@ -225,7 +225,9 @@ await withHarness(async (app) => {
   const b2 = b.pass2 || {};
   // S2b: the search door grows with the table (24 -> 28 high, never past 28); the "..." and the readout stay the height they were. The old line, parked:
   // const k11 = (p, k) => !!p && ['dots', 'search', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
-  const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k)) && !!p.search && !!b2.search && p.search.h >= b2.search.h - 0.5 && p.search.h <= 28.5;
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: Search left the top bar for the rail, whose doors have their own sizes; what K11 asked of the bar's search door has no successor). The old line, verbatim:
+  //> const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k)) && !!p.search && !!b2.search && p.search.h >= b2.search.h - 0.5 && p.search.h <= 28.5;
+  const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
   ok('K11 the "..." and the readout under the page are as tall as at 1366 (5%) and the search door no shorter and no taller than 28 px', SIZES.every(([w]) => k11(read[w].pass2, WANT_K[w])),
     SIZES.map(([w]) => ({ w, dots: read[w].pass2 && read[w].pass2.dots, search: read[w].pass2 && read[w].pass2.search, run: read[w].pass2 && read[w].pass2.run })));
   const cap = Number.isFinite(big.barH) && Number.isFinite(b.barH) ? big.barH - b.barH + 2 : NaN;
