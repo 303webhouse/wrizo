@@ -2761,6 +2761,7 @@ export const CANONICAL_CHROME = {
   marksRose: "Rose",
   marksStone: "Stone",
   marksComment: "Comment",
+  marksCommentDelete: "Delete Comment",
   marksChip: "Aa",
   marksShow: "Show Marks",
   marksHide: "Hide Marks",

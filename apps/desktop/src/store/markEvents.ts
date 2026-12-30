@@ -6,6 +6,7 @@ export type MarkAsk =
   | { op: 'paint'; c: MarkColour }                      // a colour over the words selected on the page
   | { op: 'recolour'; mark: string; c: MarkColour }     // the box's colours, on one mark
   | { op: 'bin'; mark: string }
+  | { op: 'uncomment'; mark: string }                    // Delete Comment: the words go, the highlight stays
   | { op: 'comment' }                                   // the Comment button: over words that already have a mark it opens that mark's box, else makes a Blue one and opens it
   | { op: 'box'; mark: string }                         // a number in the margin: its box opens
   | { op: 'unbox' }                                     // the box closes (its one Undo step is recorded)

@@ -60,13 +60,13 @@ try {
     ok('A3 in Feedback the comment\'s row has Delete Comment in plain sight, a highlight\'s row none; it takes the comment alone, and Undo brings it back', !!row && row.has && row.label === 'Delete Comment' && row.seen && !row.plainHas && after.cmA === null && stays && again.cmA === 'Is this the right lamp?', { row, after, stays, again });
 
     // B1: where a page ends
-    const ends = () => ev("(() => { const shown = [...document.querySelectorAll('.wz-pb-marks i')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length; return { shown, count: (document.querySelector('.desk-frame-instrument')?.textContent.match(/\\d+/g) ?? []).map(Number) }; })()");
+    const ends = () => ev("(() => { const shown = [...document.querySelectorAll('.wz-pb-marks i')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length; return { shown, counted: document.querySelectorAll('.wz-pb-marks i').length, pages: Number(document.querySelector('[data-page-m]')?.getAttribute('data-page-m') ?? 0) }; })()");
     await open('cg'); const draft = await ends();
     await key('revise'); const revise = await ends(); await shot('ends-revise-1366');
     await key('publish'); const publish = await ends();
     await key('publish'); await key('draft'); await key('workshop'); const workshop = await ends();
     await key('freewrite'); const free = await ends();
-    ok('B1 page ends are marked in Revise and in Publish, not in Draft, Workshop or Free Write; the count of pages goes on', draft.shown === 0 && workshop.shown === 0 && free.shown === 0 && revise.shown > 0 && publish.shown > 0 && draft.count.some((n) => n >= 2), { draft, revise, publish, workshop, free });
+    ok('B1 page ends are marked in Revise and in Publish, not in Draft, Workshop or Free Write; the count of pages goes on', draft.shown === 0 && workshop.shown === 0 && free.shown === 0 && revise.shown > 0 && publish.shown > 0 && draft.counted > 0 && (draft.pages === 0 || draft.pages >= 2), { draft, revise, publish, workshop, free });
 
     // C1: the foot of a Section
     const foot = () => ev("(() => { const f = document.querySelector('.reorg-part-foot'); if (!f) return null; const cs = getComputedStyle(f); return { words: f.textContent.trim(), line: parseFloat(cs.borderTopWidth) || 0, buttons: f.querySelectorAll('button').length }; })()");

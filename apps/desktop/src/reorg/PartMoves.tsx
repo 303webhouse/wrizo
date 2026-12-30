@@ -64,7 +64,7 @@ const partLabel = (p: PartRow): string => (p.name ? `${p.n}, ${p.name}` : String
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
 interface MovesProps { entry: JournalEntry; beforeLeave: () => void }
-interface FootProps extends MovesProps { /** begins the next Section (Draft alone; one stable function) */ onNew?: (() => void) | null; /** a story's one Section says it too: its chapters are Sections */ story?: boolean }
+interface FootProps extends MovesProps { /** the whole foot, where she lays out (Revise, Publish): both neighbors and "end of Part" */ whole?: boolean; /** begins the next Section (Draft alone; one stable function) */ onNew?: (() => void) | null; /** a story's one Section says it too: its chapters are Sections */ story?: boolean }
 
 function PartArrowsImpl({ entry, beforeLeave }: MovesProps) {
   const { t } = useDeskLexicon();
@@ -110,22 +110,25 @@ function PartArrowsImpl({ entry, beforeLeave }: MovesProps) {
 }
 export const PartArrows = memo(PartArrowsImpl, (a, b) => a.entry.id === b.entry.id);
 
-function PartFootImpl({ entry, beforeLeave, onNew = null, story = false }: FootProps) {
+function PartFootImpl({ entry, beforeLeave, onNew = null, story = false, whole = false }: FootProps) {
   const { t } = useDeskLexicon();
   const { parts, here } = useParts(entry);
   const go = useGo(beforeLeave);
   const one = parts.length < 2;
   if (one && !(onNew && story && parts[0]?.words)) return null;
-  const prev = parts[here - 2];
+  // WHERE SHE IS NOT LAYING OUT (Fable, Dec 30): an empty Section ends in nothing, and one with words keeps only the way on: the next Section's name (or a new one, at the last)
+  if (!whole && !parts[here - 1]?.words) return null;
+  const prev = whole ? parts[here - 2] : undefined;
   const next = parts[here];
+  if (!whole && !next && !onNew) return null;
   return (
-    <div className="reorg-part-foot mode-dissolve" data-part-foot onMouseDown={stop} onClick={stop}>
+    <div className={`reorg-part-foot mode-dissolve${whole ? '' : ' is-quiet'}`} data-part-foot onMouseDown={stop} onClick={stop}>
       {prev ? (
         <button type="button" className="reorg-part-foot-go" data-part-go={prev.id} title={fill(t('reorgPartPrevTo'), { part: partLabel(prev) })} onClick={() => go(prev.id)}>
           <span aria-hidden="true">‹ </span>{prev.name || t('reorgUntitled')}
         </button>
-      ) : <span />}
-      {one ? <span /> : <span className="reorg-part-foot-end">{fill(t('reorgPartEnd'), { n: here })}</span>}
+      ) : whole ? <span /> : null}
+      {!whole ? null : one ? <span /> : <span className="reorg-part-foot-end">{fill(t('reorgPartEnd'), { n: here })}</span>}
       {next ? (
         <button type="button" className="reorg-part-foot-go is-next" data-part-go={next.id} title={fill(t('reorgPartNextTo'), { part: partLabel(next) })} onClick={() => go(next.id)}>
           {next.name || t('reorgUntitled')}<span aria-hidden="true"> ›</span>
@@ -138,4 +141,4 @@ function PartFootImpl({ entry, beforeLeave, onNew = null, story = false }: FootP
     </div>
   );
 }
-export const PartFoot = memo(PartFootImpl, (a, b) => a.entry.id === b.entry.id && a.onNew === b.onNew && a.story === b.story);
+export const PartFoot = memo(PartFootImpl, (a, b) => a.entry.id === b.entry.id && a.onNew === b.onNew && a.story === b.story && a.whole === b.whole);

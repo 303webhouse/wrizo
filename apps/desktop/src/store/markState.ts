@@ -267,6 +267,28 @@ export function markCloseBox(id: string): MarkAct | null {
   if (!now || now.gone) return null;   // a bin (or an Undo) took the mark: that act is its own step
   return noteAct(b.mark, b.before, now);
 }
+/** The newest Comment whose words hold [start, end): the one a right-click there may delete (Fable, Dec 30). Null when there is none. */
+export function markCommentAt(id: string, start: number, end: number): string | null {
+  const s = slots.get(id);
+  if (!s) return null;
+  let best: Mark | null = null;
+  for (const m of s.marks) {
+    if (m.gone || !(m as Mark).note) continue;
+    const p = s.placed[m.id];
+    if (p && p.start <= start && p.end >= end && (!best || (m as Mark).at >= best.at)) best = m as Mark;
+  }
+  return best ? best.id : null;
+}
+/** Delete Comment: her words on the mark go and the highlight stays. One act, so one Undo brings them back. */
+export function markUncomment(id: string, markId: string): MarkAct | null {
+  const s = slots.get(id);
+  const before = s?.marks.find((x) => x.id === markId) ?? null;
+  if (!s || !before) return null;
+  const p = setNote(s.text, s.marks, markId, '', now());
+  if (p.marks === s.marks) return null;
+  commit(id, s, p, 'press');
+  return noteAct(markId, before, p.marks.find((x) => x.id === markId) ?? null);
+}
 /** The newest live mark whose words hold the words [start, end): the one a Comment button opens instead of making another. Null when there is none. */
 export function markMarkAt(id: string, start: number, end: number): string | null {
   const s = slots.get(id);

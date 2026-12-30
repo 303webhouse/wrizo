@@ -439,7 +439,7 @@ export type DeskTermId =
   | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
   // THE CHART FROM THE FIGURES TAB (Figures tip 4, FIX)
   | 'figuresChart' | 'figuresFigure' | 'chartBars' | 'chartLine' | 'chartPie' | 'chartDots' | 'chartColours' | 'chartAllEight' | 'chartInkBlue' | 'chartClay' | 'chartPine' | 'chartOchre' | 'chartPlum' | 'chartSea' | 'chartMadder' | 'chartHeather' | 'chartInk' | 'chartOwnColour' | 'chartName' | 'chartNumber' | 'chartHint' | 'chartCaptionHint' | 'chartHere' | 'chartEightAtMost' | 'chartNoNegative'
-  | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
+  | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksCommentDelete' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
   // ITEM 83 M6 (R13.ii) — the board's Place-page list. The heading is a VERB
