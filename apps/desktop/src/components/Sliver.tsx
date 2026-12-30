@@ -708,7 +708,7 @@ const LEVEL_PICKS: readonly { action: FormatAction; kind: string; rows: readonly
   { action: 'number-outline', kind: 'outline', rows: ['1', '1.1', '1.1.1'] },
 ];
 
-function ListsBox({ onFormat, t, info }: { onFormat: (action: FormatAction) => void; t: (term: DeskTermId) => string; info?: ListInfo | null }) {
+function ListsBox({ onFormat, t, info, inked }: { onFormat: (action: FormatAction) => void; t: (term: DeskTermId) => string; info?: ListInfo | null; /** in the Text menu every picture names itself in the menu's own pop-up (Nick, Dec 4), never the browser's */ inked?: boolean }) {
   const [open, setOpen] = useState(false);
   const [which, setWhich] = useState<'bullets' | 'numbers'>('bullets');
   const wrap = useRef<HTMLDivElement>(null);
@@ -733,6 +733,7 @@ function ListsBox({ onFormat, t, info }: { onFormat: (action: FormatAction) => v
     const ro = new ResizeObserver(read); ro.observe(body);
     return () => ro.disconnect();
   }, [open]);
+  const tip = (word: string) => (inked ? { 'data-tip': word } : { title: word });
   const num = info && info.list === 'number' ? info : null;
   const on = (kind: string): 'true' | 'false' => (info && info.kind === kind ? 'true' : 'false');
   const toggle = (w: 'bullets' | 'numbers') => { if (open && which === w) setOpen(false); else { setWhich(w); setOpen(true); } };
@@ -743,16 +744,16 @@ function ListsBox({ onFormat, t, info }: { onFormat: (action: FormatAction) => v
   );
   return (
     <div className="wz-lists" ref={wrap} data-lists-open={open ? 'true' : 'false'}>
-      <button type="button" className="mode-tbtn" data-format-glyph="bullet" data-lists-kind="bullets" title={t('draftBullet')} aria-label={t('draftBullet')} onClick={() => onFormat('bullet')}><BulletMark kind="disc" /></button>
-      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="bullets" data-on={open && which === 'bullets' ? 'true' : 'false'} aria-expanded={open && which === 'bullets'} aria-label={t('draftListBullets')} title={t('draftListBullets')} onClick={() => toggle('bullets')}><span aria-hidden="true">{'\u25BE'}</span></button>
-      <button type="button" className="mode-tbtn" data-format-glyph="number" data-lists-kind="numbers" title={t('draftListNumbers')} aria-label={t('draftListNumbers')} onClick={() => onFormat('number')}><NumbersMark /></button>
-      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="numbers" data-on={open && which === 'numbers' ? 'true' : 'false'} aria-expanded={open && which === 'numbers'} aria-label={t('draftListNumbers')} title={t('draftListNumbers')} onClick={() => toggle('numbers')}><span aria-hidden="true">{'\u25BE'}</span></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="bullet" data-lists-kind="bullets" {...tip(t('draftBullet'))} aria-label={t('draftBullet')} onClick={() => onFormat('bullet')}><BulletMark kind="disc" /></button>
+      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="bullets" data-on={open && which === 'bullets' ? 'true' : 'false'} aria-expanded={open && which === 'bullets'} aria-label={t('draftListBullets')} {...tip(t('draftListBullets'))} onClick={() => toggle('bullets')}><span aria-hidden="true">{'\u25BE'}</span></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="number" data-lists-kind="numbers" {...tip(t('draftListNumbers'))} aria-label={t('draftListNumbers')} onClick={() => onFormat('number')}><NumbersMark /></button>
+      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="numbers" data-on={open && which === 'numbers' ? 'true' : 'false'} aria-expanded={open && which === 'numbers'} aria-label={t('draftListNumbers')} {...tip(t('draftListNumbers'))} onClick={() => toggle('numbers')}><span aria-hidden="true">{'\u25BE'}</span></button>
       {open && (
         <div className="wz-lists-box" role="group" data-lists-box style={span ? { left: span.x, width: span.w } : undefined}>
           <div className="wz-sliver-h wz-lists-head">{t('draftListBulletsHead')}</div>
           <div className="wz-lists-grid">
             {BULLET_PICKS.map((b) => (
-              <button key={b.action} type="button" className="wz-lists-chip" data-list-pick={b.action} data-on={on(b.kind)} aria-pressed={on(b.kind) === 'true'} title={t(b.term)} aria-label={t(b.term)} onClick={() => onFormat(b.action)}>
+              <button key={b.action} type="button" className="wz-lists-chip" data-list-pick={b.action} data-on={on(b.kind)} aria-pressed={on(b.kind) === 'true'} {...tip(t(b.term))} aria-label={t(b.term)} onClick={() => onFormat(b.action)}>
                 {sample([b.glyph, b.glyph, b.glyph])}
               </button>
             ))}
@@ -776,9 +777,9 @@ function ListsBox({ onFormat, t, info }: { onFormat: (action: FormatAction) => v
           <div className="wz-lists-line" data-lists-start>
             <span>{t('draftListStartAt')}</span>
             <span className="wz-lists-step">
-              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-down" disabled={!num} aria-label={t('draftListStartDown')} title={t('draftListStartDown')} onClick={() => onFormat('list-start-down')}>&minus;</button>
+              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-down" disabled={!num} aria-label={t('draftListStartDown')} {...tip(t('draftListStartDown'))} onClick={() => onFormat('list-start-down')}>&minus;</button>
               <output className="wz-lists-start" data-list-start>{num ? num.start : 1}</output>
-              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-up" disabled={!num} aria-label={t('draftListStartUp')} title={t('draftListStartUp')} onClick={() => onFormat('list-start-up')}>+</button>
+              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-up" disabled={!num} aria-label={t('draftListStartUp')} {...tip(t('draftListStartUp'))} onClick={() => onFormat('list-start-up')}>+</button>
             </span>
           </div>
           <div className="wz-lists-line" data-lists-carry>
@@ -868,7 +869,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
     return (
       <TextMenu key={frontEntry.id} mode={content.kind} entry={frontEntry} open={menuOpen} format={format} type={content.type && allowed('typeface') ? content.type : undefined} typed={typed}
         actions={content.kind === 'draft' && allowed('actions') ? content.actions : undefined}
-        lists={format ? <ListsBox onFormat={format.onFormat} t={t} info={format.listInfo} /> : null} mark={(kind) => <FormatMark kind={kind} />}
+        lists={format ? <ListsBox onFormat={format.onFormat} t={t} info={format.listInfo} inked /> : null} mark={(kind) => <FormatMark kind={kind} />}
         flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
     );
   }
