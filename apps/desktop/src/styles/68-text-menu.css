@@ -52,7 +52,8 @@
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-rows .reorg-tm-eight .mode-tbtn.reorg-tm-space{ font-variant-numeric:tabular-nums; font-size:round(nearest, calc(13px + 3px * var(--wz-t, 0)), .5px); }
 /* the lists' buttons stand as glyphs in their row, as the row's others do */
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-lists .wz-lists > .mode-tbtn{ background:none; border:0; box-shadow:none; margin:0; min-width:var(--sz-press-min); min-height:var(--drawn-h); color:var(--drawn-ink); }
-:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-lists .wz-lists > .wz-bullet-toggle{ min-width:calc(var(--sz-press-min) / 2); padding:0; color:var(--drawn-quiet); }
+/* the lists' two arrows are pressed like every sign in the row: never under the table's smallest press (they were half of it, behind More Tools; here they stand on the face of the menu) */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-lists .wz-lists > .wz-bullet-toggle{ min-width:var(--sz-press-min); padding:0; color:var(--drawn-quiet); }
 [data-text-menu] .reorg-tm-lists .wz-lists{ display:flex; align-items:center; }
 [data-text-menu] .reorg-tm-heads [data-aa-row]{ padding:8px 0 2px; }
 
