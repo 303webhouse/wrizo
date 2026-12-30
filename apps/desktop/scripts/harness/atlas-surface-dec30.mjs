@@ -8,6 +8,7 @@
 //   A10 it all opens again                              A11 the hand, pressing a place twice, opens its Card
 //   A12 her Ruler: the map lies flat, a sheet over its land, and her first measure is kept as a line and a #scale Card
 //   A14 Save as Picture gives her the new map
+//   A15 Save as 3D File
 //   A13 a picked place: Larger is kept on its Card; the legend names what is on the map
 // RED before studio/atlas/Atlas.tsx (A2 on). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-surface-dec30.mjs. Pictures go to the runner's kept folder, else $WS_SHOTS.
 import fs from 'node:fs';
@@ -158,6 +159,16 @@ await withHarness(async (app) => {
   if (got && OUT) fs.writeFileSync(path.join(OUT, 'saved-picture-small.png'), Buffer.from(got.url.split(',')[1], 'base64'));
   await app.key('Escape');
   await sleep(800);
+  await tap('[data-map-look-door]');
+  await sleep(1000);
+  await tap('[data-map-save3d]');
+  await sleep(1000);
+  await tap('[data-map-3d-go]');
+  const made3d = await until("window.__saved.some((b) => b.type === 'model/gltf-binary')", 'the 3D file', 90000);
+  const size3d = made3d ? await q("window.__saved.find((b) => b.type === 'model/gltf-binary').size") : 0;
+  ok('A15: Save as 3D File gives her the file, its skin from the new map', made3d && size3d > 200000, { made3d, size3d });
+  await app.key('Escape');
+  await sleep(800);
   await tap('[data-board-ruler] button');
   await sleep(1500);
   const sheet = await centre('.wz-atlas-sheet');
@@ -173,6 +184,6 @@ await withHarness(async (app) => {
 
 let fails = 0;
 for (const c of checks) if (!c.pass) fails += 1;
-console.log(fails === 0 && checks.length === 14 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
+console.log(fails === 0 && checks.length === 15 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-SURFACE-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
-process.exit(fails === 0 && checks.length === 14 ? 0 : 1);
+process.exit(fails === 0 && checks.length === 15 ? 0 : 1);

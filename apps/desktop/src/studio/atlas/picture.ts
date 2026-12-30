@@ -1,6 +1,7 @@
 // THE NEW MAP AS A PICTURE (MAPS; Fable, Dec 30: "Save as Picture" goes on working over it). A second copy of the map is drawn off the screen, ten inches by six and a quarter at 300 dots, so that hers never
 // moves: the land and what is built on it from the graphics chip, then her places, names, boxes and handwriting laid over, letter by letter where the screen put each one. Nothing is written and nothing is sent.
 import { AtlasStage, type Shown } from './stage';
+import { A } from './measure';
 import './atlas.css';
 
 const WIDE = 1200, HIGH = 750, TIMES = 2.5;   // the size it is laid out at, so that names keep their share of the map; times this is 3000 by 1875
@@ -44,7 +45,9 @@ async function lay(to: CanvasRenderingContext2D, over: SVGSVGElement): Promise<v
   }
 }
 
-export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>): Promise<HTMLCanvasElement | null> {
+/** `bare`: the land alone, flat and cut to its own edges, for the 3D file's skin */
+export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, bare = false): Promise<HTMLCanvasElement | null> {
+  if (bare) shown = { ...shown, view: '2d', things: [] };
   const host = document.createElement('div'), canvas = document.createElement('canvas'), over = document.createElementNS(NS, 'svg') as SVGSVGElement;
   host.className = 'wz-atlas'; host.dataset.look = shown.look; host.dataset.night = String(shown.night); host.setAttribute('aria-hidden', 'true');
   host.style.cssText = `position:fixed;left:-20000px;top:0;right:auto;bottom:auto;width:${WIDE}px;height:${HIGH}px;pointer-events:none`;
@@ -64,8 +67,15 @@ export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>): 
     const s = stage as unknown as AtlasStage, out = document.createElement('canvas');
     out.width = WIDE * TIMES; out.height = HIGH * TIMES;
     const to = out.getContext('2d')!;
+    if (bare) s.whole(0);
     s.view.draw(0);   // drawn and taken in one breath: the chip keeps no picture past it
     to.drawImage(canvas, 0, 0, out.width, out.height);
+    if (bare) {
+      const [x0, y0] = s.screen(0, 1, 0), [x1, y1] = s.screen(A, 0, 0), land = document.createElement('canvas');
+      land.width = Math.round((x1 - x0) * TIMES); land.height = Math.round((y1 - y0) * TIMES);
+      land.getContext('2d')!.drawImage(out, x0 * TIMES, y0 * TIMES, (x1 - x0) * TIMES, (y1 - y0) * TIMES, 0, 0, land.width, land.height);
+      return land;
+    }
     await lay(to, over);
     return out;
   } catch (e) {

@@ -30,7 +30,7 @@ const WIDE = 3000, HIGH = 1875, DPI = 300;   // ten inches by six and a quarter
 const SHEET = 1600;
 
 /** what the picture is made of besides the land, as the Board has it now */
-export interface Made { name: string; boxes: readonly Box[]; strokes: readonly Stroke[]; /** where the new map (studio/atlas) lies over the Board: it makes the picture itself */ atlas?: () => Promise<HTMLCanvasElement | null> }
+export interface Made { name: string; boxes: readonly Box[]; strokes: readonly Stroke[]; /** where the new map (studio/atlas) lies over the Board: it makes the picture itself */ atlas?: (bare?: boolean) => Promise<HTMLCanvasElement | null> }
 export interface Wanted extends Made { held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId }
 
 const sized = (wide = WIDE, high = HIGH): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = wide; c.height = high; return c; };
@@ -74,6 +74,13 @@ async function landOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, n
 
 /** the land alone, as the look in force draws it, on the paper the map lies on: the 3D file's one picture (save3d.ts) */
 export async function landPicture(w: Wanted, wide: number, high: number): Promise<HTMLCanvasElement | null> {
+  if (w.atlas) {
+    const land = await w.atlas(true);
+    if (!land) return null;
+    const out = sized(wide, high);
+    out.getContext('2d')!.drawImage(land, 0, 0, wide, high);
+    return out;
+  }
   const look = lookInForce(w.look, w.theme), stage = sheetOff(SHEET);
   try {
     // the page's own rules dress this sheet as they dress hers, so its paper and its night are read, never guessed

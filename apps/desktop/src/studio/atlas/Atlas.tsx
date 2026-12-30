@@ -42,7 +42,7 @@ export interface AtlasProps extends MapData {
   flat: boolean;
   onSheet: (sheet: AtlasSheet | null) => void;
   /** told how to make her map as a picture, for Save as Picture */
-  onPicture: (make: (() => Promise<HTMLCanvasElement | null>) | null) => void;
+  onPicture: (make: ((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null) => void;
 }
 export interface AtlasSheet { el: HTMLElement; width: number; height: number }
 
@@ -219,9 +219,9 @@ export default function Atlas(p: AtlasProps) {
   useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => props.current.onSheet(null), []);
   useEffect(() => {
-    props.current.onPicture(async () => {
+    props.current.onPicture(async (bare) => {
       const { atlasPicture } = await import('./picture');
-      return atlasPicture({ look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current });
+      return atlasPicture({ look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current }, bare);
     });
     return () => props.current.onPicture(null);
   }, []);
