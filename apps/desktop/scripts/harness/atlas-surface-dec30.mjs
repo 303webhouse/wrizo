@@ -19,26 +19,32 @@ const AT = '2026-04-01T00:00:00.000Z';
 const OUT = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'shots') : process.env.WS_SHOTS;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const checks = [];
-const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: J(detail) });
+// said as it goes, so that a run that is cut short shows how far it came
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${J(detail).slice(0, 900)}]`}`); };
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 30000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const shot = async (name) => { if (OUT) fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
+  const small = () => q('window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.6 }; null');
   const go = async (hash) => {
     await q(`window.__was = 1; history.replaceState(null, '', '/?reorg=1${hash}'); null`);
     await app.reload();
-    return until("!window.__was && document.readyState === 'complete' && !document.querySelector('.wz-splash')", hash, 60000);
+    const came = await until("!window.__was && document.readyState === 'complete' && !document.querySelector('.wz-splash')", hash, 60000);
+    await small();
+    return came;
   };
-  const fresh = async (theme, gate, w = 2048, h = 1152, dpr = 1.25) => {
-    await app.emulateDpr(dpr, w, h);
+  // the runner has no graphics chip: a small window, motion reduced and a small picture, so that the run is about what she keeps. The pictures are atlas-pictures-dec30's
+  const fresh = async (theme, gate) => {
+    await app.emulateDpr(1, 1366, 768);
+    await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await app.goto('/');
     await q(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme',${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} ${gate ? "localStorage.setItem('wrizo-atlas','1');" : ''} null`);
     await go('#/');
     await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
     const meta = { id: 'as-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT };
     await q(`window.wrizoCreateJournalPage({ id: 'as-map', text: 'The Salt Road', createdAt: ${J(AT)}, pageType: 'board', boxes: ${J([meta])}, source: 'page', origin: 'journal' }); window.wrizoFlushNow(); null`);
-    await go('#/page/as-map');
+    await q("location.hash = '#/page/as-map'; null");   // no reload: the small picture is asked for before the map is first drawn
   };
   const stood = () => until("!!document.querySelector('[data-atlas][data-stands]')", 'the new map stands', 60000);
   const kept = () => q("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); const boxes = e?.boxes || [], live = boxes.filter((b) => !b.deletedAt && !b.purgedAt); const meta = live.find((b) => b.kind === 'board-meta'); return { land: meta?.land ? { held: meta.land.held.length, fine: meta.land.fine?.d?.length ?? 0, at: meta.land.at, d: meta.land.fine?.d ?? '' } : null, places: live.filter((b) => b.cardKind === 'studio-place').map((b) => ({ id: b.id, text: b.text, size: b.fields?.size })), gone: boxes.filter((b) => b.deletedAt).length, lines: (e?.strokes || []).filter((s) => s.line).map((s) => s.line), names: (e?.strokes || []).filter((s) => s.letter).map((s) => s.letter.text) }; })()");
@@ -149,22 +155,10 @@ await withHarness(async (app) => {
   ok('A12: her Ruler: the map lies flat with a sheet over its land, and her first measure is a line and a #scale Card', !!sheet && Math.abs(sheet.h / sheet.w - .625) < .02 && asked && scale.card === 'a day #scale' && scale.plain === 1, { sheet, asked, scale });
   await shot('arbor-2048-ruler');
 
-  // pictures of the other looks, for Fable's eyes: no check of their own
-  for (const [theme, w, h, dpr] of [['nomad', 1366, 768, 1], ['flux', 2048, 1152, 1.25], ['machina', 2048, 1152, 1.25]]) {
-    await fresh(theme, true, w, h, dpr);
-    await stood();
-    await tap('[data-atlas-act=dice]');
-    await sleep(3500);
-    await tap('[data-atlas-tool=site]');
-    map = await centre('[data-atlas] canvas');
-    await press(spot(.5, .42).x, spot(.5, .42).y);
-    await sleep(2500);
-    await shot(`${theme}-${w}`);
-  }
 });
 
 let fails = 0;
-for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
+for (const c of checks) if (!c.pass) fails += 1;
 console.log(fails === 0 && checks.length === 13 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-SURFACE-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
 process.exit(fails === 0 && checks.length === 13 ? 0 : 1);

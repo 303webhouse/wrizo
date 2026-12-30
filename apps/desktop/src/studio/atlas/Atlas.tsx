@@ -134,7 +134,7 @@ export default function Atlas(p: AtlasProps) {
       word: (...args) => wordRef.current(...args),
       open: (id) => openRef.current(id),
       choose: (id, r) => { rect.current = r; setPicked(id); follow(); },
-    }, { look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true });
+    }, { look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
     stage.current = s;
     given.current = { land: '', lines: '' };
     s.arrive(1400);
