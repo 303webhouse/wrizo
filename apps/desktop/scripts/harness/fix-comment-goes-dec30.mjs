@@ -78,6 +78,10 @@ try {
     await open('s1'); const full = await foot(); await shot('foot-draft-1366');
     await key('revise'); const lay = await foot();
     ok('C1 an empty Section ends in nothing in Draft; one with words keeps only the next Section\'s name, with no line; Revise keeps the whole foot', empty === null && !!full && full.words.includes('Two') && !/end of Part/i.test(full.words) && full.line === 0 && full.buttons === 1 && !!lay && /end of (Part|Section) 1/i.test(lay.words), { empty, full, lay });
+    // the same places at 2560 x 1250, for the eye (no assertion)
+    await app.emulateDpr(1, 2560, 1250); await open('cg'); await right('harbor lamp'); await shot('comment-menu-2560');
+    await ev("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true"); await menuAt(app, 'right', 'tutor'); await sleep(900); await shot('comment-feedback-2560');
+    await open('cg'); await key('revise'); await shot('ends-revise-2560'); await open('s1'); await shot('foot-draft-2560');
   });
 } catch (e) { ok('the run ended by itself', false, String(e?.stack || e).slice(0, 500)); }
 const fails = checks.filter((x) => !x).length;
