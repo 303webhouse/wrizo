@@ -53,15 +53,17 @@ export class AtlasStage {
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(GW * GH); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
+  private fixed = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; private picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
   private down: { x: number; y: number; g: Pt; moved: boolean; t?: AtlasThing; off?: Pt; poly?: Pt[]; from?: AtlasThing } | null = null;
   private line: AtlasLine | null = null; private ink: Extract<AtlasThing, { is: 'ink' }> | null = null; private settling = 0; private gone: string[] = []; private was: { d: Float32Array; lines: AtlasLine[] } | null = null;
   private paper = document.createElement('canvas'); private measure = document.createElement('canvas').getContext('2d')!; private touch = matchMedia('(pointer:coarse)').matches; private calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, over: SVGSVGElement, private asks: Asks, shown: Shown, size: { tw?: number; jw?: number; ratio?: number } = {}) {
+  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, over: SVGSVGElement, private asks: Asks, shown: Shown, size: { tw?: number; jw?: number; ratio?: number; /** exactly this many dots to a pixel, whatever the screen: a picture made off it */ fixed?: boolean } = {}) {
+    this.fixed = !!size.fixed;
     this.over = over; this.shown = shown; this.paper.width = 2048; this.paper.height = 1280; this.view = new MapView(canvas, { tw: size.tw ?? (this.touch ? 1024 : 1536), jw: size.jw ?? (this.touch ? 512 : 768) });
-    this.ratio = Math.min(size.ratio ?? (this.touch ? 2 : 1.75), window.devicePixelRatio || 1) * (size.ratio && size.ratio < 1 ? size.ratio : 1); this.ring = document.createElement('div'); this.ring.className = 'atlas-ring'; this.ring.hidden = true; host.append(this.ring); this.touched = performance.now(); this.sun(0.3);
+    this.ratio = size.fixed ? size.ratio ?? 1 : Math.min(size.ratio ?? (this.touch ? 2 : 1.75), window.devicePixelRatio || 1) * (size.ratio && size.ratio < 1 ? size.ratio : 1); this.ring = document.createElement('div'); this.ring.className = 'atlas-ring'; this.ring.hidden = true; host.append(this.ring); this.touched = performance.now(); this.sun(0.3);
     const on = <K extends keyof HTMLElementEventMap>(at: EventTarget, k: K | string, f: (e: never) => void, how?: AddEventListenerOptions) => { at.addEventListener(k, f as EventListener, how); this.ends.push(() => at.removeEventListener(k, f as EventListener, how)); };
     on(host, 'contextmenu', (e: MouseEvent) => { if (this.mine(e)) e.preventDefault(); }); on(host, 'mousedown', (e: MouseEvent) => { if (this.mine(e)) e.preventDefault(); });
     on(host, 'pointerdown', this.press); on(host, 'pointermove', this.move); on(host, 'pointerup', this.lift); on(host, 'pointercancel', this.lift); on(host, 'pointerleave', () => { this.ring.hidden = true; }); on(host, 'wheel', this.wheel, { passive: false });
@@ -230,7 +232,7 @@ export class AtlasStage {
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
       this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.land.lines); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
       if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }
-      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 70 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
+      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
     }
     this.last = now; this.frame = requestAnimationFrame(this.tick);
   };

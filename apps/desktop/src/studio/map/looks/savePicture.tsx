@@ -30,7 +30,7 @@ const WIDE = 3000, HIGH = 1875, DPI = 300;   // ten inches by six and a quarter
 const SHEET = 1600;
 
 /** what the picture is made of besides the land, as the Board has it now */
-export interface Made { name: string; boxes: readonly Box[]; strokes: readonly Stroke[] }
+export interface Made { name: string; boxes: readonly Box[]; strokes: readonly Stroke[]; /** where the new map (studio/atlas) lies over the Board: it makes the picture itself */ atlas?: () => Promise<HTMLCanvasElement | null> }
 export interface Wanted extends Made { held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId }
 
 const sized = (wide = WIDE, high = HIGH): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = wide; c.height = high; return c; };
@@ -183,6 +183,10 @@ function inkOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, colour: 
 
 /** the Map as a PNG in her downloads; false where it could not be made */
 export async function savePicture(w: Wanted): Promise<boolean> {
+  if (w.atlas) {
+    const out = await w.atlas(), blob = out && await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png'));
+    return !!blob && triggerDownload(pictureName(w.name, new Date()), atDpi(new Uint8Array(await blob.arrayBuffer()), DPI), 'image/png');
+  }
   if (sceneKind(w.held)) w = { ...w, view: undefined };   // a star chart or a town is flat, whatever view its record keeps
   await brushesFor(w.strokes);
   const look = lookInForce(w.look, w.theme), px = SHEET * signScale(), at = WIDE / px;

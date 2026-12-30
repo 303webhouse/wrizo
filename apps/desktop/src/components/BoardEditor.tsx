@@ -1323,6 +1323,7 @@ export function BoardEditor({ id }: { id: string }) {
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
   const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
   const [atlasSheet, setAtlasSheet] = useState<{ el: HTMLElement; width: number; height: number } | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
+  const atlasShot = useRef<(() => Promise<HTMLCanvasElement | null>) | null>(null);
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
   const keepMap = (done: { boxes: Box[]; strokes: Stroke[]; undo: (later: { boxes: Box[]; strokes: Stroke[] }, now: string) => { boxes: Box[]; strokes: Stroke[] } }) => {
     const gone = done.boxes.filter((b) => b.deletedAt);
@@ -2146,7 +2147,7 @@ export function BoardEditor({ id }: { id: string }) {
       {atlas && <Suspense fallback={null}><Atlas key={id} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
         newCard={onAddCard} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
-        title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet}
+        title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet} onPicture={(make) => { atlasShot.current = make; }}
         rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
       {/* FX4 S4 — the board canvas's own quiet bottom-right resize handle,
           pinned to the WRAP's own visible corner (position:absolute against
@@ -2235,7 +2236,7 @@ export function BoardEditor({ id }: { id: string }) {
       {/* MAPS: 2D, 3D and Look on the Board's own screen, beside its zoom and ruler (the room's head has them in the World room) */}
       {mapLand.held !== '' && tryLand === null && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapLooks key={id} held={mapLand.held} cover={mapLand.cover} view={mapView} raised={mapLand.view === '3d'} look={mapLand.look} className="wz-map-looks--foot" style={{ left: 176, zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }}
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { if (choice.view === '3d' && mapLifts && (mapTool !== null || inkNow === 'ink')) { takeMapTool(null); penWas.current = false; setBoardInstrument('text'); } void mapLand.see(choice); }} onTry={mapLand.tryLook}
-        made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes })} /></Suspense>}
+        made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes, ...(atlas && atlasShot.current ? { atlas: atlasShot.current } : {}) })} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
       {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>

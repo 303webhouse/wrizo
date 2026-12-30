@@ -7,6 +7,7 @@
 //   A9  the Eraser takes a place to the Trash, and Undo gives it back
 //   A10 it all opens again                              A11 the hand, pressing a place twice, opens its Card
 //   A12 her Ruler: the map lies flat, a sheet over its land, and her first measure is kept as a line and a #scale Card
+//   A14 Save as Picture gives her the new map
 //   A13 a picked place: Larger is kept on its Card; the legend names what is on the map
 // RED before studio/atlas/Atlas.tsx (A2 on). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-surface-dec30.mjs. Pictures go to the runner's kept folder, else $WS_SHOTS.
 import fs from 'node:fs';
@@ -144,6 +145,16 @@ await withHarness(async (app) => {
   const big = await q("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'as-map')?.boxes.find((b) => b.cardKind === 'studio-place' && !b.deletedAt)?.big ?? null");
   ok('A13: a picked place: Larger is kept on its Card, and the legend names what is on the map', larger && big > 1 && rows.includes('Village') && rows.includes('River') && rows.includes('Road'), { larger, big, rows });
   await shot('arbor-2048-picked');
+  await q("(() => { window.__saved = []; const was = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { window.__saved.push(b); return was(b); }; return true; })()");
+  await tap('[data-map-look-door]');
+  await sleep(1200);
+  const offered = await tap('[data-map-save]');
+  const came = await until("window.__saved.some((b) => b.type === 'image/png')", 'the picture', 90000);
+  const got = came ? await q("(async () => { const b = window.__saved.find((v) => v.type === 'image/png'), i = await createImageBitmap(b), c = document.createElement('canvas'); c.width = 300; c.height = 188; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 300, 188); const d = x.getImageData(0, 0, 300, 188).data, seen = new Set(); for (let k = 0; k < d.length; k += 16) seen.add(`${d[k] >> 4},${d[k + 1] >> 4},${d[k + 2] >> 4}`); return { w: i.width, h: i.height, colours: seen.size, url: c.toDataURL() }; })()") : null;
+  ok('A14: Save as Picture gives her the new map, 3000 by 1875', offered && !!got && got.w === 3000 && got.h === 1875 && got.colours > 40, { offered, came, w: got?.w, h: got?.h, colours: got?.colours });
+  if (got && OUT) fs.writeFileSync(path.join(OUT, 'saved-picture-small.png'), Buffer.from(got.url.split(',')[1], 'base64'));
+  await app.key('Escape');
+  await sleep(800);
   await tap('[data-board-ruler] button');
   await sleep(1500);
   const sheet = await centre('.wz-atlas-sheet');
@@ -159,6 +170,6 @@ await withHarness(async (app) => {
 
 let fails = 0;
 for (const c of checks) if (!c.pass) fails += 1;
-console.log(fails === 0 && checks.length === 13 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
+console.log(fails === 0 && checks.length === 14 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-SURFACE-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
-process.exit(fails === 0 && checks.length === 13 ? 0 : 1);
+process.exit(fails === 0 && checks.length === 14 ? 0 : 1);

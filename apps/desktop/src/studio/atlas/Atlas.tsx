@@ -39,6 +39,8 @@ export interface AtlasProps extends MapData {
   /** her ruler is in hand: the map lies flat and whole, and `onSheet` is told of a sheet lying exactly over its land, on which today's ruler and How Long work as they are */
   flat: boolean;
   onSheet: (sheet: AtlasSheet | null) => void;
+  /** told how to make her map as a picture, for Save as Picture */
+  onPicture: (make: (() => Promise<HTMLCanvasElement | null>) | null) => void;
 }
 export interface AtlasSheet { el: HTMLElement; width: number; height: number }
 
@@ -169,6 +171,13 @@ export default function Atlas(p: AtlasProps) {
   }, [p.flat, wide, showKey]);
   useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => props.current.onSheet(null), []);
+  useEffect(() => {
+    props.current.onPicture(async () => {
+      const { atlasPicture } = await import('./picture');
+      return atlasPicture({ look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current });
+    });
+    return () => props.current.onPicture(null);
+  }, []);
   useEffect(() => { stage.current?.set({ hand: holding() }); }, [tool, sizes, mode, take, site, built]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stage.current?.sun(sun); }, [sun]);
   useLayoutEffect(() => {
