@@ -34,7 +34,7 @@ try {
       return until(`!!document.querySelector('${W} [data-export-way]')`, 'the window', 15000);
     };
     const line = () => ev(`(() => { const e = document.querySelector(${J(LINE)}); return e ? { words: e.querySelector('span')?.textContent ?? '', add: e.querySelector('.wz-export-bx-add')?.textContent ?? '' } : null; })()`);
-    const titles = () => ev("(() => { const P = window.wrizoParts, me = P.partById('sc'); return P.partsOfDoc(me.docId).parts.filter((p) => p.template === 'title').map((p) => p.id); })()");   // asked of the app
+    const titles = () => ev("(() => { const P = window.wrizoParts, me = P.partById('sc'); return P.partsOfDoc(me.docId).filter((p) => p.template === 'title').map((p) => p.id); })()");   // asked of the app
     const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `script-title-${name}.png`), Buffer.from(data, 'base64')); };
 
     await app.emulateDpr(1, 2560, 1250);

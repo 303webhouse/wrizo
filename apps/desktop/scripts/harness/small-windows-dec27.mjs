@@ -82,7 +82,9 @@ try {
     await shut();
 
     await open(`/page/${ids.one}`);
-    await click(q('.reorg-top-notes:not([data-top-export])'), 900);
+    // SUCCESSOR (Fable, Dec 30; Nick, 7:14 am: the top row is the modes'): on a Page a new note opens in her Notes tab now; this window stands where there is no such menu, and every door of it is one event (store/newNote.ts). As it stood, verbatim:
+    //> await click(q('.reorg-top-notes:not([data-top-export])'), 900);
+    await ev("window.dispatchEvent(new CustomEvent('wrizo:new-note')); null"); await sleep(900);
     const keep = () => { return ev("(() => { const b = document.querySelector('[data-new-note-keep]'); return b ? b.getClientRects().length : null; })()"); };
     const before = await keep();
     await app.type('a word'); await sleep(300);

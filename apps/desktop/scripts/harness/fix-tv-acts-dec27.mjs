@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 const checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 900))); };
 
 const LINE = 'She waits by the window and counts the boats as they come in, one after another.';
-const script = (id, mark, scenes, typed) => ({ v: 1, scenes: Array.from({ length: scenes }, (_, s) => ({ id: `${id}-s${s}`, heading: { id: `${id}-s${s}`, t: 'scene', text: `INT. ${mark} ${s + 1} - DAY` }, body: [0, 1, 2].map((a) => ({ id: `${id}-s${s}a${a}`, t: 'action', text: typed && !s && !a ? typed : LINE })) })) });
+const script = (id, mark, scenes, typed) => ({ v: 1, scenes: [...(typed ? [{ id: `${id}-t`, heading: { id: `${id}-t`, t: 'action', text: typed }, body: [] }] : []), ...Array.from({ length: scenes }, (_, s) => ({ id: `${id}-s${s}`, heading: { id: `${id}-s${s}`, t: 'scene', text: `INT. ${mark} ${s + 1} - DAY` }, body: [0, 1, 2].map((a) => ({ id: `${id}-s${s}a${a}`, t: 'action', text: LINE })) }))] });   // (what she types before her first scene is a line of its own, first of all: it stood after the scene's heading here, which is another place. Fable, Dec 30)
 // she typed ACT TWO herself: a heading of its own before her first scene
 const SHOW = [['v1', 'Cold Open', 'ECHO', 1], ['v2', 'Act One', 'FOXTROT', 2], ['v3', 'Act Two', 'GOLF', 6, 'ACT TWO'], ['v4', 'Tag', 'HOTEL', 1]];
 const FILM = [['m1', 'Act One', 'ALPHA', 1], ['m2', 'Act Two A', 'BRAVO', 1], ['m3', 'Act Two B', 'CHARLIE', 1], ['m4', 'Act Three', 'DELTA', 1]];
