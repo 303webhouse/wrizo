@@ -66,9 +66,10 @@ try {
     // all her words, by the key a writer would use
     const selectAll = async () => { await caret(); for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 65, modifiers: 2, ...(type === 'rawKeyDown' ? { commands: ['selectAll'] } : {}) }); await sleep(500); await menuAt(app, 'left', 'text'); await sleep(600); };
     const before = await saved();
-    await selectAll(); const hit = await press('[data-text-menu] [data-hl="1"]', 2500); await ev('window.wrizoFlushNow(); null');
+    // one word, as she would choose it (a highlight lies within a line)
+    await caret(); await ev("(() => { const e = document.querySelector('.forward-only-editor'), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && !n.data.includes('slanted')); const i = n.data.indexOf('slanted'); getSelection().setBaseAndExtent(n, i, n, i + 7); return null; })()"); await sleep(500); await menuAt(app, 'left', 'text'); await sleep(600); const hit = await press('[data-text-menu] [data-hl="1"]', 2500); await ev('window.wrizoFlushNow(); null');
     const marked = await saved();
-    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { keys: Object.keys(marked || {}), picked: await ev("String(getSelection()).length"), hit });
+    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { keys: Object.keys(marked || {}), picked: await ev("String(getSelection())"), hit });
     await selectAll(); await press('[data-text-menu] [data-clear-format]', 3000); await ev('window.wrizoFlushNow(); null');
     const plain = (await saved())?.text;
     ok('M7 Clear Formatting leaves her words plain', plain === 'Bold words\nstruck and slanted', plain);
