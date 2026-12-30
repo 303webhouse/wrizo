@@ -48,10 +48,15 @@ async function onPage(app) {
   await app.waitFor("!!document.querySelector('[data-reorg-rail]')", { label: 'the rail', timeout: 20000 }).catch(() => {});
   await settle(app);
 }
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J)
+const byNoteKey = async (app) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'j', code: 'KeyJ', windowsVirtualKeyCode: 74, nativeVirtualKeyCode: 74, modifiers: 1 }); return true; };
+
 const boxOpen = async (app) => { await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'the box', timeout: 4000 }).catch(() => {}); await sleep(250); return there(app, '[data-new-note] textarea'); };
 const boxShut = async (app) => { if (await there(app, '[data-new-note]')) { await click(app, '[data-new-note] [data-new-note-close]'); await sleep(300); } };
 const keep = async (app, words) => {
-  await click(app, '[data-top-notes]');
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+  //> await click(app, '[data-top-notes]');
+  await byNoteKey(app);
   if (!(await boxOpen(app))) return false;
   await app.type(words); await sleep(150);
   await key(app, 'Enter', 'Enter', 13, 2); await sleep(500);
@@ -86,13 +91,16 @@ await withHarness(async (app) => {
     ok('R2: its pop-out has New Note alone with no note yet, and no New Page', got?.add && !got?.open && !/New (Page|Doc)/.test(got.words), got);
     await click(app, door('journal')); await sleep(650);
   });
-  await one('T1: the top bar has a New Note button: an icon alone, named', async () => {
-    const got = await app.evalJs(`(() => { const b = document.querySelector('.reorg-top [data-top-notes]'); if (!b) return null; const r = b.getBoundingClientRect(); return { words: (b.textContent || '').trim(), icon: !!b.querySelector('svg'), aria: b.getAttribute('aria-label'), title: b.getAttribute('title'), w: r.width }; })()`);
-    ok('T1: the top bar has a New Note button: an icon alone, named', got?.words === '' && got?.icon && got?.aria === 'New Note' && got?.title === 'New Note' && got?.w > 0, got);
-  });
+  // PARKED, NO SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row's New Note button is gone, and this asked for the button itself). The lines, verbatim:
+  //> await one('T1: the top bar has a New Note button: an icon alone, named', async () => {
+  //>   const got = await app.evalJs(`(() => { const b = document.querySelector('.reorg-top [data-top-notes]'); if (!b) return null; const r = b.getBoundingClientRect(); return { words: (b.textContent || '').trim(), icon: !!b.querySelector('svg'), aria: b.getAttribute('aria-label'), title: b.getAttribute('title'), w: r.width }; })()`);
+  //>   ok('T1: the top bar has a New Note button: an icon alone, named', got?.words === '' && got?.icon && got?.aria === 'New Note' && got?.title === 'New Note' && got?.w > 0, got);
+  //> });
   await one('B1-B5: keep a note from a Page', async () => {
     const before = await app.evalJs(`(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return null; window.__ed = e; e.focus(); const r = e.getBoundingClientRect(); return { rect: [r.left, r.top, r.width, r.height].map(Math.round).join(), focused: document.activeElement === e }; })()`);
-    await click(app, '[data-top-notes]');
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+    //> await click(app, '[data-top-notes]');
+    await byNoteKey(app);
     const open = await boxOpen(app);
     const during = await app.evalJs(`(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return null; const r = e.getBoundingClientRect(); return { same: e === window.__ed, rect: [r.left, r.top, r.width, r.height].map(Math.round).join(), inBox: !!document.activeElement?.closest?.('[data-new-note]') && document.activeElement.tagName === 'TEXTAREA' }; })()`);
     ok('B1: New Note opens a box with the caret in it, and her Page stays where it was', open && during?.same && during?.inBox && before?.rect === during?.rect, { before, during, open });
@@ -111,7 +119,9 @@ await withHarness(async (app) => {
     ok('B5: she is told it was kept, with Undo; Undo takes it back', /Kept in Notes/.test(told) && undid && Array.isArray(after) && after.length === 0 && !(await there(app, '[data-notes-kept]')), { told, undid, after });
   });
   await one('B6: Escape shuts the box and keeps nothing; the words are there when she opens it again', async () => {
-    await click(app, '[data-top-notes]'); await boxOpen(app);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+    //> await click(app, '[data-top-notes]'); await boxOpen(app);
+    await byNoteKey(app); await boxOpen(app);
     const undone = await app.evalJs("document.querySelector('[data-new-note] textarea')?.value ?? null");
     ok('B5b: the words she took back are in the box again', undone === 'the lamp in chapter two', { undone });
     await app.evalJs(`(() => { const t = document.querySelector('[data-new-note] textarea'); if (!t) return; Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ''); t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); })()`);
@@ -119,7 +129,9 @@ await withHarness(async (app) => {
     await app.type('half a thought'); await sleep(200);
     await key(app, 'Escape', 'Escape', 27); await sleep(400);
     const shut = !(await there(app, '[data-new-note]')), none = (await notes(app))?.length === 0;
-    await click(app, '[data-top-notes]'); await boxOpen(app);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+    //> await click(app, '[data-top-notes]'); await boxOpen(app);
+    await byNoteKey(app); await boxOpen(app);
     const still = await app.evalJs("document.querySelector('[data-new-note] textarea')?.value ?? null");
     ok('B6: Escape shuts the box and keeps nothing; the words are there when she opens it again', shut && none && still === 'half a thought', { shut, none, still });
     await app.evalJs(`(() => { const t = document.querySelector('[data-new-note] textarea'); if (!t) return; Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ''); t.dispatchEvent(new Event('input', { bubbles: true })); })()`);

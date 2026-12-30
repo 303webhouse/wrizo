@@ -134,8 +134,13 @@ await withHarness(async (app) => {
     const got = await js(app, "(() => { const b = document.querySelector('[data-reorg-rail] [data-category=\"journal\"]'); return b ? { words: (b.textContent || '').replace(/\\s+/g, ' ').trim(), digits: /\\d/.test(b.textContent || '') } : null; })()");
     ok('P7: the Notes door on the rail wears no number', got && !got.digits, got);
   });
+  // SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J)
+  const byNoteKey = async (app) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'j', code: 'KeyJ', windowsVirtualKeyCode: 74, nativeVirtualKeyCode: 74, modifiers: 1 }); return true; };
+
   await one('B1', async () => {
-    await click(app, '[data-top-notes]');
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+    //> await click(app, '[data-top-notes]');
+    await byNoteKey(app);
     const open = await boxOpen(app);
     await app.type('Use it at the bell #od'); await sleep(500);
     const got = await picker(app);
