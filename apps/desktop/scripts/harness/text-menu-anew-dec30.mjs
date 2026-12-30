@@ -29,8 +29,10 @@ try {
       await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 30000 });
       await ev(`(() => { const W = window, p = W.wrizoCreateProject('The Salt Road', 'creative'); W.wrizoCreateJournalPage({ id: 'zp', text: ${J(TEXT)}, createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); localStorage.setItem('wrizo-mode-page-zp', 'drafting'); W.wrizoFlushNow(); return null; })()`);
       await ev("location.hash = '#/page/zp'; null"); await app.waitFor("!!document.querySelector('.forward-only-editor, .mode-page')", { label: 'page', timeout: 20000 }); await sleep(1500);
-      await menuAt(app, 'left', 'text'); await sleep(900);
+      await caret(); await menuAt(app, 'left', 'text'); await sleep(900);
     };
+    // her caret on her first line, by a click as a hand makes it
+    const caret = async () => { const p = await ev("(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return null; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && !n.data.includes('words')); if (!n) return null; const r = document.createRange(); r.setStart(n, n.data.indexOf('words') + 2); r.collapse(true); const b = r.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top + b.height / 2)]; })()"); if (p) { await app.mouseMove(...p); await sleep(60); await app.mouseDown(...p); await sleep(70); await app.mouseUp(...p); await sleep(400); } return !!p; };
     const READ = `(() => {
       const m = document.querySelector('[data-text-menu]'); if (!m) return null;
       const top = (q) => { const e = m.querySelector(q); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top) : null; };
@@ -61,11 +63,12 @@ try {
     const spacing = async (v) => { await press(`[data-text-menu] [data-spacing-is="${v}"]`); await ev('window.wrizoFlushNow(); null'); return (await saved())?.pageSettings?.lineSpacing; };
     const s1 = await spacing('1.15'), s2 = await spacing('2');
     ok('M6 a spacing pressed is the one her Page is set in (1.15, then 2)', s1 === 1.15 && s2 === 2, { s1, s2 });
-    const selectAll = async () => { await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()"); await sleep(300); };
+    // all her words, by the key a writer would use
+    const selectAll = async () => { await caret(); for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 65, modifiers: 2, ...(type === 'rawKeyDown' ? { commands: ['selectAll'] } : {}) }); await sleep(500); };
     const before = await saved();
     await selectAll(); await press('[data-text-menu] [data-hl="1"]', 1500); await ev('window.wrizoFlushNow(); null');
     const marked = await saved();
-    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { keys: Object.keys(marked || {}) });
+    ok('M8 a highlighter dot marks the words she selected', !!before && !!marked && J({ ...marked, updatedAt: 0, pageSettings: 0 }) !== J({ ...before, updatedAt: 0, pageSettings: 0 }), { keys: Object.keys(marked || {}), picked: await ev("String(getSelection()).length") });
     await selectAll(); await press('[data-text-menu] [data-clear-format]', 1500); await ev('window.wrizoFlushNow(); null');
     const plain = (await saved())?.text;
     ok('M7 Clear Formatting leaves her words plain', plain === 'Bold words\nstruck and slanted', plain);
