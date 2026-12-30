@@ -38,7 +38,9 @@ try {
       const home = rail.findIndex((x) => x.e.matches('.wz-reorg-where-item')), search = rail.findIndex((x) => x.e.matches('[data-top-search]'));
       const tabs = [...document.querySelectorAll('.desk-mode-strip > .desk-mode-tab')].filter(seen).map((e) => ({ r: e.getBoundingClientRect(), on: e.classList.contains('active') }));
       const gaps = tabs.slice(1).map((t, i) => Math.round(t.r.left - tabs[i].r.right));
-      return { top: [...new Set(top)], home, search, rail: rail.length, low: rail.length ? Math.round(rail[rail.length - 1].r.bottom) : 0, vh: innerHeight, tabs: tabs.length, lit: tabs.filter((t) => t.on).length, gaps };
+      // a word under Search only where its neighbor wears one
+      const word = (x) => !!x && seen(x.e.querySelector(':scope > .wz-strip-label'));
+      return { wordLike: home < 0 || search < 0 || !rail[search + 1] || word(rail[search]) === word(rail[search + 1]), top: [...new Set(top)], home, search, rail: rail.length, low: rail.length ? Math.round(rail[rail.length - 1].r.bottom) : 0, vh: innerHeight, tabs: tabs.length, lit: tabs.filter((t) => t.on).length, gaps };
     })()`;
     for (const look of ['machina', 'plateau', 'flux', 'nomad']) for (const [w, h] of [[2560, 1250], [1366, 768]]) {
       const at = `${look} ${w}`;
@@ -46,7 +48,7 @@ try {
       const page = await ev(READ);
       if (FRAMES) fs.writeFileSync(path.join(FRAMES, `top-row-${look}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
       if (page.top.length) bad.T1.push([at, 'page', page.top]);
-      if (!(page.search >= 0 && page.home >= 0 && page.search === page.home + 1)) bad.T2.push([at, { home: page.home, search: page.search, rail: page.rail }]);
+      if (!(page.search >= 0 && page.home >= 0 && page.search === page.home + 1 && page.wordLike)) bad.T2.push([at, { home: page.home, search: page.search, rail: page.rail, wordLike: page.wordLike }]);
       const byPress = await press('.wz-reorg-rail [data-top-search]') && await ev("!!document.querySelector('.wz-find')"); await esc();
       await chord('k', 'KeyK', 75, 2); const byKey = await ev("!!document.querySelector('.wz-find')"); await esc();
       if (!byPress || !byKey) bad.T3.push([at, { byPress, byKey }]);
@@ -62,7 +64,7 @@ try {
     }
   });
   ok('T1 the top row, on a Page and on a Board, holds no New Note, no Export and no Search', !bad.T1.length, bad.T1);
-  ok('T2 Search stands in the left rail, right under the way home', !bad.T2.length, bad.T2);
+  ok('T2 Search stands in the left rail, right under the way home, dressed as its neighbors', !bad.T2.length, bad.T2);
   ok('T3 a press there opens Search, and so does Ctrl + K', !bad.T3.length, bad.T3);
   ok('T4 Export\'s door is in Publish: the mode, then "Opens the Export"', !bad.T4.length, bad.T4);
   ok('T5 what the row gave up is air round the modes (20 px between them on a wide screen, 12 on a laptop), and one mode is lit', !bad.T5.length, bad.T5);
