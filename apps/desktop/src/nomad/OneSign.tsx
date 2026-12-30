@@ -63,7 +63,7 @@ export default function OneSign() {
   const board = rows.some((r) => r.board), opened = rows.filter((r) => r.open), open = opened.map((r) => `${r.side} ${r.value}`).join(' | ');
   const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim() || i.id })));
   const row = items.map((i) => `${i.row.side} ${i.id}`).join('|'), sizes = sizesAt(win.w), names = items.map((i) => `${i.row.side} ${i.word}`).join('|');
-  const circle = useMemo(() => ringFor(row ? row.split('|').map((v) => { const [s, id] = v.split(' '); return { side: s as 'left' | 'right', id }; }) : [], sizes.sign, sizes.tab), [row, sizes.sign, sizes.tab]);
+  const circle = useMemo(() => ringFor(row ? row.split('|').map((v) => { const cut = v.indexOf(' '); return { side: v.slice(0, cut) as 'left' | 'right', id: v.slice(cut + 1) }; }) : [], sizes.sign, sizes.tab), [row, sizes.sign, sizes.tab]);
 
   /** Her place, or where it starts; asked when it first stands and when the window changes, and by nothing else. */
   const settle = useCallback(() => {

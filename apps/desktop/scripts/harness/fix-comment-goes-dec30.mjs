@@ -1,7 +1,7 @@
 // DELETE A COMMENT; A PAGE'S END ONLY WHERE SHE LAYS OUT (FIX; Fable, Dec 30, 6:52 am, on Nick's list):
 //   A1  a right-click on words with a comment: Comment and Delete Comment; on a highlight with none, no Delete Comment
-//   A2  Delete Comment takes the comment alone: the highlight stays; one Undo brings the comment back
-//   A3  in Feedback the comment's row has Delete Comment in plain sight; it takes the comment alone
+//   A2  Delete Comment takes the comment, with the Blue mark Comment laid for it; one Undo brings both back. A highlight she painted in another color stays, without the comment
+//   A3  in Feedback the comment's row has Delete Comment in plain sight, and no second control beside it; it does the same
 //   B1  where a page ends is marked in Revise and in Publish, and not in Free Write, Draft or Workshop; the count of pages goes on
 //   C1  an empty Section ends in nothing in Draft; one with words keeps only the next Section's name; in Revise the whole foot
 // Red on caae7d37f. Run: node scripts/harness/fix-comment-goes-dec30.mjs (from apps/desktop; Actions or a box turn)
@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify,
 const checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 900))); };
 
 const LONG = ['The harbor lamp burned over the water all night.', 'Below the quay a girl walked out with a bucket.', ...Array.from({ length: 70 }, (_, i) => `The tide had gone out further than anyone could remember, and Maren counted the boats again, ${i + 1}.`)].join('\n');
-const MARKS = [{ id: 'cmA', q: 'harbor lamp', pre: 'The ', post: ' burned', c: 1, note: 'Is this the right lamp?', at: '2026-12-02T10:00:01.000Z' }, { id: 'cmB', q: 'bucket', pre: 'out with a ', post: '.', c: 2, at: '2026-12-02T10:00:02.000Z' }];
+const MARKS = [{ id: 'cmA', q: 'harbor lamp', pre: 'The ', post: ' burned', c: 1, note: 'Is this the right lamp?', at: '2026-12-02T10:00:01.000Z' }, { id: 'cmB', q: 'bucket', pre: 'out with a ', post: '.', c: 2, at: '2026-12-02T10:00:02.000Z' }, { id: 'cmC', q: 'the quay', pre: 'Below ', post: ' a girl', c: 3, note: 'Which quay?', at: '2026-12-02T10:00:03.000Z' }];
 
 try {
   await withHarness(async (app) => {
@@ -48,16 +48,17 @@ try {
     await right('harbor lamp'); const pressed = await press('Delete Comment');
     const gone = await marks(), lit = await ev("!!document.querySelector('.forward-only-editor [data-mk=\"cmA\"]')");
     await undo(); const back = await marks();
-    ok('A2 Delete Comment takes the comment alone and leaves the highlight; one Undo brings it back', pressed && gone.cmA === null && lit && back.cmA === 'Is this the right lamp?', { pressed, gone, lit, back });
+    await right('the quay'); const painted = await press('Delete Comment'), kept = await marks(), still = await ev("!!document.querySelector('.forward-only-editor [data-mk=\"cmC\"]')"); await undo(); const both = await marks();
+    ok('A2 Delete Comment takes the comment and the Blue mark Comment laid for it, and one Undo brings both back; a highlight painted in another color stays', pressed && !('cmA' in gone) && !lit && back.cmA === 'Is this the right lamp?' && painted && kept.cmC === null && still && both.cmC === 'Which quay?', { pressed, gone, lit, back, painted, kept, still, both });
 
     await ev("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true");
     await menuAt(app, 'right', 'tutor'); await sleep(900);
-    const see = () => ev(`(() => { const row = document.querySelector('[data-mark-row="cmA"]'), b = row?.querySelector('[data-mark-uncomment]'); if (!row) return null; const cs = b && getComputedStyle(b), r = b?.getBoundingClientRect(); return { has: !!b, label: b?.getAttribute('aria-label') ?? null, seen: !!b && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.9 && r.width >= 20, plainHas: !!document.querySelector('[data-mark-row="cmB"] [data-mark-uncomment]') }; })()`);
+    const see = () => ev(`(() => { const row = document.querySelector('[data-mark-row="cmA"]'), b = row?.querySelector('[data-mark-uncomment]'); if (!row) return null; const cs = b && getComputedStyle(b), r = b?.getBoundingClientRect(); return { has: !!b, label: b?.getAttribute('aria-label') ?? null, seen: !!b && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.9 && r.width >= 20, plainHas: !!document.querySelector('[data-mark-row="cmB"] [data-mark-uncomment]'), second: !!row.querySelector('[data-mark-bin]') }; })()`);
     const row = await see(); await shot('comment-feedback-1366');
     await ev("document.querySelector('[data-mark-row=\"cmA\"] [data-mark-uncomment]')?.click(); true"); await sleep(800);
-    const after = await marks(), stays = await ev("!!document.querySelector('[data-mark-row=\"cmA\"]') && !document.querySelector('[data-mark-row=\"cmA\"] [data-mark-uncomment]')");
+    const after = await marks(), stays = await ev("!!document.querySelector('[data-mark-row=\"cmA\"]')");
     await undo(); const again = await marks();
-    ok('A3 in Feedback the comment\'s row has Delete Comment in plain sight, a highlight\'s row none; it takes the comment alone, and Undo brings it back', !!row && row.has && row.label === 'Delete Comment' && row.seen && !row.plainHas && after.cmA === null && stays && again.cmA === 'Is this the right lamp?', { row, after, stays, again });
+    ok('A3 in Feedback the comment\'s row has Delete Comment in plain sight, a highlight\'s row none, and nothing beside it; the row goes, and Undo brings it back', !!row && row.has && row.label === 'Delete Comment' && row.seen && !row.plainHas && !row.second && !('cmA' in after) && !stays && again.cmA === 'Is this the right lamp?', { row, after, stays, again });
 
     // B1: where a page ends
     const ends = () => ev("(() => { const shown = [...document.querySelectorAll('.wz-pb-marks i')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length; return { shown, counted: document.querySelectorAll('.wz-pb-marks i').length, pages: Number(document.querySelector('[data-page-m]')?.getAttribute('data-page-m') ?? 0) }; })()");

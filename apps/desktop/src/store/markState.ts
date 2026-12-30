@@ -279,11 +279,13 @@ export function markCommentAt(id: string, start: number, end: number): string | 
   }
   return best ? best.id : null;
 }
-/** Delete Comment: her words on the mark go and the highlight stays. One act, so one Undo brings them back. */
+/** Delete Comment: her words on the mark go. Comment lays a Blue mark of its own under the words, so a Blue one goes with them, or she would be left with a color she never chose; a highlight in another color is one she painted, and it stays.
+ *  One act, so one Undo brings it all back (Fable, Dec 30). */
 export function markUncomment(id: string, markId: string): MarkAct | null {
   const s = slots.get(id);
   const before = s?.marks.find((x) => x.id === markId) ?? null;
   if (!s || !before) return null;
+  if (!before.gone && (before as Mark).c === 1) return markBin(id, markId).act;
   const p = setNote(s.text, s.marks, markId, '', now());
   if (p.marks === s.marks) return null;
   commit(id, s, p, 'press');

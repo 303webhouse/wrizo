@@ -73,13 +73,12 @@ export function MarksList({ t, entryId, onGo, heading }: { t: (k: DeskTermId) =>
                   ? <span className="wz-marks-said"><span className="wz-marks-comment-words">{r.note}</span><span className="wz-marks-words">{r.gone ? t('marksGoneNote') : r.words}</span></span>
                   : <span className="wz-marks-words">{r.words}</span>}
               </button>
-              {/* a Comment's row has Delete Comment in plain sight, which takes the words alone (Fable, Dec 30); the x beside it takes the whole mark, as ever */}
-              {r.note !== null && (
-                <button type="button" className="wz-marks-uncomment" data-mark-uncomment={r.id} aria-label={t('marksCommentDelete')} title={t('marksCommentDelete')} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'uncomment', mark: r.id })}>
-                  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2.5 3.5h11v7H8l-3 2.5v-2.5H2.5zM6.2 5.2l3.6 3.6M9.8 5.2L6.2 8.8" /></svg>
-                </button>
-              )}
-              <button type="button" className="wz-marks-bin" data-mark-bin={r.id} aria-label={t('marksBin')} title={t('marksBin')} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'bin', mark: r.id })}>{'×'}</button>
+              {/* one control a row: a Comment's has Delete Comment, in plain sight (Nick, Dec 30: he found no way to delete one); a highlight's has its x */}
+              {r.note !== null
+                ? <button type="button" className="wz-marks-uncomment" data-mark-uncomment={r.id} aria-label={t('marksCommentDelete')} title={t('marksCommentDelete')} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'uncomment', mark: r.id })}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 9h6.6l.7-9M6.7 7v4M9.3 7v4" /></svg>
+                  </button>
+                : <button type="button" className="wz-marks-bin" data-mark-bin={r.id} aria-label={t('marksBin')} title={t('marksBin')} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'bin', mark: r.id })}>{'×'}</button>}
             </li>
           ))}
         </ul>
