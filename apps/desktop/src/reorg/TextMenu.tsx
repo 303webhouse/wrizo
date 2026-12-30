@@ -41,7 +41,7 @@ function Headings({ label, now, children }: { label: string; now: string; childr
   return (
     <div className="reorg-foot-fold reorg-tm-heads" data-tm-headings="">
       <button type="button" className="reorg-foot-row" data-text-fold="headings" aria-expanded={open ? 'true' : 'false'} onMouseDown={hold} onClick={() => setOpen((o) => !o)}>
-        <span className="wz-sliver-h reorg-foot-word">{label}</span><span className="reorg-foot-quiet">{now}</span><span className="reorg-foot-mark" aria-hidden="true">›</span>
+        <span className="reorg-text-fold-word reorg-foot-word">{label}</span><span className="reorg-foot-quiet">{now}</span><span className="reorg-foot-mark" aria-hidden="true">›</span>
       </button>
       <div data-text-fold-body="headings" hidden={!open}>{children}</div>
     </div>
