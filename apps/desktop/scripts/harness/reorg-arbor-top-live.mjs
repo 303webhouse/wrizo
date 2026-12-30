@@ -74,7 +74,9 @@ const TOP = `(() => { const t = document.querySelector('.reorg-top'); if (!t) re
     return { text: (e.textContent || '').trim(), color: s.color, btnBg: bs.backgroundColor, btnBorder: bs.borderTopWidth, box: box(e) }; });
   const tag = t.querySelector('.reorg-top-tag'); const name = t.querySelector('.reorg-top-part .reorg-top-name');
   return { kind: t.getAttribute('data-reorg-top'), text: (t.textContent || '').replace(/\\s+/g, ' ').trim(), bg: bar ? getComputedStyle(bar).backgroundColor : null, bar: br && { t: br.top, b: br.bottom, h: br.height },
-    names, search: box(t.querySelector('.reorg-top-search')), namesBox: box(t.querySelector('.reorg-top-names')),
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home; the row is read on the names and the modes' own group, which stands where Search stood at the right end). The old line, verbatim:
+    //> names, search: box(t.querySelector('.reorg-top-search')), namesBox: box(t.querySelector('.reorg-top-names')),
+    names, search: box(t.querySelector('.reorg-top-right')), namesBox: box(t.querySelector('.reorg-top-names')),
     tag: tag ? { slot: tag.getAttribute('data-top-tag'), num: getComputedStyle(tag, '::after').content, beforeName: !!name && !!(tag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING) } : null,
     stages: [...document.querySelectorAll('.sprint-nav [data-mode-key]')].map((e) => (e.textContent || '').trim().toUpperCase()),
     connect: (t.querySelector('[data-top-connect]') || {}).textContent || null, views: t.querySelectorAll('.reorg-top-right button').length }; })()`;

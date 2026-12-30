@@ -54,7 +54,9 @@ try {
       const after = { page: await page(), caret: await caret() };
       ok(`[${name}] K1 Ctrl + K opens the box, the Page does not move, and Escape puts her back with her caret`, open && shut && under === before.page && after.page === before.page && after.caret === before.caret && before.caret === 10, { open, shut, before, under, after });
 
-      await ev("document.querySelector('.reorg-top [data-top-search]')?.click(); true");
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+      //> await ev("document.querySelector('.reorg-top [data-top-search]')?.click(); true");
+      await ev("document.querySelector('[data-rail-search]')?.click(); true");
       const door = await box();
       await type('mar');
       const found = await rows();

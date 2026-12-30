@@ -157,13 +157,17 @@ await withHarness(async (app) => {
     //  ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
     // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
     //> ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
-    const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
     ok(`M6 [successor 2] [${name}]: no Find at the menu's foot`, foot.find === false && !topFind.foot, { foot, topFind });
     // SUPERSEDED (same reason). As it stood, verbatim:
     //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
     // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
     //> ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
-    ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
+    ok(`M7 [successor 2] [${name}]: its one door stands in the rail, whole`, topFind.door, topFind);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
     ok(`M2 [successor 2] [${name}]: no headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 0 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);
     await click(app, `${PANEL} [data-text-fold="more"]`); await sleep(500);

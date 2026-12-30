@@ -36,6 +36,9 @@ try {
   if (first.includes('%PDF-1') || first.includes('word/_rels/document.xml.rels')) inFirst.push('a writer');
   ok('LP1 the first file holds none of what only a press opens, and another file holds each', inFirst.length === 0 && Object.values(fileOf).every(Boolean), { inFirst, fileOf });
 
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it): Export is asked by its own key, Ctrl + Shift + E, where the top row's button was pressed
+const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'E', code: 'KeyE', windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69, modifiers: 10 }); await new Promise((r) => setTimeout(r, wait)); return app.evalJs("!!document.querySelector('[data-export-window]')"); };
+
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const soft = async (e, label, timeout = 8000) => { try { await app.waitFor(e, { label, timeout }); return true; } catch { return false; } };
@@ -106,7 +109,9 @@ try {
 
     // the files, with no connection
     const hook = "window.__files = window.__files || []; if (!window.__made) { window.__made = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { if (b instanceof Blob) window.__files.push({ type: b.type, size: b.size }); return window.__made(b); }; } null";
-    const make = async (kind) => { await ev(hook); await ev('window.__files.length = 0; null'); if (!(await has('[data-export-window]'))) await press('[data-top-export]', 2000);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> const make = async (kind) => { await ev(hook); await ev('window.__files.length = 0; null'); if (!(await has('[data-export-window]'))) await press('[data-top-export]', 2000);
+    const make = async (kind) => { await ev(hook); await ev('window.__files.length = 0; null'); if (!(await has('[data-export-window]'))) await byExportKey(app, 2000);
       await press(`[data-export-quick="${kind}"]`, 4000); return ev('window.__files.slice()'); };
     const word = await make('docx'), pdf = await make('pdf');
     ok('LP4 with no connection a Word file and a PDF still come out', word.some((f) => /wordprocessingml/.test(f.type) && f.size > 2000) && pdf.some((f) => /pdf/.test(f.type) && f.size > 1000), { word, pdf });

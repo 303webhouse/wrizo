@@ -17,6 +17,9 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 // a part of a zip, read from its own header
 const partOf = (buf, name) => { for (let at = buf.indexOf('PK\u0003\u0004', 0, 'latin1'); at >= 0; at = buf.indexOf('PK\u0003\u0004', at + 4, 'latin1')) { const n = buf.readUInt16LE(at + 26), x = buf.readUInt16LE(at + 28); if (buf.toString('utf8', at + 30, at + 30 + n) !== name) continue; const size = buf.readUInt32LE(at + 18), data = buf.subarray(at + 30 + n + x, at + 30 + n + x + size); return (buf.readUInt16LE(at + 8) === 8 ? zlib.inflateRawSync(data) : data).toString('utf8'); } return ''; };
 try {
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it): Export is asked by its own key, Ctrl + Shift + E, where the top row's button was pressed
+const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'E', code: 'KeyE', windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69, modifiers: 10 }); await new Promise((r) => setTimeout(r, wait)); return app.evalJs("!!document.querySelector('[data-export-window]')"); };
+
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js); await app.emulateDpr(1, 2560, 1250);   // a menu does not lie over the rail at this width
     await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','machina'); Storage.prototype.setItem = () => {}; null"); await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 }).catch(() => {});
@@ -38,7 +41,9 @@ try {
     ok('B1 a new Novel: the foot says Chapter 1 on page 1 of 1, then Chapter 2 on page 2 of 2', steps.every(Boolean) && J(f1) === '[1,1]' && J(f2) === '[2,2]', { steps, f1, f2 });
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novel-')); await app.enableDownloads(dir);
-    const files = async () => { const o = await press('.reorg-top-export', 2000), said = await ev("(document.querySelector('[role=dialog]')?.innerText || '').match(/(\\d+) PAGES?/i)?.[1] ?? null");
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> const files = async () => { const o = await press('.reorg-top-export', 2000), said = await ev("(document.querySelector('[role=dialog]')?.innerText || '').match(/(\\d+) PAGES?/i)?.[1] ?? null");
+    const files = async () => { const o = await byExportKey(app, 2000), said = await ev("(document.querySelector('[role=dialog]')?.innerText || '').match(/(\\d+) PAGES?/i)?.[1] ?? null");
       const before = new Set(fs.readdirSync(dir));
       const word = await press("[...document.querySelectorAll('.wz-export button')].filter((e) => /^Export Word Now$/.test(e.getAttribute('aria-label') || e.innerText.trim()))", 4500), pdf = await press("[...document.querySelectorAll('.wz-export button')].filter((e) => /^Export PDF Now$/.test(e.getAttribute('aria-label') || e.innerText.trim()))", 5000);
       const made = fs.readdirSync(dir).filter((x) => !before.has(x)), w = made.find((x) => /\.docx$/.test(x)), p = made.find((x) => /\.pdf$/.test(x));

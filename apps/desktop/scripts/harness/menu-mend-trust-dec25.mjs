@@ -52,7 +52,9 @@ try {
     //   };
     //   const shut = async () => { await click('[data-search-back]'); await sleep(500); };
     const search = async (word) => {
-      const pressed = await click('.reorg-top [data-top-search]');
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+      //> const pressed = await click('.reorg-top [data-top-search]');
+      const pressed = await click('[data-rail-search]');
       const open = await soft(`!!document.querySelector('[data-find-or-do] [data-find-q]')`, 6000);
       const soon = await ev(`!!document.querySelector('.reorg-top-soon')`);
       if (open && word) { await sleep(400); await typeInBox(app, word); await sleep(300); }

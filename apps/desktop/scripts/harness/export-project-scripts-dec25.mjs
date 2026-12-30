@@ -52,6 +52,9 @@ const WORDS = {
   empty: [['scene', '']],
 };
 
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it): Export is asked by its own key, Ctrl + Shift + E, where the top row's button was pressed
+const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'E', code: 'KeyE', windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69, modifiers: 10 }); await new Promise((r) => setTimeout(r, wait)); return app.evalJs("!!document.querySelector('[data-export-window]')"); };
+
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
@@ -116,12 +119,16 @@ await withHarness(async (app) => {
     // `land`: Nomad drawn again (nomad/newLand.ts)
     await ev(`${prose ? `localStorage.setItem('wrizo-mode-page-${ids[page]}', 'drafting'); ` : ''}history.replaceState(null, '', '/?reorg=1${land ? '&land=1' : ''}#/page/${ids[page]}'); null`);
     await fresh();
-    if (!(await until(`!!document.querySelector(${J(prose ? '.forward-only-editor' : '.script-sheet .script-el')}) && !!document.querySelector('[data-top-export]') && !document.querySelector('.wz-splash')`, 'the page', 60000))) unreached.push(`${theme} ${width}: the page ${page}`);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> if (!(await until(`!!document.querySelector(${J(prose ? '.forward-only-editor' : '.script-sheet .script-el')}) && !!document.querySelector('[data-top-export]') && !document.querySelector('.wz-splash')`, 'the page', 60000))) unreached.push(`${theme} ${width}: the page ${page}`);
+    if (!(await until(`!!document.querySelector(${J(prose ? '.forward-only-editor' : '.script-sheet .script-el')}) && !document.querySelector('.wz-splash')`, 'the page', 60000))) unreached.push(`${theme} ${width}: the page ${page}`);
     await ev(`window.wrizoTheme?.set(${J(theme)}); window.machina2Clock?.('23:00'); document.documentElement.setAttribute('data-room', 'dark'); null`);
     await sleep(1200);
     return ids;
   };
-  const openWindow = async () => { await press('[data-top-export]', 900); return until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+  //> const openWindow = async () => { await press('[data-top-export]', 900); return until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
+  const openWindow = async () => { await byExportKey(app, 900); return until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
   const scope = () => ev("(() => ({ project: !!document.querySelector('[data-export-window] [data-export-scope-pick=\"project\"]'), ways: [...document.querySelectorAll('[data-export-window] [data-export-way]')].map((e) => e.getAttribute('data-export-way')), kind: document.querySelector('[data-export-project]')?.getAttribute('data-export-project') ?? null, rows: [...document.querySelectorAll('[data-export-project] li[data-export-page]')].map((li) => ({ name: li.querySelector('.wz-export-rowname')?.textContent ?? '', on: !!li.querySelector('input:checked'), off: !!li.querySelector('input:disabled'), note: li.querySelector('.wz-export-left, .wz-export-board-count')?.textContent ?? '' })), note: document.querySelector('[data-export-note=\"project-zip\"]')?.textContent ?? '' }))()");
   const go = async (way) => { await press(`[data-export-way="${way}"] .wz-export-pick`, 900); return download(() => press('[data-export-go]', 400)); };
 

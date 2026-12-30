@@ -25,6 +25,9 @@ const partOf = (buf, name) => { for (let at = buf.indexOf('PK\u0003\u0004', 0, '
 const PARA = 'The tide came in under the door and Maren counted the hulls again, nine in and one out, and wrote the number down in the book.';
 const TEXT = (k) => Array.from({ length: 4 }, (_, i) => `(${k}.${i}) ${PARA}`).join('\\n\\n');
 try {
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it): Export is asked by its own key, Ctrl + Shift + E, where the top row's button was pressed
+const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'E', code: 'KeyE', windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69, modifiers: 10 }); await new Promise((r) => setTimeout(r, wait)); return app.evalJs("!!document.querySelector('[data-export-window]')"); };
+
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js), soft = async (e, timeout = 9000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout }); return true; } catch { return false; } };
     await app.emulateDpr(1, 1920, 970); await ev("location.hash = '#/'; true"); await sleep(200);
@@ -36,7 +39,9 @@ try {
       set('nov', 'Low Water', ['Chapter 1', 'Chapter 2', 'Chapter 3']); set('ess', 'On Tides', ['The Question', 'What It Asks']); W.wrizoFlushNow(); return true; })()`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams again', timeout: 20000 });
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'whole-')); await app.enableDownloads(dir);
-    const open = async (id) => { await ev(`location.hash = '#/page/${id}'; true`); await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 20000); await sleep(1500); await ev("document.querySelector('.reorg-top-export')?.click(); true"); await soft("!!document.querySelector('[data-export-window]')"); await sleep(900); };
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> const open = async (id) => { await ev(`location.hash = '#/page/${id}'; true`); await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 20000); await sleep(1500); await ev("document.querySelector('.reorg-top-export')?.click(); true"); await soft("!!document.querySelector('[data-export-window]')"); await sleep(900); };
+    const open = async (id) => { await ev(`location.hash = '#/page/${id}'; true`); await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 20000); await sleep(1500); await byExportKey(app, 200); await soft("!!document.querySelector('[data-export-window]')"); await sleep(900); };
     const shut = async () => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(600); };
     const press = async (q, wait = 350) => { const did = await ev(`(() => { const e = document.querySelector(${J(q)}); e?.scrollIntoView({ block: 'nearest' }); e?.click(); return !!e; })()`); await sleep(wait); return did; };
     const row = (name, pick) => press(`[data-format-row="${name}"] [data-format-pick="${pick}"]`);

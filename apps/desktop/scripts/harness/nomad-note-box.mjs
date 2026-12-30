@@ -12,8 +12,13 @@ process.env.WS_REORG = '1';   // the look she has
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1000)}]`}`); };
-const J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z', SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 4 * SIZES.length * ROOMS.length + 3;
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J; B2, its sign's lighting, has nothing left to ask). The old line, verbatim:
+//> const J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z', SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 4 * SIZES.length * ROOMS.length + 3;
+const J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z', SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 3 * SIZES.length * ROOMS.length + 3;
 const FIRST = 'The tide went out farther than anyone in Corrow had seen it go.', LONG = Array.from({ length: 24 }, (_, i) => `Line ${i + 1}: the bell rings at low water and nobody owns up to it.`).join('\n\n');
+
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J)
+const byNoteKey = async (app) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'j', code: 'KeyJ', windowsVirtualKeyCode: 74, nativeVirtualKeyCode: 74, modifiers: 1 }); return true; };
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -28,7 +33,9 @@ await withHarness(async (app) => {
   };
   // her caret in a line, by a real press on its words; the line's own box comes back
   const into = async (words) => { const p = await ev(`(() => { const w = document.createTreeWalker(document.querySelector('.forward-only-editor'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.data.includes(${J(words)})) { const g = document.createRange(); g.setStart(n, n.data.indexOf(${J(words)})); g.setEnd(n, n.data.indexOf(${J(words)}) + ${words.length}); const r = g.getClientRects()[0]; return { x: Math.round(r.right - 2), y: Math.round(r.top + r.height / 2), t: r.top, b: r.bottom }; } return null; })()`); if (p) await press(p, 400); return p; };
-  const sign = async () => { const p = await ev("(() => { const b = [...document.querySelectorAll('.reorg-top-notes')].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"); if (p) await press(p, 700); return !!p; };
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+  //> const sign = async () => { const p = await ev("(() => { const b = [...document.querySelectorAll('.reorg-top-notes')].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"); if (p) await press(p, 700); return !!p; };
+  const sign = async () => { await byNoteKey(app); await sleep(700); return !!(await ev("!!document.querySelector('.wz-note-box')")); };
   const READ = `(() => { const b = document.querySelector('.wz-note-box'), n = document.querySelector('.reorg-top-notes'), ring = n && getComputedStyle(n, '::after'), lit = n && { color: getComputedStyle(n).color, ring: ring.content !== 'none' && +ring.opacity > 0.9 }; if (!b) return { lit };
     const rgb = (v) => { const c = /^color\\(srgb ([-\\d.e]+) ([-\\d.e]+) ([-\\d.e]+)(?: \\/ ([-\\d.e]+))?/.exec(v); if (c) return [c[1] * 255, c[2] * 255, c[3] * 255, c[4] === undefined ? 1 : +c[4]]; const m = (v.match(/[-\\d.]+/g) || []).map(Number); return [m[0] || 0, m[1] || 0, m[2] || 0, m.length > 3 ? m[3] : v === 'transparent' ? 0 : 1]; }, over = (a, z) => [0, 1, 2].map((i) => a[i] * a[3] + z[i] * (1 - a[3])).concat(1);
     const ground = (e) => { const s = []; for (let p = e; p; p = p.parentElement) { const c = rgb(getComputedStyle(p).backgroundColor); if (c[3] > 0) s.push(c); if (c[3] >= 0.99) break; } let at = s.pop() || [255, 255, 255, 1]; while (s.length) at = over(s.pop(), at); return at; };
@@ -56,7 +63,9 @@ await withHarness(async (app) => {
     ok(`B3 square, no line across it, words and Keep read${tag}`, s.round === 0 && !s.lines && s.field.size >= 14 && w.field.on && w.field.reads >= 4.5 && s.keep.off && s.keep.reads >= 3 && !w.keep.off && w.keep.solid && w.keep.round && w.keep.reads >= 4.5, { round: s.round, lines: s.lines, field: w.field, off: s.keep, on: w.keep });
     const k = await ev("(() => { const r = document.querySelector('.wz-note-keep').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"); await press(k, 900); const shut = await read(), made = await notes();
     await app.cdp('Input.insertText', { text: `<${n}>` }); await sleep(500); const back = await ev(`document.querySelector('.forward-only-editor').textContent.includes('crown was down<${n}>') || /crown was dow<${n}>n/.test(document.querySelector('.forward-only-editor').textContent)`);
-    ok(`B2 its sign is lit while it is open, and goes back${tag}`, s.lit.color === act && s.lit.ring && shut.lit.color !== act && !rest.lit.ring && rest.lit.color !== act, { rest: rest.lit, open: s.lit, shut: shut.lit });
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; the New Note button left it, and the same box is asked by its key, Alt + J). The old line, verbatim:
+    //> ok(`B2 its sign is lit while it is open, and goes back${tag}`, s.lit.color === act && s.lit.ring && shut.lit.color !== act && !rest.lit.ring && rest.lit.color !== act, { rest: rest.lit, open: s.lit, shut: shut.lit });
+    // (B2 asked for the sign's own lighting: the sign is gone with the button, so nothing succeeds it)
     ok(`B4 Keep keeps the note and her caret is back where it was${tag}`, made === n && back, { made, want: n, back, text: back ? '' : await ev("document.querySelector('.forward-only-editor').textContent.slice(-80)") });
   }
   const N = [1366, 768];
