@@ -46,6 +46,8 @@
 .wz-atlas .mt{ fill:var(--roof); stroke:var(--ink); stroke-width:2 } .wz-atlas .wd circle{ fill:var(--leaf); stroke:var(--ink); stroke-width:1.5 } .wz-atlas :is(.ms,.rd,.rv,.bd){ fill:none; stroke:var(--water); stroke-width:3; stroke-linecap:round } .wz-atlas .rd{ stroke:var(--way); stroke-dasharray:6 5 } .wz-atlas .bd{ stroke:#B5553A; stroke-dasharray:9 5 1 5 } .wz-atlas[data-look=flux] .bd{ stroke:#FF5C8A }
 .wz-atlas-picked{ position:absolute; z-index:5; left:0; top:0; background:color-mix(in srgb,var(--bar),transparent 5%); border-radius:var(--r); box-shadow:0 6px 18px rgba(0,0,0,.35) } .wz-atlas-picked > div{ display:flex } .wz-atlas-picked button{ min-width:44px; min-height:42px; padding:0 11px; display:grid; place-items:center } .wz-atlas-styles{ flex-wrap:wrap; gap:6px; padding:8px; max-width:460px }
 
+.wz-atlas-sheet{ position:absolute; z-index:2; cursor:crosshair } .wz-atlas [hidden]{ display:none }
+
 /* a narrow window: the tools along the foot */
 .wz-atlas[data-wide=false] .wz-atlas-top span{ display:none } .wz-atlas[data-wide=false] .wz-atlas-key{ width:150px; max-height:40% }
 .wz-atlas[data-wide=false] .wz-atlas-dock{ left:0; right:0; top:auto; bottom:0; flex-direction:row; overflow-x:auto } .wz-atlas[data-wide=false] .wz-atlas-dock button{ flex:0 0 68px; min-height:54px }

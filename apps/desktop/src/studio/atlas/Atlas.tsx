@@ -6,6 +6,7 @@ import { actOn, readAtlas, type BoardAct, type Done, type Edit, type MapData } f
 import type { AtlasLook } from './gate';
 import { blank, dice, rivers, roll, type AtlasLine, type Pt, type RollShape } from './roll';
 import { FLAT, SITE, SITES } from './signs';
+import { A } from './measure';
 import { isBuilt, STYLED } from './sites';
 import { BUILT } from './towns';
 import { landRecord } from '../../store/boardLand';
@@ -35,7 +36,11 @@ export interface AtlasProps extends MapData {
   /** the map's name is the Board's own */
   title: string;
   rename: (name: string) => void;
+  /** her ruler is in hand: the map lies flat and whole, and `onSheet` is told of a sheet lying exactly over its land, on which today's ruler and How Long work as they are */
+  flat: boolean;
+  onSheet: (sheet: AtlasSheet | null) => void;
 }
+export interface AtlasSheet { el: HTMLElement; width: number; height: number }
 
 type Tool = 'hand' | 'land' | 'water' | 'peak' | 'woods' | 'river' | 'road' | 'site' | 'words' | 'rub';
 const TOOLS: readonly Tool[] = ['hand', 'land', 'water', 'peak', 'woods', 'river', 'road', 'site', 'words', 'rub'];
@@ -149,8 +154,21 @@ export default function Atlas(p: AtlasProps) {
   }, [read]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { stage.current?.set({ look: p.look, night: p.night && p.look !== 'nomad' }); }, [p.look, p.night]);
-  const stood = useRef(p.view);
-  useEffect(() => { if (stood.current !== p.view) { stood.current = p.view; stage.current?.stand(p.view); } }, [p.view]);
+  const view = p.flat ? '2d' : p.view;
+  const stood = useRef(view);
+  useEffect(() => { if (stood.current !== view) { stood.current = view; stage.current?.stand(view); } }, [view]);
+  const sheet = useRef<HTMLDivElement>(null);
+  const [lies, setLies] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  useEffect(() => {
+    const s = stage.current, h = host.current!;
+    if (!p.flat || !s) { setLies(null); return; }
+    const lay = () => { s.whole(0); const [x0, y0] = s.screen(0, 1, 0), [x1, y1] = s.screen(A, 0, 0); setLies({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }); };
+    s.pick(null); lay();
+    const watch = new ResizeObserver(lay); watch.observe(h);
+    return () => watch.disconnect();
+  }, [p.flat, wide, showKey]);
+  useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => props.current.onSheet(null), []);
   useEffect(() => { stage.current?.set({ hand: holding() }); }, [tool, sizes, mode, take, site, built]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stage.current?.sun(sun); }, [sun]);
   useLayoutEffect(() => {
@@ -278,6 +296,7 @@ export default function Atlas(p: AtlasProps) {
       </defs></svg>
       <canvas ref={canvas} />
       <svg ref={over} className="wz-atlas-over" />
+      {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       <div className="wz-atlas-top" data-atlas-ui="">
         {top('dice', t('terrainDoor'), () => { if (!dicing) setDicing(true); random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
@@ -312,7 +331,7 @@ export default function Atlas(p: AtlasProps) {
           {styling && chosen.is === 'place' ? <div className="wz-atlas-styles">{BUILT.map((b) => <button key={b} type="button" className="wz-atlas-chip" aria-pressed={(chosen.built ?? 'medieval') === b} onClick={() => edit({ built: b })}>{cap(b)}</button>)}</div> : null}
         </div>
       ) : null}
-      <div className="wz-atlas-tray" data-atlas-ui="" data-tray={dicing ? 'dice' : tool}>{tray}</div>
+      <div className="wz-atlas-tray" hidden={p.flat} data-atlas-ui="" data-tray={dicing ? 'dice' : tool}>{tray}</div>
       {empty && !dicing ? <div className="wz-atlas-hint">{t('atlasPaint')}</div> : null}
       {typing ? (typing.box
         ? <textarea className="wz-atlas-typing" data-atlas-ui="" autoFocus maxLength={400} aria-label={t('atlasTextBox')} placeholder={t('atlasWriteHere')} style={at(typing.x, typing.y - 20, 250, 150)} value={typing.value} onChange={(e) => setTyping({ ...typing, value: e.target.value })} onBlur={() => settle(true)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); settle(true); } else if (e.key === 'Escape') settle(false); }} />

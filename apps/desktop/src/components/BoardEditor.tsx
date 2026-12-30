@@ -1322,6 +1322,7 @@ export function BoardEditor({ id }: { id: string }) {
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
   const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
+  const [atlasSheet, setAtlasSheet] = useState<{ el: HTMLElement; width: number; height: number } | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
   const keepMap = (done: { boxes: Box[]; strokes: Stroke[]; undo: (later: { boxes: Box[]; strokes: Stroke[] }, now: string) => { boxes: Box[]; strokes: Stroke[] } }) => {
     const gone = done.boxes.filter((b) => b.deletedAt);
@@ -2145,7 +2146,8 @@ export function BoardEditor({ id }: { id: string }) {
       {atlas && <Suspense fallback={null}><Atlas key={id} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
         newCard={onAddCard} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
-        title={boardName(initialEntry.text, '')} rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
+        title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet}
+        rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
       {/* FX4 S4 — the board canvas's own quiet bottom-right resize handle,
           pinned to the WRAP's own visible corner (position:absolute against
           the outer position:relative wrapper, OUTSIDE the scrollable
@@ -2211,7 +2213,7 @@ export function BoardEditor({ id }: { id: string }) {
           setCanUndo(true);
           setBoxes([...kinds, card]);
         }} /></Suspense>}
-      {!atlas && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} land={mapLand.held !== ''} look={lookInForce(mapLand.tried ?? mapLand.look, theme)}
+      {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={atlas ? atlasSheet?.el ?? null : canvasRef.current} boxes={boxes} strokes={boardStrokes} width={atlas ? atlasSheet?.width ?? 0 : pageWidthPx} height={atlas ? atlasSheet?.height ?? 0 : canvasHeightPx} land={mapLand.held !== ''} look={lookInForce(mapLand.tried ?? mapLand.look, theme)}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up
           const had = boardStrokes;
@@ -2221,7 +2223,7 @@ export function BoardEditor({ id }: { id: string }) {
           setBoxes((prev) => [...prev, { ...card, z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1 }]);
         }} /></Suspense>}
       {/* MAPS: How Long Does It Take? - beside the Ruler and only while it is in hand: a press on a place (a drag still measures); her scale, where the map has none, saved as the Ruler saves it */}
-      {mapTool === 'ruler' && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><HowLong key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} zoom={boardZoomNow}
+      {mapTool === 'ruler' && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><HowLong key={id} canvas={atlas ? atlasSheet?.el ?? null : canvasRef.current} boxes={boxes} strokes={boardStrokes} width={atlas ? atlasSheet?.width ?? 0 : pageWidthPx} height={atlas ? atlasSheet?.height ?? 0 : canvasHeightPx} zoom={boardZoomNow}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} held={mapLand.held} cover={mapLand.cover} look={lookInForce(mapLand.look, theme)} view={mapLand.view} newId={generateId}
         onSet={(stroke, card) => {
           const had = boardStrokes;

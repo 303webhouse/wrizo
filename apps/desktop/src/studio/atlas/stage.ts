@@ -102,7 +102,8 @@ export class AtlasStage {
   height(x: number, y: number): number { return this.land.d[(clamp(Math.floor(y * GH), 0, GH - 1) * GW + clamp(Math.floor((x / A) * GW), 0, GW - 1)) * 4]; }
 
   // ---------- the camera ----------
-  private screen(x: number, y: number, h = Math.max(0, this.height(x, y)) * this.rise): Pt { const [a, b] = this.view.project(x, y, h); return [a * this.canvas.clientWidth, b * this.canvas.clientHeight]; }
+  /** where a place of the map stands in the window, in the canvas's own pixels */
+  screen(x: number, y: number, h = Math.max(0, this.height(x, y)) * this.rise): Pt { const [a, b] = this.view.project(x, y, h); return [a * this.canvas.clientWidth, b * this.canvas.clientHeight]; }
   private room(): Pt { const { cam: c, pad: p } = this.view, u = this.view.unit(), w = ((this.canvas.clientWidth - p.l - p.r) * u) / 2, h = ((this.canvas.clientHeight - p.t - p.b) * u) / 2 / Math.max(0.3, Math.cos(c.tilt)), a = Math.abs(Math.cos(c.turn)), b = Math.abs(Math.sin(c.turn)), side = 0.045; return [Math.max(0, A / 2 - (a * w + b * h) + side), Math.max(0, 0.5 - (b * w + a * h) + side)]; }
   get fits(): boolean { const [x, y] = this.room(); return x < 0.06 && y < 0.06; }
   private hold(): void { const c = this.view.cam, o = this.view.whole(c.tilt, c.turn); if (c.zoom < o.zoom * 0.94) c.zoom = o.zoom * 0.94; const [x, y] = this.room(), mx = o.x + (A / 2 - o.x) * Math.min(1, x * 3), my = o.y + (0.5 - o.y) * Math.min(1, y * 3); c.x = clamp(c.x, mx - x, mx + x); c.y = clamp(c.y, my - y, my + y); this.dirty = true; }

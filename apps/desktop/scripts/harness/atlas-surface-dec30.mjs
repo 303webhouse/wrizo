@@ -6,6 +6,8 @@
 //   A7  Undo takes back the last act alone              A8  the brush paints her land
 //   A9  the Eraser takes a place to the Trash, and Undo gives it back
 //   A10 it all opens again                              A11 the hand, pressing a place twice, opens its Card
+//   A12 her Ruler: the map lies flat, a sheet over its land, and her first measure is kept as a line and a #scale Card
+//   A13 a picked place: Larger is kept on its Card; the legend names what is on the map
 // RED before studio/atlas/Atlas.tsx (A2 on). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-surface-dec30.mjs. Pictures go to the runner's kept folder, else $WS_SHOTS.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -124,6 +126,29 @@ await withHarness(async (app) => {
   ok('A11: the hand, pressing a place twice, opens its Card', !!at && card, { at, card });
   await shot('arbor-2048-card');
 
+  await app.key('Escape');
+  await go('#/page/as-map');
+  await stood();
+  await sleep(1500);
+  const rows = await q("[...document.querySelectorAll('.wz-atlas-row span')].map((e) => e.textContent)");
+  const v = await stands();
+  if (v) await press(v.x, v.y);
+  const larger = await tap('[data-atlas-pick=more]');
+  await sleep(2600);
+  const big = await q("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'as-map')?.boxes.find((b) => b.cardKind === 'studio-place' && !b.deletedAt)?.big ?? null");
+  ok('A13: a picked place: Larger is kept on its Card, and the legend names what is on the map', larger && big > 1 && rows.includes('Village') && rows.includes('River') && rows.includes('Road'), { larger, big, rows });
+  await shot('arbor-2048-picked');
+  await tap('[data-board-ruler] button');
+  await sleep(1500);
+  const sheet = await centre('.wz-atlas-sheet');
+  if (sheet) await drag({ x: Math.round(sheet.left + sheet.w * .2), y: Math.round(sheet.top + sheet.h * .8) }, { x: Math.round(sheet.left + sheet.w * .45), y: Math.round(sheet.top + sheet.h * .8) });
+  const asked = await until("!!document.querySelector('[data-ruler-ask] input')", 'the question', 8000);
+  if (asked) { await app.typeKeys('a day'); await app.key('Enter'); }
+  await sleep(2600);
+  const scale = await q("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); return { card: (e?.boxes || []).find((b) => !b.deletedAt && /#scale/.test(b.text || ''))?.text ?? null, plain: (e?.strokes || []).filter((s) => !s.line && !s.letter && !s.eraser).length }; })()");
+  ok('A12: her Ruler: the map lies flat with a sheet over its land, and her first measure is a line and a #scale Card', !!sheet && Math.abs(sheet.h / sheet.w - .625) < .02 && asked && scale.card === 'a day #scale' && scale.plain === 1, { sheet, asked, scale });
+  await shot('arbor-2048-ruler');
+
   // pictures of the other looks, for Fable's eyes: no check of their own
   for (const [theme, w, h, dpr] of [['nomad', 1366, 768, 1], ['flux', 2048, 1152, 1.25], ['machina', 2048, 1152, 1.25]]) {
     await fresh(theme, true, w, h, dpr);
@@ -140,6 +165,6 @@ await withHarness(async (app) => {
 
 let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
-console.log(fails === 0 && checks.length === 11 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
+console.log(fails === 0 && checks.length === 13 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-SURFACE-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
-process.exit(fails === 0 && checks.length === 11 ? 0 : 1);
+process.exit(fails === 0 && checks.length === 13 ? 0 : 1);
