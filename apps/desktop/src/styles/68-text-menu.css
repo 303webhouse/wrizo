@@ -49,6 +49,7 @@
 [data-text-menu] .reorg-tm-dot{ display:block; width:14px; height:14px; border-radius:50%; background:var(--wz-mk-fill-1, #A3C8F1); border:1px solid var(--wz-mk-line-1, #2B5FA8); }
 [data-text-menu] [data-hl='2'] .reorg-tm-dot{ background:var(--wz-mk-fill-2, #F3B8C6); border-color:var(--wz-mk-line-2, #A8405F); }
 [data-text-menu] [data-hl='3'] .reorg-tm-dot{ background:var(--wz-mk-fill-3, #CFC9BD); border-color:var(--wz-mk-line-3, #6E675B); }
+[data-theme='nomad'] [data-text-menu] .reorg-tm-dot{ border:0; }   /* a fill makes its own edge there (Nick) */
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-rows .reorg-tm-eight .mode-tbtn.reorg-tm-space{ font-variant-numeric:tabular-nums; font-size:round(nearest, calc(13px + 3px * var(--wz-t, 0)), .5px); }
 /* the lists' buttons stand as glyphs in their row, as the row's others do */
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-lists .wz-lists > .mode-tbtn{ background:none; border:0; box-shadow:none; margin:0; min-width:var(--sz-press-min); min-height:var(--drawn-h); color:var(--drawn-ink); }
