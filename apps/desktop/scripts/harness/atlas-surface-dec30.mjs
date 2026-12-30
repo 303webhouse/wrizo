@@ -141,7 +141,8 @@ await withHarness(async (app) => {
   const v = await stands();
   if (v) await press(v.x, v.y);
   const larger = await tap('[data-atlas-pick=more]');
-  await sleep(2600);
+  // the Board saves a little after a change, and a runner with no graphics chip is slow to get to it
+  await until("!!JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'as-map')?.boxes.some((b) => !b.deletedAt && b.big)", 'the larger place kept', 30000);
   const big = await q("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'as-map')?.boxes.find((b) => b.cardKind === 'studio-place' && !b.deletedAt)?.big ?? null");
   ok('A13: a picked place: Larger is kept on its Card, and the legend names what is on the map', larger && big > 1 && rows.includes('Village') && rows.includes('River') && rows.includes('Road'), { larger, big, rows });
   await shot('arbor-2048-picked');
@@ -160,8 +161,8 @@ await withHarness(async (app) => {
   const sheet = await centre('.wz-atlas-sheet');
   if (sheet) await drag({ x: Math.round(sheet.left + sheet.w * .2), y: Math.round(sheet.top + sheet.h * .8) }, { x: Math.round(sheet.left + sheet.w * .45), y: Math.round(sheet.top + sheet.h * .8) });
   const asked = await until("!!document.querySelector('[data-ruler-ask] input')", 'the question', 8000);
-  if (asked) { await app.typeKeys('a day'); await app.key('Enter'); }
-  await sleep(2600);
+  if (asked) { await app.typeKeys('a day'); await tap('[data-ruler-ask] button[type=submit]'); }
+  await until("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map')?.boxes.some((b) => !b.deletedAt && /#scale/.test(b.text || ''))", 'the scale kept', 30000);
   const scale = await q("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); return { card: (e?.boxes || []).find((b) => !b.deletedAt && /#scale/.test(b.text || ''))?.text ?? null, plain: (e?.strokes || []).filter((s) => !s.line && !s.letter && !s.eraser).length }; })()");
   ok('A12: her Ruler: the map lies flat with a sheet over its land, and her first measure is a line and a #scale Card', !!sheet && Math.abs(sheet.h / sheet.w - .625) < .02 && asked && scale.card === 'a day #scale' && scale.plain === 1, { sheet, asked, scale });
   await shot('arbor-2048-ruler');
