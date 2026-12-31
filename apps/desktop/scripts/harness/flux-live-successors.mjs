@@ -336,8 +336,12 @@ await withHarness(async (app) => {
     const m = await ev(SCAN);
     await ev("document.getElementById('sl-orange')?.remove(); null");
     ok('MUT-SL-ORANGE one more orange element: the scan goes red (the mutant LANDED)', Array.isArray(m) && m.some((x) => x.startsWith('DIV.')) && m.length === scan.length + 1, m);
-    const small = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-doors .wz-strip-item, [data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-category'), Math.round(Math.min(r.width, r.height))]; })");
-    ok('SL-TARGETS every rail door and foot box is at least a 44 px target', Array.isArray(small) && small.length >= 7 && small.every(([, n]) => n >= 44), small);
+    // SUCCESSOR (FIX; d76c9bf8c (Fable, Dec 30): the rail's boxes give way from 860 px of height, not 700, so at 1366 x 768 the three dots stand 30, as they did on a shorter window before). The old line, verbatim:
+    //> const small = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-doors .wz-strip-item, [data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-category'), Math.round(Math.min(r.width, r.height))]; })");
+    const small = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-doors .wz-strip-item, [data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-category') || (b.classList.contains('wz-rail-more') ? 'dots' : null), Math.round(Math.min(r.width, r.height))]; })");
+    // SUCCESSOR (FIX; d76c9bf8c (Fable, Dec 30): the rail's boxes give way from 860 px of height, not 700, so at 1366 x 768 the three dots stand 30, as they did on a shorter window before). The old line, verbatim:
+    //> ok('SL-TARGETS every rail door and foot box is at least a 44 px target', Array.isArray(small) && small.length >= 7 && small.every(([, n]) => n >= 44), small);
+    ok('SL-TARGETS every rail door and foot box is at least a 44 px target, but the three dots, 30 on a short window', Array.isArray(small) && small.length >= 7 && small.every(([k, n]) => n >= (k === 'dots' ? 30 : 44)), small);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
   });
   await section(['SL-NO-PNG', 'SL-DOOR', 'SL-FONTS'], async () => {

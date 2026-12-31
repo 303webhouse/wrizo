@@ -34,7 +34,7 @@ await withHarness(async (app) => {
     //   if (!(await ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)"))) { await ev("[...document.querySelectorAll('.reorg-v2-setup button')].find((b) => b.getAttribute('aria-expanded') === 'false')?.click(); null"); await sleep(500); }
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: Page Settings, Section Settings and Saved Copies stand under one drop-down, Settings). The old line, verbatim:
     //> if (!(await ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)"))) { await ev("document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]')?.click(); null"); await sleep(600); }
-    if (!(await ev("!!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"]')"))) { await ev("document.querySelector('.wz-sliver [data-text-fold=\"settings\"][aria-expanded=\"false\"]')?.click(); null"); await sleep(600); }
+    { await ev("document.querySelector('.wz-sliver [data-text-fold=\"settings\"][aria-expanded=\"false\"]')?.click(); null"); await sleep(600); }
     if (!(await ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)"))) { await ev("document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]')?.click(); null"); await sleep(600); }
   };
   const row = () => ev("(() => { const b = [...document.querySelectorAll('[data-switch=\"lineNumbers\"]')].find((e) => e.getClientRects().length > 0); return b ? { on: b.getAttribute('aria-checked') } : null; })()");

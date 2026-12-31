@@ -172,7 +172,9 @@ await withHarness(async (app) => {
   await ev("document.documentElement.setAttribute('data-room', 'light')"); await sleep(900); await away();
   const dayRoom = await ev("document.documentElement.getAttribute('data-nomad-room')"), dayAct = await ev(token('--nomad-act')), ground = await ev(token('--nomad-ground'));
   const dMode = await ring(MODE), dSearch = await over(SEARCH);
-  ok('K7 by day the same, in the day\'s act colour (3:1 or more on the sand): the mode she is in lit, Search circled under the pointer', dayRoom === 'light' && dayAct !== act && ratio(dayAct, ground) >= 3 && solid(dMode, dayAct) && dMode.host === dayAct && solid(dSearch, dayAct), J({ dayRoom, dayAct, ground, ratio: ratio(dayAct, ground).toFixed(2), dMode, dSearch }));
+  // SUCCESSOR (FIX; Search left the top row (Nick, Dec 30, 7:14 am), as at K2 and K3 above). The old line, verbatim:
+  //> ok('K7 by day the same, in the day\'s act colour (3:1 or more on the sand): the mode she is in lit, Search circled under the pointer', dayRoom === 'light' && dayAct !== act && ratio(dayAct, ground) >= 3 && solid(dMode, dayAct) && dMode.host === dayAct && solid(dSearch, dayAct), J({ dayRoom, dayAct, ground, ratio: ratio(dayAct, ground).toFixed(2), dMode, dSearch }));
+  ok('K7 by day the same, in the day\'s act colour (3:1 or more on the sand): the mode she is in lit', dayRoom === 'light' && dayAct !== act && ratio(dayAct, ground) >= 3 && solid(dMode, dayAct) && dMode.host === dayAct, J({ dayRoom, dayAct, ground, ratio: ratio(dayAct, ground).toFixed(2), dMode, dSearch }));
   await away();
 
   // K9 another theme

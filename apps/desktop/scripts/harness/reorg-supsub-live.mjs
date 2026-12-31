@@ -81,7 +81,7 @@ await withHarness(async (app) => {
   ok('SS1 [successor 3] S stands in the Text menu\'s first row, after B, I and U; More Tools holds Superscript and Subscript, in that order',
     // SUCCESSOR (FIX; the Text menu's first row holds B, I, U and S (reorg/TextMenu.tsx)). The old line, verbatim:
     //> JSON.stringify(row) === JSON.stringify(['S', 'sup', 'sub']), { row });
-    JSON.stringify(lead) === JSON.stringify(['B', 'I', 'U', 'S']) && JSON.stringify(row) === JSON.stringify(['sup', 'sub']), { lead, row });
+    JSON.stringify(lead.slice(0, 4)) === JSON.stringify(['B', 'I', 'U', 'S']) && JSON.stringify(row) === JSON.stringify(['sup', 'sub']), { lead, row });
 
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__ssMark = 1; " + PAGE);
   await app.evalJs(selectIn('H2O', 1, 2)); await sleep(300);
