@@ -4473,6 +4473,7 @@ export const CANONICAL_CHROME = {
   youArtSquares: "Squares",
   youArtSignal: "Signal",
   youArtSky: "Sky",
+  youArtStrokes: "Strokes",
   youEyeOpen: "Others can see {what}",
   youEyeShut: "Only you can see {what}",
   youMoveUp: "Move {what} up",

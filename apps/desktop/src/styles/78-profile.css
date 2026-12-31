@@ -34,7 +34,7 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 .wz-you-figure figcaption em{ margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:normal; color:var(--y-ink); }
 .wz-you-figure figcaption .wz-you-eye{ align-self:center; }
 
-/* the four pictures */
+/* the five pictures */
 .is-rings path{ fill:color-mix(in srgb, var(--y-ring, var(--y-own)) 26%, var(--y-wood)); stroke:color-mix(in srgb, var(--y-ring, var(--y-own)) 62%, var(--y-ink)); stroke-width:.9; transition:fill .15s ease; }
 .is-rings path.is-pale{ fill:color-mix(in srgb, var(--y-ring, var(--y-own)) 13%, var(--y-wood)); }
 .is-rings path.is-year{ stroke-width:1.9; }
@@ -51,6 +51,8 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 .is-signal .is-on path{ stroke:var(--y-act); }
 .is-signal .is-reach, .is-sky circle.is-reach{ fill:transparent !important; }
 .is-signal g, .is-sky g{ cursor:pointer; }
+.is-strokes path{ stroke:var(--y-own); stroke-width:1.8; fill:none; vector-effect:non-scaling-stroke; } .is-strokes .is-on path{ stroke:var(--y-act); }
+.is-strokes path.is-reach, .is-strokes .is-on path.is-reach{ stroke:transparent; vector-effect:none; pointer-events:stroke; } .is-strokes g{ cursor:pointer; }
 .is-sky circle:not(.is-halo){ fill:#F4EFE2; }
 .is-sky .is-warm circle:not(.is-reach):not(.is-halo){ fill:#F3C980; }
 .is-sky .is-cool circle:not(.is-reach):not(.is-halo){ fill:#A9C6F2; }

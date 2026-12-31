@@ -48,4 +48,6 @@ ok('P6 open to everyone; ?fugue=0 shuts it on this device and is remembered, ?fu
 const sheets = fs.readdirSync(DIR).filter((f) => f.endsWith('.css') && !/^(fugue|nomad)-/.test(f)), four = ['machina', 'plateau', 'flux', 'nomad'], left = [];
 for (const f of sheets) for (const m of read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/:is\(((?:\s*\[data-theme=['"][a-z]+['"]\]\s*,?)+)\)/g)) { const names = [...m[1].matchAll(/data-theme=['"]([a-z]+)/g)].map((x) => x[1]); if (four.every((t) => names.includes(t)) && !names.includes('volant')) left.push(`${f}: ${m[0].slice(0, 90)}`); }
 ok('P7 where a sheet names the four others together, it names Fugue', left.length === 0, [...new Set(left)].slice(0, 6));
-const WANT = 14; console.log(`FUGUE-UNIT-DEC31 VERIFY: ${bad || n !== WANT ? 'FAIL' : 'PASS'} - ${n - bad} of ${n}, ${WANT} expected`); process.exitCode = bad || n !== WANT ? 1 : 0;
+const prof = fs.readFileSync('src/profile/Profile.tsx', 'utf8'), arts = fs.readFileSync('src/profile/look.ts', 'utf8').match(/ARTS: readonly Art\[\] = \[([^\]]*)\]/)?.[1] ?? '';
+ok('P8 her profile in Fugue draws her Pages as strokes, a picture of its own that any look may wear', /volant: 'strokes'/.test(prof) && /'strokes'/.test(arts) && /strokes: Strokes/.test(prof) && /export function Strokes\(/.test(fs.readFileSync('src/profile/art.tsx', 'utf8')), arts);
+const WANT = 15; console.log(`FUGUE-UNIT-DEC31 VERIFY: ${bad || n !== WANT ? 'FAIL' : 'PASS'} - ${n - bad} of ${n}, ${WANT} expected`); process.exitCode = bad || n !== WANT ? 1 : 0;

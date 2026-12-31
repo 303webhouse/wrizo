@@ -44,3 +44,29 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who textarea.wz-who-name{ font-family:var(--font-prose); font-weight:500; letter-spacing:0; word-spacing:normal; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who h2 em{ padding:0; border:0; font:300 max(13px, calc(13.5 * var(--u)))/1.3 var(--font-ui); letter-spacing:.02em; text-transform:none; color:var(--fg-word); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who dt, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who .wz-cf-row :is(dt, dt *){ text-transform:none; letter-spacing:.02em; }
+/* ---------- HER PROFILE (Fable, Dec 31): strokes and rings on the room itself, her light behind them ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you{ --y-theme:var(--fg-ink); --y-own:var(--you-own, var(--fg-ink)); --y-on:var(--fg-paper); --y-act:var(--fg-act-word); --y-ground:var(--fg-pane); --y-ink:var(--fg-ink); --y-mid:var(--fg-word); --y-line:var(--fg-chosen); --y-card:var(--fg-pane); --y-pop:var(--fg-pane); --y-field:var(--fg-tone); --y-head:var(--font-prose); --y-face:var(--font-ui); background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-block{ border-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-block h2{ font-size:17px; font-weight:400; letter-spacing:.04em; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-mark, .wz-you-seals i){ border-radius:50%; background:none; box-shadow:inset 0 0 0 1.6px var(--y-own); color:var(--y-own); font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals i{ box-shadow:inset 0 0 0 1.6px var(--y-act); color:var(--y-act); font-family:var(--font-ui); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-next i{ box-shadow:inset 0 0 0 1.2px var(--fg-faint); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-theme i{ box-shadow:inset 0 0 0 1.6px var(--y-own); color:var(--y-own); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-maker, .wz-you-work, .wz-you-marktools, .wz-you-hint), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-pick{ border:0; box-shadow:none; background:var(--fg-pane); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-work{ background:var(--fg-paper); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-work:is(:hover, :focus-within){ box-shadow:none; background:var(--fg-chosen); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-kinds, .wz-you-days, .wz-you-arts, .wz-you-acts) button, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-do.is-quiet{ border:0; background:var(--fg-tone); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-kinds, .wz-you-days) button{ margin-left:2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-kinds, .wz-you-days) button[aria-checked="true"], :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-arts button[aria-pressed="true"]{ background:var(--fg-chosen); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-acts .is-do{ background:var(--fg-ink); color:var(--fg-paper); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-fields, .wz-you-marktools) :is(input:not([type="color"]), select), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-pick input{ border:0; background:var(--fg-tone); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-bar{ height:1.6px; background:var(--fg-chosen); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-bar i{ position:relative; top:-.7px; height:3px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-goal + .wz-you-goal{ border-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-week i{ width:12px; height:12px; border-width:1.4px; border-radius:50%; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches > *{ border-radius:50%; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches [aria-pressed="true"], :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches input.is-hers{ outline:1.4px solid var(--fg-ink); outline-offset:3px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches input[type="color"]{ overflow:hidden; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-host .reorg-top-right > .wz-you-top{ position:relative; top:calc(9 * var(--u)); height:auto; margin-left:calc(22 * var(--u)); padding:0; border:0; background:none; color:var(--fg-word); font:400 max(13px, calc(15 * var(--u)))/1.3 var(--font-ui); letter-spacing:.03em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-host .reorg-top-right > .wz-you-top:is(:hover, :focus-visible){ color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-host .reorg-top-right > .wz-you-top[aria-pressed="true"]{ color:var(--fg-ink); }

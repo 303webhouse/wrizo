@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme } from '../store/theme';
-import { Rings, Signal, Sky, Squares, MILES, type ArtProps } from './art';
+import { Rings, Signal, Sky, Squares, Strokes, MILES, type ArtProps } from './art';
 import { addGoal, keepGoal, progressOf, removeGoal, useGoals, type Goal } from './goals';
 import { GoalMaker } from './GoalMaker';
 import { ARTS, BLOCKS, LINE_MAX, STATS, WORKS_MAX, initials, setProfile, useProfileLook, type Art, type Block, type Stat } from './look';
@@ -15,9 +15,9 @@ import type { HerRecord, PageMark } from './record';
 const fill = (s: string, v: Record<string, string | number>): string => Object.entries(v).reduce((a, [k, x]) => a.replace(`{${k}}`, () => String(x)), s);
 const num = (n: number): string => Math.round(n).toLocaleString('en-US');
 const Eye = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{on ? <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></> : <path d="M3 10.5c2.2 2.6 5.4 4.2 9 4.2s6.800-1.600 9-4.200M6.300 13.300 4.600 16M12 14.700V18M17.700 13.300 19.400 16" />}</svg>;
-const ART: Record<Art, (p: ArtProps) => ReactNode> = { rings: Rings, squares: Squares, signal: Signal, sky: Sky };
-const OWN: Record<string, Art> = { plateau: 'rings', machina: 'squares', flux: 'signal', nomad: 'sky', volant: 'signal' };
-const ART_WORD: Record<Art, DeskTermId> = { rings: 'youArtRings', squares: 'youArtSquares', signal: 'youArtSignal', sky: 'youArtSky' };
+const ART: Record<Art, (p: ArtProps) => ReactNode> = { rings: Rings, squares: Squares, signal: Signal, sky: Sky, strokes: Strokes };
+const OWN: Record<string, Art> = { plateau: 'rings', machina: 'squares', flux: 'signal', nomad: 'sky', volant: 'strokes' };
+const ART_WORD: Record<Art, DeskTermId> = { rings: 'youArtRings', squares: 'youArtSquares', signal: 'youArtSignal', sky: 'youArtSky', strokes: 'youArtStrokes' };
 const BLOCK_WORD: Record<Block, DeskTermId> = { goals: 'youGoals', work: 'youWork', numbers: 'youNumbers', earned: 'youEarned' };
 /** Eight colors that read on every theme's ground, light or dark; beside them the theme's own, and any color she picks. */
 const COLORS: readonly string[] = ['#B4552D', '#B98A1E', '#6E8B3D', '#2F8A7B', '#3C7DB8', '#6A63C7', '#A34C93', '#C4475F'];
