@@ -2,8 +2,9 @@
 //   P1  the boot log: the wall is built before the server listens, and nothing failed
 //   P2  the wall: the three tables of totals, the four roles (only dash_read can sign in), the two daily counters
 //   P3  a first step before any account: 204, one added, no cookie; an unknown word is refused
-//   P4  without the owner's two settings there is no owner route, for anyone
-//   P5  with them: signed out and another writer get "Not found" (never a code box); the owner gets the code box, then, after the phone's code, all seven screens; every one is written down; the lookup is not there
+//   P4  without the owner's two settings there is no owner route: every such address answers exactly as a made-up one does ("Not found" signed in, "Not authenticated" signed out)
+//   P5  with them: signed out and another writer still get exactly a made-up address's answer (never a code box); the owner gets the code box, then, after the phone's code, all seven screens; every one is written down; the lookup is not there
+//   P8  the page's own screens draw the server's answers: with nothing counted, and again after the job has filled past weeks
 //   P6  the nightly job runs a minute after boot and fails nothing
 //   P7  a database login that may not make roles: the wall fails with its code only, and the app still serves
 // A hosted runner only; elsewhere it checks nothing and says so. Nothing here is a real secret: the passwords and the owner's secret are made for this run and the runner is destroyed after it.
@@ -56,6 +57,18 @@ async function startServer(database, extra = {}) {
     await sleep(200);
   }
   throw new Error('the server did not answer: ' + log.slice(-600));
+}
+/** The owner's screens as the app draws them, bundled from the source for this check: (screen, answer) => markup. */
+async function pageScreens() {
+  const desktop = path.join(ROOT, 'apps', 'desktop');
+  const fromVite = createRequire(createRequire(path.join(desktop, 'package.json')).resolve('vite'));
+  const out = await fromVite('esbuild').build({
+    stdin: { contents: "import { createElement } from 'react';\nimport { renderToStaticMarkup } from 'react-dom/server';\nimport { OwnerScreens } from './owner/OwnerScreens';\nexport const draw = (screen, data) => renderToStaticMarkup(createElement(OwnerScreens, { screen, data, onGo() {}, look: async () => 'code' }));", resolveDir: path.join(desktop, 'src'), loader: 'ts' },
+    bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic', logLevel: 'silent', define: { 'process.env.NODE_ENV': '"production"' },
+  });
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, createRequire(path.join(desktop, 'package.json')));
+  return mod.exports.draw;
 }
 async function stopServer() {
   if (!server || server.exitCode !== null) return;
@@ -118,11 +131,16 @@ async function main() {
     if (owner.status >= 300 || writer.status >= 300) throw new Error(`register answered ${owner.status} and ${writer.status}`);
     const ownerId = (await db.query("select id from users where email = 'owner@check.invalid'")).rows[0].id;
 
+    // a made-up address is the measure: what the app says to anyone about a thing that is not there
+    const madeUp = async (who) => ({ GET: await ask('GET', '/api/owner/no-such-thing', null, who), POST: await ask('POST', '/api/owner/no-such-thing', {}, who) });
+    const sameAs = (r, m) => r.status === m.status && r.text === m.text;
     const none = [];
     for (const who of [undefined, writer.cookie, owner.cookie]) {
-      none.push(await ask('GET', '/api/owner/screen/this_week', null, who), await ask('POST', '/api/owner/code', { code: '000000' }, who));
+      const m = await madeUp(who);
+      const got = [await ask('GET', '/api/owner/screen/this_week', null, who), await ask('POST', '/api/owner/code', { code: '000000' }, who)];
+      none.push({ same: sameAs(got[0], m.GET) && sameAs(got[1], m.POST), signedIn: who !== undefined, got: got.map((r) => r.status), text: got[0].text });
     }
-    ok('P4 without the owner\'s two settings there is no owner route, signed out or in', none.every((r) => r.status === 404 && r.text === NOT_FOUND), J(none.map((r) => [r.status, r.text.slice(0, 60)])));
+    ok('P4 without the owner\'s two settings there is no owner route: it answers as a made-up address does, signed out or in', none.every((n) => n.same && (n.signedIn ? n.got.join() === '404,404' && n.text === NOT_FOUND : n.got.join() === '401,401')), J(none.map((n) => [n.signedIn, n.got, n.same])));
 
     await stopServer();
     const secret = [...randomBytes(32)].map((b) => B32[b % 32]).join('');
@@ -133,8 +151,10 @@ async function main() {
     const o = (await signIn('owner')).cookie, w = (await signIn('writer')).cookie;
     const strangers = [];
     for (const who of [undefined, w]) {
-      strangers.push(await ask('GET', '/api/owner/screen/this_week', null, who), await ask('GET', '/api/owner/screen/support', null, who),
-        await ask('POST', '/api/owner/code', { code: phoneCode(secret) }, who), await ask('POST', '/api/owner/lookup', { email: 'writer@check.invalid' }, who));
+      const m = await madeUp(who);
+      const got = [await ask('GET', '/api/owner/screen/this_week', null, who), await ask('GET', '/api/owner/screen/support', null, who),
+        await ask('POST', '/api/owner/code', { code: phoneCode(secret) }, who), await ask('POST', '/api/owner/lookup', { email: 'writer@check.invalid' }, who)];
+      strangers.push(...got.map((r, i) => ({ status: r.status, same: sameAs(r, i < 2 ? m.GET : m.POST), box: r.json?.error === 'code' || r.json?.error === 'wrong' })));
     }
     const before = await ask('GET', '/api/owner/screen/this_week', null, o);
     const code = await ask('POST', '/api/owner/code', { code: phoneCode(secret) }, o);
@@ -142,11 +162,33 @@ async function main() {
     for (const s of SCREENS) screens[s] = await ask('GET', `/api/owner/screen/${s}`, null, o);
     const look = await ask('POST', '/api/owner/lookup', { email: 'writer@check.invalid' }, o);
     const opened = (await db.query('select screen from dash.opened order by at')).rows.map((r) => r.screen);
-    ok('P5 signed out and another writer get "Not found" on every owner route (never a code box)', strangers.every((r) => r.status === 404 && r.text === NOT_FOUND), J(strangers.map((r) => r.status)));
+    ok('P5 signed out and another writer get a made-up address\'s answer on every owner route (never a code box)', strangers.length === 8 && strangers.every((r) => r.same && !r.box), J(strangers.map((r) => [r.status, r.same])));
     ok('P5 the owner gets the code box, then, after the phone\'s code, all seven screens, each written down; the lookup is not there',
       before.status === 401 && before.json?.error === 'code' && code.status === 204 && SCREENS.every((s) => screens[s].status === 200)
       && J(opened) === J(['sign_in', ...SCREENS]) && screens.support.json?.lookup === false && look.status === 404,
       J({ before: before.status, code: code.status, screens: SCREENS.map((s) => screens[s].status), opened, lookup: screens.support.json?.lookup, look: look.status }));
+
+    // P8: the page's own screens, bundled here, draw what this server answered
+    const draw = await pageScreens();
+    const undrawn = (answers) => SCREENS.flatMap((s) => {
+      try {
+        const words = draw(s, answers[s].json).replace(/<[^>]*>/g, ' ');
+        return /undefined|NaN|\bnull\b|\[object/.test(words) || !words.trim() ? [[s, 'junk']] : [];
+      } catch (e) { return [[s, String(e && e.message).slice(0, 120)]]; }
+    });
+    const empty = undrawn(screens);
+    ok('P8 with nothing counted, the page draws all seven of the server\'s answers', empty.length === 0, J(empty));
+    const day = (back) => new Date(Date.now() - back * 86400000).toISOString().slice(0, 10);
+    const monday = (back) => { const d = new Date(Date.now() - back * 86400000); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+    const { Pool } = createRequire(path.join(ROOT, 'apps', 'server', 'package.json'))('pg');
+    const pool = new Pool({ connectionString: 'postgres://live_check:throwaway-runner-only@127.0.0.1:5432/live_check' });
+    const job = createRequire(import.meta.url)(path.join(ROOT, 'apps', 'server', 'dist', 'dashJob.js'));
+    const done = await job.fillDashTotals(pool, day(0), { firstDay: monday(42), firstMonth: `${day(70).slice(0, 7)}-01`, firstDailyDay: monday(42) });
+    await pool.end();
+    const later = {};
+    for (const s of SCREENS) later[s] = await ask('GET', `/api/owner/screen/${s}`, null, o);
+    const filled = undrawn(later);
+    ok('P8 after past weeks are filled, the page still draws all seven', done.wrote.length > 0 && SCREENS.every((s) => later[s].status === 200) && filled.length === 0, J({ wrote: done.wrote.length, filled, status: SCREENS.map((s) => later[s].status) }));
 
     await sleep(Math.max(0, 68000 - (Date.now() - bootAt)));
     ok('P6 the nightly job runs a minute after boot and fails nothing', /dash job: ran/.test(log) && !/dash job failed/.test(log), log.slice(-400));
@@ -170,5 +212,5 @@ try {
   clearAll();
 }
 const passed = checks.filter((c) => c.pass).length;
-say(passed === checks.length && checks.length >= 8 ? `\n${NAME}: PASS (${checks.length} checks)` : `\n${NAME}: FAIL - ${checks.length - passed}/${checks.length} failed`);
-process.exit(passed === checks.length && checks.length >= 8 ? 0 : 1);
+say(passed === checks.length && checks.length >= 10 ? `\n${NAME}: PASS (${checks.length} checks)` : `\n${NAME}: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length && checks.length >= 10 ? 0 : 1);
