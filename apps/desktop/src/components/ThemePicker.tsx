@@ -18,6 +18,8 @@ import { later } from './later';
 import { isMachina2 } from '../machina2/flag';
 import { MachinaThemeRoomRow } from '../machina2/themeRoom';
 import { NOMAD_GATE } from '../store/nomadGate';
+import { FUGUE_GATE } from '../store/fugueGate';
+import { FuguePlate, FugueRoomRow } from '../fugue/themeParts';
 import { NomadThemeRoomRow } from '../nomad/themeRoom';
 import { tileTone as nomadTileTone } from '../nomad/room';
 
@@ -260,6 +262,13 @@ export function ThemePicker() {
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
           </button>
         )}
+        {/* FUGUE (Dec 31), behind store/fugueGate.ts: two slashes, and its name between them under the pointer */}
+        {FUGUE_GATE && (
+          <button type="button" className="wz-theme-card wz-theme-card-fugue" data-tone={tones.nomad} aria-label="Fugue" aria-pressed={current === 'volant'} onClick={() => setTheme('volant')}>
+            <div className="wz-theme-plate" aria-hidden="true"><FuguePlate /></div>
+            <div className="wz-theme-nameblock" aria-hidden="true"><div className="wz-theme-wm wz-theme-wm-fugue">Fugue</div></div>
+          </button>
+        )}
         {UNBUILT_TILES && !NOMAD_GATE && (
         <button type="button" className="wz-theme-card wz-theme-card-nomad locked" disabled aria-pressed={false} aria-label={deskTerm('themeNomadNotYet')}>
           <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
@@ -282,7 +291,7 @@ export function ThemePicker() {
       </div>
       <div className="wz-theme-picker-field">
         {/* NOMAD: her page is the ground, so the Room row stands in for Page (nomad/themeRoom.tsx) */}
-        {current === 'nomad' ? <NomadThemeRoomRow /> : <PageToneRow page={prefs.page} />}
+        {current === 'nomad' ? <NomadThemeRoomRow /> : current === 'volant' ? <FugueRoomRow /> : <PageToneRow page={prefs.page} />}
         {/* ARBOR v2 MOCKUP r17 (Fable, Nov 2): the room's control right beside Page - Nick couldn't find "light mode" */}
         {isArbor2() && current === 'plateau' && <ArborThemeRoomRow />}
         {/* MACHINA'S LOOK (r8, Fable Nov 2; ships Nov 19): the room's control right beside Page - Nick couldn't find "light mode" */}

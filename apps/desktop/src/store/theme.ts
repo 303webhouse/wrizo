@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ensureThemeFonts } from './themeFonts';
 import { NOMAD_GATE } from './nomadGate';
+import { FUGUE_GATE } from './fugueGate';
 
 // TH1 Slice 0 — the theme seam's selection mechanism. A theme is a
 // `data-theme` attribute on <html> plus per-theme CSS blocks (index.css);
@@ -12,7 +13,7 @@ import { NOMAD_GATE } from './nomadGate';
 // anticipated; later Volant/Nomad/Machina follow the same pattern.
 // NOMAD (Dec 1 2026): the fourth id joins the union, but it is REGISTERED only on a device that asked for it (store/nomadGate.ts, ?nomad=1): REGISTERED below stays Arbor, Flux, Machina, and isRegistered
 // adds 'nomad' through the gate alone, so setTheme, load and the chooser never see the id anywhere else.
-export type ThemeId = 'plateau' | 'flux' | 'machina' | 'nomad';
+export type ThemeId = 'plateau' | 'flux' | 'machina' | 'nomad' | 'volant';   // volant is Fugue (its first name stays in the code; behind store/fugueGate.ts)
 
 const REGISTERED: readonly ThemeId[] = ['plateau', 'flux', 'machina'];
 
@@ -23,12 +24,13 @@ export const THEME_CONFIG: Record<ThemeId, ThemeConfig> = {
   flux: { typewriterDefault: false },
   machina: { typewriterDefault: false },
   nomad: { typewriterDefault: false },   // "No Typewriter outside Arbor" (Nick, Oct 22)
+  volant: { typewriterDefault: false },
 };
 const KEY = 'wrizo-theme';
 const DEFAULT: ThemeId = 'plateau';
 
 function isRegistered(v: unknown): v is ThemeId {
-  return typeof v === 'string' && ((REGISTERED as readonly string[]).includes(v) || (v === 'nomad' && NOMAD_GATE));
+  return typeof v === 'string' && ((REGISTERED as readonly string[]).includes(v) || (v === 'nomad' && NOMAD_GATE) || (v === 'volant' && FUGUE_GATE));
 }
 
 function load(): ThemeId {

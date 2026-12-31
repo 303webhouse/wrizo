@@ -60,6 +60,9 @@ import { hearSecondPress } from './store/secondPress';
 import { NOMAD_GATE } from './store/nomadGate';
 import { showingKept } from './store/showingMark';
 import { isNomad } from './nomad/flag';
+// FUGUE, the fifth look (src/fugue/mount.tsx), behind its builders' key (store/fugueGate.ts) and fetched only where it is worn
+import { FUGUE_GATE } from './store/fugueGate';
+import { isFugue } from './fugue/flag';
 // STORAGE STEP 2: nothing of the app starts, and nothing is drawn, before the device's copy is in the cache (store/persistence/core.ts). The first boot after the move never shows an empty app.
 import { onStoreSlow, storageReady } from './store/persistence/core';
 import { installCurlyFields } from './store/curlyFields';
@@ -95,6 +98,8 @@ installDropGuard();
   else if (machina2Enabled()) { const off = subscribeTheme((t) => { if (t === 'machina') { off(); void import('./machina2/mount'); } }); }
   if (isNomad()) look.push(import('./nomad/mount'));
   else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { off(); void import('./nomad/mount'); } }); }
+  if (isFugue()) look.push(import('./fugue/mount'));
+  else if (FUGUE_GATE) { const off = subscribeTheme((t) => { if (t === 'volant') { off(); void import('./fugue/mount'); } }); }
 
   await inTime(Promise.all(look));
   ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { peekJournalEntry, subscribe } from '../store/persistence';
 import type { DocStyle } from './docKinds';
-import { docSettingsOf, styleGuideOf } from './docSettings';
+import { keptOfType, styleGuideOf } from './docSettings';
 import { menusFor, type PageType } from './pageTypes';
 import { pageSettingsOf, sectionIdsOf, sectionSettingsOf, type SetupKey } from './pageSetupScope';
 import { styleHeld, type HeldKey, type PageValues, type StyleHeld } from './styleHeld';
@@ -21,7 +21,7 @@ function styleSnapshotOf(entryId: string): string {
 export function typeOfPage(entryId: string): PageType | null {
   const e = peekJournalEntry(entryId);
   if (!e) return null;
-  const kept = (docSettingsOf(entryId) as { menuType?: unknown }).menuType ?? (e.pageSettings as unknown as { menuType?: unknown } | undefined)?.menuType;
+  const kept = keptOfType(e, 'menuType');
   return menusFor({ pageType: e.pageType, menuType: typeof kept === 'string' ? kept : null }).type;
 }
 /** The Page's type, followed live: a change of type redraws what reads it. */

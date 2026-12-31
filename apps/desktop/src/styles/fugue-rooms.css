@@ -1,0 +1,72 @@
+/* FUGUE, BOARDS AND THE OTHER ROOMS: Cards are the Page's own tone on the room itself, square, no edge. */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-area, .board-canvas, .board-canvas-wrap, .board-canvas-dim, .board-canvas-blur-wrap, .desk-frame-stage--board .mode-page){ background:transparent !important; border-color:transparent; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-box, .board-text){ box-shadow:none; border-color:transparent; border-radius:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-box:is(.selected, [data-selected='true']) > .board-text{ outline:1.5px solid var(--fg-act); outline-offset:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge{ background:none; border:0; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn{ background:none; border:0; color:var(--fg-mark); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn:is(:hover, :focus-visible, [aria-pressed='true']){ color:var(--fg-act); background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-left{ left:calc(-10 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom, :root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom button{ background:none; border:0; box-shadow:none; color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom button:hover{ color:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-canvas-resize-handle{ opacity:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-connections :is(path, line, polyline){ stroke:var(--fg-mark); }
+/* ---------- her World: the map on the room itself, her people and her days on the page's tone ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) :is(.wz-split-board-wrap, .wz-world-canvas, .wz-split-board, .wz-world-rows, .wz-world-panel){ background:transparent; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-rule{ display:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-body{ padding-left:0; background:transparent; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-row{ border:0; background:var(--fg-paper); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-row [data-world-card]{ border:0; background:none; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-head{ background:none; border:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-head :is(h2, h3, .wz-world-title){ font:400 max(16px, calc(17 * var(--u)))/1.3 var(--font-ui); letter-spacing:.04em; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-name{ font-family:var(--font-prose); font-weight:500; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-portrait{ background:var(--fg-pane); }
+/* ---------- a Board's other views: the same Cards on the same room ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.walk-card, .board-sb-card, .wz-tl-event, .wz-tl-ev, .wz-tl-card){ background:var(--fg-paper); border:0; box-shadow:none; }
+/* her Timeline: one thin line, a ring for each day that has no date and a full circle for each that has; the days' Cards on the page's tone */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl{ --tl-ink:var(--fg-ink); --tl-quiet:var(--fg-mark); --tl-paper:var(--fg-paper); --tl-paper-ink:var(--fg-ink); --tl-paper-low:var(--fg-word); --tl-edge:transparent; --tl-on:var(--fg-act); background:transparent; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-line{ height:1px; margin-top:0; background:var(--fg-mark); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-pin{ box-sizing:border-box; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border:1.4px solid var(--fg-mark); border-radius:50%; background:var(--fg-mark); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-mark[data-timeline-when=''] > .wz-tl-pin{ background:var(--fg-room); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-mark::before{ background:var(--fg-mark); opacity:.5; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-event{ border:0; border-radius:0; box-shadow:none; background:var(--fg-paper); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-event[data-lit]{ outline:1.5px solid var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-tl-add, .wz-tl-first){ background:none; color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-tl-add, .wz-tl-first):is(:hover, :focus-visible){ background:none; color:var(--fg-act-word); }
+/* a Board's tools are three strokes each, its two menus are rings (fugue-marks.css); the way she sees it is a word, with the small square under it that every chosen thing has */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn > *{ display:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn::before{ content:''; display:block; width:calc(25 * var(--u)); height:calc(25 * var(--u)); margin:auto; background:currentColor; -webkit-mask:var(--m) center / contain no-repeat; mask:var(--m) center / contain no-repeat; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='card']{ --m:var(--fgm-card); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='line']{ --m:var(--fgm-line); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='draw']{ --m:var(--fgm-hand); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='picture']{ --m:var(--fgm-picture); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='page']{ --m:var(--fgm-apage); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='preset']{ --m:var(--fgm-preset); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='bring']{ --m:var(--fgm-one); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn[data-board-edge='feedback']{ --m:var(--fgm-three); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .show-as .show-as-btn{ position:relative; background:none; border:0; box-shadow:none; color:var(--fg-word); font:400 max(14px, calc(15 * var(--u)))/1.3 var(--font-ui); letter-spacing:.02em; text-transform:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .show-as .show-as-btn:is(:hover, :focus-visible){ color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .show-as .show-as-btn:is(.active, .on, [aria-pressed='true'], [aria-selected='true'], [aria-current='true']){ color:var(--fg-ink); } :root:not(#_):not(#_):not(#_)[data-fugue] .show-as .show-as-btn:is(.active, .on, [aria-pressed='true'], [aria-selected='true'], [aria-current='true'])::after{ content:''; position:absolute; left:50%; bottom:1px; translate:-50% 0; width:max(4px, calc(5 * var(--u))); height:max(4px, calc(5 * var(--u))); background:var(--fg-ink); border:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-view-words, .wz-view-menu){ background:var(--fg-pane); border:0; border-radius:0; box-shadow:none; }
+/* what is hers on a Card or a day is in her face, and nothing is bold */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-box, .board-sb-card, .walk-card, .wz-world) .wz-head{ font-weight:500; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-name{ font-family:var(--font-prose); font-weight:500; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tl-when-words{ font-family:var(--font-prose); font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-lane-title{ text-transform:none; letter-spacing:.02em; font:400 max(14px, calc(15 * var(--u)))/1.3 var(--font-ui); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tag{ background:none; border-radius:0; box-shadow:none; color:var(--fg-word); }
+/* Undo has its own place at the far right of a Board, kept free before there is anything to undo, so nothing moves when it comes */
+:root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top > .sprint-actions{ display:flex; position:absolute; right:calc(44 * var(--u)); top:calc(8 * var(--u)); width:calc(58 * var(--u)); height:max(32px, calc(32 * var(--u))); margin:0; justify-content:flex-end; pointer-events:auto; } :root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top:has(> .sprint-actions) .reorg-top-right{ right:calc(122 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top > .sprint-actions .btn-quiet{ height:auto; min-width:0; padding:0 calc(8 * var(--u)); background:none; border:0; color:var(--fg-word); font:400 max(14px, calc(15 * var(--u)))/1.3 var(--font-ui); letter-spacing:.02em; text-transform:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top > .sprint-actions .btn-quiet:is(:hover, :focus-visible){ color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .show-as-btn .show-as-word{ font:inherit; color:inherit; letter-spacing:inherit; text-decoration:none; }
+/* a person's own screen: the figure on a light ground, her name in her own face; what the app found in her Pages is in ink, not in a colour */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-who{ --who-paper:var(--fg-stock); --who-floor:color-mix(in srgb, var(--fg-mark) 13%, var(--fg-stock)); --who-line:var(--fg-faint); --who-field:var(--fg-tone); --who-quiet:var(--fg-word); --who-rule:transparent; --who-green:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-who textarea.wz-who-name{ font-family:var(--font-prose); font-weight:500; letter-spacing:0; word-spacing:normal; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-who h2 em{ padding:0; border:0; font:300 max(13px, calc(13.5 * var(--u)))/1.3 var(--font-ui); letter-spacing:.02em; text-transform:none; color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-who dt, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who .wz-cf-row :is(dt, dt *){ text-transform:none; letter-spacing:.02em; }
+/* ---------- HER PROFILE (Fable, Dec 31): strokes and rings on the room itself, her light behind them ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you{ --y-theme:var(--fg-ink); --y-own:var(--you-own, var(--fg-ink)); --y-on:var(--fg-paper); --y-act:var(--fg-act-word); --y-ground:var(--fg-pane); --y-ink:var(--fg-ink); --y-mid:var(--fg-word); --y-line:var(--fg-chosen); --y-card:var(--fg-pane); --y-pop:var(--fg-pane); --y-field:var(--fg-tone); --y-head:var(--font-prose); --y-face:var(--font-ui); background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-block{ border-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-block h2{ font-size:17px; font-weight:400; letter-spacing:.04em; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-mark, .wz-you-seals i){ border-radius:50%; background:none; border:1.6px solid var(--y-own); color:var(--y-own); font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals i{ border:1.6px solid var(--y-act); color:var(--y-act); font-family:var(--font-ui); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-next i{ border:1.2px solid var(--fg-faint); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-theme i{ border:1.6px solid var(--y-own); color:var(--y-own); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-maker, .wz-you-work, .wz-you-marktools, .wz-you-hint), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-pick{ border:0; box-shadow:none; background:var(--fg-pane); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-work{ background:var(--fg-paper); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-work:is(:hover, :focus-within){ box-shadow:none; background:var(--fg-chosen); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-kinds, .wz-you-days, .wz-you-arts, .wz-you-acts) button, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-do.is-quiet{ border:0; background:var(--fg-tone); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-kinds, .wz-you-days) button{ margin-left:2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-kinds, .wz-you-days) button[aria-checked="true"], :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-arts button[aria-pressed="true"]{ background:var(--fg-chosen); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-acts .is-do{ background:var(--fg-ink); color:var(--fg-paper); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-fields, .wz-you-marktools) :is(input:not([type="color"]), select), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-pick input{ border:0; background:var(--fg-tone); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-bar{ height:1.6px; background:var(--fg-chosen); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-bar i{ position:relative; top:-.7px; height:3px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-goal + .wz-you-goal{ border-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-week i{ width:12px; height:12px; border-width:1.4px; border-radius:50%; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches > *{ border-radius:50%; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches [aria-pressed="true"], :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches input.is-hers{ outline:1.4px solid var(--fg-ink); outline-offset:3px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-swatches input[type="color"]{ overflow:hidden; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-host .reorg-top-right > .wz-you-top{ position:relative; top:calc(9 * var(--u)); height:auto; margin-left:calc(22 * var(--u)); padding:0; border:0; background:none; color:var(--fg-word); font:400 max(13px, calc(15 * var(--u)))/1.3 var(--font-ui); letter-spacing:.03em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-host .reorg-top-right > .wz-you-top:is(:hover, :focus-visible){ color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-host .reorg-top-right > .wz-you-top[aria-pressed="true"]{ color:var(--fg-ink); }

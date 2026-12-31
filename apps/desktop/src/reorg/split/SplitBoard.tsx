@@ -24,7 +24,7 @@ import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
 import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
-import { lookInForce } from '../../studio/map/looks/names';
+import { lookInForce, trueLook } from '../../studio/map/looks/names';
 import { ViewIcon } from '../../components/ShowAs';
 import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
@@ -148,7 +148,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
-  const atlas = atlasOn() && !plain && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(lookInForce(tryLook ?? mapRecord?.look, theme)) : null;
+  const atlas = atlasOn() && !plain && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(trueLook(tryLook ?? mapRecord?.look, theme)) : null;
   const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
@@ -620,7 +620,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       </div>
       {atlas ? (
         <div ref={mapRef} className="wz-split-board-wrap wz-split-atlas" data-split-atlas="">
-          <Suspense fallback={null}><Atlas key={id} scoped quiet={quiet} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
+          <Suspense fallback={null}><Atlas key={id} scoped quiet={quiet} own={atlas === atlasLook(trueLook(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
             night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => { const at = atlasSpot.current?.(newCardW(storedLive(), W || LEAST_W), NEW_CARD_H); makeCard(at?.x ?? 0.42, at?.y ?? 0.2); }} spot={atlasSpot} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
             title={boardName(cur.text ?? '', '')} flat={false} onSheet={noop} onPicture={(make) => { atlasShot.current = make; }}
             rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) { patchJournalEntry(id, name, {}); bump(); } }} /></Suspense>

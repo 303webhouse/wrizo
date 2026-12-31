@@ -121,7 +121,7 @@ export default function Atlas(p: AtlasProps) {
   const record = landRecord(liveBoxes(p.boxes).find((b) => b.kind === 'board-meta')?.land);
   const read = useMemo(() => readAtlas({ boxes: p.boxes, strokes: p.strokes }, (id) => props.current.pinName(id)), [p.boxes, p.strokes]);
   const landKey = `${record?.held ?? ''}|${record?.fine?.d ?? ''}|${record?.cover ?? ''}`, linesKey = JSON.stringify(read?.lines ?? []);
-  const given = useRef({ land: '', lines: '' });
+  const given = useRef({ land: '', lines: '', things: '' });
   const things = read?.things ?? [];
   const thingsRef = useRef<AtlasThing[]>(things); thingsRef.current = things;
   const landRef = useRef<{ d: Float32Array; lines: AtlasLine[] }>({ d: blank().d, lines: [] }); landRef.current = { d: read?.land ?? blank().d, lines: read?.lines ?? [] };
@@ -183,7 +183,7 @@ export default function Atlas(p: AtlasProps) {
       outline: (poly) => { setKeptPart(poly); setMarking(false); },
     }, { look: props.current.look, night: props.current.night && !onPaper(props.current.look), view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
     stage.current = s;
-    given.current = { land: '', lines: '' };
+    given.current = { land: '', lines: '', things: '' };
     s.arrive(1400);
     const door = window as unknown as { wrizoAtlas?: unknown };
     door.wrizoAtlas = { stage: s, things: () => thingsRef.current, land: () => landRef.current };
@@ -195,8 +195,10 @@ export default function Atlas(p: AtlasProps) {
 
   useEffect(() => {
     const s = stage.current; if (!s) return;
-    const fresh = given.current.land !== landKey || given.current.lines !== linesKey;
-    given.current = { land: landKey, lines: linesKey };
+    const fresh = given.current.land !== landKey || given.current.lines !== linesKey, said = JSON.stringify(thingsRef.current);
+    // a Board is read anew whenever anything is saved beside it (a person's first letter in the World room): the same things are not drawn again
+    if (!fresh && !made.current && said === given.current.things) return;
+    given.current = { land: landKey, lines: linesKey, things: said };
     if (fresh) { if (ours.current) ours.current = false; else setOn(-1); }
     s.set(fresh ? { land: { ...landRef.current }, things: thingsRef.current } : { things: thingsRef.current });
     // a place she has just set down stands picked

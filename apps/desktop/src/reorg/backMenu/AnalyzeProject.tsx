@@ -5,27 +5,14 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import { copyText } from '../../store/clipboard';
 import { flushNow, getJournalEntry } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
-import { plansOn } from '../../store/plansGate';
 import { openInText } from '../pageStage';
 import { LEVELS, structureFacts, structureQuestions, type LevelId } from './analyzeFacts';
+import type { AnalyzeKept } from './analyzeKept';
 import { sizeAt } from '../../store/sizeAt';
 
 // ANALYZE MY PROJECT (build step 5, the first slice; Fable, Dec 10, 7:31 am; drawings F18 and F19). A card at the top of Feedback and, on a press, a wide drawer beside the Back menu, over the page: nothing
 // under it moves. NO AI is called. With AI on, "Ask" lays her question in Feedback's composer, unsent; with No AI on, "Copy My Question" copies it. NOTHING IS SAVED: where she was, her ticks and her typed
-// questions last while the page is open (useAnalyzeKept), and no longer. × and Escape put her back at her caret.
-
-export interface AnalyzeKept { page: string; level: LevelId; walked: ReadonlySet<LevelId>; asks: Partial<Record<LevelId, string>> }
-const fresh = (page: string): AnalyzeKept => ({ page, level: LEVELS[0].id, walked: new Set(), asks: {} });
-
-/** On where Plans is, like the other Plan surfaces: a theme joins when its styles for styles/47-analyze.css exist. */
-export const analyzeOn = (theme: string): boolean => plansOn(theme);
-
-/** Held by the Back menu itself, so it outlives a change of tab and ends with the page. */
-export function useAnalyzeKept(page: string): [AnalyzeKept, (next: AnalyzeKept) => void] {
-  const [kept, setKept] = useState<AnalyzeKept>(() => fresh(page));
-  useEffect(() => { setKept((was) => (was.page === page ? was : fresh(page))); }, [page]);
-  return [kept.page === page ? kept : fresh(page), setKept];
-}
+// questions last while the page is open (./analyzeKept.ts), and no longer. It waits in its own file until Feedback asks for it (Fable, Dec 31: the first file stays under its line). × and Escape put her back at her caret.
 
 // the app's own padlock (Forward Lock's drawing, DrawerActions.tsx), never the emoji
 const Padlock = () => <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>;

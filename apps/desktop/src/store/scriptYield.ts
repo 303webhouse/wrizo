@@ -5,7 +5,7 @@
 // Her scroll is held: the line she is on (or the top line in view) keeps its height, and an untouched view comes back exactly when the menu closes.
 // THE RIGHT MENU TOO, ON A LAPTOP (Fable, Dec 25, 11:09 am: "as it already gives the left"). At 1600 and narrower, with the right menu open, the column narrows from its RIGHT edge (its left edge,
 // top and every line break unmoved) and the menu is 320, or what YIELD_FLOOR leaves; wider, nothing changes. One menu stands at a time there (store/menusDrawers.ts).
-import { ONE_SIGN } from '../nomad/newLand';
+import { menusFloat } from './menusFloat';
 import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
@@ -55,7 +55,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
       if (!col || !cap) return false;
       const zoomed = col.dataset.zoom === 'true';
       // NOMAD N2's rule, as for a prose Page (DeskFrame): a menu of his floating from the point she pressed takes no room
-      const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && (ONE_SIGN || document.documentElement.hasAttribute(a));   // (ONE_SIGN: the menus are one box against the floating sign, nomad/OneSign.tsx)
+      const floats = menusFloat;
       const front = toolsOpen && !floats('data-nomad-front-at');
       // the right menu takes room on a laptop alone: wider, it has its own beside the sheet
       const back = !front && backOpen && onePanelAt(window.innerWidth) && !floats('data-nomad-back-at');

@@ -43,11 +43,11 @@ export interface Asks {
   stands?: () => void;
 }
 export interface Holding { tool: AtlasTool; /** the brush's width, in the map's own measure (the map is 1.6 wide) */ size: number; /** outline a place and all of it is done at once */ around: boolean; take: Take; sign: string; built?: string; /** the outline is asked for alone: nothing is done to the land in it */ lock?: boolean }
-export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux' | 'ink' | 'chart' | 'hex'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean; /** the part of her land that stays when the rest is rolled again: its outline is shown */ kept?: Pt[] | null }
+export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux' | 'fugue' | 'ink' | 'chart' | 'hex'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean; /** the part of her land that stays when the rest is rolled again: its outline is shown */ kept?: Pt[] | null }
 
 /** how large each kind of place writes its name */
 const SCALE: Record<string, number> = { village: 0.86, town: 1.02, port: 1.02, city: 1.26, metropolis: 1.56 };
-const LOOKS = ['arbor', 'nomad', 'machina', 'flux', 'ink', 'chart', 'hex'], NS = 'http://www.w3.org/2000/svg', AREA: readonly AtlasTool[] = ['land', 'water', 'woods', 'marsh', 'rub'], BRUSHES: readonly AtlasTool[] = ['land', 'water', 'raise', 'flatten', 'woods', 'marsh', 'rub'];
+const LOOKS = ['arbor', 'nomad', 'machina', 'flux', 'fugue', 'ink', 'chart', 'hex'], NS = 'http://www.w3.org/2000/svg', AREA: readonly AtlasTool[] = ['land', 'water', 'woods', 'marsh', 'rub'], BRUSHES: readonly AtlasTool[] = ['land', 'water', 'raise', 'flatten', 'woods', 'marsh', 'rub'];
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const svg = (tag: string, at: Record<string, string | number> = {}): SVGElement => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, String(v)); return e as SVGElement; };
 /** a pen's line, softened between its points */
@@ -60,7 +60,7 @@ export class AtlasStage {
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' }); private fence = svg('path', { class: 'atlas-around atlas-kept' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(GW * GH); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
-  private fixed = false;
+  private fixed = false; private long = 0; private lived = false; heavy = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
   private down: { x: number; y: number; g: Pt; moved: boolean; t?: AtlasThing; off?: Pt; poly?: Pt[]; from?: AtlasThing } | null = null;
@@ -141,7 +141,7 @@ export class AtlasStage {
     let sum = 0; for (let i = 0; i < 7; i += 1) { const a = (i * Math.PI) / 3, k = i === 6 ? 0 : 0.015; sum += this.height(mx + Math.cos(a) * k, 1 - my + Math.sin(a) * k); }
     const h = sum / 7; return h <= 0 ? 0 : Math.floor(Math.min(1, h) / 0.07) * 0.07 + 0.012;
   }
-  /** on the flat hex map a river and a border keep to the sides of the hexagons (map/looks/hexLines.ts) */
+  /** on the flat hex map a river and a border keep to the sides of the hexagons (walk.ts) */
   private walked(lines: readonly AtlasLine[]): readonly AtlasLine[] {
     if (this.shown.look !== 'hex' || this.shown.view === '3d') return lines;
     return lines.map((l) => (l.kind === 'road' || l.pts.length < 2 ? l : { ...l, pts: sides(l.pts.map(([x, y]) => ({ x: x * 1000, y: (1 - y) * 1000 }))).map((p): Pt => [p.x / 1000, 1 - p.y / 1000]) }));
@@ -177,13 +177,18 @@ export class AtlasStage {
     this.fingers.set(e.pointerId, now); const dx = now[0] - was[0], dy = now[1] - was[1]; if (d && !d.moved && Math.hypot(now[0] - d.x, now[1] - d.y) > 5) d.moved = true;
     if (this.doing === 'move') { if (!d?.moved) return; if (up && this.fits) this.spin(dx, dy); else this.slide(dx, dy); } else if (this.doing === 'turn') { if (up) this.spin(dx, dy); }
     else if (this.doing === 'brush') { const g = this.ground(...now); this.stroke(d!.g, g); d!.g = g; }
-    else if (this.doing === 'line') { const g = this.ground(...now), p = this.line!.pts[this.line!.pts.length - 1]; if (Math.hypot(g[0] - p[0], g[1] - p[1]) > 0.01 / Math.min(3, c.zoom)) { this.line!.pts.push(g); this.dueLines = true; this.dirty = true; } }
-    else if (this.doing === 'ink') { const L = e.getCoalescedEvents?.() ?? []; for (const q of L.length ? L : [e]) this.ink!.strokes[this.ink!.strokes.length - 1].push(this.ground(q.clientX, q.clientY)); this.dirty = true; } else if (this.doing === 'around') { d!.poly!.push(this.ground(...now)); this.dirty = true; }
+    // where a frame takes long the browser hands over many moves as one: every point of them is hers, or a quick river comes out as two corners, or not at all (Fable, Dec 31)
+    else if (this.doing === 'line') { for (const q of this.each(e)) this.along(q); }
+    else if (this.doing === 'ink') { for (const q of this.each(e)) this.ink!.strokes[this.ink!.strokes.length - 1].push(this.ground(...q)); this.dirty = true; } else if (this.doing === 'around') { for (const q of this.each(e)) d!.poly!.push(this.ground(...q)); this.dirty = true; }
     else if (this.doing === 'thing' && d!.moved && this.shown.may) { const g = this.ground(...now), t = d!.t!, x = g[0] + d!.off![0], y = g[1] + d!.off![1], next = { ...t, x, y, ...(t.is === 'ink' ? { strokes: t.strokes.map((s) => s.map(([a, b]) => [a + x - t.x, b + y - t.y] as Pt)) } : {}) } as AtlasThing; this.swap(t, next); d!.t = next; this.dirty = true; }
   };
+  /** every point the pointer went through since the last move told */
+  private each(e: PointerEvent): Pt[] { const L = e.getCoalescedEvents?.() ?? []; return (L.length ? L : [e]).map((q) => [q.clientX, q.clientY]); }
+  /** the line she is drawing goes on to here */
+  private along(q: Pt): void { const L = this.line; if (!L) return; const g = this.ground(...q), p = L.pts[L.pts.length - 1]; if (Math.hypot(g[0] - p[0], g[1] - p[1]) > 0.01 / Math.min(3, this.view.cam.zoom)) { L.pts.push(g); this.dueLines = true; this.dirty = true; } }
   private lift = (e: PointerEvent): void => {
     if (!this.fingers.delete(e.pointerId)) return; const d = this.down, { hand } = this.shown, doing = this.doing;
-    if (doing === 'line') { const L = this.line!; this.line = null; if (L.pts.length < 3) this.putBack(); else { if (L.kind === 'river' && this.height(...L.pts[0]) < this.height(...L.pts[L.pts.length - 1])) L.pts.reverse(); this.dueLines = true; this.asks.act({ lines: this.land.lines }); } }
+    if (doing === 'line') { this.along([e.clientX, e.clientY]); const L = this.line!; this.line = null; if (L.pts.length === 2) L.pts.splice(1, 0, [(L.pts[0][0] + L.pts[1][0]) / 2, (L.pts[0][1] + L.pts[1][1]) / 2]); if (L.pts.length < 3) this.putBack(); else { if (L.kind === 'river' && this.height(...L.pts[0]) < this.height(...L.pts[L.pts.length - 1])) L.pts.reverse(); this.dueLines = true; this.asks.act({ lines: this.land.lines }); } }
     else if (doing === 'ink') { clearTimeout(this.settling); this.settling = window.setTimeout(() => this.settle(), 1400); } else if (doing === 'word') this.asks.word(hand.tool as 'name' | 'box', d!.g, { x: e.clientX, y: e.clientY }, this.height(...d!.g) < 0);
     else if (doing === 'around' && hand.lock) { const poly = d!.poly!; d!.poly = undefined; this.putBack(); if (poly.length > 5) this.asks.outline?.(poly); this.dirty = true; }
     else if (doing === 'around') { const poly = d!.poly!; d!.poly = undefined; if (poly.length > 5) { if (hand.tool === 'rub') this.takeAway((x, y) => within(poly, x, y), (b) => area(this.land.d, b, poly)); else area(this.land.d, hand.tool as Brush, poly); this.due = 'all'; this.done(); } else this.putBack(); this.dirty = true; }
@@ -262,9 +267,9 @@ export class AtlasStage {
       if (!m || m.key !== key) { if (m) touched(m); m = { key, x: t.x, y: t.y, ...raise(t.sign, built, t.x, t.y, (numberOf(t.id) + (t.roll ?? 0) * 7919) % 1000003, t.big ?? 1, t.turn === undefined ? undefined : (t.turn * Math.PI) / 180, sea) }; touched(m); } else if (m.x !== t.x || m.y !== t.y) { touched(m); shift(m.parts, t.x - m.x, t.y - m.y); m.x = t.x; m.y = t.y; touched(m); }
       now.set(t.id, m);
     }
-    for (const m of had.values()) touched(m); this.raised = now; if (this.dueRoads) { this.ways = this.shown.look === 'flux' ? null : roads(this.land.lines); this.dueRoads = false; } else if (!part) return; const L = [...now.values()], G = this.grounds; G.fill(0);
+    for (const m of had.values()) touched(m); this.raised = now; if (this.dueRoads) { this.ways = this.shown.look === 'flux' || this.shown.look === 'fugue' ? null : roads(this.land.lines); this.dueRoads = false; } else if (!part) return; const L = [...now.values()], G = this.grounds; G.fill(0);
     for (const m of L) { const R = m.reach * 1.18, x0 = Math.max(0, Math.floor(((m.x - R) / A) * GW)), x1 = Math.min(GW - 1, Math.ceil(((m.x + R) / A) * GW)), y0 = Math.max(0, Math.floor((m.y - R) * GH)), y1 = Math.min(GH - 1, Math.ceil((m.y + R) * GH)); for (let j = y0; j <= y1; j += 1) for (let i = x0; i <= x1; i += 1) { const v = 255 * clamp((1.18 - Math.hypot(((i + 0.5) / GW) * A - m.x, (j + 0.5) / GH - m.y) / m.reach) / 0.34, 0, 1); if (v > G[j * GW + i]) G[j * GW + i] = v; } }
-    this.view.setParts(together([...(this.ways ? [this.ways] : []), ...L.map((m) => m.parts)]), part ? G : undefined, part);
+    this.view.keep = this.things.filter((t) => t.is === 'place' || t.is === 'name').map((t) => [t.x, t.y] as const); this.view.setParts(together([...(this.ways ? [this.ways] : []), ...L.map((m) => m.parts)]), part ? G : undefined, part);
   }
   /** two names never lie over each other: the larger place keeps its name, the other shows its sign alone until she comes closer */
   private widths = new Map<string, number>();
@@ -278,13 +283,14 @@ export class AtlasStage {
   // ---------- the clock ----------
   private tick = (now: number): void => {
     if (this.rise < 1 && this.stood) { const u = clamp((now - this.risen) / this.riseMs, 0, 1); this.rise = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3); this.view.relief = 0.155 * this.rise; this.dirty = true; }
+    // where four frames running take more than a seventh of a second each (a computer that draws without a graphics chip), the map stands still from then on and is drawn only when something on it changes: what she types beside it must not wait for the sea (Fable, Dec 31)
     // a map standing up is alive: its sea breathes and the shadows of clouds go over it, about twenty times a second, until she has left it alone for half a minute
-    const live = !this.calm.matches && this.shown.view === '3d' && LOOKS.indexOf(this.shown.look) < 4 && this.shown.look !== 'machina' && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
+    const live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && this.shown.look !== 'fugue' && LOOKS.indexOf(this.shown.look) < 5 && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
       this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.walked(this.land.lines)); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
       if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }
-      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 60 && !this.fixed) this.view.spare = true; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
+      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (live && this.lived && !this.fixed) { this.long = gap > 140 ? this.long + 1 : 0; if (this.long > 3) { this.heavy = true; this.view.spare = true; this.view.alive = 0; this.dirty = true; } } if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 60 && !this.fixed) this.view.spare = true; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
     }
-    this.last = now; this.frame = requestAnimationFrame(this.tick);
+    this.last = now; this.lived = live; this.frame = requestAnimationFrame(this.tick);
   };
 }

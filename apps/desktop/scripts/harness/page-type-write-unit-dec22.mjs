@@ -6,6 +6,9 @@
 //   T4  a type that is not one of the six, or a tab that is not one of the three, is refused and writes nothing
 //   T5  "Make Default" never carries a type or a swapped tab into her new Pages
 //   T6  the eye's choice is kept the same way: true or gone, nothing else, and never in her Default
+//   T7  ONE DOC, ONE TYPE (Fable, Dec 31): a Section with no type takes the one its Doc was begun with; its own stands; loose Pages never read each other
+//   T8  a type chosen for the Doc is the only one it keeps; Blank leaves none anywhere
+//   T9  a loose Page that becomes a Doc takes its type and its swapped tab along
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -32,6 +35,8 @@ try {
     saveProject: (p) => { S.projects[S.projects.findIndex((x) => x.id === p.id)] = clone(p); S.log.push(`project:${p.id}`); },
     saveJournalEntry: (e) => { S.rows[S.rows.findIndex((x) => x.id === e.id)] = clone(e); S.log.push(`entry:${e.id}`); },
     getUserPageDefaults: () => ({ ...FALLBACK, margins: 'narrow' }),
+    // looks, nothing copied (Fable, Dec 31: the writer looks for a Section's own older type)
+    peekJournalEntry: (id) => S.rows.find((x) => x.id === id) ?? null, peekJournalEntries: () => S.rows, peekProject: (id) => S.projects.find((x) => x.id === id) ?? null,
   };
   // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
   // const D = run(read('../../src/reorg/docSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
@@ -55,6 +60,22 @@ try {
   D.setDocSetting('p1', { menuShown: null }); D.setDocSetting('loose', { menuShown: null });
   const eyed = run(`const withoutMarks = (x) => x; const withoutTrack = (x) => x;\n${P.match(/function dressOnly[\s\S]*?\n}\n/)[0]}\nexport const f = dressOnly;`, {}).f({ ...FALLBACK, menuShown: true });
   ok('T6 the eye is kept true or gone, beside the type, and never in her Default', s1 === true && s2 === true && kept && !('menuShown' in doc()) && !('menuShown' in loose()) && D.setDocSetting('p1', { menuShown: false }) === false && !('menuShown' in eyed), { s1, s2, kept, doc: doc(), loose: loose(), eyed });
+  // ONE DOC, ONE TYPE (Fable, Dec 31): the New window's Story keeps its type on the Section she begins with
+  S.projects.push({ id: 'doc2', title: 'The Ferry', docSettings: undefined });
+  S.rows.push({ id: 's2', projectId: 'doc2', orderIndex: 1 }, { id: 's1', projectId: 'doc2', orderIndex: 0, pageSettings: { ...FALLBACK, menuType: 'story' } }, { id: 's3', projectId: 'doc2', orderIndex: 2, pageSettings: { ...FALLBACK, menuType: 'poem' } },
+    { id: 'l1', projectId: 'top-set-1', pageSettings: { ...FALLBACK, menuType: 'story', middleTab: 'ink' } }, { id: 'l2', projectId: 'top-set-1' });
+  const typeKept = (id) => D.keptOfType(S.rows.find((x) => x.id === id), 'menuType') ?? null;
+  const before = ['s1', 's2', 's3', 'l1', 'l2'].map(typeKept);
+  ok('T7 a Section with no type of its own takes the one its Doc was begun with; one that has its own keeps it; loose Pages never read each other', JSON.stringify(before) === '["story","story","poem","story",null]', before);
+  S.log.length = 0; const w = D.setDocSetting('s2', { menuType: 'work' });
+  const after = ['s1', 's2', 's3'].map(typeKept), own = S.rows.filter((x) => x.projectId === 'doc2').map((x) => x.pageSettings?.menuType ?? null);
+  S.log.length = 0; D.setDocSetting('s2', { menuType: null }); const blank = ['s1', 's2', 's3'].map(typeKept);
+  ok('T8 a type chosen for the Doc is the only one it keeps, and Blank leaves none anywhere', w === true && JSON.stringify(after) === '["work","work","work"]' && JSON.stringify(own) === '[null,null,null]' && JSON.stringify(blank) === '[null,null,null]', { after, own, blank });
+  S.rows.find((x) => x.id === 's1').pageSettings.menuType = 'story'; const alone = D.setDocSetting('s2', { menuType: null });
+  ok('T8b Blank for a Story begun in the New window, whose Doc keeps nothing yet, takes the type off', alone === true && typeKept('s1') === null && typeKept('s2') === null, { alone, s1: typeKept('s1') });
+  S.rows.find((x) => x.id === 'l1').projectId = 'doc2'; D.carryType('l1');
+  const doc2 = S.projects.find((x) => x.id === 'doc2').docSettings; S.log.length = 0; D.carryType('l2');
+  ok('T9 a loose Story that becomes a Doc takes its type and its swapped tab along; a Page with none writes nothing', JSON.stringify(doc2) === '{"menuType":"story","middleTab":"ink"}' && S.log.length === 0, { doc2, log: S.log });
 } catch (e) {
   count += 1; fails += 1; console.log('HARNESS ERROR: ' + String(e && e.stack || e).slice(0, 800));
 }

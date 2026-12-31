@@ -13,6 +13,7 @@ export const PLAIN: Partial<Record<LookName, { land: string; sea: string; night?
   chart: { land: '#E9DAB2', sea: '#DDECEB' },
   hex: { land: '#EEE5C8', sea: '#C4DCDC' },
   sand: { land: '#E6D5AE', sea: '#D9C79F', night: { land: '#341413', sea: '#240D0E' } },
+  fugue: { land: '#FFFFFF', sea: '#C6C8C6', night: { land: '#4A5158', sea: '#08090B' } },   // its picture is the new map's alone; in small it is just this, a tone on a tone
 };
 
 export function plainLand(held: string, w: number, h: number, look: LookName, night: boolean): HTMLCanvasElement | null {

@@ -1,8 +1,9 @@
-// WHAT SHE HAS WRITTEN, DRAWN (Fable, Dec 30): four pictures of the same two facts, her months and her Pages, each in the manner of the theme it was made for. Any of them may stand on any theme. They only grow.
+// WHAT SHE HAS WRITTEN, DRAWN (Fable, Dec 30): five pictures of the same two facts, her months and her Pages, each in the manner of the theme it was made for. Any of them may stand on any theme. They only grow.
 //   rings    Arbor: a tree cut across. A ring is a month, as large as the words of that month; the wood is all she has written
 //   squares  Machina: a field of squares filled in order, so many words a square; a brass one where ten thousand, twenty-five thousand, and so on were passed
 //   signal   Flux: a line for each Page in the order she began them, as tall as it is long
 //   sky      Nomad: a star for each Page, brighter the longer it is, over the land
+//   strokes  Fugue: a stroke for each Page in the order she began them, all with the slash's slope, as tall as it is long
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { HerRecord, PageMark } from './record';
 
@@ -64,6 +65,22 @@ export function Signal({ record, sayPage, open, onSay }: ArtProps): ReactNode {
         <g key={x.id} className={on === x.id ? 'is-on' : undefined} onPointerEnter={() => { setOn(x.id); onSay(sayPage(x)); }} onClick={() => open(x.id)}>
           <rect className="is-reach" x={20 + i * step - step / 2} y={0} width={step} height={TALL} />
           <path d={`M${(20 + i * step).toFixed(1)} ${(TALL / 2 - h).toFixed(1)}V${(TALL / 2 + h).toFixed(1)}`} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+const HIGH = 230;
+export function Strokes({ record, sayPage, open, onSay }: ArtProps): ReactNode {
+  const lines = useMemo(() => { const p = record.pages.filter((x) => !x.note && x.words > 0).slice(-260), most = Math.max(1, ...p.map((x) => x.words)); return p.map((x) => ({ x, h: Math.max(12, (HIGH - 4) * Math.sqrt(x.words / most)) })); }, [record.pages]);
+  const [on, setOn] = useState<string | null>(null), step = Math.max(4, Math.min(22, 600 / Math.max(1, lines.length))), wide = Math.max(720, lines.length * step + HIGH / 2 + 12);
+  return (
+    <svg className="wz-you-art is-strokes" preserveAspectRatio="xMinYMax meet" viewBox={`0 0 ${wide} ${HIGH}`} aria-hidden="true" onPointerLeave={() => { setOn(null); onSay(null); }}>
+      {lines.map(({ x, h }, i) => (
+        <g key={x.id} className={on === x.id ? 'is-on' : undefined} onPointerEnter={() => { setOn(x.id); onSay(sayPage(x)); }} onClick={() => open(x.id)}>
+          <path className="is-reach" d={`M${(2 + i * step).toFixed(1)} ${HIGH - 1}l${(h / 2).toFixed(1)} ${(-h).toFixed(1)}`} style={{ strokeWidth: step }} />
+          <path d={`M${(2 + i * step).toFixed(1)} ${HIGH - 1}l${(h / 2).toFixed(1)} ${(-h).toFixed(1)}`} />
         </g>
       ))}
     </svg>

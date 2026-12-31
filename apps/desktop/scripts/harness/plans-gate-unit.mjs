@@ -19,7 +19,7 @@ const code = (t) => t.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).j
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${detail}]` : ''}`); };
 
-const READERS = ['components/BoardEditor.tsx', 'reorg/backMenu/AnalyzeProject.tsx', 'reorg/backMenu/BackPlan.tsx', 'reorg/boardKinds/useBoardKinds.ts', 'reorg/panels/DocsPanel.tsx', 'reorg/panels/ProjectsPanel.tsx',
+const READERS = ['components/BoardEditor.tsx', 'reorg/backMenu/analyzeKept.ts', 'reorg/backMenu/BackPlan.tsx', 'reorg/boardKinds/useBoardKinds.ts', 'reorg/panels/DocsPanel.tsx', 'reorg/panels/ProjectsPanel.tsx',
   'reorg/projects/projectTypesGate.ts', 'reorg/room/roomDoor.ts', 'reorg/story/storyGate.ts', 'store/planShowing.ts'];
 const tableOk = (t) => /export const plansOn = \(theme: string\): boolean => PLANS_GATE && THEMES\.includes\(theme\);/.test(t) && /const THEMES: readonly string\[\] = \[[^\]]*'machina'[^\]]*\];/.test(t);
 const readsOk = (t) => !!t && /\bplansOn\(/.test(code(t)) && /import \{[^}]*\bplansOn\b[^}]*\} from '[^']*plansGate';/.test(t);

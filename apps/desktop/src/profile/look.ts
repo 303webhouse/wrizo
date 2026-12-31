@@ -5,8 +5,8 @@ import { getPref, prefsVersion, setPref, subscribePrefs } from '../reorg/prefsSa
 
 export const PROFILE_FACT = 'profile';
 export const LINE_MAX = 120, WORKS_MAX = 24;
-export type Art = 'rings' | 'squares' | 'signal' | 'sky';
-export const ARTS: readonly Art[] = ['rings', 'squares', 'signal', 'sky'];
+export type Art = 'rings' | 'squares' | 'signal' | 'sky' | 'strokes';
+export const ARTS: readonly Art[] = ['rings', 'squares', 'signal', 'sky', 'strokes'];
 export type Block = 'goals' | 'work' | 'numbers' | 'earned';
 export const BLOCKS: readonly Block[] = ['goals', 'work', 'numbers', 'earned'];
 export type Stat = 'words' | 'days' | 'sittings' | 'longest' | 'best' | 'quickest' | 'hour' | 'since';

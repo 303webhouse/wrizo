@@ -176,7 +176,8 @@ await withHarness(async (app) => {
   // SUPERSEDED (Dec 24, EXPORT: six ways, six circles), the old line verbatim (its second line stands unchanged below):
   // const squared = (v) => !!v.size && J(v.size) === J([1840, 1110]) && v.corners.length === 0 && v.edges === 0 && v.ring.length === 5 && v.ring.filter((r) => r[2]).length === 1 && v.ring[0][0] === 'docx' && v.ring[0][1] === '50%' && v.ring[0][2] === v.act
   const squared = (v) => !!v.size && J(v.size) === J([1840, 1110]) && v.corners.length === 0 && v.edges === 0 && v.ring.length === 6 && v.ring.filter((r) => r[2]).length === 1 && v.ring[0][0] === 'docx' && v.ring[0][1] === '50%' && v.ring[0][2] === v.act
-    && v.glyph && v.rows.length === 2 && v.rows.every((h) => h >= 43 && h <= 45) && v.keys && v.ground?.['background-color'] === v.chrome;
+    // (Fable, Dec 31; Nick, 1:53 am: what lies behind a window is faded in every look. By night the window over that fade is a step lighter than the menus, styles/nomad-answers.css; its last words were `v.ground?.['background-color'] === v.chrome;`)
+    && v.glyph && v.rows.length === 2 && v.rows.every((h) => h >= 43 && h <= 45) && v.keys && (v.ground?.['background-color'] === v.chrome || (v === nomad.dark && v.ground?.['background-color'] === 'rgb(42, 24, 25)'));
   ok('TH6 Nomad: square, no card edges, the chosen picture in a circle, his Export glyph, rows of 44, 1840 × 1110, its own colours by night and by day', squared(nomad.dark) && squared(nomad.light), nomad);
 
   // ---- TH7, a screenplay in each ----

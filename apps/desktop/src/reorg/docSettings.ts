@@ -1,6 +1,6 @@
 import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
-import { getJournalEntry, getProject, isAutoSet, peekJournalEntry, peekProject, saveJournalEntry, saveProject } from '../store/persistence';
+import { getJournalEntry, getProject, isAutoSet, peekJournalEntries, peekJournalEntry, peekProject, saveJournalEntry, saveProject } from '../store/persistence';
 import { REORG } from './flag';
 import { typeOf as typeFromFacts } from './pageTypes';
 
@@ -76,9 +76,22 @@ export function styleGuideOf(entryId: string): StyleGuide | null {
 export function menuTypeOf(entryId: string): string | null {
   const e = peekJournalEntry(entryId);
   if (!e) return null;
-  const set = lookDocOf(e);
-  const own = (set?.docSettings as { menuType?: unknown } | undefined)?.menuType ?? (e.pageSettings as { menuType?: unknown } | undefined)?.menuType;
+  const own = keptOfType(e, 'menuType');
   return typeFromFacts({ pageType: e.pageType, menuType: typeof own === 'string' && own ? own : null });
+}
+
+type TypeKey = (typeof TYPE_KEYS)[number];
+const ownOf = (e: Readonly<JournalEntry>, k: TypeKey): unknown => (e.pageSettings as unknown as Record<string, unknown> | undefined)?.[k] ?? undefined;
+
+/** ONE DOC, ONE TYPE (Fable, Dec 31). What is kept for this Page under one of the type's keys: its Doc's own; else the Page's; else the one the Doc's first typed Section was born with. The New window's Story keeps its type on the
+ *  Section she begins with, so a Section she added stood in the menus of a Page with no type (Ink for Names, no Story in its Text menu, another file from Export). */
+export function keptOfType(e: Readonly<JournalEntry>, k: TypeKey): unknown {
+  const set = lookDocOf(e);
+  const kept = (set?.docSettings as Record<string, unknown> | undefined)?.[k] ?? ownOf(e, k);
+  if (kept !== undefined || !set) return kept;
+  let first: Readonly<JournalEntry> | null = null;
+  for (const x of peekJournalEntries()) if (x.projectId === set.id && x.id !== e.id && x.pageType !== 'board' && ownOf(x, k) !== undefined && (!first || (x.orderIndex ?? 0) < (first.orderIndex ?? 0))) first = x;
+  return first ? ownOf(first, k) : undefined;
 }
 
 const isClear = (v: unknown): boolean => v === null || v === 'none';
@@ -134,6 +147,13 @@ export function carryExport(entryId: string, from = entryId): void {
   const own = { ...(set ? set.docSettings?.export : e?.pageSettings?.export) } as NonNullable<DocSettings['export']>;
   if (from !== entryId) { delete own.name; delete own.attach; }
   if (Object.keys(own).length) setDocSetting(entryId, { export: own });
+}
+
+/** And its type, the middle tab she swapped to and the eye's choice (Fable, Dec 31): the Section she adds next is a Story's too. */
+export function carryType(entryId: string): void {
+  const e = peekJournalEntry(entryId);
+  const own = e ? Object.fromEntries(TYPE_KEYS.map((k) => [k, ownOf(e, k)]).filter(([, v]) => v !== undefined)) : {};
+  if (Object.keys(own).length) setDocSetting(entryId, own as DocSettingsPatch);
 }
 
 /** None is None for every Section of a Doc: a Section's own older key (chosen while it was a loose page) goes with the Doc's. */
@@ -201,7 +221,14 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   if ('castHand' in patch) { if (patch.castHand) next.castHand = patch.castHand; else delete next.castHand; }
   if ('walk' in patch) { if (patch.walk) next.walk = { stepId: patch.walk.stepId }; else delete next.walk; }
   for (const k of TYPE_KEYS) if (k in patch) { if (patch[k]) next[k] = patch[k]; else delete next[k]; }
-  if (JSON.stringify(next) === JSON.stringify(cur)) return false;
+  // the Doc's word is the only one: a Section's own older key goes with it, or Blank could never be chosen for a Story begun in the New window
+  const typed = TYPE_KEYS.filter((k) => k in patch);
+  let freed = false;
+  if (typed.length) for (const x of peekJournalEntries()) if (x.projectId === set.id && typed.some((k) => ownOf(x, k) !== undefined)) {
+    const row = getJournalEntry(x.id);
+    if (row && writeLooseType(row, Object.fromEntries(typed.map((k) => [k, null])))) freed = true;
+  }
+  if (JSON.stringify(next) === JSON.stringify(cur)) return freed;
   const row = { ...set } as Project & Record<string, unknown>;
   // the last key removed leaves {} on the record, never absence and never null: the server keeps what it has for a push that carries none (an older device), so a clear must say so
   row.docSettings = next as DocSettings;

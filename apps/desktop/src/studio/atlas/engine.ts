@@ -7,7 +7,7 @@ import { NOISE } from './noise';
 import { UNIT, type Packed } from './kit';
 import { HEXES, INKWASH, SEACHART, HEXLAND } from './papers';
 
-export const STYLES = ['arbor', 'nomad', 'machina', 'flux', 'inkwash', 'seachart', 'hexland'] as const;
+export const STYLES = ['arbor', 'nomad', 'machina', 'flux', 'fugue', 'inkwash', 'seachart', 'hexland'] as const;
 export interface Camera { x: number; y: number; zoom: number; tilt: number; turn: number }
 export interface Pad { l: number; r: number; t: number; b: number }
 type Give = Record<string, WebGLTexture | number | readonly number[] | Float32Array>;
@@ -61,11 +61,21 @@ void main(){ float h=textureLod(shape,uv,0.).r, z=max(h,0.)*zs, sh=1., t=.0025; 
   float ao=0.; for(int l=2;l<7;l++){ float m=max(textureLod(shape,uv,float(l)).r,0.); ao+=max(m-max(h,0.),0.)*(l<4?2.6:1.5); }
   vec2 q=textureLod(near,uv,0.).xy; float d=q.x<-1.?.2:min(length((q-uv)*K),.2); o=vec4(clamp(sh,0.,1.),exp(-ao*2.2),h>0.?d:-d,1.); }`;
 
+// THE HEX MAP STANDS IN HEXAGONS OF ITS OWN (Fable, Dec 31: "let the edge follow the side"): each a prism, drawn over the flat board, so that a wood or a cliff ends along a side and not in a saw along the land's mesh
+const PRISMS = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
+${HEXES}
+void main(){ int cols=int(A*1000./HW)+3, i=gl_InstanceID, v=gl_VertexID, k; vec2 m=vec2(float(i%cols-1)*HW+mod(float(i/cols),2.)*HW*.5,float(i/cols)*HR), o=vec2(0.); float top=1.;
+  if(v<18){ int j=v%3; k=v/3+(j==2?1:0); if(j>0) o=vec2(cos(1.0471976*float(k)-1.5707963),sin(1.0471976*float(k)-1.5707963))*HS; }
+  else { int w=v-18, j=w%6, q=j==0?0:j==1?1:j==2?2:j==3?2:j==4?1:3; k=w/6+q%2; top=q<2?1.:0.; o=vec2(cos(1.0471976*float(k)-1.5707963),sin(1.0471976*float(k)-1.5707963))*HS; }
+  vec2 s=m+o, p=clamp(vec2(s.x*.001,1.-s.y*.001),vec2(.018),vec2(A-.018,.982)), mid=clamp(vec2(m.x*.001,1.-m.y*.001),vec2(.001),K-.001);
+  float z=level(textureLod(shape,mid/K,5.).r)*up*smoothstep(.026,.060,min(min(p.x,A-p.x),min(p.y,1.-p.y)))*top;
+  uv=(v<18?p:mix(p,mid,.03))/K; side=0.; wp=vec3(p.x-A*.5,p.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
+
 // 4. THE MAP
 const VERT = `#version 300 es
 precision highp float; precision highp sampler2D; layout(location=0) in vec3 at; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up,floorz,hexed; const float A=${A.toFixed(4)};
-${HEXES}
-void main(){ uv=at.xy; side=at.z; vec2 q=min(uv,1.-uv)*vec2(A,1.); float h=(hexed>.5?tileH(shape,uv*vec2(A,1.)):max(textureLod(shape,uv,0.).r,0.))*up*smoothstep(.026,.060,min(q.x,q.y)); float z=at.z>1.5?floorz:h; wp=vec3((uv.x-.5)*A,uv.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
+void main(){ uv=at.xy; side=at.z; vec2 q=min(uv,1.-uv)*vec2(A,1.); float h=max(textureLod(shape,uv,0.).r,0.)*up*smoothstep(.026,.060,min(q.x,q.y))*(1.-hexed); float z=at.z>1.5?floorz:h; wp=vec3((uv.x-.5)*A,uv.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,night,frame,time,alive,grown,up; uniform vec3 rose; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
 ${NOISE}
@@ -114,33 +124,44 @@ vec3 flux(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot
   if(h>0.){ float e=clamp(h,0.,1.); c=mix(hex(0x0C1F2E),hex(0x123A52),smoothstep(.0,.5,e)); c*=.40+1.15*lam*mix(.45,1.,L.r); c=mix(c,hex(0x12415A),smoothstep(.35,.8,1.-n.z)*.7); float q=max(soft(uv,2.8),0.)*22.; float w=max(fwidth(q),1e-5), up1=smoothstep(.1,.45,q); float f=abs(fract(q-.5)-.5); float a=up1*(1.-smoothstep(.4,1.4,f/w))*(1.-smoothstep(.30,.9,w)), gl=up1*exp(-f/w*.55)*(1.-smoothstep(.2,.7,w)); vec3 lc=mix(cy,vi,smoothstep(.25,.70,e)); lc=mix(lc,hi,smoothstep(.65,.95,e)); c+=lc*(a*.95+gl*.24); c+=lc*pow(1.-n.z,1.2)*.20; vec4 tr=wood(p,smoothstep(.12,.75,S.g+fbm(p*8.,3)*.35)*.62,110.,0.); if(tr.z>.62) c+=hex(0x7FF0CB)*.62; }
   else { c=mix(hex(0x0B1B2A),hex(0x08131D),smoothstep(0.,.5,-h)); vec2 g=p*24.; float gl=max(line(fract(g.x-.5)-.5,.8),line(fract(g.y-.5)-.5,.8)); c+=cy*gl*.13; float r=-d; c+=cy*exp(-r*46.)*.34; for(int k=1;k<5;k++) c+=cy*line(r-float(k)*.0105-sin(time*.6+float(k))*.0006,1.)*(.42-.09*float(k)); }
   c+=hi*shore(h,1.7)*1.1+cy*exp(-abs(d)*260.)*.45; c+=hex(0x7FD8F5)*smoothstep(.35,.65,ln.r)*step(0.,h)*1.1; c+=hex(0xFFB65C)*smoothstep(.25,.55,ln.g)*step(0.,h)*.9; c+=hex(0xFF5C8A)*smoothstep(.45,.75,ln.b)*step(0.,h)*.8; float sc=fract(time*.07)*1.3-.15; c+=cy*exp(-abs(uv.x-sc)*90.)*.22; return c; }`;
+const FUGUE = `
+// one white land under one light: no colour, no line of ink, no frame. A road is a thin line, a border a broken one, water is the room's own tone
+vec3 fugue(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot(n,sun),0.); bool dk=night>.5; float s=lam/max(sun.z,.30)*mix(.34,1.,L.r)*mix(.66,1.,L.g); vec3 sea=dk?hex(0x090A0C):hex(0xCBCDCA), mark=dk?hex(0x8B9299):hex(0x5E656B), c;
+  if(h>0.){ float b0=clamp(.5+.5*dot(n,normalize(vec3(.62,-.50,.60))),0.,1.); b0*=b0; c=dk?mix(mix(mix(hex(0x0A0C0F),hex(0x2A3037),b0),hex(0x2C3138),smoothstep(.0,1.,s)),hex(0xE2E4E2),smoothstep(1.02,1.62,s)):mix(mix(hex(0x737A81),hex(0xC3C7C9),b0),hex(0xFFFFFF),smoothstep(.02,.98,s));
+    float cover=smoothstep(.12,.75,S.g+fbm(p*8.,3)*.35)*(1.-smoothstep(.15,.34,1.-n.z)); vec4 tr=wood(p,cover*.9,120.,0.), t2=wood(p,cover*.9,120.,.62); if(tr.z>0.){ vec3 tn=normalize(vec3(tr.xy*.9+n.xy*.5,.75)); float tl=max(dot(tn,sun),0.)/max(sun.z,.30)*mix(.4,1.,L.r); c=dk?mix(hex(0x14171B),hex(0x7E858C),smoothstep(.2,1.5,tl)):mix(hex(0x8F959A),hex(0xF4F4F1),smoothstep(.1,1.25,tl)); } else if(t2.z>0.) c*=dk?.62:.80;
+    if(S.a>.15) c=mix(c,sea,step(.62,sin(p.y*620.)*.5+.5)*step(.0,sin(p.x*160.+floor(p.y*98.7)*2.1))*.85);
+    c=mix(c,sea*(dk?.9:.93),smoothstep(.35,.65,ln.r)); c=mix(c,mark,smoothstep(.30,.60,ln.g)*.95); c=mix(c,mark,smoothstep(.45,.75,ln.b)*step(.42,fract((p.x+p.y*.5)*46.))); }
+  else { float t=smoothstep(0.,.45,-h), q=dot(p-vec2(A*.5,.5),vec2(.894,.447)), band=smoothstep(-.26,-.12,q)*(1.-smoothstep(.10,.24,q)); c=mix(sea,dk?hex(0x050607):hex(0xBFC2C0),t); c=mix(c,dk?hex(0x14171B):hex(0xDCDDDA),band*.55); c*=1.-(dk?.55:.20)*exp(d*150.); }
+  c=mix(c,dk?hex(0x9AA0A6):hex(0xFFFFFF),shore(h,dk?1.2:1.)*(dk?.55:.0)); return c; }`;
 const MAIN = `
-vec3 wall(){ float t=clamp((wp.z-(-.085))/.085,0.,1.); vec3 c; if(style<.5){ c=mix(hex(0x5A3A1E),hex(0x9A6C3A),t)*(1.+gn(vec2((uv.x+uv.y)*90.,wp.z*260.))*.25); c=mix(c,hex(0xC9A46B),smoothstep(.86,.9,t)*(1.-smoothstep(.94,.98,t))*.8);} else if(style<1.5){ c=mix(hex(0xB98F5E),hex(0xE3C795),t)*(1.+gn(vec2((uv.x+uv.y)*140.,wp.z*900.))*.10+sin(wp.z*700.+gn(uv*30.)*3.)*.06);} else if(style<2.5){ float k=step(.5,fract(wp.z*120.)); c=night>.5?mix(hex(0x2A2E32),hex(0x383D42),k):mix(hex(0xC9CAC6),hex(0xE9E9E5),k);} else { c=hex(0x0C2233)+hex(0x2AA7E0)*(line(fract(wp.z*90.)-.5,1.)*.5+smoothstep(.93,1.,t)); if(style>3.5) c=(style<4.5?mix(hex(0xC9BFA8),hex(0xF5EFE1),t):style<5.5?mix(hex(0xC7C2AE),hex(0xF6F4EA),t):mix(hex(0x2B241B),hex(0x6B5A3E),t))*(1.+gn(vec2((uv.x+uv.y)*120.,wp.z*700.))*.08); } float l=side<2.5?.0:1.; return c*mix(.62,.95,abs(uv.x-.5)>.499?0.4:1.); }
+vec3 wall(){ float th=(style>4.5&&style<6.5)?.021:.085, t=clamp((wp.z+th)/th,0.,1.); vec3 c; if(style<.5){ c=mix(hex(0x5A3A1E),hex(0x9A6C3A),t)*(1.+gn(vec2((uv.x+uv.y)*90.,wp.z*260.))*.25); c=mix(c,hex(0xC9A46B),smoothstep(.86,.9,t)*(1.-smoothstep(.94,.98,t))*.8);} else if(style<1.5){ c=mix(hex(0xB98F5E),hex(0xE3C795),t)*(1.+gn(vec2((uv.x+uv.y)*140.,wp.z*900.))*.10+sin(wp.z*700.+gn(uv*30.)*3.)*.06);} else if(style<2.5){ float k=step(.5,fract(wp.z*120.)); c=night>.5?mix(hex(0x2A2E32),hex(0x383D42),k):mix(hex(0xC9CAC6),hex(0xE9E9E5),k);} else if(style<3.5){ c=hex(0x0C2233)+hex(0x2AA7E0)*(line(fract(wp.z*90.)-.5,1.)*.5+smoothstep(.93,1.,t)); } else if(style>4.5) c=(style<5.5?mix(hex(0xC9BFA8),hex(0xF5EFE1),t):style<6.5?mix(hex(0xC7C2AE),hex(0xF6F4EA),t):mix(hex(0x2B241B),hex(0x6B5A3E),t))*(1.+gn(vec2((uv.x+uv.y)*120.,wp.z*700.))*.08); else c=night>.5?mix(hex(0x0C0E11),hex(0x23272D),t):mix(hex(0xA9ADAE),hex(0xD3D5D2),t); float l=side<2.5?.0:1.; float pale=style>3.5&&style<6.5?1.:0.; return c*mix(pale>.5?.86:.62,pale>.5?1.:.95,abs(uv.x-.5)>.499?0.4:1.); }
 void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
-  vec2 p=uv*K, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); if(style<2.5||style>3.5) ln.g=0.; float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
+  vec2 p=uv*K, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); if(style<2.5||style>4.5) ln.g=0.; float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
   vec3 bare=n;
   // come closer and the ground has a grain of its own: worked out here, point by point, so it stays sharp however near she is
   pix=length(vec2(length(dFdx(p)),length(dFdy(p)))); float near=(1.-smoothstep(.0006,.0016,pix))*step(0.,h); if(near>.01){ float steep=smoothstep(.06,.40,1.-n.z); vec2 g=vec2(gn(p*240.),gn(p*240.+31.))*.5+vec2(gn(p*530.),gn(p*530.+7.))*.34+vec2(gn(p*1150.),gn(p*1150.+3.))*.22; n=normalize(vec3(n.xy+g*near*mix(.10,.42,steep)*n.z,n.z)); }
   vec3 c=LOOKS_LIKE(p,h,L,n,S,ln);
   // the trees that stand here now (forest.ts) lay their shade on the ground, and it is darker under them
-  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01) c*=1.-grown*(style<1.5?.44:style<2.5?.30:style<3.5?.0:style<4.5?.24:.0)*fallen(p,dn,WOOD_F); }
+  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01) c*=1.-grown*(style<1.5?.44:style<2.5?.30:style<3.5?.0:style<4.5?.26:style<5.5?.24:.0)*fallen(p,dn,WOOD_F); }
   if(alive>.01&&style<1.5){ vec2 w=p*1.7+vec2(time*.020,time*.009); float cl=smoothstep(.04,.24,fbm(w+fbm(w*1.6+4.,2)*.5,4)); c*=1.-(style<.5?.36:.20)*cl*alive; if(style<.5) c+=vec3(.010,.014,.024)*cl*alive; }
   if(frame>.5){ vec2 q=min(uv,1.-uv)*K; float b=min(q.x,q.y); 
     if(style<.5){ float w=.030; if(b<w){ vec3 pa=hex(0xD9BC84)*(1.+fbm(p*20.,4)*.22); float t=b/w; float along=(q.x<q.y?p.y:p.x)*20.; float bar=step(.5,fract(along*.5)); if(t>.62&&t<.84) pa=mix(pa,bar>.5?hex(0x241A10):hex(0xEFE4CB),.92); pa=mix(pa,hex(0x241A10),max(max(line(b-w*.62,1.3),line(b-w*.84,1.3)),line(b-w*.97,1.8))*.95); pa=mix(pa,hex(0x8A5F2C),line(b-w*.36,1.2)*.8); pa*=.62+.42*smoothstep(0.,.25,t); c=pa; } else c*=1.-.40*exp(-(b-w)*85.); }
     else if(style<1.5){ float w=.020; if(b<w){ float t=b/w; c=mix(hex(0x7A5A3C),hex(0xA98256),smoothstep(0.,.5,t)-smoothstep(.6,1.,t)*.5)*(1.+gn((q.x<q.y?p.yx:p)*vec2(30.,420.))*.22); } else c*=1.-.45*exp(-(b-w)*62.); }
     else if(style<2.5){ float w=.022; vec3 ink=night>.5?hex(0xB9C2C8):hex(0x2B2F33); if(b<w){ c=night>.5?hex(0x191C1F):hex(0xFBFBF9); float along=(q.x<q.y?p.y:p.x)*40.; if(b>w*.62) c=mix(c,ink,line(fract(along)-.5,1.)*.9); } c=mix(c,ink,line(b-w,1.6)); }
     else if(style<3.5){ float w=.012; c=mix(c,hex(0x07111A),1.-step(w,b)); c+=hex(0x2AA7E0)*(line(b-w,1.6)+exp(-abs(b-w)*210.)*.6); }
-    else if(style<4.5){ float w=.022; vec3 ink=hex(0x2B2320); if(b<w){ c=hex(0xF5EFE1)*(1.+gn(p*vec2(420.,380.))*.05); c=mix(c,ink,line(b-w*.66+gn(p*40.)*.0009,1.1)*.8); } c=mix(c,ink,line(b-w+gn(p*55.)*.0012,2.2)*.9); }
-    else if(style<5.5){ float w=.024; vec3 ink=hex(0x1F2428); if(b<w){ c=hex(0xF6F4EA); float along=(q.x<q.y?p.y:p.x)*20.; if(b>w*.50&&b<w*.80) c=mix(c,ink,step(.5,fract(along))); c=mix(c,ink,max(line(b-w*.50,1.),line(b-w*.80,1.))*.9); c=mix(c,ink,line(b-w*.16,1.8)); } c=mix(c,ink,line(b-w,1.5)); }
-    else { float w=.018; if(b<w){ c=hex(0x2B241B)*(1.+gn((q.x<q.y?p.yx:p)*vec2(30.,420.))*.25); c=mix(c,hex(0xC9B894),line(b-w*.55,1.2)*.8); } else c*=1.-.35*exp(-(b-w)*70.); } }
+    else if(style>4.5&&style<5.5){ float w=.022; vec3 ink=hex(0x2B2320); if(b<w){ c=hex(0xF5EFE1)*(1.+gn(p*vec2(420.,380.))*.05); c=mix(c,ink,line(b-w*.66+gn(p*40.)*.0009,1.1)*.8); } c=mix(c,ink,line(b-w+gn(p*55.)*.0012,2.2)*.9); }
+    else if(style>5.5&&style<6.5){ float w=.024; vec3 ink=hex(0x1F2428); if(b<w){ c=hex(0xF6F4EA); float along=(q.x<q.y?p.y:p.x)*20.; if(b>w*.50&&b<w*.80) c=mix(c,ink,step(.5,fract(along))); c=mix(c,ink,max(line(b-w*.50,1.),line(b-w*.80,1.))*.9); c=mix(c,ink,line(b-w*.16,1.8)); } c=mix(c,ink,line(b-w,1.5)); }
+    else if(style>6.5){ float w=.018; if(b<w){ c=hex(0x2B241B)*(1.+gn((q.x<q.y?p.yx:p)*vec2(30.,420.))*.25); c=mix(c,hex(0xC9B894),line(b-w*.55,1.2)*.8); } else c*=1.-.35*exp(-(b-w)*70.); } }
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
-const LOOK = [ARBOR, NOMAD, MACHINA, FLUX, INKWASH, SEACHART, HEXES + HEXLAND], FOV = 28 * Math.PI / 180;
+const LOOK = [ARBOR, NOMAD, MACHINA, FLUX, FUGUE, INKWASH, SEACHART, HEXES + HEXLAND], FOV = 28 * Math.PI / 180;
 export class MapView {
   gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; tw: number; th: number; jw: number; jh: number; count = 0; vao: WebGLVertexArrayObject; empty: WebGLVertexArrayObject;
   P: Record<string, { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }> = {}; T: Record<string, WebGLTexture>; F: Record<string, WebGLFramebuffer>;
   sun: number[]; sunN: number[] = [0, 0, 1]; seed: number; rough: number; gully: number; zs: number; style: number; night: number; frame: number; cam: Camera; relief: number; pad: Pad; alive = 0;
-  private ground: Float32Array | null = null; private rose: [number, number, number] | null = null;
+  /** where her places and names stand: a sea chart's rose keeps clear of them */
+  set keep(at: readonly (readonly [number, number])[]) { const key = at.join(' '); if (key === this.kept) return; this.kept = key; this.clear = at; this.rose = null; }
+  private kept = ''; private clear: readonly (readonly [number, number])[] = []; private ground: Float32Array | null = null; private rose: [number, number, number] | null = null;
   stale = true; part: Rect | null = null; m: Float32Array | null = null; private forest: Forest | null = null; /** a machine that is slow at this: fewer trees, and later (stage.ts says so) */ spare = false; /** the land alone, with nothing of hers built on it: a small picture of another land */ plain = false; private ahead: { COMPLETION_STATUS_KHR: number } | null; private making: Record<string, { p: WebGLProgram; S: WebGLShader[] }> = {}; private stood = ''; private models: Models | null = null;
   constructor(canvas: HTMLCanvasElement, { tw = 1536, jw = 768 }: { tw?: number; jw?: number } = {}) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, stencil: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no webgl2'); this.gl = gl; this.canvas = canvas;
@@ -179,19 +200,23 @@ export class MapView {
   work(): void { const gl = this.gl, T = this.T, P = this.stale ? null : this.part, by = (m: number): Rect | null => P && [P[0] - m, P[1] - m, P[2] + m, P[3] + m], l = Math.hypot(...this.sun), sun = this.sun.map((v) => v / l); this.sunN = sun; this.pass('shape', this.F.shape, this.tw, this.th, { land: T.land, lines: T.lines, towns: this.plain ? T.none : T.towns, gs: [GW, GH], seed: this.seed, rough: this.rough, gully: this.gully }, by(.075)); gl.bindTexture(gl.TEXTURE_2D, T.shape); gl.generateMipmap(gl.TEXTURE_2D);
     this.pass('seedj', this.F.a, this.jw, this.jh, { shape: T.shape, ts: [this.jw, this.jh] }); let from = 'a', to = 'b'; for (let hop = 512; hop >= 1; hop /= 2) { this.pass('flood', this.F[to], this.jw, this.jh, { was: T[from], ts: [this.jw, this.jh], hop }); [from, to] = [to, from]; }
     this.pass('light', this.F.light, this.tw, this.th, { shape: T.shape, near: T[from], sun, zs: this.zs }, by(.23)); this.stale = false; this.part = null; }
-  /** where a sea chart's rose may stand: on open water, clear of the edge, the upper right for choice. No water wide enough: none */
+  /** where a sea chart's rose stands: in the widest open water, never touching a coast, the map's edge, a place or a name of hers; where several are as wide, the upper right. No water wide enough: none */
   private roseAt(): [number, number, number] {
     const g = this.ground; if (!g) return [0, 0, 0];
-    const wet = (x: number, y: number) => x > 0.04 && y > 0.04 && x < A - 0.04 && y < 0.96 && g[(Math.floor(y * GH) * GW + Math.floor((x / A) * GW)) * 4] < 0;
-    for (const r of [0.085, 0.065, 0.048]) {
-      let best: [number, number, number] | null = null;
-      for (let y = 0.9; y > 0.1; y -= 0.03) for (let x = A - 0.1; x > 0.1; x -= 0.03) {
-        if (best && x + y * 1.4 <= best[0] + best[1] * 1.4) continue;
-        if ([0, 0.55, 1.25].every((k) => Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2).every((a) => wet(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k)))) best = [x, y, r];
-      }
-      if (best) return best;
+    const far = new Float32Array(GW * GH), at = (x: number, y: number) => y * GW + x, one = 1 / GH, two = one * Math.SQRT2;
+    for (let y = 0; y < GH; y += 1) for (let x = 0; x < GW; x += 1) far[at(x, y)] = g[at(x, y) * 4] < 0 && x > 6 && y > 6 && x < GW - 7 && y < GH - 7 ? 9 : 0;
+    const near = (x: number, y: number, dx: number, dy: number, d: number) => { const v = far[at(x + dx, y + dy)] + d; if (v < far[at(x, y)]) far[at(x, y)] = v; };
+    for (let y = 1; y < GH - 1; y += 1) for (let x = 1; x < GW - 1; x += 1) if (far[at(x, y)]) { near(x, y, -1, 0, one); near(x, y, 0, -1, one); near(x, y, -1, -1, two); near(x, y, 1, -1, two); }
+    for (let y = GH - 2; y > 0; y -= 1) for (let x = GW - 2; x > 0; x -= 1) if (far[at(x, y)]) { near(x, y, 1, 0, one); near(x, y, 0, 1, one); near(x, y, 1, 1, two); near(x, y, -1, 1, two); }
+    const R = 0.085, REACH = 1.35;   // its north point stands out past its rings
+    let best: [number, number, number] = [0, 0, 0], high = -1;
+    for (let j = 2; j < GH; j += 4) for (let i = 2; i < GW; i += 4) {
+      const x = ((i + 0.5) / GW) * A, y = (j + 0.5) / GH;
+      let room = far[at(i, j)]; for (const [px, py] of this.clear) room = Math.min(room, Math.hypot(x - px, y - py) - 0.05);
+      const r = Math.min(R, room / REACH); if (r < 0.04) continue;
+      const rank = Math.round(r * 500) * 10 + x + y * 1.4; if (rank > high) { high = rank; best = [x, y, r]; }
     }
-    return [0, 0, 0];
+    return best;
   }
   // The camera. `pad` is what the page keeps clear at each side (in screen pixels), so that nothing lies over the map at rest.
   size(): [number, number] { const c = this.canvas; return [c.clientWidth || c.width, c.clientHeight || c.height]; }
@@ -219,10 +244,13 @@ export class MapView {
   /** the picture, now. False: something is still being made ready (the look asked for, or everything), so ask again at the next frame */
   draw(time = 0): boolean {
     const gl = this.gl, c = this.canvas, want = `look${this.style}`; if (!this.P[want] && !this.making[want]) this.begin(want, VERT, `${HEAD}\nconst float style=${this.style}.;\n${WOODS[this.style].defs}\n${LOOK[this.style]}\n#define LOOKS_LIKE ${STYLES[this.style]}\n${MAIN}`);
+    if (this.style === 7 && !this.P.prisms && !this.making.prisms) this.begin('prisms', PRISMS, `${HEAD}\nconst float style=7.;\n${WOODS[7].defs}\n${LOOK[7]}\n#define LOOKS_LIKE ${STYLES[7]}\n${MAIN}`);
     const base = ['shape', 'seedj', 'flood', 'light'].map((k) => this.made(k)).every(Boolean), there = this.made(want); if (!base || (!there && !this.stood)) return false; if (there) this.stood = want; if (this.stale || this.part) this.work(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); this.m = this.matrix();
     // so near that a wood is trees (forest.ts): the domes sink and the trees stand up out of them
-    const near = Math.min(1, Math.max(0, ((this.spare ? 0.00036 : 0.00056) - this.unit()) / 0.00010)) * Math.min(1, Math.max(0, (this.cam.tilt - 0.12) / 0.3)), wood = near > 0 && this.style < 5 ? (this.forest ??= new Forest(this)) : null, planted = !wood || wood.ready(this.style), grown = wood && planted ? near : 0;
-    this.use(this.stood, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, night: this.night, frame: this.frame, time, alive: this.alive, grown, mvp: this.m, up: this.up(), hexed: this.style === 6 ? 1 : 0, rose: this.style === 5 ? (this.rose ??= this.roseAt()) : [0, 0, 0], floorz: this.cam.tilt > .01 ? -.085 : 0 }); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+    const near = Math.min(1, Math.max(0, ((this.spare ? 0.00036 : 0.00056) - this.unit()) / 0.00010)) * Math.min(1, Math.max(0, (this.cam.tilt - 0.12) / 0.3)), wood = near > 0 && this.style < 6 ? (this.forest ??= new Forest(this)) : null, planted = !wood || wood.ready(this.style), grown = wood && planted ? near : 0;
+    const standing = this.style === 7 && this.up() > .004 && this.stood === want && this.made('prisms'), land: Give = { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, night: this.night, frame: this.frame, time, alive: this.alive, grown, mvp: this.m, up: this.up(), hexed: standing ? 1 : 0, rose: this.style === 6 ? (this.rose ??= this.roseAt()) : [0, 0, 0], floorz: this.cam.tilt > .01 ? (this.style === 5 || this.style === 6 ? -.021 : -.085) : 0 }; this.use(this.stood, land); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+    if (standing) { this.use('prisms', land); gl.bindVertexArray(this.empty); gl.drawArraysInstanced(gl.TRIANGLES, 0, 54, (Math.floor(A * 1000 / 54) + 3) * 24); gl.bindVertexArray(null); }
     if (grown > 0) wood!.draw(this.style, this.m, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], up: this.up(), zs: this.zs, seed: this.seed, sun: this.sunN, night: this.night, grown, time, alive: this.alive }, this.up() * 0.7, this.spare || this.unit() > 0.00030);
-    const stand = Math.min(1, this.cam.tilt / .5); return ((!this.models || this.plain) && there && planted) || (!!this.models && !this.plain && this.models.draw(this.style, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, up: this.up(), mvp: this.m, stand, swell: this.swell(), lean: .62 * (1 - stand), north: [Math.sin(this.cam.turn), Math.cos(this.cam.turn)], sun: this.sunN, zs: this.zs, night: this.night, time, alive: this.alive, hexed: this.style === 6 ? 1 : 0 }) && there && planted); }
+    if (this.style === 7 && this.up() > .004 && !this.P.prisms) return false;
+    const stand = Math.min(1, this.cam.tilt / .5); return ((!this.models || this.plain) && there && planted) || (!!this.models && !this.plain && this.models.draw(this.style, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, up: this.up(), mvp: this.m, stand, swell: this.swell(), lean: .62 * (1 - stand), north: [Math.sin(this.cam.turn), Math.cos(this.cam.turn)], sun: this.sunN, zs: this.zs, night: this.night, time, alive: this.alive, hexed: this.style === 7 ? 1 : 0 }) && there && planted); }
 }

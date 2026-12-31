@@ -11,4 +11,4 @@ export const useWordsOn = (): boolean => useSyncExternalStore(subscribePrefs, wo
 /** Whether this look's own marks wear their words where a strip draws them itself (a Map's tools). */
 export function useNomadNamed(): boolean { const on = useWordsOn(); return on && ownWords(); }
 /** Nomad is worn, on the land drawn again: its marks take their words from nomad/markWords.ts and from nowhere else. */
-export const ownWords = (): boolean => NEW_LAND && typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad';
+export const ownWords = (): boolean => { const theme = NEW_LAND && typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null; return theme === 'nomad' || theme === 'volant'; };   // (Fugue's marks say their names by the same rule, between two slashes: styles/fugue-desk.css)

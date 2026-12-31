@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType } from 'react';
 import type { ThemeId } from '../store/theme';
 import { isArbor2 } from '../arbor2/flag';
 import { ArborRhizomeMark } from '../arbor2/splashRhizome';
@@ -526,6 +526,16 @@ export function NomadSplash(props: NomadProps) {
   return Braid ? <Braid {...props} front={front} words={[t('authDoorStart'), t('authDoorResume')]} /> : null;
 }
 
+// FUGUE: Nick's own splash (fugue/Splash.tsx), fetched where it is worn; a fetch that fails ends the floor, as Nomad's
+const FUGUE_DRAWN = () => import('../fugue/Splash');
+export function FugueSplashMark(props: Omit<ComponentProps<Awaited<ReturnType<typeof FUGUE_DRAWN>>['default']>, 'words' | 'tagline' | 'front'> & { onFail?: () => void }) {
+  const { t } = useDeskLexicon();
+  const [Drawn, setDrawn] = useState<Awaited<ReturnType<typeof FUGUE_DRAWN>>['default'] | null>(null);
+  useEffect(() => { let here = true; void FUGUE_DRAWN().then((m) => { if (here) setDrawn(() => m.default); }).catch(() => { props.onFloorReached(); props.onFail?.(); }); return () => { here = false; }; }, []);
+  const start = t('authDoorStart'), again = t('authDoorResume'), words = useMemo(() => [start, again] as const, [start, again]);
+  return Drawn ? <Drawn {...props} front={typeof location !== 'undefined' && /^#?\/?$/.test(location.hash)} words={words} tagline={t('authTagline')} /> : null;
+}
+
 export interface SplashMarkProps {
   theme: ThemeId;
   reduced: boolean;
@@ -539,6 +549,7 @@ export interface SplashMarkProps {
 export function SplashMark({ theme, authed, ...rest }: SplashMarkProps) {
   if (theme === 'machina') return <MachinaMark {...rest} />;
   if (theme === 'nomad') return <NomadSplash {...rest} authed={authed} />;
+  if (theme === 'volant') return <FugueSplashMark {...rest} authed={authed} mode={rest.reduced ? 'still' : 'splash'} />;
   // FLUX'S SPLASH, v5 (S5, flux3/FluxFive.tsx): under the redesign's flag; `reduced` is the finished frame (the front door's copy behind the pop-out). ?flux3=0 keeps the schematic below.
   if (theme === 'flux' && FLUX3) return <FluxFive mode={rest.reduced ? 'still' : 'splash'} width={rest.width} height={rest.height} authed={authed} onFloorReached={rest.onFloorReached} />;
   return theme === 'flux' ? <FluxMark {...rest} /> : <ArborMark {...rest} />;

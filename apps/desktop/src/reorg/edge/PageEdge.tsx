@@ -64,7 +64,7 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
   const pressNow = useRef(onPress), row = items.map((i) => `${i.id}${i.disabled ? '-' : ''}`).join(' ');
   pressNow.current = onPress;
   const theme = useTheme();
-  useEffect(() => { if (theme !== 'nomad') return undefined; noteEdge(side, { side, mark: `#${idPrefix}-tab-*`, items, value, open, press: (id) => pressNow.current(id) }); return () => noteEdge(side, null); }, [theme, side, idPrefix, row, value, open]);
+  useEffect(() => { if (theme !== 'nomad' && theme !== 'volant') return undefined; noteEdge(side, { side, mark: `#${idPrefix}-tab-*`, items, value, open, press: (id) => pressNow.current(id) }); return () => noteEdge(side, null); }, [theme, side, idPrefix, row, value, open]);
   const state = useRef({ out, open });
   state.current = { out, open };
 

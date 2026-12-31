@@ -1,6 +1,9 @@
 // INK AND WASH, SEA CHART AND HEX IN THE NEW MAP (MAPS; Fable, Dec 31), and their pictures for Fable: one land in all three, at 2048 x 1152, flat, standing and close by.
 //   T1 T2 T3  each look stands in the new engine over the same land, flat and standing
-//   T4        with no builder's switch a writer who picked one of them has today's map (until they are given to her)
+//   T4        (parked, Dec 31: they are given to her) with no builder's switch a writer who picked one of them has today's map
+//   T4b       a writer who picked one of them has the new map, with no switch; a builder's 0 gives today's
+//   T5        Sea Chart's rose stands on open water, never touching a coast or a place
+//   T6        in all five themes the map's words are drawn in letters that theme loaded, not in the computer's own
 // RED before studio/atlas/papers.ts (T1 to T3). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-three-dec31.mjs. Pictures go to the runner's kept folder, else $WS_SHOTS.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,24 +65,41 @@ await withHarness(async (app) => {
     const up = await stands(); await sleep(7000);
     return { up, look: await q("document.querySelector('[data-atlas]')?.dataset.look ?? null") };
   };
-  let n = 0;
+  let n = 0, rose = null;
   for (const look of ['ink', 'chart', 'hex']) {
-    await q("localStorage.setItem('wrizo-atlas-three','1'); null");
     const got = [];
     const flat = await see(look, undefined); got.push(flat); if (flat.up) await shot(`${look}-2d`);
     const tall = await see(look, '3d'); got.push(tall); if (tall.up) await shot(`${look}-3d`);
+    if (look === 'chart') { rose = await q("(() => { const a = window.wrizoAtlas, r = a.stage.view.rose, d = a.land().d; if (!r || !r[2]) return null; let wet = 0, all = 0; for (let k = 0; k <= 1.3; k += 0.1) for (let i = 0; i < 24; i += 1) { const x = r[0] + Math.cos(i / 24 * 6.2832) * r[2] * k, y = r[1] + Math.sin(i / 24 * 6.2832) * r[2] * k; all += 1; if (d[(Math.floor(y * 200) * 320 + Math.floor((x / 1.6) * 320)) * 4] < 0) wet += 1; } const near = a.things().filter((t) => t.is === 'place').map((t) => Math.hypot(t.x - r[0], t.y - r[1])); return { r, wet, all, near }; })()"); }
     if (tall.up) { await q("(() => { const s = window.wrizoAtlas.stage, v = s.view; v.cam.zoom *= 3.2; v.cam.x = 0.72; v.cam.y = 0.5; s.dirty = true; })(); null"); await sleep(9000); await shot(`${look}-close`); }
     n += 1;
     ok(`T${n}: ${look} stands in the new map over the same land, flat and standing`, !!land && got.every((g) => g.up && g.look === look), got);
   }
-  await q("localStorage.removeItem('wrizo-atlas-three'); null");
-  await go('#/');
-  await q("location.hash = '#/page/as-map'; null");
-  await sleep(6000);
-  ok('T4: with no switch a map of one of them is today\'s', await q("!document.querySelector('[data-atlas]') && !!document.querySelector('[data-map-tools]')"));
+  // PARKED (Dec 31, Fable: "yes, and the switch comes off"): ok('T4: with no switch a map of one of them is today\'s', await q("!document.querySelector('[data-atlas]') && !!document.querySelector('[data-map-tools]')"));
+  const given = await q("!!document.querySelector('[data-atlas][data-look=hex]')");
+  await q("localStorage.setItem('wrizo-atlas','0'); null");
+  await go('#/'); await q("location.hash = '#/page/as-map'; null"); await sleep(6000);
+  ok('T4b: her map of one of them is the new one, and a builder\'s 0 gives today\'s', given && await q("!document.querySelector('[data-atlas]') && !!document.querySelector('[data-map-tools]')"), given);
+  ok('T5: the chart\'s rose stands on open water, never touching a coast or a place', !!rose && rose.wet === rose.all && rose.near.every((d) => d > rose.r[2]), rose);
+  await q("localStorage.removeItem('wrizo-atlas'); null");
+
+  // which font drew a word, asked of the browser itself
+  await app.cdp('DOM.enable'); await app.cdp('CSS.enable');
+  const drew = async (sel) => { const { root } = await app.cdp('DOM.getDocument', { depth: -1 }); const { nodeId } = await app.cdp('DOM.querySelector', { nodeId: root.nodeId, selector: sel }); if (!nodeId) return null; const { fonts } = await app.cdp('CSS.getPlatformFontsForNode', { nodeId }); return fonts.map((x) => ({ name: x.familyName, own: x.isCustomFont })); };
+  const letters = [];
+  for (const theme of ['plateau', 'machina', 'flux', 'nomad', 'volant']) {
+    await go('#/');
+    await q(`localStorage.setItem('wrizo-theme',${J(theme)}); ['wrizo-nomad','wrizo-fugue','wrizo-fugue-knows'].forEach((k) => localStorage.removeItem(k)); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : theme === 'volant' ? "localStorage.setItem('wrizo-fugue','1'); localStorage.setItem('wrizo-fugue-knows','1');" : ''} null`);
+    await go('#/'); await sleep(1500); await q("location.hash = '#/page/as-map'; null");
+    const up = await stands(); await sleep(5000);
+    letters.push({ theme, is: await q("document.documentElement.getAttribute('data-theme')"), up, tool: up ? await drew('.wz-atlas-dock button') : null, key: up ? await drew('.wz-atlas-row') : null });
+    if (up) await shot(`letters-${theme}`);
+  }
+  console.log(`letters ${J(letters)}`);
+  ok('T6: in every theme the map\'s words are in letters that theme loaded', letters.every((l) => l.up && l.is === l.theme && l.tool?.length && l.tool.every((f) => f.own) && (!l.key || l.key.every((f) => f.own))), letters);
 });
 
 const bad = checks.filter((p) => !p).length;
-console.log(bad || checks.length !== 4 ? `\nATLAS-THREE-DEC31 VERIFY: FAIL - ${bad}/${checks.length} failed` : '\nATLAS-THREE-DEC31 VERIFY: PASS (4 checks)');
+console.log(bad || checks.length !== 6 ? `\nATLAS-THREE-DEC31 VERIFY: FAIL - ${bad}/${checks.length} failed` : '\nATLAS-THREE-DEC31 VERIFY: PASS (6 checks)');
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-THREE-DEC31 PARKED: PASS (0 records) - a new file; it parks nothing');
-process.exit(bad || checks.length !== 4 ? 1 : 0);
+process.exit(bad || checks.length !== 6 ? 1 : 0);

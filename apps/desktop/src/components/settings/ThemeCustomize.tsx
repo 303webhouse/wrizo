@@ -21,8 +21,8 @@ import { askClearSky, askLookUp, askUndoClear, useCanUndoClear, useFinishedGoals
 // keeps her choice. Each switch here changes something the app really draws; a row the Wrizors drew with nothing behind it yet is not drawn.
 
 type T = (k: DeskTermId) => string;
-const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux', nomad: 'Nomad' };
-const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux', nomad: 'themesDfNomad' };
+const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux', nomad: 'Nomad', volant: 'Fugue' };
+const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux', nomad: 'themesDfNomad', volant: 'themesDfFugue' };
 const OPEN_KEY = 'wrizo-themes-customize-open';
 const readOpen = (): boolean => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; } };
 
@@ -111,6 +111,12 @@ function ColourRow({ theme, k, t }: { theme: ThemeId; k: ColourKey; t: T }) {
       {moved && moved === value && <p className="wz-tc-moved" role="status" data-tc-moved>{t(k === 'page' ? 'themesMovedPage' : 'themesMoved')}</p>}
     </div>
   );
+}
+
+/** Fugue's one: the light behind her Page is its flourish, as the Rhizome is Arbor's */
+function FugueRows({ t, quiet }: { t: T; quiet: boolean }) {
+  const light = useFlourishChosen('volant');
+  return <Switch id="light" name={t('themesLight')} hint={t('themesLightHint')} on={light} onPick={(v) => setFlourishOff('volant', !v)} off={quiet} />;
 }
 
 function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
@@ -238,7 +244,7 @@ export function ThemeCustomize({ theme }: { theme: ThemeId }) {
         <button type="button" className="wz-tc-fold" data-tc-fold aria-expanded={open} onClick={toggle}>{t('themesCustomize').replace('{name}', THEME_NAME[theme])}</button>
         {open && (
           <div className="wz-tc-rows">
-            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : theme === 'nomad' ? <NomadRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
+            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : theme === 'nomad' ? <NomadRows t={t} quiet={quiet} /> : theme === 'volant' ? <FugueRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
           </div>
         )}
       </section>
