@@ -1,15 +1,18 @@
-// THE RIGHT BUTTON ON THE NEW MAP (Fable, Dec 31). It turned the land and did nothing else, where every Card and every Board opens its list on a right-click. Pressed and let go where it was, it opens one now; held and dragged it turns the map as before.
+// THE MOUSE ON THE NEW MAP: its right button and its wheel (Fable, Dec 31). THE RIGHT BUTTON: It turned the land and did nothing else, where every Card and every Board opens its list on a right-click. Pressed and let go where it was, it opens one now; held and dragged it turns the map as before.
 //   R1  a place: that Card's own list, from Open to Trash, and that Card is the one chosen; "Connect To" is not in it (its line would be drawn on today's sheet, out of sight)
 //   R2  "Connect to a Page" opens its picker by the place
 //   R3  the sea: the Board's own list, and New Card makes its Card where she pressed
 //   R4  the right button held and dragged turns the map, and opens nothing
-// RED before stage.ts `menu` (R1, R3). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-right-click-dec31.mjs.
+// THE WHEEL (Nick, Dec 31, 1:45 am: "The scroll wheel should zoom in/out on the map, not move it up and down on the screen"):
+//   W1  over the land it comes nearer about the place under the pointer, and nothing on the screen scrolls
+//   W2  over the map's own presses it does the same; turned back it stops at the whole map
+// RED before stage.ts `menu` (R1, R3). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-mouse-dec31.mjs.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_WEBGL: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AT = '2026-04-01T00:00:00.000Z';
-const WANT = 5;
+const WANT = 7;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${J(detail).slice(0, 900)}]`}`); };
 
@@ -62,9 +65,19 @@ await withHarness(async (app) => {
   await app.mouseMove(...c); await right('mousePressed', c[0], c[1], 2); for (let i = 1; i <= 10; i += 1) { await right('mouseMoved', c[0] + i * 9, c[1], 2); await sleep(25); } await right('mouseReleased', c[0] + 90, c[1], 0); await sleep(800);
   const at1 = await cam(), opened = await list();
   ok('R4: held and dragged the right button turns the map, and opens nothing', !opened && Math.abs(at1.turn - at0.turn) > 0.1, { opened, at0, at1 });
+
+  // the wheel
+  const see = () => q("(() => { const s = window.wrizoAtlas.stage, v = s.view.cam; return { zoom: v.zoom, fits: s.fits, scrolled: [window.scrollY, ...[...document.querySelectorAll('.board-canvas-wrap, .desk-frame-stage, .desk-frame-scroll-cap')].map((e) => e.scrollTop)] }; })()");
+  const wheel = async (x, y, by, times = 1) => { for (let i = 0; i < times; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: by, pointerType: 'mouse' }); await sleep(60); } await sleep(700); };
+  await q("window.wrizoAtlas.stage.whole(0); null"); await sleep(600);
+  // (Ford stands in the middle: by the map's edge the map keeps its window full, and the place under the pointer gives way)
+  const p0 = await where('rc-ford'), z0 = await see(); await app.mouseMove(...p0); await wheel(...p0, -240, 2); const z1 = await see(), p1 = await where('rc-ford');
+  ok('W1: the wheel over the land comes nearer about the place under the pointer, and nothing scrolls', z1.zoom > z0.zoom * 1.5 && Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 14 && z1.scrolled.join() === z0.scrolled.join(), { z0, z1, p0, p1 });
+  const tool = await q("(() => { const r = document.querySelector('[data-atlas-act=whole]').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })()"); await wheel(...tool, 400, 1); const z2 = await see(); await wheel(...p0, 600, 8); const z3 = await see();
+  ok('W2: over the map\u2019s own presses it does the same, and turned back it stops at the whole map', z2.zoom < z1.zoom * 0.9 && z3.fits && z3.zoom >= z0.zoom * 0.9, { z1, z2, z3, z0 });
 });
 
 const fails = checks.filter((v) => !v.pass).length, pass = !fails && checks.length === WANT;
-console.log(`\nATLAS-RIGHT-CLICK-DEC31 VERIFY: ${pass ? 'PASS' : 'FAIL'} (${checks.length - fails} of ${checks.length}, ${WANT} expected)`);
-if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-RIGHT-CLICK-DEC31 PARKED: PASS (0 records) - a new file; it parks nothing');
+console.log(`\nATLAS-MOUSE-DEC31 VERIFY: ${pass ? 'PASS' : 'FAIL'} (${checks.length - fails} of ${checks.length}, ${WANT} expected)`);
+if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-MOUSE-DEC31 PARKED: PASS (0 records) - a new file; it parks nothing');
 process.exit(pass ? 0 : 1);

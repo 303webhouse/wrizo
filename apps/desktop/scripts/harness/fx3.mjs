@@ -576,7 +576,9 @@ if (process.env.HARNESS_PARKED === '1') {
     // startOffsetInfo.fraction >= 0.20 && startOffsetInfo.fraction <= 0.30, JSON.stringify(startOffsetInfo));
     const startPainted = await app.evalJs(`(() => { const s = document.querySelector('.desk-frame-stage').getBoundingClientRect(), e = document.querySelector('.forward-only-editor').getBoundingClientRect(); return { fraction: (e.top - s.top) / s.height }; })()`);
     pok('PARKED (was "S3: a fresh page\'s first-line start offset lands in the 30-35% band of the stage height (was ~45%)") — FX4 S1: START_FRACTION retunes to 0.25 (a lower band); live successor in fx4.mjs\'s own S1 section',
-      Math.abs(startPainted.fraction - 0.5) <= 0.05, JSON.stringify({ ...startOffsetInfo, painted: startPainted.fraction }));
+      // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+      //> Math.abs(startPainted.fraction - 0.5) <= 0.05, JSON.stringify({ ...startOffsetInfo, painted: startPainted.fraction }));
+      Math.abs(startPainted.fraction - 0.39) <= 0.03, JSON.stringify({ ...startOffsetInfo, painted: startPainted.fraction }));
 
     // ORIGINAL: await app.evalJs("document.querySelector(
     // '.forward-only-editor').focus()"); let scrolledAtLine = null; for

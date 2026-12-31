@@ -453,6 +453,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   };
 
   /** a Card made at this place on the Board, open to be written: kept only once it has words */
+  const atlasSpot = useRef<((w: number, h: number) => { x: number; y: number }) | null>(null);   // the new map says where a new Card stands on its land (studio/atlas)
   const makeCard = (x: number, y: number) => {
     const all = storedLive(), nw = newCardW(all, W || LEAST_W);
     const box: Box = {
@@ -618,7 +619,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       {atlas ? (
         <div ref={mapRef} className="wz-split-board-wrap wz-split-atlas" data-split-atlas="">
           <Suspense fallback={null}><Atlas key={id} scoped quiet={quiet} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
-            night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => makeCard(0.42, 0.2)} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
+            night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => { const at = atlasSpot.current?.(newCardW(storedLive(), W || LEAST_W), NEW_CARD_H); makeCard(at?.x ?? 0.42, at?.y ?? 0.2); }} spot={atlasSpot} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
             title={boardName(cur.text ?? '', '')} flat={false} onSheet={noop} onPicture={(make) => { atlasShot.current = make; }}
             rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) { patchJournalEntry(id, name, {}); bump(); } }} /></Suspense>
         </div>

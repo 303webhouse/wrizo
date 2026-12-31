@@ -29,9 +29,11 @@ export function cardAside(wrap: HTMLElement | null): { top: number; right: numbe
   return { top, bottom, right: Math.max(8, Math.round(window.innerWidth - w.right + 8)), width: Math.min(460, Math.max(320, Math.round(w.width * 0.34))) };
 }
 
-export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote, showCard, terrain }: {
+export function useDiceHost({ id, t, boardMode, spot: onMap, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote, showCard, terrain }: {
   /** on a Map Board: opens Randomize Terrain */
   terrain?: () => void;
+  /** where the new map stands: a free place on its land for a name's Card */
+  spot?: { current: ((w: number, h: number) => { x: number; y: number }) | null };
   id: string;
   t: (term: DeskTermId) => string;
   boxes: Box[];
@@ -65,6 +67,7 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
 
   /** a free place in what she can see above the tray, else under everything */
   const place = (): { x: number; y: number; seen: boolean } => {
+    if (onMap?.current) return { ...onMap.current(NAMED_W, NEW_CARD_H), seen: true };   // on the new map the map says where
     const canvas = canvasRef.current, wrap = wrapRef.current;
     const c = canvas?.getBoundingClientRect();
     if (canvas && wrap && c && c.width) {

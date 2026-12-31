@@ -2,7 +2,7 @@
 // and the pad for her hand. It keeps nothing: the land, the places and the words are her Board's (board.ts), each act of hers goes to the Board, and the Undo is the Board's. map-page's app.js is its pattern.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AtlasStage, curve, type AtlasThing, type Holding, type Take } from './stage';
-import { actOn, offLand, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
+import { actOn, freeOnLand, offLand, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
 import type { AtlasLook } from './gate';
 import { blank, dice, reshape, rivers, type AtlasLand, type AtlasLine, type Pt, type RollShape } from './roll';
 import { endRolling, keepIn, keepRivers, rollAside, stays } from './lands';
@@ -36,6 +36,8 @@ export interface AtlasProps extends MapData {
   /** a Card pop-up stands over the map: its keys are its own */
   busy: boolean;
   newCard: () => void;
+  /** filled in while the map stands: a free place on the land, by what she has in view, for a new thing this wide and high (the Board asks it for New Card, A Page and a rolled name) */
+  spot?: { current: ((w: number, h: number) => { x: number; y: number }) | null };
   /** a star chart or a town in place of a land: the Board's own rollers of those. Absent beside a Page and in the World room, with `addPage`: no press that does nothing */
   scene?: (kind: 'stars' | 'town') => void;
   addPage?: () => void;
@@ -182,8 +184,10 @@ export default function Atlas(p: AtlasProps) {
     s.arrive(1400);
     const door = window as unknown as { wrizoAtlas?: unknown };
     door.wrizoAtlas = { stage: s, things: () => thingsRef.current, land: () => landRef.current };
+    const spot = props.current.spot;
+    if (spot) spot.current = (w, h) => { const [x, y] = toBoard(...s.middle()); return freeOnLand(props.current.now().boxes, w, h, { x, y }); };
     void document.fonts?.ready.then(() => { if (stage.current === s) s.set({ things: thingsRef.current }); });
-    return () => { stage.current = null; delete door.wrizoAtlas; s.end(); endRolling(); };
+    return () => { stage.current = null; if (spot) spot.current = null; delete door.wrizoAtlas; s.end(); endRolling(); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

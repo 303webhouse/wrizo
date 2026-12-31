@@ -111,6 +111,8 @@ export class AtlasStage {
     let out = ''; if (view.draw(0)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(canvas, 0, 0); out = c.toDataURL('image/jpeg', 0.92); }
     canvas.width = was.w; canvas.height = was.h; Object.assign(view.cam, was.cam); Object.assign(view, { plain: false, pad: was.pad, frame: was.frame, seed: was.seed, alive: was.alive, relief: was.relief, stale: true }); this.due = 'all'; this.dueLines = true; this.dirty = true; return out;
   }
+  /** the middle of what she has in view, on the map and never off it */
+  middle(): Pt { const r = this.canvas.getBoundingClientRect(), p = this.view.pad, [x, y] = this.ground(r.left + (r.width + p.l - p.r) / 2, r.top + (r.height + p.t - p.b) / 2); return [clamp(x, 0, A), clamp(y, 0, 1)]; }
   ground(px: number, py: number): Pt {
     const r = this.canvas.getBoundingClientRect(), nx = ((px - r.left) / r.width) * 2 - 1, ny = 1 - ((py - r.top) / r.height) * 2, m = this.view.matrix(); let z = 0, X = 0, Y = 0;
     for (let i = 0; i < 5; i += 1) { const a = m[0] - nx * m[3], b = m[4] - nx * m[7], c = nx * (m[11] * z + m[15]) - m[8] * z - m[12], d = m[1] - ny * m[3], e = m[5] - ny * m[7], f = ny * (m[11] * z + m[15]) - m[9] * z - m[13], q = a * e - b * d || 1e-9; X = (c * e - b * f) / q; Y = (a * f - c * d) / q; z = Math.max(0, this.height(X + A / 2, Y + 0.5)) * this.view.up(); }
@@ -170,7 +172,10 @@ export class AtlasStage {
     if (!this.fingers.size) this.doing = '';
   };
   private rolled = 0;   // when the wheel last turned: past the whole map only a new roll goes on out, after a quarter of a second's rest, as on any Board (flux3/useFluxCamera.ts)
-  private wheel = (e: WheelEvent): void => { if (!this.mine(e)) return; e.preventDefault(); const now = performance.now(), rested = now - this.rolled >= 250; this.rolled = now; if ((e.ctrlKey || e.metaKey) && e.deltaY > 0 && this.fits && this.asks.past) { if (rested) this.asks.past(); return; } this.going += 1; this.touched = performance.now(); this.nearer(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY); };
+  /** is the pointer over something of the map's own that scrolls by itself */
+  private rolls(e: Event): boolean { for (let n = e.target as HTMLElement | null; n && n !== this.host; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true; return false; }
+  /** her wheel comes nearer and goes farther, about the place she points at; over the map's own presses too, but for a list that scrolls (Nick, Dec 31, 1:45 am: "The scroll wheel should zoom in/out on the map") */
+  private wheel = (e: WheelEvent): void => { if (!this.mine(e) && this.rolls(e)) return; e.preventDefault(); const now = performance.now(), rested = now - this.rolled >= 250; this.rolled = now; if ((e.ctrlKey || e.metaKey) && e.deltaY > 0 && this.fits && this.asks.past) { if (rested) this.asks.past(); return; } this.going += 1; this.touched = performance.now(); this.nearer(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY); };
   private done(): void { const w = this.was; this.was = null; if (!w) return; const lines = this.land.lines !== w.lines, land = this.land.d.some((v, i) => v !== w.d[i]); if (land || lines || this.gone.length) this.asks.act({ ...(land ? { land: this.land.d.slice() } : {}), ...(lines ? { lines: this.land.lines } : {}), ...(this.gone.length ? { remove: this.gone } : {}) }); this.gone = []; }
   /** a stroke that turned out to be something else (a second finger came down): as if it had not begun */
   private putBack(): void { const w = this.was; this.was = null; if (!w) return; this.land.d = w.d; this.land.lines = w.lines; this.line = null; this.due = 'all'; this.dueLines = true; if (this.gone.length) { this.gone = []; this.things = this.shown.things.slice(); this.build(); } this.dirty = true; }

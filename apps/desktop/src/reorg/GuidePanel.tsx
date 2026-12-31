@@ -9,6 +9,7 @@ import { AnswerArt, pictureOfAnswer } from './doors/doorArt';
 import { ShapeMark, structureMark, presetMark } from './doors/shapeMarks';
 import { TILE_HINT, projectTree } from './projects/projectGuide';
 import { ItMakes, ProjectLandingCard, ProjectNote, makesOfNode } from './projects/ProjectGuideViews';
+import { useHeldTop } from './holdTop';
 
 // THE GUIDE, ITS PANEL (PRESETS-B, Nov 25; the brief guide-brief-nov24.md). Its own small panel over the dimmed room: three questions at most, one press each, Back at every step, Esc closes; it ends on one preset, one alternative and "Just Start Blank".
 // The LOGIC is presetGuide.ts (a fixed table: no model, the same answers give the same result); this file is the press-by-press flow in the door cards' dress (Nov 28, part 2: Arbor's olive alcove, Flux's diagnostic bar, Machina's intake with 1-9;
@@ -78,6 +79,7 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo, pro
   const [notSure, setNotSure] = useState(false);
   const [note, setNote] = useState<'pick' | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  useHeldTop(rootRef);
   const openerRef = useRef<HTMLElement | null>(null);
   const tree = useMemo(() => (projects ? projectTree() : guideTree()), []);
   const [rested, setRested] = useState<string | null>(null);   // the Projects guide: the type whose "It Makes" shows while she rests on its answer
@@ -90,6 +92,7 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo, pro
   const first = path.length === 0;
   const shown: readonly GuideAnswer[] = q ? (first && more ? [...q.question.answers, ...q.question.more] : q.question.answers) : [];
   const picture = pictureOfAnswer(path[0] ?? '');
+  const makes = projects ? [...new Set(shown.map((a) => makesOfNode(a.next)).filter((id): id is string => !!id))] : [];
 
   // focus: remember what opened this, give it back on close; Esc closes (and nothing else hears it)
   useEffect(() => {
@@ -293,7 +296,7 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo, pro
             </button>
           ))}
         </div>
-        {projects && rested && <ItMakes typeId={rested} t={t} />}
+        {makes.length > 0 && <div className="guide-makes-all">{makes.map((id) => <ItMakes key={id} typeId={id} t={t} kept={id !== rested} />)}</div>}
         {first && projects?.mine && (
           <button type="button" className="wz-doors-more wz-doors-mine wz-guide-mine" data-guide-mine="" onClick={projects.mine.open}>
             <span>{t('myPresets')}</span><span data-mine-count="">{projects.mine.count}</span>

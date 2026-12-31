@@ -1,5 +1,9 @@
 /* THE PROJECTS GUIDE (reorg/projects/): "It Makes" and the tiles' hints inside the Guide's panel, in the panel's own colours. No motion. */
 .guide-panel .guide-ans-hint{ display:block; font-size:11px; font-weight:400; line-height:1.3; opacity:.82; }
+/* every answer's list lies in one place and the longest gives the room, so the window keeps its height while she moves between the answers (Nick, Dec 31) */
+.guide-panel .guide-makes-all{ display:grid; }
+.guide-panel .guide-makes-all > .guide-makes{ grid-area:1 / 1; align-self:start; }
+.guide-panel .guide-makes[data-kept]{ visibility:hidden; }
 .guide-panel .guide-makes{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:8px 16px; font-size:12px; }
 .guide-panel .guide-makes-label{ font-size:10px; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
 .guide-panel .guide-makes-list{ display:flex; flex-wrap:wrap; gap:4px 6px; }

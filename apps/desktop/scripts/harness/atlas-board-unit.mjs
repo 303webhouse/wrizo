@@ -9,6 +9,7 @@
 //   B7  a star chart or a town keeps today's way
 //   B8  a place's building style, size, direction and layout are kept on its own Card, absent until she changes them
 //   B9  what lies off the land is named, brought onto the map by one press, and put back by one Undo
+//   B10 a new Card goes to the free place on the land nearest to what she has in view, never below the land's edge
 //   M*  readings go red on something spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/atlas-board-unit.mjs
 import path from 'node:path';
@@ -22,7 +23,7 @@ const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
 const checks = [];
-const WANT = 43;
+const WANT = 47;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${String(J(detail)).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length; const clean = n === WANT && checks.length === WANT; console.log(clean ? `\nATLAS-BOARD-UNIT VERIFY: PASS (${n} checks)` : `\nATLAS-BOARD-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (${checks.length} of ${WANT} ran)`); process.exit(clean ? 0 : 1); };
 
@@ -179,6 +180,14 @@ ok('B5 the finer land is read while it fits', Math.abs(read(painted).land[(100 *
   ok('B9 one press puts it on the map, in sight, with its words as they were; what stood there has not moved', !!put && !B.offLand(put.boxes).length && !!by(read(put), 'below') && raw(put, 'below').text === raw(b0, 'below').text && raw(put, 'p-city').x === raw(b0, 'p-city').x, put && raw(put, 'below'));
   ok('B9 and one Undo puts it back where it was', !!back && raw(back, 'below').x === raw(b0, 'below').x && raw(back, 'below').y === raw(b0, 'below').y && B.offLand(back.boxes).length === off.length, back && raw(back, 'below'));
   ok('B9 with nothing off the land it is no act', B.actOn(put, { bring: true }, ctx) === null);
+}
+// ---- B10 where a new Card goes (Fable, Dec 31): the Board's own way asked today's canvas, out of sight under the map, and could put it below the land ----
+{
+  const card = (id, x, y) => ({ id, kind: 'text', text: id, x, y, w: 0.18, h: 0.08, z: 1, updatedAt: '2026-04-01T00:00:00.000Z' }), FOOT = 0.625, on = (p) => p.x >= 0 && p.y >= 0 && p.x + 0.18 <= 1 && p.y + 0.08 <= FOOT, clear = (p, all) => all.every((b) => p.x >= b.x + b.w || p.x + 0.18 <= b.x || p.y >= b.y + b.h || p.y + 0.08 <= b.y);
+  const mid = B.freeOnLand([], 0.18, 0.08, { x: 0.5, y: 0.3 }); ok('B10 on an empty map it stands in the middle of what she sees', Math.abs(mid.x + 0.09 - 0.5) < 1e-9 && Math.abs(mid.y + 0.04 - 0.3) < 1e-9, mid);
+  const one = [card('a', mid.x, mid.y)], next = B.freeOnLand(one, 0.18, 0.08, { x: 0.5, y: 0.3 }); ok('B10 with a Card there it stands beside it, clear of it and near', on(next) && clear(next, one) && Math.hypot(next.x - mid.x, next.y - mid.y) < 0.24, next);
+  const low = B.freeOnLand([], 0.18, 0.08, { x: 0.98, y: 0.62 }); ok('B10 looked for at the land\'s lower corner it still stands on the land', on(low), low);
+  const full = []; for (let j = 0; j < 8; j += 1) for (let i = 0; i < 6; i += 1) full.push(card(`f${i}-${j}`, i * 0.17, j * 0.08)); const squeezed = B.freeOnLand(full, 0.18, 0.08, { x: 0.5, y: 0.3 }); ok('B10 on a full map it stands in the middle of what she sees, over the others', on(squeezed) && Math.abs(squeezed.x + 0.09 - 0.5) < 1e-9, squeezed);
 }
 { const spoiled = board(); spoiled.boxes[2] = { ...spoiled.boxes[2], x: 0.21 }; ok('M1 the reading of the Board goes red when one place is moved', !same(seen(spoiled), seen(board()))); }
 done();

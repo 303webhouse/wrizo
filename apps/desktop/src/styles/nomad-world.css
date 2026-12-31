@@ -20,8 +20,6 @@
 :root[data-nomad][data-theme='nomad'] .wz-world-mapcell{ display:flex; flex:1 1 auto; min-width:0; min-height:0; }
 :root[data-nomad][data-theme='nomad'] .wz-world-cell[hidden], :root[data-nomad][data-theme='nomad'] .wz-world-mapcell[hidden]{ display:none; }
 :root[data-nomad][data-theme='nomad'] .wz-world-panel{ position:relative; display:flex; flex-direction:column; flex:1 1 auto; min-width:0; min-height:0; }
-/* the rail unfolds over the first list: her place's list stands back while it is open */
-:root[data-nomad][data-theme='nomad'][data-nomad-here='open'] .wz-world > .wz-world-cell:nth-child(2){ opacity:.14; transition:opacity .2s ease; }
 /* ---- the heads: a name, its count, bare words ---- */
 :root[data-nomad][data-theme='nomad'] .wz-world-head{ display:flex; flex:0 0 var(--head); align-items:center; gap:calc(7px + 3px * var(--wt, 0)); height:var(--head); }
 :root[data-nomad][data-theme='nomad'] .wz-world-head h2{ margin:0; font-family:var(--font-ui); font-size:calc(14px + 4px * var(--wt, 0)); font-weight:600; white-space:nowrap; color:var(--nomad-ink); }

@@ -162,8 +162,11 @@ await withHarness(async (app) => {
     const startZoom = await app.evalJs("document.querySelector('.mode-pagecol')?.getAttribute('data-zoom') ?? null");
     fx4Start.push({ width, ...proseInfo, zoom: startZoom });
     // ARCHIVED PARK (#13 step 14): archive/fx4.mjs.parked.md record 2
-    ok(`S1 @ ${width}px (prose) [polish #10 item 19 successor]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band's anchor - the MIDDLE, 50% of the column (within 5%)`,
-      startZoom === 'true' && Math.abs(proseInfo.fraction - 0.5) <= 0.05, JSON.stringify({ ...proseInfo, zoom: startZoom }));
+    // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old lines, verbatim:
+    //> ok(`S1 @ ${width}px (prose) [polish #10 item 19 successor]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band's anchor - the MIDDLE, 50% of the column (within 5%)`,
+    //>   startZoom === 'true' && Math.abs(proseInfo.fraction - 0.5) <= 0.05, JSON.stringify({ ...proseInfo, zoom: startZoom }));
+    ok(`S1 @ ${width}px (prose) [successor, Dec 31]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band's anchor - a line or two above the middle, 39% of the column (within 5%)`,
+      startZoom === 'true' && Math.abs(proseInfo.fraction - 0.39) <= 0.03, JSON.stringify({ ...proseInfo, zoom: startZoom }));
   }
 
   await freshScriptPage(app, LAPTOP_W, 900);
@@ -776,7 +779,9 @@ if (process.env.HARNESS_PARKED === '1') {
     // ARCHIVED PARK (#13 step 14): archive/fx4.mjs.parked.md record 11
     pok('PARKED, generation 3 (was gen-2 "PARKED, generation 2 (...) — page-size: script still at the top; prose opens zoomed, its first line at the band\'s anchor (60%)") — polish #10 item 19: script still at the top; prose\'s first line at the middle, 50%',
       scriptStartParked.fraction >= 0 && scriptStartParked.fraction <= 0.02
-        && proseZoomParked === 'true' && Math.abs(proseStartParked.fraction - 0.5) <= 0.05,
+        // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+        //> && proseZoomParked === 'true' && Math.abs(proseStartParked.fraction - 0.5) <= 0.05,
+        && proseZoomParked === 'true' && Math.abs(proseStartParked.fraction - 0.39) <= 0.03,
       JSON.stringify({ scriptStartParked, proseStartParked, proseZoomParked }));
     // PAGE-SIZE (train #7, Oct 25) - THREE parks: S1 (prose)'s quarter at the three widths. Records re-verify the new truth from the live run's reads.
     // RE-PARKED, generation 2, by POLISH #10 item 19 (Nick, Oct 25: "seems too low on the screen to start"): the writing line - and a fresh page's first line - is held at the MIDDLE of the visible page, 50% of the column (pageScale.ts ZOOM_ANCHOR), not 60%: the records below, VERBATIM, no longer run; their generation-2 records follow, and THREE more parks join them
@@ -789,9 +794,13 @@ if (process.env.HARNESS_PARKED === '1') {
     // ------------------------------------------------------------------
     for (const o of fx4Start) {
       pok(`PARKED, generation 2 (was "S1 @ ${o.width}px (prose): the visual start position reads as \"about a quarter\"", re-parked by page-size at 60%) — polish #10 item 19: the first line starts at the middle, 50%; live successor: S1 @ ${o.width}px (prose) [polish #10 item 19 successor]`,
-        o.zoom === 'true' && Math.abs(o.fraction - 0.5) <= 0.05, JSON.stringify(o));
+        // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+        //> o.zoom === 'true' && Math.abs(o.fraction - 0.5) <= 0.05, JSON.stringify(o));
+        o.zoom === 'true' && Math.abs(o.fraction - 0.39) <= 0.03, JSON.stringify(o));
       pok(`PARKED (was "S1 @ ${o.width}px (prose) [page-size successor]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band's anchor - 60% of the column (within 5%)") — polish #10 item 19: the anchor is the middle, 50%; live successor: S1 @ ${o.width}px (prose) [polish #10 item 19 successor]`,
-        o.zoom === 'true' && Math.abs(o.fraction - 0.5) <= 0.05, JSON.stringify(o));
+        // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+        //> o.zoom === 'true' && Math.abs(o.fraction - 0.5) <= 0.05, JSON.stringify(o));
+        o.zoom === 'true' && Math.abs(o.fraction - 0.39) <= 0.03, JSON.stringify(o));
     }
 
     // ITEM 207 STEP 4 — the card dock's tool count, re-derived (see the live S5 section

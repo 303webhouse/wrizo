@@ -1,0 +1,24 @@
+// A WINDOW KEEPS ITS PLACE (Nick, Dec 31, 1:53 am: "the pop-out box moves up and down, which it shouldn't"). Every window is put in the middle by the layer behind it, so each change of its height moved its head as well as its foot.
+// Held, it stands where it opened: what she has under her pointer stays there, the foot alone moves, and only where the foot would run out of the screen the window goes up, by as much as it needs.
+import { useLayoutEffect, type RefObject } from 'react';
+
+const EDGE = 14;
+
+export function useHeldTop(ref: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let top = -1, room = 0;
+    const place = (): void => {
+      const h = el.offsetHeight, now = window.innerHeight;
+      if (top < 0 || now !== room) { room = now; top = Math.max(EDGE, Math.round((now - h) / 2)); }
+      el.style.marginTop = `${Math.max(EDGE, Math.min(top, now - h - EDGE))}px`;
+    };
+    el.style.alignSelf = 'flex-start';
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(el);
+    window.addEventListener('resize', place);
+    return () => { watch.disconnect(); window.removeEventListener('resize', place); };
+  }, [ref]);
+}

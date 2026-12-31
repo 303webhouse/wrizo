@@ -367,8 +367,11 @@ await withHarness(async (app) => {
     const startZoom = await app.evalJs("document.querySelector('.mode-pagecol')?.getAttribute('data-zoom') ?? null");
     fx5StartSeen = { ...proseInfo, zoom: startZoom };
     // ARCHIVED PARK (#13 step 14): archive/fx5.mjs.parked.md record 4
-    ok('S1 (d) [polish #10 item 19 successor]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band\'s anchor - the MIDDLE, 50% of the column (within 5%)',
-      startZoom === 'true' && Math.abs(proseInfo.fraction - 0.5) <= 0.05, JSON.stringify(fx5StartSeen));
+    // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old lines, verbatim:
+    //> ok('S1 (d) [polish #10 item 19 successor]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band\'s anchor - the MIDDLE, 50% of the column (within 5%)',
+    //>   startZoom === 'true' && Math.abs(proseInfo.fraction - 0.5) <= 0.05, JSON.stringify(fx5StartSeen));
+    ok('S1 (d) [successor, Dec 31]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band\'s anchor - a line or two above the middle, 39% of the column (within 5%)',
+      startZoom === 'true' && Math.abs(proseInfo.fraction - 0.39) <= 0.03, JSON.stringify(fx5StartSeen));
   }
 
   // --- S1 STOP-clause ink-coordinate re-proof [PARKED WHOLE — FX14 S2] ------
@@ -1276,9 +1279,13 @@ if (process.env.HARNESS_PARKED === '1') {
   //   !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.6) <= 0.05, JSON.stringify(fx5StartSeen));
   // ------------------------------------------------------------------
   pok('PARKED, generation 2 (was "S1 (d): the start offset (25%) is unchanged ...", re-parked by page-size at 60%) - polish #10 item 19: the first line starts at the middle, 50%; live successor: S1 (d) [polish #10 item 19 successor]',
-    !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.5) <= 0.05, JSON.stringify(fx5StartSeen));
+    // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+    //> !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.5) <= 0.05, JSON.stringify(fx5StartSeen));
+    !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.39) <= 0.03, JSON.stringify(fx5StartSeen));
   pok('PARKED (was "S1 (d) [page-size successor]: a fresh prose page opens in the Typewriter zoom and its first line starts at the band\'s anchor - 60% of the column (within 5%)") - polish #10 item 19: the middle, 50%; live successor: S1 (d) [polish #10 item 19 successor]',
-    !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.5) <= 0.05, JSON.stringify(fx5StartSeen));
+    // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+    //> !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.5) <= 0.05, JSON.stringify(fx5StartSeen));
+    !!fx5StartSeen && fx5StartSeen.zoom === 'true' && Math.abs(fx5StartSeen.fraction - 0.39) <= 0.03, JSON.stringify(fx5StartSeen));
   // TYPED-LITERAL (2026-10-16) - S6's typed-marks reading. Its record asserts the new truth from the live run: the hidden marks are a Ctrl+B run's.
   pok('PARKED (was "S6 [PR #7 successor]: Draft mode hides its marks too - its .md-mark spans carry .md-mark-hidden (item 211 applies to every writing surface)") - typed-literal: typed `**` is literal now; live successor: S6 [typed-literal successor] (Ctrl+B)',
     !!fx5DraftBold && fx5DraftBold.bold >= 1 && fx5DraftBold.marks >= 2 && fx5DraftBold.allHidden, JSON.stringify(fx5DraftBold));
