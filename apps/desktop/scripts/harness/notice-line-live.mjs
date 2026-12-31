@@ -17,6 +17,7 @@ process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 process.env.WS_FLOURISH = '1';   // the themes' flourishes as they ship, or their notice never comes up and L9 has nothing to miss
 const { withHarness } = await import('../runtime-verify.mjs');
+const NOTICE_DAY = ((iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }))((await import('node:fs')).readFileSync(new URL('../../src/store/legalFacts.ts', import.meta.url), 'utf8').match(/privacyChangedOn: '([^']+)'/)[1]);
 
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const checks = [];
@@ -103,7 +104,9 @@ async function perTheme(app, theme, name) {
   ok('L1: a writer who joined before it sees the line with the day the notice changed, "Read it" to the notice in a new tab, and a close that is a picture named "Close"' + tag,
   // SUPERSEDED (TRUST, Dec 23: the Continuity Check turns on; the notice is dated December 24). The original, verbatim:
   //>!!l1 && l1.words === 'We changed our Privacy notice on December 16.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
-    !!l1 && l1.words === 'We changed our Privacy notice on December 24.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
+  // PARKED (Dec 30: her profile page is on the notice, and its day moved; the day is asked of legalFacts.ts from now on), the old line verbatim:
+  //>!!l1 && l1.words === 'We changed our Privacy notice on December 24.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
+    !!l1 && l1.words === `We changed our Privacy notice on ${NOTICE_DAY}.` && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
   ok('L2: her page does not move when the line appears, and the line is inside the window' + tag, !!l1 && l1.inWindow && !!before && J(before) === J(after), { before, after, line: l1?.rect });
   const stillIn = await inEditor(app);
   await app.type?.('');
