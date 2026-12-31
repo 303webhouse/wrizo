@@ -29,7 +29,7 @@ const ts = require('typescript');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17', 'H18'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17', 'H18', 'H19'];
 const checks = new Map();
 const ok = (name, wrong) => { const pass = !wrong.length; checks.set(name, pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ` | ${wrong.join(' · ')}`)); };
 const check = async (name, run) => { try { ok(name, (await run()).filter(Boolean)); } catch (e) { ok(name, [String((e && e.why) || (e && e.stack) || e).slice(0, 600)]); } };
@@ -143,9 +143,11 @@ await check('H15', async () => {
   const long = await read('forty words', 'd.docx', H.front([[Array(40).fill('word').join(' '), { center: true }], [null]]));
   return [
     first.name === 'Title Page' && first.titlePage ? null : `first ${J(first.name)} ${J(first.titlePage ?? false)}`,
-    lines.at(-1) === `>< ${by}` && lines.indexOf(`>< ${T}`) === 2 && lines.length === 5 ? null : `lines ${J(lines)}`,
+    // SUPERSEDED (Fable, Dec 31, importing a draft as a new writer would: a title with "by" and her name under it is the app's own sheet, its places hers to type in). As it stood, verbatim:
+    //> lines.at(-1) === `>< ${by}` && lines.indexOf(`>< ${T}`) === 2 && lines.length === 5 ? null : `lines ${J(lines)}`,
+    J(lines) === J(['>> ', '', `>< ${T}`, '>< by', `>< ${H.AUTHOR}`]) ? null : `lines ${J(lines)}`,
     p.words === p.sections.reduce((n, s) => n + s.words, 0) + 4 ? null : `words ${p.words}`,   // (CHAPTER ONE and CHAPTER TWO are names she typed; "Title Page" is the app's)
-    styled.sections[0].name === 'Title Page' && !styled.sections[0].text.includes('#') ? null : `styled ${J(styled.sections[0].name)} ${J(styled.sections[0].text)}`,
+    styled.sections[0].name === 'Title Page' && !styled.sections[0].text.includes('#') && styled.sections[0].text === first.text ? null : `styled ${J(styled.sections[0].name)} ${J(styled.sections[0].text)}`,
     left.sections[0].name === null && !left.sections[0].titlePage ? null : `left ${J(left.sections[0].name)}`,   // (two words: a short line, no prose to make the title a chapter)
     long.sections[0].name === null ? null : `forty ${J(long.sections[0].name)}`,
   ];
@@ -184,6 +186,15 @@ await check('H18', async () => {
     J(got) === J(rows.map((r) => r[1])) ? null : `names ${J(got)}`,
     script.name === 'The Low Water Wall' && script.title?.title === 'THE LOW WATER WALL' ? null : `script ${J(script.name)} ${J(script.title?.title)}`,   // (her Title Page keeps her capitals)
   ];
+});
+
+await check('H19', async () => {
+  // (Fable, Dec 31: a draft brought in as a new writer would. A break between scenes stood at the left, as three stars of text: it stands in the middle, as she typed it; Word's own Title, which stands at the left, was read as her address at the top of the sheet)
+  const enc = (t) => new TextEncoder().encode(t), body = (mark) => `Chapter One\n\nThe ferry came in late, as it always did when the wind was wrong.\n\n${mark}\n\nNobody argued with her about a hull.\n\nChapter Two\n\nShe had her mother's hands, and the lamp was still lit.\n`;
+  const out = []; for (const mark of ['* * *', '***', '---', '#']) { const p = await read(`a break ${mark}`, 'a.txt', enc(body(mark))), rows = p.sections[0].text.split('\n'); if (!rows.includes(`>< ${mark}`)) out.push(`${mark} gave ${J(rows)}`); }
+  const alone = await read('a title alone', 'e.docx', H.front([['The Salt Road', { style: 'Title' }], [null]]));
+  if (alone.sections[0].text !== '>< The Salt Road' || !alone.sections[0].titlePage) out.push(`title ${J(alone.sections[0].text)}`);
+  return out.length ? out : [null];
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;

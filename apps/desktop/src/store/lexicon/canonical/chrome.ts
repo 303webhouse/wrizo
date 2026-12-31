@@ -705,7 +705,7 @@ export const CANONICAL_CHROME = {
   importFileUndoSays: 'Undo takes all of it back.',
   importFileNoRoom: 'This will not fit on this device.',
   importFileMaking: 'Making {n} of {m}',
-  importFileDone: 'Made in {name}.',
+  importFileDone: 'Made in “{name}”.',
   importFileLostOne: '{n} picture could not be kept. Its caption is there.',
   importFileLost: '{n} pictures could not be kept. Their captions are there.',
   importFileUndo: 'Undo',

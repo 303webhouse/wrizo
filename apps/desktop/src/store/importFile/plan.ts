@@ -11,6 +11,7 @@ import { wordCount } from '../wordCount';
 import { specialName } from '../../reorg/docKinds';
 import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture, type ReadFile, type Run, type Table } from './types';
 import { titleAsName } from './titleName';
+import { serializeTitlePage } from '../titlePage';
 
 export interface PlanPicture { data: Uint8Array; type: string; w: number; h: number; caption: string; note: string; alt: string }
 /** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
@@ -242,6 +243,15 @@ const isTitlePage = (at: ReadonlyArray<{ b: Block }>): boolean => {
   return said.length > 0 && said.every((b) => b.align === 'center' || b.role === 'title' || b.role === 'subtitle') && said.reduce((n, b) => n + wordCount(plain(b.runs)), 0) < TITLE_WORDS;
 };
 
+/** A title with "by" and her name under it is the app's own sheet (store/titlePage.ts): both stand in its places, where she can type (Fable, Dec 31). A title alone is read by that sheet as it is (no "by" is made for her); anything more stays the lines the file had. */
+const asSheet = (text: string): string => {
+  const rows = text.split('\n').filter((l) => l.trim());
+  if (!rows.length || !rows.every((l) => l.startsWith('><'))) return text;
+  const said = rows.map((l) => l.replace(/^><\s*/, '').replace(/^(\*\*|[*_])(.+)\1$/, '$2').trim());
+  const by = said.length === 2 ? /^by:?\s+(.+)$/i.exec(said[1])?.[1] : said.length === 3 && /^by:?$/i.test(said[1]) ? said[2] : undefined;
+  return by ? serializeTitlePage({ contact: [], words: '', title: said[0], author: by }) : text;
+};
+
 // ---- the figures of a file Wrizo wrote: its caption paragraphs go back into the figure ---------------------------------------------------------------------------------
 const LABEL = /^(?:table|figure)\s+\d+\.?$/i;
 const NOTE_WORD = /^(?:note\.|source:)\s*/i;
@@ -334,8 +344,8 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     before = null;
     // a break between scenes the app's own Word file marked (store/proseDoc.ts): her mark as typed, three stars where it was one line's room
     if (b.kind === 'p' && b.mark?.at === 'scene') { inRun = false; const t = plain(b.runs); push(null, `>< ${isBreakLine(t) ? t : '* * *'}`); continue; }
-    // her own break line (`* * *`, `#`): written as she typed it and not escaped, so the app knows it for a break between scenes
-    if (!sheet && b.kind === 'p' && !b.item && !b.heading && !b.role && !b.runs.some((r) => r.note !== undefined) && isBreakLine(plain(b.runs))) { inRun = false; push(null, `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${breakText(plain(b.runs))}`); continue; }
+    // her own break line (`* * *`, `#`): written as she typed it and not escaped, so the app knows it for a break between scenes; in the middle, as the app's own and every Export set it (Fable, Dec 31: it stood at the left)
+    if (!sheet && b.kind === 'p' && !b.item && !b.heading && !b.role && !b.runs.some((r) => r.note !== undefined) && isBreakLine(plain(b.runs))) { inRun = false; push(null, `${b.align === 'right' ? '>> ' : '>< '}${breakText(plain(b.runs))}`); continue; }
     if (b.kind === 'table') {
       inRun = false;
       // a header row that is bold all through is the table's own look (the Page draws a header bold): it is not written as her marks
@@ -393,7 +403,8 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     // her next line of a verse set in: the same setting, no room between, both lines short
     const verse = room > 0 && !sheet && !!was && !b.room && !b.breakBefore && !b.heading && !b.role && !was.b.heading && (!!b.block || !!b.quote) && !b.align   // (centred lines are a title page's as often as a poem's: left apart)
       && b.block === was.b.block && b.quote === was.b.quote && b.align === was.b.align && hers.length <= VERSE && was.text.length <= VERSE && single(b) && single(was.b);
-    const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
+    const set = b.align ?? (sheet && (b.role === 'title' || b.role === 'subtitle') ? 'center' : undefined);   // (Word's own Title stands at the left; on her Title Page a title is in the middle: at the left it was read as her address)
+    const lead = `${set === 'center' ? '>< ' : set === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
     const heading = typed ? '' : b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';   // (a Title Page has no headings: its own lines are set large)
     const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
     if (!own.length) continue;
@@ -445,7 +456,7 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
     if (!g.name && !made.text.trim()) continue;
     if (g.name && g !== front) named += wordCount(g.name);   // (her own words only: "Title Page" is the app's)
     tables += made.tables; pictures += made.pictures.length; notes += made.notes; spaced += made.spaced;
-    sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures, ...(g.titlePage ? { titlePage: true as const } : {}) });
+    sections.push({ name: g.name, level: g.level, text: g === front ? asSheet(made.text) : made.text, words: counted(made.text, made.pictures), pictures: made.pictures, ...(g.titlePage ? { titlePage: true as const } : {}) });
   }
   const inPages = sections.reduce((n, s) => n + s.words, 0);
   if (!inPages && !pictures && !tables) throw new Refusal('importNoWords');
