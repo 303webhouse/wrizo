@@ -1,7 +1,7 @@
 import { useCallback, Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { openContextMenu } from '../store/contextMenu';
-import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
+import { notePress, pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { subscribe, flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress, editorLine } from '../store/pageDress';
@@ -1325,10 +1325,12 @@ function PageEditorView({ id }: { id: string }) {
     // the Page's own bare paper round her words: its sheet, never a control on it (Fable, Dec 25, 6:59 am)
     const onPaper = (e: Event) => { const ed = editorRef.current, t = e.target as Element | null; return !!ed && !!t && !ed.contains(t) && !!ed.closest('.mode-page')?.contains(t) && !t.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]'); };
     const onCtx = (e: MouseEvent) => { if ((inEditor(e) || onPaper(e)) && pageMenuRef.current(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } };
-    const onKey = (e: KeyboardEvent) => { if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && inEditor(e) && pageMenuRef.current(null, null)) { e.preventDefault(); e.stopPropagation(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return; notePress(); if (inEditor(e) && pageMenuRef.current(null, null)) { e.preventDefault(); e.stopPropagation(); } };
+    const onDown = (e: MouseEvent) => { if (e.button === 2 || e.ctrlKey) notePress(); };
+    document.addEventListener('mousedown', onDown, true);
     document.addEventListener('contextmenu', onCtx, true);
     document.addEventListener('keydown', onKey, true);
-    return () => { document.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('keydown', onKey, true); };
+    return () => { document.removeEventListener('mousedown', onDown, true); document.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('keydown', onKey, true); };
   }, []);
   // TRACK CHANGES (TRUST, Dec 24; reorg/TrackChanges.tsx): Give Back and Take Out come in here, so they are an ordinary edit of her Page: one undo step, saved as her typing is, drawn through the rows
   const trackWrite = useRef<(next: string, caret: number) => void>(() => {});
