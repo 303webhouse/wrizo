@@ -103,7 +103,9 @@ await withHarness(async (app) => {
   const undone = await after();
   ok('A7: Undo takes back the last act, and that alone', !undone.names.includes('Vale of Salt') && undone.lines.length === named.lines.length && undone.places.length === 1, { names: undone.names, lines: undone.lines.length, places: undone.places.length });
 
-  await tap('[data-atlas-tool=land]');
+  // (Fable, Dec 30: the land is another one at every run, and land painted on high land changes nothing: where the stroke's middle is dry she paints water, where it is sea she paints land. It was land always, and red now and then)
+  const mid = spot(.46, .51), dry = await q(`(() => { const s = window.wrizoAtlas.stage, g = s.ground(${mid.x}, ${mid.y}); return s.height(g[0], g[1]) > 0; })()`);
+  await tap(`[data-atlas-tool=${dry ? 'water' : 'land'}]`);
   const was = (await kept()).land;
   await drag(spot(.3, .5), spot(.62, .52), 24);
   const painted = await after();
