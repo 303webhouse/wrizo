@@ -18,7 +18,7 @@ const FACES: Record<ThemeId, { all: string[]; serif: string[]; sans: string[] }>
   plateau: { all: ["400 13px 'Arbor Garamond'"], serif: ["400 16px 'EB Garamond Variable'", "italic 400 16px 'EB Garamond Variable'"], sans: [] },
   flux: { all: ["500 13px 'Rajdhani'", "600 13px 'Rajdhani'", "700 13px 'Rajdhani'", "400 13px 'Chakra Petch'", "500 13px 'Chakra Petch'", "600 13px 'Chakra Petch'"], serif: ["400 16px 'Crimson Pro Variable'", "400 16px 'Titillium Web'", "italic 400 16px 'Titillium Web'", "700 16px 'Titillium Web'"], sans: [] },
   nomad: { all: [], serif: [], sans: [] },
-  volant: { all: ["300 15px 'Jost Variable'", "400 15px 'Jost Variable'"], serif: ["400 16px 'Crimson Pro Variable'", "italic 400 16px 'Crimson Pro Variable'"], sans: [] },
+  volant: { all: ["300 15px 'Fugue Jost'", "400 15px 'Fugue Jost'"], serif: ["400 16px 'Crimson Pro Variable'", "italic 400 16px 'Crimson Pro Variable'"], sans: [] },
 };
 
 const sheetsOf = (): Promise<unknown> => (isArbor2() ? import('./arbor2/sheets') : isMachina2() ? import('./machina2/sheets') : isNomad() ? import('./nomad/sheets') : isFugue() ? import('./fugue/sheets') : Promise.resolve());

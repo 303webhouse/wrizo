@@ -29,7 +29,7 @@ const MOMENTS: Record<string, () => Pic> = {
       'CHEC'.split('').forEach((c, i) => {
         const s = i * 0.15, k = out((t - s) / 0.13); if (t < s) return; const y = H * 0.06 + i * (n + 40 * K), j = t < s + 0.45 ? ((Math.floor(t * 28) % 3) - 1) * 7 * K : 0; X.globalAlpha = k;
         X.fillStyle = 'rgba(255,79,176,.75)'; X.fillRect(x - 7 * K - j, y + 6 * K, n, n); X.fillStyle = 'rgba(0,186,226,.75)'; X.fillRect(x + 7 * K + j, y - 5 * K, n, n); X.fillStyle = '#C6FF3D'; X.fillRect(x, mix(y - 60 * K, y, k), n, n);
-        X.fillStyle = '#10141A'; X.font = `500 ${86 * K}px 'Jost Variable'`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(c, x + n / 2, mix(y - 60 * K, y, k) + n / 2 + 5 * K); X.fillRect(x, y + n * (0.25 + 0.12 * i), n, 4 * K); X.globalAlpha = 1;
+        X.fillStyle = '#10141A'; X.font = `500 ${86 * K}px 'Fugue Jost'`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(c, x + n / 2, mix(y - 60 * K, y, k) + n / 2 + 5 * K); X.fillRect(x, y + n * (0.25 + 0.12 * i), n, 4 * K); X.globalAlpha = 1;
       });
       const s = 0.66; if (t < s) return; const e = out((t - s) / 2.6), hold = 1 - io((t - s) / 0.8); X.strokeStyle = fugueNight() ? '#C6FF3D' : '#7FA800'; X.lineWidth = 3.4 * K; X.lineCap = 'butt';
       if (hold > 0) { X.globalAlpha = hold; X.fillStyle = '#C6FF3D'; X.fillRect(kx - n / 2, ky - n / 2, n, n); X.fillStyle = '#10141A'; X.fillText('K', kx, ky + 5 * K); X.globalAlpha = 1; }

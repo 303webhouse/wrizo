@@ -4,7 +4,7 @@
 :root[data-fugue]{
   --fg-room:#DFDFDC; --fg-light:#F4F4F1; --fg-paper:#FFFFFF; --fg-pane:#EBEBE8; --fg-ink:#23272B; --fg-word:#4E545B; --fg-mark:#6E747A; --fg-faint:#A9ADB0; --fg-act:#B86200; --fg-act-word:#9A5200; --fg-tone:#DFDFDB; --fg-rim:#FFFFFF;
   --u:clamp(.62px, min(calc(100vw / 2048), calc(100vh / 1060)), 1.15px);
-  color-scheme:light;
+  color-scheme:light; font-synthesis-weight:none;
 }
 :root[data-fugue][data-fugue-room='night']{
   --fg-room:#131519; --fg-light:#07080A; --fg-paper:#1A1D22; --fg-pane:#1D2026; --fg-ink:#E8E9E6; --fg-word:#A6ABB1; --fg-mark:#7C838A; --fg-faint:#4B5158; --fg-act:#FF9800; --fg-act-word:#FF9800; --fg-tone:#2A2E35; --fg-rim:#343942;
@@ -18,7 +18,7 @@
   --card-stock:var(--fg-paper); --card-hairline:transparent; --ink-on-card:var(--fg-ink); --ink-on-card-low:var(--fg-word); --ink-on-card-meta:var(--fg-word); --badge-on-card:var(--fg-word);
   --brass:var(--fg-act); --brass-hover:var(--fg-act); --brass-press:var(--fg-act); --on-brass:var(--fg-paper); --choice:var(--fg-act); --line-active:var(--fg-act); --signal-live:var(--fg-mark);
   --sage:var(--fg-word); --help:var(--fg-word); --help-hi:var(--fg-ink); --accent-rest:var(--fg-mark); --accent-door:var(--fg-word); --accent-door-on-dark:var(--fg-word); --goal-glow-cap:0;
-  --font-chromeLabel:'Jost Variable', Jost, 'Figtree Variable', system-ui, sans-serif; --font-contentLabel:var(--font-chromeLabel); --font-proseSerif:'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; --font-proseSans:'Jost Variable', Jost, system-ui, sans-serif;
+  --font-chromeLabel:'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; --font-contentLabel:var(--font-chromeLabel); --font-proseSerif:'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; --font-proseSans:'Fugue Jost', 'Figtree Variable', system-ui, sans-serif;
   --radius-sm:0px; --radius-md:0px;
   --fx3-chrome-budget:calc(62 * var(--u)); --fx3-paper-fence:0px;
 }
@@ -73,7 +73,7 @@
 /* ---------- the light behind her Page (fugue/light.ts) ---------- */
 #fugue-light{ position:fixed; inset:0; z-index:-1; pointer-events:none; display:none; }
 :root[data-fugue] #fugue-light{ display:block; opacity:calc(var(--on, 1) * var(--much, 1)); transition:opacity .6s; }
-:root[data-fugue][data-fugue-over] #fugue-light{ --much:.42; } :root[data-fugue]:is([data-distraction-free], [data-tc-no-light]) #fugue-light{ display:none; }
+:root[data-fugue][data-fugue-over] #fugue-light{ --much:.42; } :root[data-fugue]:is([data-distraction-free], [data-fugue-no-light]) #fugue-light{ display:none; }
 #fugue-light i{ position:absolute; inset:0; display:block; } #fugue-light .fugue-spill{ position:absolute; inset:0; filter:blur(calc(64 * var(--u))); opacity:.85; } #fugue-light .fugue-rim{ background:var(--fg-rim); }
 .fugue-moment{ position:fixed; inset:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; }
 /* ---------- a mark says its name after a second of rest, between two slashes (nomad/markWords.ts) ---------- */
@@ -82,7 +82,7 @@
 /* ---------- its tile: two slashes on the light, and its name between them under the pointer ---------- */
 .wz-theme-card-fugue{ --ft-room:#DFDFDC; --ft-light:#FFFFFF; --ft-ink:#23272B; } .wz-theme-card-fugue[data-tone='dark']{ --ft-room:#1A1D22; --ft-light:#050607; --ft-ink:#E8E9E6; }
 .wz-theme-card-fugue .wz-theme-plate{ background:var(--ft-room); } .wz-fugue-plate{ position:absolute; inset:0; width:100%; height:100%; } .wz-fugue-plate .fg-light{ fill:var(--ft-light); } .wz-fugue-plate line{ stroke:var(--ft-ink); stroke-width:2.2; stroke-linecap:square; transition:transform .42s cubic-bezier(.45,0,.55,1); }
-.wz-theme-card-fugue .wz-theme-wm-fugue{ font:400 17px/1 'Jost Variable', 'Figtree Variable', system-ui, sans-serif; letter-spacing:.3em; text-indent:.3em; text-transform:uppercase; color:var(--ft-ink); opacity:0; transition:opacity .3s .12s; }
+.wz-theme-card-fugue .wz-theme-wm-fugue{ font:400 17px/1 'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; letter-spacing:.3em; text-indent:.3em; text-transform:uppercase; color:var(--ft-ink); opacity:0; transition:opacity .3s .12s; }
 .wz-theme-card-fugue:is(:hover, :focus-visible, [aria-pressed='true']) .wz-theme-wm-fugue{ opacity:1; } .wz-theme-card-fugue:is(:hover, :focus-visible, [aria-pressed='true']) .fg-l{ transform:translateX(-46px); } .wz-theme-card-fugue:is(:hover, :focus-visible, [aria-pressed='true']) .fg-r{ transform:translateX(46px); }
 @media (prefers-reduced-motion:reduce){ .wz-fugue-plate line, .wz-theme-card-fugue .wz-theme-wm-fugue{ transition:none; } }
 /* ---------- Free Write: her words on the page's own tone, the three round buttons without a ring ---------- */

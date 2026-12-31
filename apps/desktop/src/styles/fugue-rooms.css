@@ -1,5 +1,5 @@
 /* FUGUE, BOARDS AND THE OTHER ROOMS: Cards are the Page's own tone on the room itself, square, no edge. */
-:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-canvas, .board-canvas-wrap, .board-canvas-blur-wrap, .desk-frame-stage--board .mode-page){ background:transparent !important; border-color:transparent; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-area, .board-canvas, .board-canvas-wrap, .board-canvas-dim, .board-canvas-blur-wrap, .desk-frame-stage--board .mode-page){ background:transparent !important; border-color:transparent; box-shadow:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-box, .board-text){ box-shadow:none; border-color:transparent; border-radius:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .board-box:is(.selected, [data-selected='true']) > .board-text{ outline:1.5px solid var(--fg-act); outline-offset:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge{ background:none; border:0; box-shadow:none; }

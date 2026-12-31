@@ -8,12 +8,12 @@ import { getPref, setPref, subscribePrefs } from '../reorg/prefsSaved';
 import type { ThemeId } from './theme';
 
 export const CUSTOM_FACT = 'themeCustom';
-export type CustomKey = 'pergola' | 'pergolaShadow' | 'leaves' | 'ground' | 'hologram' | 'grid' | 'horizon' | 'ember' | 'light';   // horizon and ember are Nomad's (Dec 1), light is Fugue's (Dec 31)
+export type CustomKey = 'pergola' | 'pergolaShadow' | 'leaves' | 'ground' | 'hologram' | 'grid' | 'horizon' | 'ember';   // horizon and ember are Nomad's (Dec 1)
 
 /** The theme each switch belongs to. */
-export const CUSTOM_THEME: Record<CustomKey, ThemeId> = { pergola: 'plateau', pergolaShadow: 'plateau', leaves: 'plateau', ground: 'flux', hologram: 'flux', grid: 'flux', horizon: 'nomad', ember: 'nomad', light: 'volant' };
+export const CUSTOM_THEME: Record<CustomKey, ThemeId> = { pergola: 'plateau', pergolaShadow: 'plateau', leaves: 'plateau', ground: 'flux', hologram: 'flux', grid: 'flux', horizon: 'nomad', ember: 'nomad' };
 // the switches a sheet reads: <html data-tc-no-...> while that one is off (styles/29-themes-panel.css)
-const MARKS: Partial<Record<CustomKey, string>> = { pergolaShadow: 'data-tc-no-pergola-shadow', leaves: 'data-tc-no-leaves', grid: 'data-tc-no-grid', horizon: 'data-tc-no-horizon', ember: 'data-tc-no-ember', light: 'data-tc-no-light' };
+const MARKS: Partial<Record<CustomKey, string>> = { pergolaShadow: 'data-tc-no-pergola-shadow', leaves: 'data-tc-no-leaves', grid: 'data-tc-no-grid', horizon: 'data-tc-no-horizon', ember: 'data-tc-no-ember' };
 
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 

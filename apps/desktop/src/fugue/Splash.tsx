@@ -20,7 +20,7 @@ export default function FugueSplash({ reduced, onFloorReached, mode = 'splash', 
   const svg = useRef<SVGSVGElement>(null), [ready, setReady] = useState(false), run = mode === 'splash' && !reduced, doors = mode === 'door' || (mode === 'splash' && front);
   const units = doors ? UNITS : UNITS.filter((u) => !u.door), wordOf = (u: Unit): string => (u.id === 'logo' ? 'Wrizo' : u.id === 'tag' ? tagline.replace(/\.$/, '') : u.id === 'write' ? words[0] : words[1]);
   // the letters first: every line's slashes stand as wide apart as its words are long
-  useEffect(() => { let here = true; void Promise.all(["400 46px 'Jost Variable'", "300 14px 'Jost Variable'"].map((f) => document.fonts.load(f).catch(() => undefined))).then(() => { if (here) setReady(true); }); const n = window.setTimeout(() => { if (here) setReady(true); }, 900); return () => { here = false; window.clearTimeout(n); }; }, []);
+  useEffect(() => { let here = true; void Promise.all(["400 46px 'Fugue Jost'", "300 14px 'Fugue Jost'"].map((f) => document.fonts.load(f).catch(() => undefined))).then(() => { if (here) setReady(true); }); const n = window.setTimeout(() => { if (here) setReady(true); }, 900); return () => { here = false; window.clearTimeout(n); }; }, []);
   useEffect(() => {
     if (mode !== 'splash') return undefined;
     if (reduced) { onFloorReached(); return undefined; }

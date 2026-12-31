@@ -113,6 +113,12 @@ function ColourRow({ theme, k, t }: { theme: ThemeId; k: ColourKey; t: T }) {
   );
 }
 
+/** Fugue's one: the light behind her Page is its flourish, as the Rhizome is Arbor's */
+function FugueRows({ t, quiet }: { t: T; quiet: boolean }) {
+  const light = useFlourishChosen('volant');
+  return <Switch id="light" name={t('themesLight')} hint={t('themesLightHint')} on={light} onPick={(v) => setFlourishOff('volant', !v)} off={quiet} />;
+}
+
 function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
   const rhizome = useFlourishChosen('plateau');
   return (
@@ -238,7 +244,7 @@ export function ThemeCustomize({ theme }: { theme: ThemeId }) {
         <button type="button" className="wz-tc-fold" data-tc-fold aria-expanded={open} onClick={toggle}>{t('themesCustomize').replace('{name}', THEME_NAME[theme])}</button>
         {open && (
           <div className="wz-tc-rows">
-            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : theme === 'nomad' ? <NomadRows t={t} quiet={quiet} /> : theme === 'volant' ? <CustomRow id="light" name="themesLight" hint="themesLightHint" t={t} off={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
+            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : theme === 'nomad' ? <NomadRows t={t} quiet={quiet} /> : theme === 'volant' ? <FugueRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
           </div>
         )}
       </section>

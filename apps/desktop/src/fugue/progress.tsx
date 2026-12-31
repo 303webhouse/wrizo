@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { getJournalEntry, subscribe } from '../store/persistence';
-import { distractionFree } from '../store/flourish';
+import { distractionFree, useFlourishChosen } from '../store/flourish';
 import { countGoalWords, goalBasis, goalCount, useWritingGoal, type WritingGoal } from '../store/writingGoal';
 import { subscribeLineMeasure } from '../store/lineEquivalents';
 import { goalState, reached } from '../nomad/progressMath';
@@ -27,7 +27,8 @@ function take(goal: WritingGoal | null, force: boolean): void {
 
 /** Drives the light: on arrival, on each Page, when her goal changes, and at each pause. */
 export function FugueProgress() {
-  const goal = useWritingGoal();
+  const goal = useWritingGoal(), light = useFlourishChosen('volant');
+  useEffect(() => { document.documentElement.toggleAttribute('data-fugue-no-light', !light); }, [light]);   // her switch, "Light Behind the Page"
   useEffect(() => {
     if (!listening) { listening = true; subscribe(() => { changedAt = performance.now(); pending = true; }); }
     let page = pageIdOf();

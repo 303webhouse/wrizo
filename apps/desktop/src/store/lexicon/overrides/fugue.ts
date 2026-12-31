@@ -4,6 +4,9 @@ import type { DeskTermId } from '../terms';
 export const FUGUE_WORDS: Partial<Record<DeskTermId, string>> = {
   authDoorStart: 'Write',
   authDoorResume: 'Resume',
+  modeNoticeOn: 'The Light is on',
+  modeNoticeOff: 'The Light is off',
+  modeNoticeWhere: 'Themes › Customize Fugue',
   splashLoading1: '',
   splashLoading2: '',
   splashLoading3: '',
