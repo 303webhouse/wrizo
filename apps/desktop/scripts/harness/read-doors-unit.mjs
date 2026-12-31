@@ -15,14 +15,15 @@
 //   K12 the log holds no word, id or token
 //   K13 the server mounts them after the session, and the small body limit does not cut an import short
 //   K14 one writer cannot call without end, and another is not held back by it
-//   M1-M2 (mutants) "any id will do" and "try again whatever Read answers" each turn a check red
+//   K15 a door answers nothing to an account that has pressed Delete, even on a sign-in that survived it
+//   M1-M3 (mutants) "any id will do", "try again whatever Read answers" and "never ask about the account" each turn a check red
 import { createPublicKey, generateKeyPairSync, randomBytes, randomUUID, verify } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { loadServer, swap, svRequire, SERVER_SRC } from '../../../server/scripts/tutor-eval/load-server.mjs';
 
-const EXPECTED = 17;
+const EXPECTED = 19;
 let count = 0, fails = 0;
 const J = (v) => JSON.stringify(v);
 const out = process.stdout.write.bind(process.stdout);
@@ -90,6 +91,9 @@ const spent = [KEY.d, ID_SECRET, WRITER, WORDS];
 // ---- the stand-in Read: it records what it is sent and answers what it is told ----
 const got = [];
 let replies = [];
+// the accounts, as far as a door asks: it reads the question, so one that no longer filters on the deletion gets a row for anyone
+const gone = new Set();
+const db = { query: async (sql, p) => ({ rows: /account_deleted_at is null/.test(sql) && gone.has(p[0]) ? [] : [{}] }) };
 const read = await listen((req, res) => {
   const chunks = [];
   req.on('data', (c) => chunks.push(c));
@@ -133,7 +137,7 @@ const claimsOf = (auth) => {
 try {
   const signerMod = s.load('signer.ts'), signIn = s.load('signerSignIn.ts'), doors = s.load('readDoors.ts');
   const signer = signerMod.readSigner({ issuer: SETTINGS.SIGNER_ISSUER, key: SETTINGS.SIGNER_KEY, idSecret: ID_SECRET });
-  const deps = { signer, client: { id: CLIENT.id, api: API }, timeoutMs: 700 };
+  const deps = { signer, client: { id: CLIENT.id, api: API }, db, timeoutMs: 700 };
   const sub = signerMod.pairwiseSub(signer, CLIENT.id, WRITER);
   spent.push(sub);
   const call = await wrizo(doors, deps);
@@ -142,9 +146,9 @@ try {
   { // K1
     Object.assign(process.env, SETTINGS);
     process.env.SIGNER_CLIENT_1 = J(CLIENT);
-    const noAddress = doors.readDoorsFromEnv(true);
+    const noAddress = doors.readDoorsFromEnv(db, true);
     process.env.SIGNER_CLIENT_1 = J({ ...CLIENT, api: 'https://read.check.invalid' });
-    const off = doors.readDoorsFromEnv(), on = doors.readDoorsFromEnv(true);
+    const off = doors.readDoorsFromEnv(db), on = doors.readDoorsFromEnv(db, true);
     const bad = ['http://read.check.invalid', 'https://read.check.invalid/api', 'https://read.check.invalid/?a=1', 'https://read.check.invalid/#x', 'read.check.invalid', 7].map((api) => signIn.readClient(J({ ...CLIENT, api })));
     const routes = (d) => doors.readDoorsRouter(d).stack.filter((l) => l.route).length;
     for (const k of [...Object.keys(SETTINGS), 'SIGNER_CLIENT_1']) delete process.env[k];
@@ -266,7 +270,7 @@ try {
   }
   { // K13
     const index = fs.readFileSync(path.join(SERVER_SRC, 'index.ts'), 'utf8');
-    const at = index.indexOf("app.use('/api/read', readDoorsRouter(readDoorsFromEnv()));"), session = index.indexOf('app.use(sessionMiddleware)');
+    const at = index.indexOf("app.use('/api/read', readDoorsRouter(readDoorsFromEnv(pool)));"), session = index.indexOf('app.use(sessionMiddleware)');
     ok('K13 the server mounts them after the session, and the small body limit does not cut an import short', at > session && session > 0 && index.includes("req.path === '/api/sync' || req.path.startsWith('/api/read/') ? next() : smallJson(req, res, next)"), { at, session });
   }
   { // K14
@@ -275,6 +279,26 @@ try {
     while (n < 400 && last !== 429) { last = (await fresh('GET', '/api/read/charter', { who: WRITER })).status; n += 1; }
     const other = (await fresh('GET', '/api/read/charter', { who: OTHER })).status;
     ok('K14 one writer cannot call without end, and another is not held back', last === 429 && n === 241 && other === 200, { n, last, other });
+  }
+  { // K15
+    got.length = 0;
+    gone.add(WRITER);
+    const answers = [];
+    const c = await wrizo(doors, deps);
+    for (const [ours] of LIST) { const [m, p] = ours.split(' '); answers.push((await c(m, `/api/read${fill(p)}`, { body: m === 'POST' ? { token: 'abc' } : undefined })).status); }
+    const reached = got.length;
+    const other = (await c('GET', '/api/read/home', { who: OTHER })).status;
+    gone.delete(WRITER);
+    ok('K15 a door answers nothing to an account that has pressed Delete, even on a sign-in that survived it', answers.every((a) => a === 401) && reached === 0 && other === 200, { answers, reached, other });
+  }
+  { // M3
+    const m = load({ 'readDoors.ts': swap('if (!rows.length)', 'if (false)') });
+    const mc = await wrizo(m.load('readDoors.ts'), deps);
+    got.length = 0;
+    gone.add(WRITER);
+    await mc('GET', '/api/read/home');
+    gone.delete(WRITER);
+    ok('M3 (mutant) never ask about the account: a deleted account still reaches Read, so K15 turns red', got.length === 1, got.length);
   }
   { // M1
     const m = load({ 'readDoors.ts': swap('if (!SAFE_ID.test(value))', 'if (false)') });
