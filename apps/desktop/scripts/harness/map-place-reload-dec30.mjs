@@ -30,8 +30,13 @@ await withHarness(async (app) => {
     await until("!!document.querySelector('[data-beginning=draw], [data-map-tool=place]') && !document.querySelector('.wz-splash')", 'the map');
     await sleep(1200);
     if (await rect('[data-beginning=draw]')) await press('[data-beginning=draw]', 1200);
-    await press('[data-map-tool="place"]', 1200);
-    await press('[data-draw-kind=town]', 500);
+    const tray = await until("!!document.querySelector('[data-draw-tray], [data-map-tool=place]')", 'the brushes');
+    if (i === 0) {   // a stroke of land first, as her map would have
+      const c = await rect('.board-canvas');
+      if (c) { await app.mouseMove(Math.round(c.l + .2 * c.w), Math.round(c.t + .19 * c.w)); await app.mouseDown(Math.round(c.l + .2 * c.w), Math.round(c.t + .19 * c.w)); for (let k = 1; k <= 20; k += 1) await app.mouseMove(Math.round(c.l + (.2 + .03 * k) * c.w), Math.round(c.t + .19 * c.w)); await app.mouseUp(Math.round(c.l + .8 * c.w), Math.round(c.t + .19 * c.w)); await sleep(3000); }
+    }
+    const tool = await press('[data-map-tool="place"]', 1800);
+    const kind = await press('[data-draw-kind=town]', 800);
     const r = await rect('.board-canvas'), x = Math.round(r.l + (0.25 + i * 0.2) * r.w), y = Math.round(r.t + 0.19 * r.w);
     await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y);
     const asked = await until("!!document.querySelector('[data-draw-name]')", 'the name line');
@@ -41,7 +46,7 @@ await withHarness(async (app) => {
     await loaded();
     await sleep(800);
     const got = await places();
-    ok(`P${i + 1} reloaded ${wait} ms after Enter: the place is still hers`, asked && names.slice(0, i + 1).every((n) => got.includes(n)), { asked, got });
+    ok(`P${i + 1} reloaded ${wait} ms after Enter: the place is still hers`, asked && names.slice(0, i + 1).every((n) => got.includes(n)), { asked, got, tray, tool, kind, seen: await ev("[...document.querySelectorAll('[data-map-tool], [data-beginning], [data-draw-tool], [data-draw-kind], [data-draw-sheet]')].map((e) => e.dataset.mapTool || e.dataset.beginning || e.dataset.drawTool || e.dataset.drawKind || 'sheet:' + e.dataset.drawSheet)") });
   }
 });
 
