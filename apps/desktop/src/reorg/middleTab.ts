@@ -4,7 +4,7 @@
 //   'ink'       every other Page, today's. A Page with ink starts here whatever its type; she may still pick Names (Fable, Dec 23, 8:53 am)
 import { useLayoutEffect, useState } from 'react';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet, subscribe } from '../store/persistence';
-import { docSettingsOf, menuTypeOf } from './docSettings';
+import { keptOfType, menuTypeOf } from './docSettings';
 import { menusFor } from './pageTypes';
 
 export type Middle = 'names' | 'ink' | 'figures';
@@ -34,7 +34,7 @@ export function middleOf(entryId: string): Middle {
   const entry = getJournalEntry(entryId);
   const type = entry ? menuTypeOf(entryId) : null;
   if (!entry || type === 'script' || entry.pageType === 'board') return 'ink';
-  const stored = (docSettingsOf(entryId) as { middleTab?: unknown }).middleTab ?? (entry.pageSettings as unknown as { middleTab?: unknown } | undefined)?.middleTab;
+  const stored = keptOfType(entry, 'middleTab');
   const middle = menusFor({ pageType: entry.pageType, menuType: type, middleTab: typeof stored === 'string' ? stored : null, hasInk: pageHasInk(entryId) }).middle;
   return middle === 'names' || middle === 'figures' ? middle : 'ink';
 }

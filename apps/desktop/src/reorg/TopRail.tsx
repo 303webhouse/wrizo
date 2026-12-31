@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { leaveForWorld, useWorldTrip } from './world/worldTrip';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -302,6 +302,7 @@ function PartsDrop({ entry, beforeLeave, onClose }: { entry: JournalEntry; befor
 
 function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: NamesProps) {
   useSyncExternalStore(subscribe, () => namesSig(entry.id));
+  useLocation();   // a new Section's name rides the address until its first word (?pn=), and no store change says so
   // colour B: the Doc on screen draws its slots in its own scheme (reorg/colourScheme.ts; it re-renders only when the scheme changes)
   useSchemeOnPage(entry.id);
   namesRenders += 1;

@@ -172,7 +172,9 @@ const MUT = [
   // ORIGINAL, SUPERSEDED Nov 20 (Fable, 4:50 pm: clearing leaves {} on the record, never absence). The original, verbatim:
   // ['a clear leaves an empty docSettings behind', 'SET', (t) => t.replace('if (Object.keys(next).length === 0) delete row.docSettings; else row.docSettings', () => 'row.docSettings')],
   ['the last key removed deletes docSettings, so a device that never chose and a Doc that cleared look the same to the server', 'SET', (t) => t.replace('row.docSettings = next as DocSettings;', () => 'if (Object.keys(next).length === 0) delete row.docSettings; else row.docSettings = next as DocSettings;')],
-  ['the same value is written again', 'SET', (t) => t.replace('if (JSON.stringify(next) === JSON.stringify(cur)) return false;', () => '')],
+  //> ['the same value is written again', 'SET', (t) => t.replace('if (JSON.stringify(next) === JSON.stringify(cur)) return false;', () => '')],
+  // (Fable, Dec 31: the line says whether a Section's own older type went with it: one-type-dec31)
+  ['the same value is written again', 'SET', (t) => t.replace('if (JSON.stringify(next) === JSON.stringify(cur)) return freed;', () => '')],
   ['a write drops a key it does not know', 'SET', (t) => t.replace('const next: Record<string, unknown> = { ...cur };', () => 'const next: Record<string, unknown> = {};')],
   ['the Doc\'s own style guide is not read', 'READ', (t) => t.replace('if (set && isStyleGuide(set.docSettings?.styleGuide)) return set.docSettings.styleGuide;', () => '')],
   ['the page\'s own style guide is not read', 'READ', (t) => t.replace('return isStyleGuide(e.pageSettings?.styleGuide) ? e.pageSettings.styleGuide : null;', () => 'return null;')],
