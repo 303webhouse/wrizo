@@ -191,10 +191,16 @@ await withHarness(async (app) => {
   // HOW LONG DOES IT TAKE?, on the new map (Fable, Dec 31): it asked today's map which place lay under a press, and today's map lies elsewhere, out of sight: two places pressed gave nothing
   {
   await tap('[data-board-ruler] button'); await sleep(900);
-  await tap('[data-atlas-tool=site]'); map = await centre('[data-atlas] canvas'); await press(spot(.3, .62).x, spot(.3, .62).y);
-  const two = await until("window.wrizoAtlas.things().filter((v) => v.is === 'place').length >= 2", 'a second place', 15000);
+  // SUCCESSOR (FIX; Fable, Dec 31, 2:00 am: with the Place tool in hand a 1366 by 768 window draws the map smaller to make room for its list, so a share of the canvas is no longer a share of the map: ask the map where the spot is, and press both places there). The old lines, verbatim:
+//> await tap('[data-atlas-tool=site]'); map = await centre('[data-atlas] canvas'); await press(spot(.3, .62).x, spot(.3, .62).y);
+//> const two = await until("window.wrizoAtlas.things().filter((v) => v.is === 'place').length >= 2", 'a second place', 15000);
+  await tap('[data-atlas-tool=site]'); await sleep(600); map = await centre('[data-atlas] canvas');
+  for (const [mx, my] of [[.5, .6], [1.0, .5]]) { const [x, y] = await q(`window.wrizoAtlas.stage.screen(${mx}, ${my}, 0)`); await press(Math.round(map.left + x), Math.round(map.top + y)); await sleep(600); }
+  const two = await until("window.wrizoAtlas.things().filter((v) => v.is === 'place').length >= 3", 'two places more', 15000);
   await tap('[data-atlas-tool=hand]'); await sleep(500); await tap('[data-board-ruler] button'); await sleep(1800);
-  const at = await q("(() => { const r = document.querySelector('.wz-atlas-sheet').getBoundingClientRect(); return window.wrizoAtlas.things().filter((v) => v.is === 'place').slice(0, 2).map((v) => [Math.round(r.left + (v.x / 1.6) * r.width), Math.round(r.top + (1 - v.y) * r.height)]); })()");
+  // (FIX, the same: the two just pressed are the two measured)
+  //> const at = await q("(() => { const r = document.querySelector('.wz-atlas-sheet').getBoundingClientRect(); return window.wrizoAtlas.things().filter((v) => v.is === 'place').slice(0, 2).map((v) => [Math.round(r.left + (v.x / 1.6) * r.width), Math.round(r.top + (1 - v.y) * r.height)]); })()");
+  const at = await q("(() => { const r = document.querySelector('.wz-atlas-sheet').getBoundingClientRect(); return window.wrizoAtlas.things().filter((v) => v.is === 'place').slice(-2).map((v) => [Math.round(r.left + (v.x / 1.6) * r.width), Math.round(r.top + (1 - v.y) * r.height)]); })()");
   for (const [x, y] of at ?? []) { await press(x, y); await sleep(400); }
   const long = await until("document.querySelectorAll('[data-howlong-end]').length === 2 && !!document.querySelector('[data-howlong-said]')?.textContent.trim()", 'the way', 15000);
   const way = await q("(() => { const e = [...document.querySelectorAll('[data-howlong-end]')].map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }); return { ends: e, said: document.querySelector('[data-howlong-said]')?.textContent.trim() ?? null, card: !!document.querySelector('.board-popup') }; })()");
