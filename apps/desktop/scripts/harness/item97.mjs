@@ -173,8 +173,11 @@ await withHarness(async (app) => {
   const tombstone = {
     ...(boardRow || {}),
     id: remote.boardId,
-    deletedAt: '2026-12-31T00:00:00.000Z',
-    updatedAt: '2026-12-31T00:00:00.000Z',
+    // SUCCESSOR (FIX; Dec 30: that stamp passed at 5 pm Mountain, so it stopped being the newer one; it is a day ahead of the clock now). The old lines, verbatim:
+    //> deletedAt: '2026-12-31T00:00:00.000Z',
+    //> updatedAt: '2026-12-31T00:00:00.000Z',
+    deletedAt: new Date(Date.now() + 86400000).toISOString(),
+    updatedAt: new Date(Date.now() + 86400000).toISOString(),
   };
   await armPull(app, [tombstone]);
   await app.evalJs("window.dispatchEvent(new Event('online'))");
