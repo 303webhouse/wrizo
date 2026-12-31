@@ -32,7 +32,7 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top{ position:fixed; inset:0 0 auto 0; height:calc(62 * var(--u)); margin:0; padding:0; z-index:40; pointer-events:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top + div:not([class]){ display:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-top{ position:static; width:auto; margin:0; padding:0; background:none; border:0; }
-:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-top-names > span:has(.reorg-top-part-count){ display:contents; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-top-names > .reorg-top-part{ display:contents; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-top-names{ position:absolute; left:calc(54 * var(--u)); top:calc(16 * var(--u)); display:flex; gap:calc(28 * var(--u)); align-items:baseline; pointer-events:auto; max-width:calc((100vw - 1022 * var(--u)) / 2 - 80 * var(--u) + 300 * var(--u)); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-top-names :is(button, span){ font:400 max(15px, calc(17 * var(--u)))/1.3 var(--font-prose); letter-spacing:0; text-transform:none; color:var(--fg-word); background:none; border:0; padding:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-top-names > :last-child :is(button, span){ color:var(--fg-ink); }
