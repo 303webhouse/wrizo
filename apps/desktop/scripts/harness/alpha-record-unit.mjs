@@ -167,7 +167,9 @@ function notice(text) {
     // SUCCESSOR:
   // SUPERSEDED (TRUST, Dec 23: the Continuity Check turns on; the notice is dated December 24). The original, verbatim:
   //>dated: T.PRIVACY.updated === 'Last changed: December 16, 2026',
-    dated: T.PRIVACY.updated === 'Last changed: December 24, 2026',
+    // SUCCESSOR (CHAT 1, Dec 31, at L134; the old line, verbatim):
+    //> dated: T.PRIVACY.updated === 'Last changed: December 24, 2026',
+    dated: T.PRIVACY.updated === 'Last changed: December 31, 2026',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }
