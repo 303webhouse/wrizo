@@ -62,8 +62,9 @@ interface Props {
   /** the person she last opened in the room, by their Card */ chosen: string | null;
   /** she came from a person's own screen asking for their road */ asked?: { board: string; card: string };
   /** a road begins: an open Card is put away, so that the Timeline shows */ onStart: () => void;
+  /** a road stands, or is gone again: the Map under it is today's drawing while it stands (the new one cannot draw it yet) */ onStands?: (stands: boolean) => void;
 }
-export default function WorldFollow({ room, boards, people, map, timeline, chosen, asked, onStart }: Props) {
+export default function WorldFollow({ room, boards, people, map, timeline, chosen, asked, onStart, onStands }: Props) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [following, setFollowing] = useState<string[]>([]);
@@ -79,6 +80,7 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   const nameOf = (key: string): string => f?.names.get(key) ?? '';
   const chosenKey = f && chosen ? f.cards.get(`${people} ${chosen}`) ?? (asked?.card === chosen ? f.cards.get(`${asked.board} ${asked.card}`) : undefined) : undefined;
   const standing = following.length > 0;
+  useEffect(() => { onStands?.(standing); }, [standing]);   // eslint-disable-line react-hooks/exhaustive-deps
   const offered = standing || (!!f && !!chosenKey && canFollow(roadOf(f, chosenKey)));
   const begin = (key: string) => { onStart(); setPlay(null); setFollowing([key]); };
   const end = () => { setFollowing([]); setPlay(null); setOffShown(false); };

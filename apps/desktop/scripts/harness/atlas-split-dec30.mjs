@@ -85,11 +85,12 @@ await withHarness(async (app) => {
   ok('B5: Delete outside the map takes nothing; in the map it takes what is picked', again.cards.length === 1 && outside.cards.length === 1 && inside.cards.length === 0, { again, outside, inside });
 
   await app.emulateDpr(1, 2048, 1152);
-  await go('#/');
-  await until("typeof window.wrizoSplit?.open === 'function'", 'the split seam');
+  await go('#/page/sp-page');
+  await until("typeof window.wrizoSplit?.open === 'function' && !!document.querySelector('[contenteditable=true], textarea')", 'her Page and the split seam');
+  await sleep(1500);
   await q("window.wrizoSplit.open('sp-page', { entryId: 'sp-map' }); null");
   const beside = await stood();
-  const sides = await q(`(() => { const a = document.querySelector('${A}')?.getBoundingClientRect(); return a && { w: Math.round(a.width), h: Math.round(a.height), page: !!document.querySelector('[contenteditable="true"]') }; })()`);
+  const sides = await q(`(() => { const a = document.querySelector('${A}')?.getBoundingClientRect(); return a && { w: Math.round(a.width), h: Math.round(a.height), page: !!document.querySelector('[contenteditable=true], textarea') }; })()`);
   ok('B6: beside a Page the same map stands, and her Page with it', beside && !!sides && sides.w > 250 && sides.h > 300 && sides.page, sides);
   await shot('split-2048');
 

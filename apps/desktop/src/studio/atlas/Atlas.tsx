@@ -280,6 +280,8 @@ export default function Atlas(p: AtlasProps) {
       if (props.current.busy || e.ctrlKey || e.metaKey || e.altKey || at.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) && (at as HTMLInputElement).type !== 'range')) return;
       const id = pickedRef.current;
       if ((e.key === 'Delete' || e.key === 'Backspace') && id) { e.preventDefault(); e.stopPropagation(); stage.current?.pick(null); act.current({ remove: [id] }); }
+      else if (props.current.scoped && (e.key === '+' || e.key === '=' || e.key === '-')) { e.preventDefault(); stage.current?.step(e.key === '-' ? 1 / 1.25 : 1.25); }   // the split's own keys for near and far
+      else if (props.current.scoped && e.key === '0') { e.preventDefault(); stage.current?.whole(); }
       else if (e.key === 'Escape') { if (markRef.current) { setMarking(false); return; } stage.current?.pick(null); pickTool('hand'); }
       else if ((e.key === '[' || e.key === ']') && sizes[tool]) setSizes((v) => ({ ...v, [tool]: clamp(v[tool] * (e.key === '[' ? .85 : 1.18), .03, .4) }));
     };

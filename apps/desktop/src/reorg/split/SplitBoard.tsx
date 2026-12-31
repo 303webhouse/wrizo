@@ -113,7 +113,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked; map?: { undo: Done['undo']; gone: readonly string[] } };   // `map`: an act on the new map, which takes itself back
 
 // `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
-export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; onOpenCard?: (boxId: string) => void }) {
+export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet, plain }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; /** today's drawing for now: a person's road stands on it */ plain?: boolean; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -146,7 +146,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
-  const atlas = atlasOn() && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(lookInForce(tryLook ?? mapRecord?.look, theme)) : null;
+  const atlas = atlasOn() && !plain && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(lookInForce(tryLook ?? mapRecord?.look, theme)) : null;
   const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
