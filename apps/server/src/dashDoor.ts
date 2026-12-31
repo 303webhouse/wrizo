@@ -15,8 +15,8 @@ import { ACCOUNT_LOOKUP_ON, lookUpAccount } from './accountLookup';
 // The 204 and every 200 carry X-Owner-Door-Left, the whole seconds the door stays open, so the owner's page can clear itself at the half hour without asking again (each asking is a line in the record).
 // THE ORDER IS THE PROMISE: the owner's account, then the code, then the line in dash.opened COMMITTED (notice sentence 5), and only then a read, as dash_read in a read-only transaction. To anyone who is not the owner, signed in or not, every
 // address here is passed on as if this file did not exist, so it gets the app's own "Not found". Nothing here writes but that line, and nothing deletes or exports.
-// The secret is the OWNER_CODE_SECRET setting and the owner is the OWNER_ACCOUNT_ID setting; neither is logged, stored or sent. OFF (DASH_DOOR_ON), and without both settings there is no route at all. Held by scripts/dash-door-pg.mjs.
-export const DASH_DOOR_ON = false;
+// The secret is the OWNER_CODE_SECRET setting and the owner is the OWNER_ACCOUNT_ID setting; neither is logged, stored or sent. On since Dec 30 (DASH_DOOR_ON), and without both settings there is no route at all. Held by scripts/dash-door-pg.mjs.
+export const DASH_DOOR_ON = true;
 
 declare module 'express-session' {
   interface SessionData {
@@ -85,6 +85,7 @@ export function dashDoorRouter(opts: DoorOptions): Router {
   if (!(opts.on ?? DASH_DOOR_ON) || !ownerId || (fromBase32(secret)?.length ?? 0) < 16) return router;
   const now = opts.now ?? Date.now;
   const pool = opts.pool;
+  const lookupOn = opts.lookupOn ?? ACCOUNT_LOOKUP_ON;
 
   // in memory on purpose: forgotten when the server restarts
   let wrong = 0, lockedUntil = 0, lastStep = -1;
@@ -140,12 +141,14 @@ export function dashDoorRouter(opts: DoorOptions): Router {
     try {
       if (!(await recordOpened(pool, WHO, screen))) { no(res); return; }
       body = await readAsDashRead(pool, SCREENS[screen]);
+      // the page draws the lookup's box only when there is a lookup to ask (its notice sentence has no yes yet)
+      if (screen === 'support') body = { ...(body as object), lookup: lookupOn };
     } catch { no(res); return; }
     sayLeft(req, res);
     res.json(body);
   }));
 
-  if (opts.lookupOn ?? ACCOUNT_LOOKUP_ON) {
+  if (lookupOn) {
     router.post('/lookup', owners, opened, rateLimit(20, 60_000), asyncHandler(async (req: Request, res: Response) => {
       const email = (req.body as { email?: unknown } | undefined)?.email;
       if (typeof email !== 'string' || !email.trim() || email.length > 320) { res.status(400).json({ error: 'one address' }); return; }

@@ -73,6 +73,27 @@ async function askLookup(email: string): Promise<LookupAnswer | 'code'> {
   return say('The lookup can’t answer right now.');
 }
 
+// THE DARK MODE SWITCH (Nick, Dec 11: "Looks good, except I'll want a dark mode"; ruled: it follows the device, with a switch, and the choice stays in this browser). Nothing is sent and nothing is kept on the account.
+const TONE_KEY = 'wrizo-owner-tone';
+type Tone = 'light' | 'dark';
+function keptTone(): Tone | null {
+  try { const v = localStorage.getItem(TONE_KEY); return v === 'dark' || v === 'light' ? v : null; } catch { return null; }
+}
+const DEVICE_DARK = '(prefers-color-scheme: dark)';
+
+function ToneSwitch({ dark, onPress }: { dark: boolean; onPress: () => void }) {
+  const name = dark ? 'Light mode' : 'Dark mode';
+  return (
+    <button type="button" className="od-tone" data-owner-tone aria-label={name} title={name} onClick={onPress}>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        {dark
+          ? <><circle cx="10" cy="10" r="3.6" /><path d="M10 2v2.4M10 15.6V18M2 10h2.4M15.6 10H18M4.3 4.3L6 6M14 14l1.7 1.7M15.7 4.3L14 6M6 14l-1.7 1.7" /></>
+          : <path d="M16.2 12.4A6.8 6.8 0 0 1 7.6 3.8a6.8 6.8 0 1 0 8.6 8.6z" />}
+      </svg>
+    </button>
+  );
+}
+
 const SAY: Record<string, string> = {
   wrong: 'That code didn’t work.',
   locked: 'Try again in 15 minutes.',
@@ -82,6 +103,11 @@ const SAY: Record<string, string> = {
 const STYLE = `
 .owner-door { --od-room: #F3F3F0; --od-card: #FFFFFF; --od-line: #CFCFC8; --od-big: #1E2226; --od-quiet: #6B7178; --od-red: #A2423D; --od-rail: #EAEAE6; --od-hair: #E0E0DA; --od-body: #3D434A; --od-blue: #2F6690; position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: var(--od-room); color: var(--od-big); font-family: system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) { .owner-door { --od-room: #1A1D21; --od-card: #22262B; --od-line: #454C54; --od-big: #E6E8EB; --od-quiet: #969DA5; --od-red: #EC8D85; --od-rail: #15181B; --od-hair: #31363D; --od-body: #C3C8CE; --od-blue: #7FB2DA; } }
+.owner-door[data-od-tone="light"] { --od-room: #F3F3F0; --od-card: #FFFFFF; --od-line: #CFCFC8; --od-big: #1E2226; --od-quiet: #6B7178; --od-red: #A2423D; --od-rail: #EAEAE6; --od-hair: #E0E0DA; --od-body: #3D434A; --od-blue: #2F6690; }
+.owner-door[data-od-tone="dark"] { --od-room: #1A1D21; --od-card: #22262B; --od-line: #454C54; --od-big: #E6E8EB; --od-quiet: #969DA5; --od-red: #EC8D85; --od-rail: #15181B; --od-hair: #31363D; --od-body: #C3C8CE; --od-blue: #7FB2DA; }
+.od-tone { position: absolute; top: 14px; right: 16px; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--od-hair); border-radius: 10px; background: var(--od-card); color: var(--od-big); cursor: pointer; }
+.od-tone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.od-tone:focus-visible { outline: 2px solid var(--od-blue); outline-offset: 1px; }
 .owner-door h1, .owner-door h2, .owner-door h3 { font-family: system-ui, sans-serif; letter-spacing: normal; }
 .owner-door-card { width: 320px; box-sizing: border-box; padding: 28px; background: var(--od-card); border: 1px solid var(--od-line); border-radius: 16px; display: grid; gap: 14px; text-align: center; }
 .owner-door-card h1 { margin: 0; font-size: 18px; font-weight: 650; }
@@ -98,6 +124,20 @@ export default function OwnerDoor() {
   const [door, setDoor] = useState<Door>({ state: 'asking' });
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
+  const [tone, setTone] = useState<Tone | null>(keptTone);
+  const [deviceDark, setDeviceDark] = useState(() => window.matchMedia(DEVICE_DARK).matches);
+  useEffect(() => {
+    const media = window.matchMedia(DEVICE_DARK);
+    const heardTone = () => setDeviceDark(media.matches);
+    media.addEventListener('change', heardTone);
+    return () => media.removeEventListener('change', heardTone);
+  }, []);
+  const dark = tone ? tone === 'dark' : deviceDark;
+  const flip = () => {
+    const next: Tone = dark ? 'light' : 'dark';
+    setTone(next);
+    try { localStorage.setItem(TONE_KEY, next); } catch { /* the choice lasts this visit */ }
+  };
   // the screen last asked for: an answer that comes back after another screen was pressed, or after the half hour ended, is dropped
   const want = useRef(FIRST);
   const ended = useRef(0);
@@ -164,8 +204,9 @@ export default function OwnerDoor() {
   if (door.state === 'asking') return null;
   const box = door.state === 'code' || door.state === 'wrong';
   return createPortal(
-    <div className="owner-door" ref={setLayer} data-owner-door={door.state}>
+    <div className="owner-door" ref={setLayer} data-owner-door={door.state} data-od-tone={tone ?? undefined}>
       <style>{STYLE}</style>
+      <ToneSwitch dark={dark} onPress={flip} />
       {door.state === 'open' ? (
         <OwnerScreens screen={door.screen} data={door.body} look={look} onGo={(screen) => { if (screen !== door.screen || want.current !== door.screen) void show(screen); }} />
       ) : (

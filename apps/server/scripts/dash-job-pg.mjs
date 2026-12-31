@@ -146,20 +146,29 @@ try {
   const realError = console.error;
   console.error = (...a) => { logged.push(a.map(String).join(' ')); };
   try { await job.runDashJob(spy); } finally { console.error = realError; }
-  ok('J15 OFF by its constant: the job touches nothing and says nothing', job.DASH_JOB_ON === false && calls.n === 0 && logged.length === 0, { on: job.DASH_JOB_ON, calls: calls.n, logged });
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('J15 OFF by its constant: the job touches nothing and says nothing', job.DASH_JOB_ON === false && calls.n === 0 && logged.length === 0, { on: job.DASH_JOB_ON, calls: calls.n, logged });
+  ok('J15 ON by its constant (the turn-on): a night\'s pass goes to the database, and a failure there is logged by its code only', job.DASH_JOB_ON === true && calls.n > 0 && logged.length === 1 && /ECONNREFUSED/.test(logged[0]) && !/WZMARKER|secret/.test(logged[0]), { on: job.DASH_JOB_ON, calls: calls.n, logged });
   const imported = fs.readdirSync(path.join(SERVER, 'src')).filter((f) => f.endsWith('.ts') && f !== 'dashJob.ts').filter((f) => /dashJob/.test(read(f)));
-  ok('J16 nothing in the app imports the job or schedules it', imported.length === 0, imported);
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('J16 nothing in the app imports the job or schedules it', imported.length === 0, imported);
+  ok('J16 only the boot file imports the job, and it starts it after the wall', J(imported) === J(['index.ts']) && read('index.ts').indexOf('startDashJob(pool)') > read('index.ts').indexOf('buildWallAtBoot(pool)'), imported);
   const clock = JOB_SRC.match(/new Date\s*\(/g) || [];
   ok('J17 the clock is read in one place only (the function that names today), and the day and the first days are arguments everywhere else', clock.length === 1 && /function todayUtc\(\)[^}]*new Date\(\)/.test(JOB_SRC) && !/Date\.now|now\s*\(\s*\)|current_date/i.test(JOB_SRC), clock.length);
 
-  let on;
-  try { on = loadServer({ files: FILES.filter((f) => f !== 'env.ts' && f !== 'db.ts' && f !== 'migrate.ts' && f !== 'dashWall.ts'), mutate: { 'dashJob.ts': swap('export const DASH_JOB_ON = false', 'export const DASH_JOB_ON = true') } }); } catch (e) { on = null; }
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   let on;
+  //   try { on = loadServer({ files: FILES.filter((f) => f !== 'env.ts' && f !== 'db.ts' && f !== 'migrate.ts' && f !== 'dashWall.ts'), mutate: { 'dashJob.ts': swap('export const DASH_JOB_ON = false', 'export const DASH_JOB_ON = true') } }); } catch (e) { on = null; }
+  //   let threw = null; const logged2 = [];
+  //   if (on) {
+  //     console.error = (...a) => { logged2.push(a.map(String).join(' ')); };
+  //     try { await on.load('dashJob.ts').runDashJob(spy); } catch (e) { threw = String(e.message); } finally { console.error = realError; on.cleanup(); }
+  //   }
+  //   ok('J18 (switched on, as a mutant) a failure never reaches the app: it is logged by its code only, and none of the failing connection\'s own words appear', on !== null && threw === null && logged2.length === 1 && /ECONNREFUSED/.test(logged2[0]) && !/WZMARKER|secret/.test(logged2[0]), { threw, logged2 });
   let threw = null; const logged2 = [];
-  if (on) {
-    console.error = (...a) => { logged2.push(a.map(String).join(' ')); };
-    try { await on.load('dashJob.ts').runDashJob(spy); } catch (e) { threw = String(e.message); } finally { console.error = realError; on.cleanup(); }
-  }
-  ok('J18 (switched on, as a mutant) a failure never reaches the app: it is logged by its code only, and none of the failing connection\'s own words appear', on !== null && threw === null && logged2.length === 1 && /ECONNREFUSED/.test(logged2[0]) && !/WZMARKER|secret/.test(logged2[0]), { threw, logged2 });
+  console.error = (...a) => { logged2.push(a.map(String).join(' ')); };
+  try { await job.runDashJob(spy); } catch (e) { threw = String(e.message); } finally { console.error = realError; }
+  ok('J18 a failure never reaches the app: it is logged by its code only, and none of the failing connection\'s own words appear', threw === null && logged2.length === 1 && /ECONNREFUSED/.test(logged2[0]) && !/WZMARKER|secret/.test(logged2[0]), { threw, logged2 });
 
   await wipe();
   await takeBack();

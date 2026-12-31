@@ -1,6 +1,8 @@
 // THE OWNER'S DOOR, THE APP'S HALF (NOMAD, F3 slices 1 and 2; TRUST's door plan, cleared by Fable Dec 15, 2:33 pm; the routes and their answers: TRUST-door-routes-for-NOMAD-dec15.md). Real presses and real keys at 1366 x 768.
 // The page's own fetch is stood in for /api/owner/*, so NOTHING IS SENT ANYWHERE, and every request is kept and read. The server's rules are TRUST's to prove (apps/server/scripts/dash-door-pg.mjs); this file proves what the app asks and draws.
-//   D1  CONTROL: without the switch, #/owner draws nothing of the door, asks /api/owner nothing, and the door's code is not downloaded
+// PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+//   //   D1  CONTROL: without the switch, #/owner draws nothing of the door, asks /api/owner nothing, and the door's code is not downloaded
+//   D1  CONTROL: on an ordinary load (the page is on since Dec 30) a visitor the server calls "Not found" is sent home: nothing of the door is drawn
 //   D2  switched on, the server says 401 code: the six-digit box stands, after exactly one GET /api/owner/screen/this_week, sent with the session cookie
 //   D3  six real keys and a real press: one POST /api/owner/code with {"code":"123456"}; 401 wrong: the box again, empty, with "That code didn't work."
 //   D4  429 locked: "Try again in 15 minutes."
@@ -84,11 +86,15 @@ const fresh = async (app, search) => {
 async function scenario(app) {
   // D1
   await fresh(app, '?reorg=1');
+  await answers(app, 'screen', { status: 404, body: { error: 'Not found' } });
+  await clear(app);
   await go(app, '#/owner');
   const d1 = await door(app);
   const c1 = await calls(app);
   const loaded = await read(app, "performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /OwnerDoor/i.test(n))");
-  ok('D1: without the switch, #/owner draws nothing of the door, asks /api/owner nothing, and the door\'s code is not downloaded', d1 === null && c1.length === 0 && loaded.length === 0, { d1, c1, loaded });
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('D1: without the switch, #/owner draws nothing of the door, asks /api/owner nothing, and the door\'s code is not downloaded', d1 === null && c1.length === 0 && loaded.length === 0, { d1, c1, loaded });
+  ok('D1: on an ordinary load, "Not found" from the server leaves nothing of the door drawn, after one ask', d1 === null && c1.length === 1 && c1[0].url === '/api/owner/screen/this_week', { d1, c1, loaded });
 
   // D2
   await fresh(app, '?reorg=1&owner=1');

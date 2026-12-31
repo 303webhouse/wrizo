@@ -240,7 +240,11 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const said = p.includes('A running total of the words you have written, and which themes you have opened.');
     const columns = [...schemaSrc.matchAll(/alter table users add column if not exists (\w+)/g)].map((m) => m[1]);
     const unknown = columns.filter((c) => !(c in ACCOUNT_COLUMN_WORDS));
-    const unsaid = columns.filter((c) => c in ACCOUNT_COLUMN_WORDS && !p.includes(ACCOUNT_COLUMN_WORDS[c]));
+    // PARKED (Dec 30: the dashboard goes live, and the day-last-signed-in column comes with its door, never written while its switch is off), the old line verbatim:
+    //   const unsaid = columns.filter((c) => c in ACCOUNT_COLUMN_WORDS && !p.includes(ACCOUNT_COLUMN_WORDS[c]));
+    // SUCCESSOR: a column nothing writes holds nothing of hers; its sentence (13) is asked for the moment its switch goes on
+    const writes = (c) => c !== 'last_signed_in_on' || /export const SIGNED_IN_DAY_ON = true\b/.test(srcR('apps/server/src/signedInDay.ts') || '');
+    const unsaid = columns.filter((c) => c in ACCOUNT_COLUMN_WORDS && writes(c) && !p.includes(ACCOUNT_COLUMN_WORDS[c]));
     return { pass: said && columns.includes('words_written') && columns.includes('themes_opened') && unknown.length === 0 && unsaid.length === 0, detail: J({ said, columns: columns.length, unknown, unsaid }) };
   });
   run('L11', () => {

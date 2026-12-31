@@ -20,7 +20,7 @@ interface Group { group: number; rows: Array<{ word: string; name: string; cell:
 interface Doors { doors: Group; modes: Group; surfaces: Group }
 interface FirstSteps { steps: Array<Line & { step: string }>; madeAccount: Line }
 interface Upkeep { asks: { day: string; asks: { asked: Line; stopped: Line } } | null; storage: { day: string; files: Line; db: Line } | null; copies: { bytes: number; text: string } | null }
-interface Support { opened: Array<{ at: string; who: string; screen: string }> }
+interface Support { opened: Array<{ at: string; who: string; screen: string }>; lookup?: boolean }
 
 export const OWNER_SCREENS = [
   { id: 'this_week', name: 'This Week', ask: 'Is Wrizo alive and healthy?' },
@@ -185,7 +185,9 @@ function Lookup({ look }: { look: Look }) {
 }
 
 function support(b: Support, look: Look) {
-  return <><Lookup look={look} /><section className="od-tile two"><h2>Who opened the dashboard</h2>
+  // the server says when there is no lookup to ask: no box for an address then, and the record takes the width
+  const there = b.lookup !== false;
+  return <>{there && <Lookup look={look} />}<section className={`od-tile ${there ? 'two' : 'wide'}`}><h2>Who opened the dashboard</h2>
     {b.opened.length === 0 ? <p>No one has opened it yet</p> : (
       <ul className="od-log">{b.opened.map((r, i) => <li key={`${r.at}-${i}`}><span>{stamp(r.at)}</span><b>{r.who}</b><span>{OWNER_SCREENS.find((s) => s.id === r.screen)?.name ?? (r.screen === 'sign_in' ? 'Sign-in' : r.screen)}</span></li>)}</ul>
     )}

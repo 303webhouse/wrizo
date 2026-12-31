@@ -1,6 +1,6 @@
-// THE OWNER'S PAGE GATE (NOMAD, F3; TRUST's door plan, cleared by Fable Dec 15, 2:33 pm). Off until the door is turned on for real: with it off there is no #/owner route and the page's code is never downloaded.
-// `?owner=1` before the hash (/?owner=1#/owner) stands the page up for a check or a look, on that load only: nothing is remembered on the device. It opens nothing by itself: who may see a number is decided on the server (/api/owner).
-export const OWNER_PAGE_ON = false;
+// THE OWNER'S PAGE GATE (NOMAD, F3; TRUST's door plan, cleared by Fable Dec 15, 2:33 pm). On since the dashboard went live (Dec 30): #/owner exists and its code is downloaded only when that address is opened. It opens nothing by itself:
+// who may see a number is decided on the server (/api/owner), and anyone else is sent to the front door. `?owner=1` before the hash is what the checks of NOMAD's screens use.
+export const OWNER_PAGE_ON = true;
 
 function asked(): boolean {
   try {

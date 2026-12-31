@@ -1,4 +1,4 @@
-// TRUST step C3c, second half: THE NIGHTLY TOTALS JOB (Fable, Dec 13, 6:02 pm: "off by its constant"). NOTHING IMPORTS THIS AND NOTHING SCHEDULES IT: the line that starts it belongs to the turn-on tip, with Nick's yes to the notice. Held by apps/server/scripts/dash-job-pg.mjs on a real Postgres.
+// TRUST step C3c, second half: THE NIGHTLY TOTALS JOB. On since the dashboard went live (Dec 30, Nick's word of 4:49 pm): index.ts starts it at boot (startDashJob, at the foot). Held by apps/server/scripts/dash-job-pg.mjs on a real Postgres.
 //
 // One night's work, in one transaction, as the FILLING ROLE (dash_fill, which may read only the named columns and add totals):
 //   1. the weeks whose ACCOUNT numbers are due (the day after the week ends): open, joined, leaving;
@@ -12,11 +12,11 @@ import { spansDue, addDays } from './dashWeeks';
 import { accountRows, sessionRows, cohortRows, visitRows, tutorRows, storageRows } from './dashRows';
 import type { TotalRow } from './dashRows';
 
-/** Off. Nothing is counted or stored while this is false. */
-export const DASH_JOB_ON = false;
+/** On since Dec 30. With it false nothing is counted or stored. */
+export const DASH_JOB_ON = true;
 /** The first Monday the dashboard counts from, and the first month whose joiners it follows. Both are set when the job is turned on. */
-export const DASH_FIRST_DAY = '2026-12-21';
-export const DASH_FIRST_MONTH = '2026-12-01';
+export const DASH_FIRST_DAY = '2027-01-11';   // the first Monday at least seven days after the notice of Dec 30, so every writer has a week to find the switch first
+export const DASH_FIRST_MONTH = '2027-01-01';
 
 // S5 First Steps' visit totals are counted on the server itself, so they are due the day after the week with the account numbers: no phone is off the network for them
 const VISITS_LAG = 'accounts' as const;
@@ -100,12 +100,22 @@ function failureName(e: unknown): string {
   return typeof code === 'string' && /^[A-Za-z0-9_]{1,20}$/.test(code) ? code : 'error';
 }
 
-/** What the app will call each night, once the job is turned on: the switch, the clock, and the promise that nothing it does can stop the app. */
+/** One night's pass: the switch, the clock, and the promise that nothing it does can stop the app. */
 export async function runDashJob(pool: Pool): Promise<void> {
   if (!DASH_JOB_ON) return;
   try {
-    await fillDashTotals(pool, todayUtc(), { firstDay: DASH_FIRST_DAY, firstMonth: DASH_FIRST_MONTH, firstDailyDay: DASH_FIRST_DAY });
+    const done = await fillDashTotals(pool, todayUtc(), { firstDay: DASH_FIRST_DAY, firstMonth: DASH_FIRST_MONTH, firstDailyDay: DASH_FIRST_DAY });
+    console.log(`dash job: ran, ${done.wrote.length} written`);
   } catch (e) {
     console.error(`dash job failed: ${failureName(e)}`);
   }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Started at boot (index.ts), as the account purge runs: a minute after, then every 24 hours. A span is written once, so a restart writes nothing twice. */
+export function startDashJob(pool: Pool): void {
+  if (!DASH_JOB_ON) return;
+  setTimeout(() => { void runDashJob(pool); }, 60_000).unref();
+  setInterval(() => { void runDashJob(pool); }, DAY_MS).unref();
 }

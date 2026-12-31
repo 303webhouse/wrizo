@@ -152,7 +152,9 @@ function notice(text) {
     never: /never keep your words, a title, the name of anything you make, or anything about your device in this record/.test(said),
     stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
     end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download Everything"') && /removed when your account is removed/.test(said),
-    exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
+    // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+    //   exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
+    exception: /no analytics except those totals and the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
     // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',
     // SUCCESSOR:

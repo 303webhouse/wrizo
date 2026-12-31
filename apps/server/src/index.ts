@@ -29,6 +29,8 @@ import { makeNotesPresetRouter, NOTES_PRESET_ON } from './notesPreset';
 import { pool } from './db';
 import { signedInDayWatch } from './signedInDay';
 import { dashDoorRouter } from './dashDoor';
+import { buildWallAtBoot } from './dashWall';
+import { startDashJob } from './dashJob';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -118,7 +120,7 @@ app.get('/healthz', (_req: Request, res: Response) => {
   res.status(200).json(build ? { ok: true, build } : { ok: true });
 });
 
-// TRUST S5: First Steps counts a visit before any account exists. Mounted BEFORE the session middleware so no session or cookie touches it, and OFF (FIRST_STEPS_ON) until the turn-on.
+// TRUST S5: First Steps counts a visit before any account exists (FIRST_STEPS_ON). Mounted BEFORE the session middleware so no session or cookie touches it.
 app.use('/api', firstStepsRouter());
 
 app.use(sessionMiddleware);
@@ -224,6 +226,8 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 });
 
 runMigrations()
+  // TRUST, the dashboard (turn-on list C1): the wall is built after the migrations and before the app serves; a failure logs its code and the app still starts
+  .then(() => buildWallAtBoot(pool))
   .then(() => {
     app.listen(env.port, () => {
       // eslint-disable-next-line no-console
@@ -231,6 +235,8 @@ runMigrations()
     });
     // TRUST T3: the daily purge of accounts deleted more than DELETE_GRACE_DAYS ago, started only after the migrations (it reads users.account_deleted_at)
     startAccountPurge();
+    // TRUST, the dashboard (D3): the nightly totals
+    startDashJob(pool);
   })
   .catch((err) => {
     logError('server-boot', err);

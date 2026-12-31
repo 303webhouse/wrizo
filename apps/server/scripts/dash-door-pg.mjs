@@ -46,7 +46,9 @@ try {
   const idx = strip(read('index.ts'));
   const routes = (r) => r.stack.filter((l) => l.route).length;
   const offs = [routes(door.dashDoorRouter({ pool })), routes(door.dashDoorRouter({ pool, ...settings })), routes(door.dashDoorRouter({ pool, on: true })), routes(door.dashDoorRouter({ pool, on: true, ownerId: owner })), routes(door.dashDoorRouter({ pool, on: true, secret: RFC })), routes(door.dashDoorRouter({ pool, on: true, ownerId: owner, secret: 'short' }))];
-  ok('D2 as shipped it is OFF: the constant is false; and even on, it has no route at all without both settings, or with a secret too short to be one', door.DASH_DOOR_ON === false && offs.every((n) => n === 0), offs);
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('D2 as shipped it is OFF: the constant is false; and even on, it has no route at all without both settings, or with a secret too short to be one', door.DASH_DOOR_ON === false && offs.every((n) => n === 0), offs);
+  ok('D2 as shipped it is ON (the turn-on): the constant is true; and still it has no route at all without both settings, or with a secret too short to be one', door.DASH_DOOR_ON === true && offs.every((n) => n === 0), offs);
   ok('D3 index.ts mounts it after the sessions and with no switch of its own', idx.indexOf("app.use('/api/owner', dashDoorRouter(") > idx.indexOf('app.use(sessionMiddleware)') && idx.indexOf("app.use('/api/owner', dashDoorRouter(") > 0, 0);
 
   // a real server: a stand-in session store keyed by a test header, a clock we move, and the same "Not found" the app gives an unknown /api path

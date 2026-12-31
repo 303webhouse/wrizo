@@ -22,7 +22,9 @@ const KEPT = 'Nothing is kept from it but the pairs you clear with Both Right, w
 const legal = rd('src/store/legalText.ts'), facts = rd('src/store/legalFacts.ts');
 const at = legal.indexOf(SENT.slice(0, 60)), none = legal.indexOf('Settings has a No AI switch');
 ok('N1 the notice says the Continuity Check word for word, what goes and what is kept, before the No AI line', legal.includes(`${SENT} ${KEPT}`) && at > 0 && at < none, [at, none]);
-ok('N2 and it is dated anew, so her card tells her once', /privacyChangedOn: '2026-12-24'/.test(facts), facts.match(/privacyChangedOn: '[^']*'/)?.[0]);
+// PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+//   ok('N2 and it is dated anew, so her card tells her once', /privacyChangedOn: '2026-12-24'/.test(facts), facts.match(/privacyChangedOn: '[^']*'/)?.[0]);
+ok('N2 and it is dated anew or later, so her card tells her once', (facts.match(/privacyChangedOn: '([^']*)'/)?.[1] ?? '') >= '2026-12-24', facts.match(/privacyChangedOn: '[^']*'/)?.[0]);
 ok('N3 the server\'s door is open, with the notice in the same change', /export const CONTINUITY_ON = true;/.test(rd('../server/src/continuity.ts')));
 
 const saved = [];

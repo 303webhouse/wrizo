@@ -1,4 +1,4 @@
-// TRUST: THE DASHBOARD'S WALL (Nick accepted A1 to A9, Dec 10; Fable's GO on step B, Dec 10, 10:35 pm). NOTHING CALLS THIS YET: the nightly totals job (step C) will, once the notice says so.
+// TRUST: THE DASHBOARD'S WALL (Nick accepted A1 to A9, Dec 10; Fable's GO on step B, Dec 10, 10:35 pm). Built at every boot (buildWallAtBoot, at the foot) since the dashboard went live (Dec 30).
 //
 // A schema `dash` holds totals only: which week or month, which measure from a fixed list, and a number or nothing. Two database roles stand either side of it:
 //   dash_read  the dashboard signs in as this. It may read the totals and nothing else. It has no password until one is typed by hand.
@@ -183,5 +183,16 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     throw e;
   } finally {
     client.release();
+  }
+}
+
+/** At boot, after the migrations and before the app serves (turn-on list, C1). Safe to run again, so every boot repeats it. A failure logs its code only and the app still starts. */
+export async function buildWallAtBoot(pool: Pool): Promise<void> {
+  try {
+    await buildDashWall(pool);
+    console.log('dash wall: built');
+  } catch (e) {
+    const code = e && typeof e === 'object' ? (e as { code?: unknown }).code : undefined;
+    console.error(`dash wall failed: ${typeof code === 'string' && /^[A-Za-z0-9_]{1,20}$/.test(code) ? code : 'error'}`);
   }
 }
