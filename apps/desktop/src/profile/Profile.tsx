@@ -80,7 +80,7 @@ export function Profile({ name, record, total, themes, projects, open, mode }: P
       const passed = MILES.filter((m) => total >= m), next = MILES.find((m) => total < m), short = (m: number): string => (m >= 1000000 ? `${m / 1000000}M` : m >= 1000 ? `${m / 1000}K` : String(m)), reached = goals.filter((g) => g.done);
       return (
         <ul className="wz-you-seals">
-          {passed.map((m) => <li key={m} data-you-seal={m}><i>{short(m)}</i><span>{words(m)}</span></li>)}
+          {passed.map((m) => <li key={m} data-you-seal={m} className="is-mile" title={words(m)}><i>{short(m)}</i><span>{words(m)}</span></li>)}
           {reached.map((g) => <li key={g.id} data-you-seal="goal" className="is-goal"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500" /></svg></i><span>{g.kind === 'words' ? words(g.n) : ''}<br />{fill(t('youReached'), { day: day(Date.parse(g.done!)) })}</span></li>)}
           {themes.map((n) => <li key={n} data-you-seal="theme" className="is-theme"><i aria-hidden="true">{n.slice(0, 1)}</i><span>{fill(t('youThemeOpen'), { theme: n })}</span></li>)}
           {!theirs && next !== undefined && <li className="is-next" data-you-seal="next"><i>{short(next)}</i><span>{fill(t('youNext'), { n: num(next - total) })}</span></li>}
@@ -133,7 +133,7 @@ export function Profile({ name, record, total, themes, projects, open, mode }: P
           {marking && edit && <MarkTools letters={look.letters} shown={letters} color={look.color} art={art} own={OWN[theme] ?? 'squares'} t={t} onClose={() => setMarking(false)} />}
         </div>
         {(!theirs || isOpen('words')) && (
-          <figure className="wz-you-figure">
+          <figure className="wz-you-figure" data-art={art}>
             <Drawn record={record} total={total} say={(m, n) => `${month(m)} \u00b7 ${words(n)}`} sayPage={(p) => `${p.name} \u00b7 ${words(p.words)}`} open={theirs ? () => undefined : open} onSay={setSaid} />
             <figcaption><b data-you-total="">{num(total)}</b> <span>{t(total === 1 ? 'youWord' : 'youWords')}</span><em aria-live="off">{said ?? ''}</em>{eye('words', t('youStatWords'))}</figcaption>
           </figure>
@@ -151,7 +151,7 @@ function GoalLine({ g, p, project, t, day, words, tools }: { g: Goal; p: ReturnT
   if (g.kind === 'habit') return (
     <div className="wz-you-goal" data-you-goal={g.id}>
       <b>{fill(t(g.days === 7 ? 'youEveryDay' : g.days === 1 ? 'youOneDay' : 'youDaysWeek'), { n: g.days })}</b>
-      <span className="wz-you-week" aria-hidden="true">{(p.week ?? []).map((d) => <i key={d} />)}</span>
+      <span className="wz-you-week" aria-hidden="true">{Array.from({ length: Math.max(g.days, p.week?.length ?? 0) }, (_, i) => <i key={i} data-on={i < (p.week?.length ?? 0) ? '' : undefined} />)}</span>
       <span className="wz-you-goal-more">{fill(t(p.have === 1 ? 'youDaySoFar' : 'youDaysSoFar'), { n: num(p.have) })}</span>{tools && <span className="wz-you-tools">{tools}</span>}
     </div>
   );

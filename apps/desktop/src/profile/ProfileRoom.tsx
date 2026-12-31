@@ -13,14 +13,17 @@ import { firstLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
 import { subscribeSyncStatus } from '../store/sync';
 import { useThemeUnlockStatus } from '../store/themeUnlock';
-import { THEMES } from '../store/theme';
 import { entryName } from '../reorg/pins';
 import { projectOfEntry } from '../reorg/railData';
 import { TopRail } from '../reorg/TopRail';
+import { useProjectName } from '../reorg/ReorgRail';
 import { useRoomSearch } from '../reorg/search/RoomSearch';
 import type { JournalEntry } from '../types';
 import { Profile } from './Profile';
 import { readRecord, type PageMark } from './record';
+import '../styles/78-profile.css';
+
+const THEME_NAME = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux', nomad: 'Nomad' } as const;
 
 export default function ProfileRoom() {
   const [entry] = useState<JournalEntry | null>(() => { const r = getResumeTarget(), id = r && /\/page\/([^/?]+)/.exec(r.route)?.[1]; return (id && getJournalEntry(decodeURIComponent(id))) || (peekJournalEntries().find((e) => !getSystemKind(e) && e.pageType !== 'board') as JournalEntry | undefined) || null; });
@@ -42,8 +45,8 @@ function Room({ entry }: { entry: JournalEntry }) {
     }
     return { record: readRecord(getSessions(), pages), words };
   }, [t]);
-  const projects = useMemo(() => getDrawers().map((d) => ({ id: d.id, name: d.name, words: () => words.get(d.id) ?? 0 })), [words]);
-  const themes = useMemo(() => THEMES.filter((x) => status?.themesOpened?.[x.id]).map((x) => x.name), [status]);
+  const nameOf = useProjectName(), projects = useMemo(() => getDrawers().map((d) => ({ id: d.id, name: nameOf(d.id), words: () => words.get(d.id) ?? 0 })), [words]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const themes = useMemo(() => (['plateau', 'machina', 'flux', 'nomad'] as const).filter((x) => status?.themesOpened?.[x]).map((x) => THEME_NAME[x]), [status]);
   const name = getCurrentUser()?.name?.trim() || t('youNoName');
   useEffect(() => { const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape' && !e.defaultPrevented) setMode('mine'); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, []);
   const open = (id: string): void => { const e = getJournalEntry(id); if (e) navigate(routeForEntry(e)); };

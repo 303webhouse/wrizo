@@ -29,6 +29,7 @@ import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 import { AppSwitch } from '../settings/Seg';
 import { setForwardLock, useForwardLock } from '../../store/forwardLock';
 import { ShortcutsFold } from '../settings/ShortcutsFold';
+import { ProfileDoor } from '../../profile/ProfileDoor';
 
 // ---------------------------------------------------------------------------
 // Settings (site-wide) — "what exists today ... invent nothing" (S3's own
@@ -304,6 +305,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   if (more) {
     return (
       <div className="wz-cascade-panel-body wz-set">
+        <ProfileDoor navigate={navigate} />
         <h4 className="wz-set-head">{t('settingsHeadWriting')}</h4>
         {fadeRow}{more.names}{soundRow}{offerRow}{more.questions}{eraseRow}{askRow}
         <h4 className="wz-set-head">{t('settingsHeadAi')}</h4>
