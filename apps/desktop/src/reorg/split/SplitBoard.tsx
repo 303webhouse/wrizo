@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Box, JournalEntry, StoredFace, Stroke } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, patchJournalEntry, saveBoardBoxes, saveJournalEntry, stashDeletedBoxes } from '../../store/persistence';
+import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, patchJournalEntry, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
@@ -197,7 +197,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const putMap = (boxes: Box[], strokes: Stroke[], back: string[]) => {
     saveBoardBoxes(id, boxes, back);
     const latest = getJournalEntry(id), had = latest?.strokes ?? [];
-    if (latest && (strokes.length !== had.length || strokes.some((x, i) => x !== had[i]))) saveJournalEntry({ ...latest, strokes });
+    if (latest && (strokes.length !== had.length || strokes.some((x, i) => x !== had[i]))) patchJournalEntry(id, latest.text, { strokes });
     bump();
   };
   const keepMap = (done: Done) => {
