@@ -50,6 +50,8 @@
 .gh-corner-menu.wz-dots :is(button){ display:flex; align-items:center; gap:12px; width:100%; min-height:36px; padding:0 16px; font-family:var(--font-contentLabel); font-size:15px; color:var(--text-hi); text-decoration:none !important; }
 .gh-corner-menu.wz-dots button:is(:hover, :focus-visible){ background:var(--ink-800); outline:none; }
 .gh-corner-menu.wz-dots button > svg{ flex:none; color:var(--text-mid); }
+/* Search's keys, at the row's right in the quieter color (Fable, Dec 30) */
+.gh-corner-menu.wz-dots .wz-dots-key{ margin-left:auto; padding-left:24px; font:inherit; font-size:13px; color:var(--text-mid); }
 .gh-corner-menu.wz-dots .wz-fullscreen-toggle{ font-family:var(--font-contentLabel) !important; font-size:15px !important; }   /* the toggle carries its own 12 px in its style (ChromeControls.tsx) */
 .gh-corner-menu.wz-dots .wz-fullscreen-toggle::before{ background:var(--text-mid) !important; }
 .gh-corner-menu.wz-dots > [role='status'], .gh-corner-menu.wz-dots > span{ padding:6px 16px; white-space:normal; max-width:260px; box-sizing:border-box; }

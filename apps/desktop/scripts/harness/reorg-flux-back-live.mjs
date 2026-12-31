@@ -118,8 +118,14 @@ await withHarness(async (app) => {
   //> !!door && !!drawn && fieldFocused === true && door['background-color'] === drawn.want && /, 0\)$/.test(door['border-top-color']) && drawn.fill === drawn.want && /, 0\)$/.test(drawn.line) && /inset/.test(drawn.under) && /-2px/.test(drawn.under) && (drawn.bar === 'none' || drawn.bar === 'normal'), { door, drawn, fieldFocused });
   // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
   //> const top2 = await app.evalJs("[...document.querySelectorAll('.reorg-top-search')].some((e) => e.getBoundingClientRect().width > 0)");
-  const top2 = await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail [data-rail-search]')].some((e) => e.getBoundingClientRect().width > 0)");
-  ok('FB2-T [successor 2] no search door heads the Back menu; Search stands in the top row', !door && top2 === true, { door, top2 });
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> const top2 = await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail [data-rail-search]')].some((e) => e.getBoundingClientRect().width > 0)");
+  await app.evalJs("document.querySelector('.wz-rail-more').click(); true"); await sleep(500);
+  const top2 = await app.evalJs("!!document.querySelector('[data-dots-search]') && !document.querySelector('.wz-reorg-rail [data-rail-search]')");
+  await app.evalJs("document.querySelector('.wz-rail-more').click(); true"); await sleep(400);
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> ok('FB2-T [successor 2] no search door heads the Back menu; Search stands in the top row', !door && top2 === true, { door, top2 });
+  ok('FB2-T [successor 2] no search door heads the Back menu; Search stands behind the three dots', !door && top2 === true, { door, top2 });
   await app.evalJs(press('[data-search-back]')); await sleep(400);
 
   await tab(app, 'links');

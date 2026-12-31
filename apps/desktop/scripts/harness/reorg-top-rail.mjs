@@ -175,7 +175,9 @@ const READ_TOP = `(() => {
     views: !!(top && top.querySelector('.board-mode-strip')),
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
     //> search: !!(top && top.querySelector('[data-top-search]')),
-    search: !!document.querySelector('.wz-reorg-rail [data-rail-search]'),
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> search: !!document.querySelector('.wz-reorg-rail [data-rail-search]'),
+    search: !!document.querySelector('.wz-reorg-rail .wz-rail-more'),
     // the leavers' hidden struts (data-top-strut: zero width, hidden, out of the tab order) keep the row's height; they are not the controls
     planDoor: !!(nav && nav.querySelector('.page-plan-door:not([data-top-strut])')),
     pagesBtn: !!(nav && nav.querySelector('.sprint-toggle:not([data-top-strut])')),

@@ -1,6 +1,5 @@
 import { isNotePage } from '../store/notePages';
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { openFind } from './find/findDoor';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -239,8 +238,6 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
           {placeRead ? <span className="wz-strip-readout" aria-hidden="true">{placeRead.count}</span> : null}
         </button>
       </div>}
-      {/* Search, right under the way home (Nick, Dec 30; it left the top row). On the diamonds it leads the places, to take its turn in their zigzag */}
-      {!wood && <div className="wz-strip-section wz-rail-find">{searchButton(undefined)}</div>}
       {/* the plain rail: her pins, then the places. The diamonds: the places first, the pins carrying the same zigzag on */}
       {wood ? <>{placesSection()}{pinsSection()}</> : <>{pinsSection()}{placesSection()}</>}
       {/* 4. THE FOOT (Nick, Dec 15), every theme: the Trash alone, a space, then Themes, Settings and the three dots. The dots are App.tsx's own corner button, put into this group (store/deskFrameActive.ts). */}
@@ -273,16 +270,6 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     </div>
   );
 
-  // the search door (reorg/find): the same door Ctrl + K opens
-  function searchButton(side: 'l' | 'r' | undefined) {
-    return (
-      <button type="button" key="find" data-rail-search="" data-top-search="" data-rail-word={t('reorgTopSearch')} aria-label={t('reorgTopSearch')} data-zig={side} className="wz-strip-item" onClick={() => openFind()}>
-        <span className="wz-strip-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></span>
-        <span className="wz-strip-label">{t('reorgTopSearch')}</span>
-      </button>
-    );
-  }
-
   // a place's own button (the Trash is one of them, wherever it stands)
   function placeButton(d: Door, side: 'l' | 'r' | undefined) {
     return (
@@ -310,7 +297,6 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     let n = 0;   // the diamonds stand to either side in turn: the World's door counts like any other
     return (
       <div key="places" className="wz-strip-section wz-reorg-doors">
-        {wood && searchButton(zig(n++))}
         {shown.filter((d) => d.id !== 'trash').flatMap((d) => [
           ...(d.id === afterBreak ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
           placeButton(d, zig(n++)),
@@ -322,7 +308,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 
   /* 2. her pins (none on day one, frame R3), as boxes: a press opens one, and nothing else is done to them here */
   function pinsSection() {
-    const before = shown.filter((d) => d.id !== 'trash').length + (worldDoor ? 1 : 0) + (wood ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
+    const before = shown.filter((d) => d.id !== 'trash').length + (worldDoor ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
     if (!pinsShown) return null;
     // ONE OR TWO PINS STAND CENTERED (Fable, Dec 25, 4:39 am)
     const few = pins.length < 3 && !wood && !railAsBefore();

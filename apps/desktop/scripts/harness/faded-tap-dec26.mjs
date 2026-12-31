@@ -67,7 +67,9 @@ try {
     await one('T4 the same for the right handle', 1180, 820, '.wz-tutor-grip', RIGHT);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
     //> await one('T5 the same for Find', 1180, 820, '.reorg-top-search', FIND);
-    await one('T5 the same for Find', 1180, 820, '[data-rail-search]', FIND);
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> await one('T5 the same for Find', 1180, 820, '[data-rail-search]', FIND);
+    await one('T5 the same for the three dots', 1180, 820, '.wz-rail-more', "!!document.querySelector('[data-rail-more-menu]')");
     await one('T6 a tablet upright: a faded mode', 820, 1180, REVISE, MODE);
     await one('T7 upright: the left handle', 820, 1180, '.wz-sliver-grip', LEFT);
     await one('P1 a phone: the faded gear', 390, 844, '.mode-gear', "!!document.querySelector('.mode-gear-wrap .mode-settings')");

@@ -404,7 +404,9 @@ await withHarness(async (app) => {
   ok('S1 [successor 5]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · Search · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF · TRASH, THEMES, SETTINGS, every word from the lexicon',
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
     //> !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
-    !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'wz-strip-section wz-rail-find', 'pins', 'doors', 'foot'])
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'wz-strip-section wz-rail-find', 'pins', 'doors', 'foot'])
+    !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
     // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
     //> && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:

@@ -1,3 +1,4 @@
+import { pressFindRow } from '../find-door.mjs';
 // FIND OR DO ON THE SCREEN (TRUST; build brief, piece J; Fable, Dec 25, 1:15 am). Ctrl + K and the top row's Search open one box in the middle; never in Free Write; the Page does not move under it and
 // Escape puts her back with her caret; her person, her line and her Card are found and a press goes there; a tool opens its home and lights it once. Three looks.
 // Run (from apps/desktop, after build:web): node scripts/harness/find-or-do-live-dec25.mjs (a box turn)
@@ -56,7 +57,9 @@ try {
 
       // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
       //> await ev("document.querySelector('.reorg-top [data-top-search]')?.click(); true");
-      await ev("document.querySelector('[data-rail-search]')?.click(); true");
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await ev("document.querySelector('[data-rail-search]')?.click(); true");
+      await pressFindRow(app);
       const door = await box();
       await type('mar');
       const found = await rows();

@@ -106,7 +106,9 @@ await withHarness(async (app) => {
     await app.evalJs("window.wrizoTheme.set('machina'); null");
     await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/${id}'); null`);
     await app.reload();
-    await app.waitFor("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('[data-top-search]')", { label: `the script ${id}`, timeout: 15000 });
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> await app.waitFor("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('[data-top-search]')", { label: `the script ${id}`, timeout: 15000 });
+    await app.waitFor("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-rail-more')", { label: `the script ${id}`, timeout: 15000 });
     await sleep(900);
   };
   const openSearch = async (word, put) => {
@@ -247,7 +249,9 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs("history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/c-1'); null");
   await app.reload();
-  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the prose page', timeout: 15000 });
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the prose page', timeout: 15000 });
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-rail-more')", { label: 'the prose page', timeout: 15000 });
   await sleep(2500);   // the open page re-saves itself ~1.1 s after it mounts: the replace comes after it settles
   await openSearch('Mara', 'delia');
   await app.evalJs(click('[data-search-menu] [data-replace-all]'));
