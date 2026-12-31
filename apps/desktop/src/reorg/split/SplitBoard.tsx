@@ -88,6 +88,8 @@ function fillingView(w: HTMLElement, wide: number, all: Box[], strokes: readonly
   if (window.innerWidth < 1600 || !landRecord(all.find((b) => b.kind === 'board-meta')?.land)?.held) return null;
   const cards = all.filter((b) => DRAWN.has(b.kind)), s = w.clientWidth, h = w.clientHeight;
   const sheet = Math.max(wide / 1.6, ...cards.map((b) => (b.y + b.h) * wide)), whole = Math.min(1, s / wide);
+  // both lists stand at the map's right (Nick, Dec 31), so the column can be wider than the sheet's own shape: then the whole of it stands in the middle, as large as the height allows (FIX: at 2560 it hung 119 px off the foot)
+  if (sheet * whole > h + 2) { const z = clampScale(h / sheet); return { s: z, x: (s - wide * z) / 2, y: Math.max(0, (h - sheet * z) / 2) }; }
   if (sheet * whole >= h - 2) return null;
   const spans = cards.flatMap((b) => [b.x * wide - NAME_ROOM, Math.max((b.x + b.w) * wide, b.x * wide + NAME_ROOM)]).concat(strokes.flatMap((st) => st.points.map((p) => p.x * wide)));
   const left = Math.max(0, Math.min(wide, ...spans)), right = Math.min(wide, Math.max(0, ...spans)), hers = right > left;

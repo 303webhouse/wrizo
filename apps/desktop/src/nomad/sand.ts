@@ -111,8 +111,10 @@ function begin(el: HTMLElement): void {
 export function initSand(): void {
   if (!NEW_LAND) return;
   document.addEventListener('animationstart', (e) => { if ((e.animationName === 'nomad-sand-in' || e.animationName === 'nomad-sand-stir') && e.target instanceof HTMLElement && e.target.matches(SANDS)) begin(e.target); }, true);
-  // just before a press or Esc that may shut it, it is looked at once more: she may have scrolled it, or opened a fold
-  const last = (): void => { if (standing.size) look(); };
+  // just before a press that may shut it, it is looked at once more; and a moment after a press or a scroll in it (a fold opened, a list run down), so that one a key shuts goes as it stood. No key is listened for: nothing of Nomad's stands where she types (nomad-s1 P2)
+  let late = 0;
+  const last = (): void => { if (standing.size) look(); }, soon = (e: Event): void => { if (standing.size && e.target instanceof Node && [...standing.keys()].some((el) => el.contains(e.target as Node))) { window.clearTimeout(late); late = window.setTimeout(last, 420); } };
   document.addEventListener('pointerdown', last, { capture: true, passive: true });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.ctrlKey || e.metaKey) last(); }, { capture: true, passive: true });
+  document.addEventListener('pointerup', soon, { capture: true, passive: true });
+  document.addEventListener('scroll', soon, { capture: true, passive: true });
 }

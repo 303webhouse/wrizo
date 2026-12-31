@@ -1,5 +1,5 @@
 // POLISH'S WALK, ITEMS 7 AND 8 (MAPS; Fable, Dec 24, 9:38 am: "in the World room at 2560 her Map's sheet fills its column; in Draw Terrain at 2560 the tray's last button is never cut at the foot").
-//   W1  in the World room at 2560, a Map with a land whose Cards stand mid-sheet opens filling its column, top to foot, larger than its width needs
+//   W1  in the World room at 2560, a Map with a land whose Cards stand mid-sheet stands whole in its column, from top to foot (until Dec 31 it filled a narrow one, larger than its width needed)
 //   W2  where her Cards stand at both sides of the land, nothing of hers is cut: each is whole inside the Map's place, and the sheet stands in the middle of the column's height
 //   T1  in all four themes at 2560, Draw Terrain with Place in hand shows its whole column: nothing to scroll, "Randomize Terrain" whole
 // Frames go to $RUNNER_TEMP/suite/map-walk. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-walk-dec24.mjs
@@ -56,7 +56,9 @@ await withHarness(async (app) => {
   await seed('machina', MIDDLE);
   const one = await room();
   await frame('room-middle');
-  ok('W1 the Map fills its column, top to foot, larger than its width needs', one && one.land[1] <= one.wrap[1] + 2 && one.land[3] >= one.wrap[3] - 2 && parseInt(one.scale, 10) > 100, J(one));
+// PARKED, NOT DELETED (Fable, Dec 31; Nick, 1:45 am: "the Timeline and Character sections next to the map should be on the same side (right side), making more room for the map"): the column is wider than the sheet's own shape now, so the sheet stands whole in it, as large as its height allows. Verbatim:
+  //> ok('W1 the Map fills its column, top to foot, larger than its width needs', one && one.land[1] <= one.wrap[1] + 2 && one.land[3] >= one.wrap[3] - 2 && parseInt(one.scale, 10) > 100, J(one));
+  ok('W1 the Map stands whole in its column, from its top to its foot, in the middle of its width', one && Math.abs(one.land[1] - one.wrap[1]) <= 2 && Math.abs(one.land[3] - one.wrap[3]) <= 3 && one.land[0] >= one.wrap[0] - 1 && one.land[2] <= one.wrap[2] + 1 && Math.abs((one.land[0] - one.wrap[0]) - (one.wrap[2] - one.land[2])) <= 6, J(one));
 
   await seed('machina', SIDES);
   const two = await room();
