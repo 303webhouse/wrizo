@@ -74,6 +74,8 @@ float shore(float h,float w){ return 1.-smoothstep(w*.5,w*.5+1.,abs(h)/max(lengt
 float soft(vec2 u,float l){ return textureLod(shape,u,l).r; }
 // trees from above: small domes, each with its own size and tint. xy lean, z height, w which
 vec4 trees(vec2 p,float dens,float f){ p*=f; ivec2 i=ivec2(floor(p)); vec2 q=fract(p); vec4 r=vec4(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 a=h2(i+ivec2(x,y)), b=h2(i+ivec2(x+311,y-97)); if(a.x>dens) continue; vec2 c=vec2(x,y)+.5+(b-.5)*.9-q; float R=.42+.30*a.y, v=1.-dot(c,c)/(R*R); if(v>r.z) r=vec4(-c/R,v,b.x); } return r; }
+// the shade that trees standing here lay on the ground, and the dark under each of them: one look round, three questions (a program of its own size matters: a Windows driver reads it line by line before the map can stand)
+float fallen(vec2 p,float dens,float f){ vec2 q=p*f; ivec2 i=ivec2(floor(q+sun.xy*.55)); float v=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ ivec2 k=i+ivec2(x,y); vec2 a=h2(k); if(a.x>dens) continue; vec2 b=h2(k+ivec2(311,-97)), c=q-(vec2(k)+.5+(b-.5)*.9), c1=c+sun.xy*.45, c2=c+sun.xy*1.05; float R=.42+.30*a.y; R*=R; v=max(v,max(smoothstep(0.,.5,1.-dot(c,c)/R),max(smoothstep(0.,.18,1.-dot(c1,c1)/R),smoothstep(.10,.30,1.-dot(c2,c2)/R)))); } return v; }
 // near by, the same wood with smaller trees, so that a house and a tree beside it are of one world
 float pix=.001; vec4 wood(vec2 p,float dens,float f,float off){ float k=smoothstep(.00100,.00066,pix); vec4 r=vec4(0.); if(k<1.) r+=trees(p+sun.xy*off/f,dens,f)*(1.-k); if(k>0.) r+=trees(p+sun.xy*off/f/1.9,dens,f*1.9)*k; r.z-=grown*1.05; return r; }`;
 const ARBOR = `
@@ -119,7 +121,7 @@ void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
   pix=length(vec2(length(dFdx(p)),length(dFdy(p)))); float near=(1.-smoothstep(.0006,.0016,pix))*step(0.,h); if(near>.01){ float steep=smoothstep(.06,.40,1.-n.z); vec2 g=vec2(gn(p*240.),gn(p*240.+31.))*.5+vec2(gn(p*530.),gn(p*530.+7.))*.34+vec2(gn(p*1150.),gn(p*1150.+3.))*.22; n=normalize(vec3(n.xy+g*near*mix(.10,.42,steep)*n.z,n.z)); }
   vec3 c=LOOKS_LIKE(p,h,L,n,S,ln);
   // the trees that stand here now (forest.ts) lay their shade on the ground, and it is darker under them
-  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01){ float f=WOOD_F, a=trees(p+sun.xy*.45/f,dn,f).z, b2=trees(p+sun.xy*1.05/f,dn,f).z, u=trees(p,dn,f).z; c*=1.-grown*(style<1.5?.44:style<2.5?.30:.0)*max(max(smoothstep(0.,.18,a),smoothstep(.10,.30,b2)),smoothstep(.0,.5,u)); } }
+  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01) c*=1.-grown*(style<1.5?.44:style<2.5?.30:.0)*fallen(p,dn,WOOD_F); }
   if(alive>.01&&style<1.5){ vec2 w=p*1.7+vec2(time*.020,time*.009); float cl=smoothstep(.04,.24,fbm(w+fbm(w*1.6+4.,2)*.5,4)); c*=1.-(style<.5?.36:.20)*cl*alive; if(style<.5) c+=vec3(.010,.014,.024)*cl*alive; }
   if(frame>.5){ vec2 q=min(uv,1.-uv)*K; float b=min(q.x,q.y); 
     if(style<.5){ float w=.030; if(b<w){ vec3 pa=hex(0xD9BC84)*(1.+fbm(p*20.,4)*.22); float t=b/w; float along=(q.x<q.y?p.y:p.x)*20.; float bar=step(.5,fract(along*.5)); if(t>.62&&t<.84) pa=mix(pa,bar>.5?hex(0x241A10):hex(0xEFE4CB),.92); pa=mix(pa,hex(0x241A10),max(max(line(b-w*.62,1.3),line(b-w*.84,1.3)),line(b-w*.97,1.8))*.95); pa=mix(pa,hex(0x8A5F2C),line(b-w*.36,1.2)*.8); pa*=.62+.42*smoothstep(0.,.25,t); c=pa; } else c*=1.-.40*exp(-(b-w)*85.); }
