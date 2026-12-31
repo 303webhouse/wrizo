@@ -23,3 +23,22 @@
 | Publish token details (Read's rules: `wrizo-read/docs/contracts/publish-token-v0.md`) | **ONE token per call** (a fresh one for GET destinations, another for POST import); each `jti` is spent on first use, even when the answer is a refusal. `iat` is required; `exp − iat` ≤ 300 s; `nbf`, if set, ≤ 60 s ahead; `jti` and `sub` ≤ 255 characters. **The header `typ` = `wrizo-publish+jwt`.** `read.publish` never appears in any other token signed with these keys. Only `Authorization: Bearer <token>` is sent (no cookie, and no gate password on staging). |
 | Read's answers to a publish call, and what Write does | `409 read_arrival_needed`: she hasn't opened Read yet to choose her pen name (this also covers a deleted-then-new account). Write shows a plain line plus a button that opens Read's arrival in a new tab, then lets her try again. `404 no_account`: same as 409. `403 suspended`: a plain line with no retry. `401 publish_token_refused`: Write silently mints ONE fresh token and retries once, then shows the plain error. `503 publish_unavailable`: "Read can't be reached right now", with no automatic retry. The exact words come from the Wrizors. |
 | JWKS caching | Write serves the JWKS with `Cache-Control: max-age=60` or less. Read refreshes it every 5 minutes and never uses a set more than 10 minutes past its fetch; if the address is unreachable for longer, Read fails closed. |
+
+## Added Dec 30, 2026 (Fable, 9:58 pm and 10:56 pm): two moments of deletion, and the doors
+
+**Three account events, one address** (`POST /api/v1/events/account-deleted`), signed and retried as §3b says. Each body has four fields: `type`, `id`, `sub` and a time. No email, no name.
+
+| `type` | The time | When Write sends it | What Read does |
+|---|---|---|---|
+| `account.closing` | `closingAt` | within a minute of her pressing Delete my account | may answer 200 and do nothing yet. Before the first person from outside joins, Read hides her name, pages and comments from circles from here on. |
+| `account.reopened` | `reopenedAt` | she was brought back inside her 14 days | undoes what `closing` did. An unknown `sub` is still 200. |
+| `account.deleted` | `deletedAt` | when her account is removed for good, 14 days after she asks | deletes, under its own retention rules (as signed). Never before this. |
+
+**Order.** Write holds one row for each client and `sub`, the newest word, so an older word is not sent after a newer one. A retry keeps its `id`; a new word has a new one. `closing` and `reopened` can each arrive without the other.
+
+**The doors: Wrizo's server calls Read for a signed-in writer.** One fixed list (`apps/server/src/readDoors.ts`), each call with its own token of the publish kind (`typ: wrizo-publish+jwt`), 60 seconds, one use, with these claims beside `iss aud sub iat exp jti`:
+- `scope`: one of `read.publish` (destinations, import), `read.circle` (arrive, circles, reading others), `read.writer` (the notes feed, reports);
+- `htm` and `htp`: the one method and the one path (no query) the token is for. Read refuses it anywhere else;
+- `adult`: `true`, as at sign-in, so an arrival by token can make her account. No email.
+
+To Read goes the token, her content and her time zone (`Read-Time-Zone`). Nothing of her browser or her address: every writer arrives from Wrizo's one address, so a limit Read counts by address counts them all together.
