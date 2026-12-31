@@ -3,6 +3,7 @@
 // it opens over (Fable, Dec 22), and it is opaque.
 //   M1  night: the list lies over the Sections, on an opaque ground with the step lighter laid on it
 //   M2  day: the same
+//   Since Dec 30 (L131, the floating menu) the list stands in the Sections' place, so M1 and M2 read that instead.
 // RED on l121-joined without the mend. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/nomad-more-menu-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -44,7 +45,17 @@ await withHarness(async (app) => {
     const look = await q(`(() => { const m = document.querySelector('[data-doc-menu]'), row = document.querySelector('.wz-sliver [data-part-row]'); if (!m || !row) return { menu: !!m, row: !!row };
       const c = getComputedStyle(m), n = (c.backgroundColor.match(/[\\d.]+/g) || []).map(Number), r = m.getBoundingClientRect(), s = row.getBoundingClientRect();
       return { ground: c.backgroundColor, alpha: n.length > 3 ? n[3] : n.length === 3 ? 1 : 0, step: c.backgroundImage.startsWith('linear-gradient'), over: r.top < s.bottom && r.bottom > s.top && r.left < s.right && r.right > s.left, laid: document.documentElement.getAttribute('data-nomad-laid') }; })()`);
-    ok(name, !!look && look.alpha === 1 && look.step && look.over && look.laid === laid, look);
+    // PARKED 2026-12-30 (Nick's list of 6:49 that morning, L131: in Nomad the menu floats and is one pane, and a list asked for on its heading stands in the Sections' PLACE, nomad-one-sign.css; nothing lies under it, so it has no ground of its own). The line above as it stood, verbatim; live successor below:
+    //> ok(name, !!look && look.alpha === 1 && look.step && look.over && look.laid === laid, look);
+    const IN_PLACE = `(() => { const m = document.querySelector('[data-doc-menu]'), pane = m && m.closest('[data-edge]'); if (!pane) return null;
+      const alpha = (e) => { const n = (getComputedStyle(e).backgroundColor.match(/[\\d.]+/g) || []).map(Number); return n.length > 3 ? n[3] : n.length === 3 ? 1 : 0; };
+      let on = m; while (on && on !== pane.parentElement && alpha(on) < .8) on = on.parentElement;
+      return { sections: [...pane.querySelectorAll('[data-part-row]')].filter((r) => r.getClientRects().length).length, ground: !!on && pane.contains(on), rows: [...m.querySelectorAll('button')].filter((b) => b.getClientRects().length).length, laid: document.documentElement.getAttribute('data-nomad-laid') }; })()`;
+    const place = await q(IN_PLACE);
+    await q("(() => { const s = document.createElement('style'); s.id = 'mm-mutant'; s.textContent = ':root:not(#_):not(#_):not(#_):not(#_)[data-nomad] [data-edge] .wz-pgedge-head ~ *{ display:block; }'; document.head.append(s); })(); null");
+    const mutant = await q(IN_PLACE);
+    await q("document.getElementById('mm-mutant').remove(); null");
+    ok(`${name.slice(0, 2)} [successor] ${laid}: the list stands in the Sections' place on the menu's one ground (it lets 13% of the sky through), none of them showing; (mutant) with that rule gone they show`, !!place && place.sections === 0 && place.ground && place.rows > 5 && place.laid === laid && !!mutant && mutant.sections > 0, { place, mutant });
   }
 });
 
