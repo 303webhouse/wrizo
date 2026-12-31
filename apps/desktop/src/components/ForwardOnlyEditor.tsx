@@ -14,7 +14,7 @@ import { holdsFigure, numberFigures, type FigureBase } from '../store/figureNumb
 import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
-import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
+import { caretStood, getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, bareDash, findEmDashTrigger } from '../store/emDash';
 import { curls, curlTyped, dashBefore } from '../store/curly';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
@@ -774,7 +774,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       const onSelectionReveal = () => {
         if (composingDraft || applyingEmDash) return;
         marks.selectionChange();
-        if (rowsFor(el)) { snapFigures(el); const e = rowsSelectionEnds(el); if (e) lastCaret = e.focus; }   // a figure is one closed block: the caret and the ends of a selection stay off its lines (store/figureDraw.ts)
+        if (rowsFor(el)) { snapFigures(el); const e = rowsSelectionEnds(el); if (e) { lastCaret = e.focus; caretStood(el, e.anchor, e.focus); } }   // a figure is one closed block: the caret and the ends of a selection stay off its lines (store/figureDraw.ts)
         // the rows re-decorate only the row the caret left and the row it entered; today's whole-page reveal never runs over rows
         if (rowsFor(el)) revealRowsAtCaret(el);
         else revealAtCaret(el, getPlainOffset, setPlainOffset);

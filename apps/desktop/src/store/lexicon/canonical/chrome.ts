@@ -2392,8 +2392,8 @@ export const CANONICAL_CHROME = {
   graftUndo: 'Undo',
   graftDock: 'Dock',                                    // dock a linked card or page beside the page [deskLexicon §37]
   graftDockAria: 'Dock beside the page',
-  linkDockCloseAria: 'Undock the reader and return to the list',
-  linkDockUndock: 'Undock',
+  linkDockCloseAria: 'Back to the list',
+  linkDockUndock: 'Back',
   linkDockGone: 'Nothing here now',
   graftCameFrom: 'Came from',
   graftKnobTip: 'Drag to graft',

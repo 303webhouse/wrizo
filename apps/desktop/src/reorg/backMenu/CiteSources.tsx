@@ -14,6 +14,12 @@ import { sourcesName } from '../docKinds';
 // HER SOURCES, AT THE HEAD OF THE SOURCES TAB (TRUST, Cite step 6; the Wrizors' menus-r2-09; Fable, Dec 22: sources are the whole Project's): Cited, with how many times across this Page's Sections, then
 // Not Cited Yet, each with Cite (a cite where her caret is) and its Card opened beside her Page; Import and + at the head. It wears the drawn look, as the menus do (styles/58-drawn-look.css).
 
+/** A source by its people and its year, else its title. */
+export function sourceHead(box: SourceCard['box'], blank: string): string {
+  const r = referenceOf(box.fields), who = family(r) || r.title || (box.text ?? '').split('\n')[0] || blank;
+  return r.year ? `${who} (${r.year})` : who;
+}
+
 interface Row { id: string; card: SourceCard; head: string; title: string; missing: DeskTermId | null; count: number }
 
 const family = (r: Reference): string => {
@@ -35,9 +41,8 @@ function rowsFor(pageId: string, sectionIds: readonly string[], linked: readonly
     return (!isAutoSet(set) && theirs === set.id) || (!!set.drawerId && getProject(theirs)?.drawerId === set.drawerId);
   };
   return Array.from(sourceCards()).filter(([id, c]) => counts.has(id) || inScope(c.boardId)).map(([id, card]) => {
-    const r = referenceOf(card.box.fields), names = family(r), first = (card.box.text ?? '').split('\n')[0];
-    const who = names || r.title || first || blank;
-    return { id, card, head: r.year ? `${who} (${r.year})` : who, title: names ? r.title : '', missing: missingOf(r), count: counts.get(id) ?? 0 };
+    const r = referenceOf(card.box.fields), names = family(r);
+    return { id, card, head: sourceHead(card.box, blank), title: names ? r.title : '', missing: missingOf(r), count: counts.get(id) ?? 0 };
   }).sort((a, b) => a.head.localeCompare(b.head));
 }
 

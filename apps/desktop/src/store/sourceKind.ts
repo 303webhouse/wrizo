@@ -13,6 +13,8 @@ export const SOURCE_FIELDS: readonly (readonly [string, DeskTermId])[] = [['src-
   ['src-volume', 'sourceFieldVolume'], ['src-pages', 'sourceFieldPages'], ['src-link', 'sourceFieldLink']];
 export const SOURCE_FIELD_IDS: readonly string[] = SOURCE_FIELDS.map(([id]) => id);
 
+/** What a source is, in the four words the app reads and writes, and how each is said (reorg/backMenu/SourcePane.tsx). */
+export const SOURCE_TYPES: readonly (readonly [string, DeskTermId])[] = [['Book', 'sourceTypeBook'], ['Article', 'sourceTypeArticle'], ['Chapter', 'sourceTypeChapter'], ['Web Page', 'sourceTypeWeb']];
 const TYPE: Record<RefKind, string> = { book: 'Book', article: 'Article', chapter: 'Chapter', web: 'Web Page', other: '' };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();

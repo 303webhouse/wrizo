@@ -413,6 +413,8 @@ export const CANONICAL_DECKS = {
   citeCited: 'Cited', citeNotCited: 'Not Cited Yet', citeDo: 'Cite', citeCheck: 'Check This: {field}', citeDraftOnly: 'Cite works in Draft', citeOpenCard: 'Open Card', citeImport: 'Import',
   citeBoxPage: 'Page', citeBoxName: 'Name', citeBoxBrackets: 'In Brackets', citeBoxSentence: 'In the Sentence',
   citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add a Source',
+  // A SOURCE BESIDE HER PAPER (reorg/backMenu/SourcePane.tsx): what it is, and the boxes such a source seldom has
+  sourceTypeBook: 'Book', sourceTypeArticle: 'Article', sourceTypeChapter: 'Chapter', sourceTypeWeb: 'Web Page', sourceMore: 'More Boxes',
   // A SOURCES SECTION THAT BUILDS ITSELF (components/BuiltList.tsx)
   refsBuildsItself: 'Builds Itself', refsEditYourself: 'Edit It Yourself', refsUndo: 'Undo', refsBuildAsk: 'Replace your words here with the list that builds itself?',
   // A SECTION FROM HER WORLD (store/worldSections.ts; Dec 24)

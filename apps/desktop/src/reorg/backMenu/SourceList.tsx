@@ -216,10 +216,13 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
     <div ref={rootRef} className="wz-sources" data-sources="" data-back-assets="">
       <InkTip root={rootRef} />
       {bare ? (
-        <div className="wz-back-assets-headrow">
-          {!sections.some((s) => s.kind === 'boards') && <div className="wz-graft-gh">{t('graftGroupBoards')}</div>}
-          {plus}
-        </div>
+        // (a Board there: the "+" stands on the Boards' own row; it stood by itself on a line above it, with nothing said beside it. Fable, Dec 31)
+        !sections.some((s) => s.kind === 'boards') && (
+          <div className="wz-back-assets-headrow">
+            <div className="wz-graft-gh">{t('graftGroupBoards')}</div>
+            {plus}
+          </div>
+        )
       ) : (
         <>
           <div className="wz-back-assets-headrow">
@@ -231,14 +234,17 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
       )}
       {sections.map((s) => {
         const on = open.has(s.kind) || shownByAsk.has(s.kind);
+        const head = (
+          <button type="button" className="wz-source-head" data-source-toggle="" aria-expanded={on ? 'true' : 'false'} onClick={() => flip(s.kind)}>
+            <SourceIcon kind={s.kind} />
+            <span className="wz-source-name">{t(GROUP_WORD[s.kind])}</span>
+            <span className="wz-source-count" data-source-count="">{s.entries.length}</span>
+            <span className="wz-source-fold" aria-hidden="true">{on ? '▾' : '▸'}</span>
+          </button>
+        );
         return (
           <section key={s.kind} className="wz-source-group" data-source-group={s.kind}>
-            <button type="button" className="wz-source-head" data-source-toggle="" aria-expanded={on ? 'true' : 'false'} onClick={() => flip(s.kind)}>
-              <SourceIcon kind={s.kind} />
-              <span className="wz-source-name">{t(GROUP_WORD[s.kind])}</span>
-              <span className="wz-source-count" data-source-count="">{s.entries.length}</span>
-              <span className="wz-source-fold" aria-hidden="true">{on ? '▾' : '▸'}</span>
-            </button>
+            {bare && s.kind === 'boards' ? <div className="wz-source-headline">{head}{plus}</div> : head}
             {on && <ul className="wz-links-list" data-links-list="">{s.entries.map((e) => (e.item ? row({ ...e, item: e.item }) : boardRow(e.owner, e.board as AssetGroup)))}</ul>}
           </section>
         );

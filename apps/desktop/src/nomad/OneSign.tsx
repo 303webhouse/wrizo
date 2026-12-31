@@ -31,7 +31,7 @@ function wordsBox(): Box | null {
   return page ? { ...page, bottom: window.innerHeight } : null;
 }
 /** The open menu, as she sees it. */
-const PANE = '.wz-sliver[data-open="true"] .wz-drawer-slide, .wz-tutor-panel[data-open="true"] > :is(.wz-drawer-slide, .reorg-search)';
+const PANE = '.wz-sliver[data-open="true"] .wz-drawer-slide, .wz-tutor-panel[data-open="true"] > :is(.wz-drawer-slide, .reorg-search, .wz-link-dock, .wz-copy)';
 
 const MARK = <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9.5 5.5H21.5M9.5 12H21.5M9.5 18.5H21.5" /><circle cx="4.5" cy="5.5" r="1.6" fill="currentColor" /><circle cx="4.5" cy="12" r="1.6" fill="currentColor" /><circle cx="4.5" cy="18.5" r="1.6" fill="currentColor" /></svg>;
 /** A tab's own glyph, or a Board square's, as Nomad's sheets draw it there: asked of the thing itself, so a glyph is drawn in one place. */
@@ -106,9 +106,11 @@ export default function OneSign() {
   useEffect(() => {
     if (!open) return undefined;
     const root = document.documentElement, look = (): void => { const pane = seen(document.querySelector(PANE)); if (pane) root.style.setProperty('--one-head', `${Math.round(pane.top)}px`); };
-    look(); const grew = new ResizeObserver(look); document.querySelectorAll(PANE).forEach((e) => grew.observe(e));
+    // (what stands in it can be put in another's place while it is open: a source with its boxes, a saved copy, and the list again. The × stayed at the first one's head. Fable, Dec 31)
+    const grew = new ResizeObserver(look), hold = (): void => { grew.disconnect(); document.querySelectorAll(PANE).forEach((e) => grew.observe(e)); look(); }, put = new MutationObserver(hold);
+    hold(); document.querySelectorAll('.wz-sliver, .wz-tutor-panel').forEach((e) => put.observe(e, { childList: true }));
     const later = [60, 240].map((ms) => window.setTimeout(look, ms));
-    return () => { grew.disconnect(); later.forEach((n) => window.clearTimeout(n)); };
+    return () => { grew.disconnect(); put.disconnect(); later.forEach((n) => window.clearTimeout(n)); };
   }, [open, at, win]);
 
   // it stands, or stands somewhere else: her sky measures the window again, so that no star lies under it (nomad/sky/NewSky.tsx)

@@ -90,7 +90,7 @@ import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
 import { setCiteInsert } from '../store/citeInsert';
 import { CiteBox } from '../components/CiteBox';
 import { citeRuns, citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter } from '../store/citeMarks';
-import { citeNamerFor, citeOrderFor, citePrinterFor, sourceCards } from '../store/citePrinter';
+import { citesAreNotes, citeNamerFor, citeOrderFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { aboutWords } from '../store/submissionFacts';
@@ -103,7 +103,7 @@ import { backPath } from '../reorg/world/worldTrip';
 import { notePlace } from '../store/lastPlaces';
 import { markCommentAt } from '../store/markState';
 import { noteHere } from '../store/newNote';
-import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
+import { backToPage, setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
 import type { Stroke } from '../types';
 import { projectMilestones } from '../store/milestones';
@@ -490,7 +490,7 @@ function PageEditorView({ id }: { id: string }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const citeAtRef = useRef<(cardId: string) => void>(() => {});
   // the small box under a cite (components/CiteBox.tsx): which cite, and whether it asked for her keys
-  const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean } | null>(null);
+  const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean; /** her caret stood after the full stop it went before */ stop?: boolean } | null>(null);
   useEffect(() => { setCiteBox(null); }, [id]);
   // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
@@ -1528,7 +1528,7 @@ function PageEditorView({ id }: { id: string }) {
   const applyFormatAt = (action: FormatAction) => {
     const el = editorRef.current;
     if (!el) return;
-    el.focus();
+    backToPage(el);
     const sel = getSelectionOffsets(el) ?? { start: textRef.current.length, end: textRef.current.length };
     const result = applyFormat(textRef.current, sel.start, sel.end, action);
     // A pending mark (an empty italic cannot be stored as `**`): nothing is written; the editor wraps the next text typed here.
@@ -1567,7 +1567,7 @@ function PageEditorView({ id }: { id: string }) {
   const applyFontAt = (slug: string | null) => {
     const el = editorRef.current;
     if (!el) return;
-    el.focus();
+    backToPage(el);
     const sel = getSelectionOffsets(el);
     if (!sel || sel.start === sel.end) return;
     const cur = textRef.current;
@@ -1588,7 +1588,7 @@ function PageEditorView({ id }: { id: string }) {
     if (!el) return;
     // the held highlight is read BEFORE the editor takes focus back: that focus blurs the size box, and its blur lets the held range go
     const held = heldSelRef.current;
-    el.focus();
+    backToPage(el);
     const sel = held ?? getSelectionOffsets(el);
     if (!sel || sel.start === sel.end) return;
     const cur = textRef.current;
@@ -1719,14 +1719,14 @@ function PageEditorView({ id }: { id: string }) {
   const citeAt = (cardId: string) => {
     const el = editorRef.current;
     if (!el || mode !== 'drafting' || typewriterForPage(id, textRef.current.trim().length === 0)) return;
-    el.focus();
+    backToPage(el);
     const sel = getSelectionOffsets(el) ?? { start: textRef.current.length, end: textRef.current.length };
-    const r = insertCiteAt(textRef.current, Math.max(sel.start, sel.end), cardId);
+    const r = insertCiteAt(textRef.current, Math.max(sel.start, sel.end), cardId, !citesAreNotes(id));
     if (!r) return;
     getRegisteredUndoStack(el)?.record({ text: r.text, caret: r.caret }, 'atomic');
     setText(r.text);
     if (!writeRows(el, r.text, r.caret, r.caret)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, r.caret));
-    setCiteBox({ n: citesIn(r.text).findIndex((c) => c.end === r.caret), ask: true });   // Cite asks for the page
+    setCiteBox({ n: citesIn(r.text).findIndex((c) => c.end === r.caret), ask: true, stop: r.stop });   // Cite asks for the page
   };
   citeAtRef.current = citeAt;
   const citeEl = (n: number): Element | null => editorRef.current?.querySelectorAll('.md-cite')[n] ?? null;
@@ -1747,10 +1747,11 @@ function PageEditorView({ id }: { id: string }) {
     printCites(ed);   // the whole run is drawn again: her number may stand in another mark's part
   };
   const closeCiteBox = (back: boolean) => {
-    const el = editorRef.current, c = citeBox && citesIn(textRef.current)[citeBox.n];
+    const el = editorRef.current, now = el ? editorPlainText(el) : textRef.current, c = citeBox && citesIn(now)[citeBox.n];   // (the words as they stand: her page number has just been written into the cite)
     setCiteBox(null);
     if (el) { el.querySelectorAll<HTMLElement>('.md-cite[data-preview]').forEach((x) => delete x.dataset.preview); printCites(el); }   // a previewed page she did not keep goes back
-    if (back && el && c) { el.focus(); setCaretOffset(el, c.end); }
+    // (a cite put before the full stop she had just typed: she goes on after it, where she was)
+    if (back && el && c) { el.focus(); setCaretOffset(el, c.end + (citeBox?.stop && now[c.end] === '.' ? 1 : 0)); }
   };
   const applyRailFormat = (action: FormatAction) => {
     if (mode !== 'drafting') return;   // 112-A's guard, unchanged in scope
