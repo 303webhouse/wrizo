@@ -12,7 +12,7 @@ import type { SessionLog } from '../types';
 //   a sitting    ends after half an hour without a key; the next key begins another, with its own row
 //   the row      is written when the window is put away or closed and when she leaves the Page, under one id, so writing on after it brings the same row up to date
 // The fields are the ones there were. What was written before RECORD_TRUE_SINCE is not to be summed (profile/record.ts, the owner's totals).
-export const RECORD_TRUE_SINCE = '2026-12-31T00:00:00.000Z';
+export const RECORD_TRUE_SINCE = '2027-01-01T07:00:00.000Z';   // the first midnight in Denver after this is live: until then the app before it still writes rows of the old kind
 
 export type SessionSurface = NonNullable<SessionLog['surface']>;
 
