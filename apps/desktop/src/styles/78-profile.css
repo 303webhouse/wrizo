@@ -35,8 +35,8 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 .wz-you-figure figcaption .wz-you-eye{ align-self:center; }
 
 /* the four pictures */
-.is-rings path{ fill:color-mix(in srgb, var(--y-own) 26%, var(--y-wood)); stroke:color-mix(in srgb, var(--y-own) 62%, var(--y-ink)); stroke-width:.9; transition:fill .15s ease; }
-.is-rings path.is-pale{ fill:color-mix(in srgb, var(--y-own) 15%, var(--y-wood)); }
+.is-rings path{ fill:color-mix(in srgb, var(--y-ring, var(--y-own)) 26%, var(--y-wood)); stroke:color-mix(in srgb, var(--y-ring, var(--y-own)) 62%, var(--y-ink)); stroke-width:.9; transition:fill .15s ease; }
+.is-rings path.is-pale{ fill:color-mix(in srgb, var(--y-ring, var(--y-own)) 13%, var(--y-wood)); }
 .is-rings path.is-year{ stroke-width:1.9; }
 .is-rings path.is-bark{ stroke-width:5; stroke:color-mix(in srgb, var(--y-own) 48%, var(--y-ink)); }
 .is-rings path.is-on{ fill:color-mix(in srgb, var(--y-act) 62%, var(--y-wood)); }
@@ -49,15 +49,12 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 .is-signal path{ stroke:var(--y-own); stroke-width:2.4; stroke-linecap:round; fill:none; vector-effect:non-scaling-stroke; }
 .is-signal .is-base{ stroke:var(--y-line); stroke-width:1; }
 .is-signal .is-on path{ stroke:var(--y-act); }
-.is-signal .is-reach, .is-sky .is-reach{ fill:transparent; }
+.is-signal .is-reach, .is-sky circle.is-reach{ fill:transparent !important; }
 .is-signal g, .is-sky g{ cursor:pointer; }
-.is-sky circle{ fill:#F4EFE2; }
-.is-sky .is-warm circle:not(.is-reach){ fill:#F3C980; }
-.is-sky .is-cool circle:not(.is-reach){ fill:#A9C6F2; }
-.is-sky circle.is-halo{ opacity:.14; }
+.is-sky circle:not(.is-halo){ fill:#F4EFE2; }
+.is-sky .is-warm circle:not(.is-reach):not(.is-halo){ fill:#F3C980; }
+.is-sky .is-cool circle:not(.is-reach):not(.is-halo){ fill:#A9C6F2; }
 .is-sky .is-on circle:not(.is-reach):not(.is-halo){ fill:var(--y-act); }
-.is-sky .is-land{ fill:#17161B; }
-.is-sky .is-land.is-far{ fill:#2B2830; }
 
 /* the four parts */
 .wz-you-columns{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0 64px; align-items:start; }
@@ -113,7 +110,7 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 .wz-you-acts .is-do:disabled{ opacity:.4; cursor:default; }
 
 .wz-you-seals{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:22px 14px; margin:0; padding:0; list-style:none; }
-.wz-you-seals li{ display:grid; justify-items:center; gap:12px; text-align:center; font-size:14px; line-height:1.35; color:var(--y-mid); }
+.wz-you-seals li{ display:grid; align-content:start; justify-items:center; gap:12px; text-wrap:balance; text-align:center; font-size:14px; line-height:1.35; color:var(--y-mid); }
 .wz-you-seals i{ display:grid; place-items:center; box-sizing:border-box; width:58px; height:58px; background:var(--y-act); color:var(--y-on-act, #1B1205); font-style:normal; font-weight:500; font-size:17px; line-height:1; }
 .wz-you-seals .is-mile{ grid-template-rows:58px 0; gap:0; }
 .wz-you-seals .is-mile span{ width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -137,6 +134,14 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 .wz-you-swatches > *{ box-sizing:border-box; width:28px; height:28px; margin:0; padding:0; border:0; background:none; }
 .wz-you-swatches .is-own{ background:var(--y-theme, var(--accent-rest)); }
 .wz-you-swatches [aria-pressed='true']{ outline:2px solid var(--y-ink); outline-offset:2px; }
+.wz-you-swatches input[type='color']{ appearance:none; -webkit-appearance:none; border-radius:0; cursor:pointer; }
+.wz-you-swatches input[type='color']::-webkit-color-swatch-wrapper{ padding:0; }
+.wz-you-swatches input[type='color']::-webkit-color-swatch{ border:0; border-radius:0; }
+.wz-you-swatches input[type='color']::-moz-color-swatch{ border:0; border-radius:0; }
+.wz-you-swatches input.is-any{ background:conic-gradient(from 210deg, #B9512C, #B88A1E, #6F8F3A, #2F8C7A, #3D7FB8, #6D62C6, #A04B92, #C4455E, #B9512C); }
+.wz-you-swatches input.is-any::-webkit-color-swatch{ opacity:0; }
+.wz-you-swatches input.is-any::-moz-color-swatch{ opacity:0; }
+.wz-you-swatches input.is-hers{ outline:2px solid var(--y-ink); outline-offset:2px; }
 .wz-you-arts button{ height:34px; padding:0 12px; border:1px solid var(--y-line); background:none; }
 .wz-you-arts button[aria-pressed='true']{ background:var(--y-ink); border-color:var(--y-ink); color:var(--y-ground); }
 
@@ -158,7 +163,7 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 [data-theme='machina'] .wz-you{ --y-theme:#3B6E98; --y-own:var(--you-own, #3B6E98); --y-ground:var(--ink-800); }
 /* Arbor: the angled square, moss and wood */
 @media (max-width:1760px){ [data-theme='plateau'] .wz-you-host .desk-frame .wz-you{ padding-left:122px; } }   /* clear of its rail's names */
-[data-theme='plateau'] .wz-you{ --y-theme:#5C6E3A; --y-own:var(--you-own, #5C6E3A); --y-wood:#E4D2B2; --y-ground:var(--ink-800); }
+[data-theme='plateau'] .wz-you{ --y-theme:#5C6E3A; --y-own:var(--you-own, #5C6E3A); --y-ring:var(--you-own, #96622F); --y-wood:#EBD7B4; --y-ground:var(--ink-800); }
 [data-theme='plateau'] .wz-you :is(.wz-you-mark, .wz-you-seals i){ background:none; position:relative; isolation:isolate; }
 [data-theme='plateau'] .wz-you :is(.wz-you-mark, .wz-you-seals i)::before{ content:''; position:absolute; inset:14.6%; z-index:-1; rotate:45deg; background:var(--y-own); }
 [data-theme='plateau'] .wz-you .wz-you-seals i{ width:74px; height:74px; }
@@ -183,4 +188,5 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 /* the two in the top row */
 .wz-you-host .reorg-top-right > .wz-you-top{ box-sizing:border-box; height:30px; margin-left:8px; padding:0 12px; border:1px solid var(--ink-border); background:none; color:var(--text-mid); font-family:var(--font-contentLabel); font-size:14px; white-space:nowrap; cursor:pointer; }
 [data-theme='flux'] .wz-you-host .reorg-top-right > .wz-you-top{ background:var(--ink-900); }   /* its line runs behind them */
+[data-theme='flux'] .wz-you-host .reorg-top-names .crumb-here{ padding:4px 10px; background:var(--ink-900); }
 .wz-you-host .reorg-top-right > .wz-you-top:is(:hover, [aria-pressed='true']){ color:var(--text-hi); border-color:currentColor; }

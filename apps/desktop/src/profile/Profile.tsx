@@ -186,7 +186,7 @@ function MarkTools({ letters, shown, color, art, own, t, onClose }: { letters: s
       <div role="group" aria-label={t('youColor')}><span>{t('youColor')}</span><span className="wz-you-swatches">
         <button type="button" className="is-own" aria-pressed={!color} aria-label={t('youColorTheme')} title={t('youColorTheme')} onClick={() => setProfile({ color: '' })} />
         {COLORS.map((c) => <button key={c} type="button" data-you-color={c} aria-pressed={color.toUpperCase() === c} aria-label={c} style={{ background: c }} onClick={() => setProfile({ color: c })} />)}
-        <input type="color" aria-label={t('youColorAny')} title={t('youColorAny')} value={color || '#888888'} onChange={(e) => setProfile({ color: e.target.value })} />
+        <input type="color" className={color && !COLORS.includes(color.toUpperCase()) ? 'is-hers' : 'is-any'} aria-label={t('youColorAny')} title={t('youColorAny')} value={color || '#888888'} onChange={(e) => setProfile({ color: e.target.value })} />
       </span></div>
       <div role="group" aria-label={t('youArt')}><span>{t('youArt')}</span><span className="wz-you-arts">{ARTS.map((a) => <button key={a} type="button" data-you-art={a} aria-pressed={art === a} onClick={() => setProfile({ art: a === own ? '' : a })}>{t(ART_WORD[a])}</button>)}</span></div>
     </div>

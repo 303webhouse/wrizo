@@ -43,7 +43,7 @@ export function Squares({ record, total, say, onSay }: ArtProps): ReactNode {
     let sum = 0; const known = record.months.reduce((a, m) => a + m.words, 0) || 1;
     for (const m of record.months) { sum += m.words; months.push({ ...m, till: (sum / known) * n }); }   // a square belongs to the month in which it was filled
     const miles = new Set(MILES.filter((x) => x <= all && x >= size).map((x) => Math.ceil(x / size) - 1));
-    const wide = Math.max(26, Math.ceil((n + 1) / ROWS));
+    const wide = Math.max(30, Math.ceil((n + 1) / ROWS));
     return { each: size, cols: wide, cells: Array.from({ length: wide * ROWS }, (_, i) => { const mi = months.findIndex((m) => i < m.till); return { on: i < n, mile: miles.has(i), month: i < n ? months[mi < 0 ? months.length - 1 : mi] ?? null : null, odd: mi % 2 === 1 }; }) };
   }, [record, total]);
   return (
@@ -70,23 +70,28 @@ export function Signal({ record, sayPage, open, onSay }: ArtProps): ReactNode {
   );
 }
 
-const W = 640, H = 300;
+const W = 764, H = 300;
 export function Sky({ record, sayPage, open, onSay }: ArtProps): ReactNode {
   const stars = useMemo(() => { const p = record.pages.filter((x) => x.words > 0).slice(-400), most = Math.max(200, ...p.map((x) => x.words)); return p.map((x) => { const next = seeded(x.id); return { x, cx: 12 + next() * (W - 24), cy: 10 + next() ** 1.25 * (H * 0.66), r: 0.9 + 3.4 * Math.sqrt(x.words / most), warm: next() }; }); }, [record.pages]);
   const [on, setOn] = useState<string | null>(null);
   return (
     <svg className="wz-you-art is-sky" preserveAspectRatio="xMinYMax meet" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" onPointerLeave={() => { setOn(null); onSay(null); }}>
-      <defs><linearGradient id="wz-you-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#101728" /><stop offset=".62" stopColor="#26304A" /><stop offset=".82" stopColor="#5B5560" /></linearGradient></defs>
+      <defs>
+        <linearGradient id="wz-you-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0E1524" /><stop offset=".55" stopColor="#222C47" /><stop offset=".78" stopColor="#5A5162" /><stop offset=".9" stopColor="#8A6A5E" /></linearGradient>
+        <radialGradient id="wz-you-glow"><stop offset="0" stopColor="#F4EFE2" stopOpacity=".55" /><stop offset=".35" stopColor="#F4EFE2" stopOpacity=".16" /><stop offset="1" stopColor="#F4EFE2" stopOpacity="0" /></radialGradient>
+        <linearGradient id="wz-you-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4B3F48" /><stop offset="1" stopColor="#2A2630" /></linearGradient>
+        <linearGradient id="wz-you-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2A242B" /><stop offset="1" stopColor="#131217" /></linearGradient>
+      </defs>
       <rect className="is-night" width={W} height={H} fill="url(#wz-you-night)" />
       {stars.map(({ x, cx, cy, r, warm }) => (
         <g key={x.id} className={`${on === x.id ? 'is-on' : ''}${warm > 0.8 ? ' is-warm' : warm < 0.15 ? ' is-cool' : ''}`.trim() || undefined} onPointerEnter={() => { setOn(x.id); onSay(sayPage(x)); }} onClick={() => open(x.id)}>
           <circle className="is-reach" cx={cx} cy={cy} r={9} />
-          {r > 2.6 && <circle className="is-halo" cx={cx} cy={cy} r={r * 2.6} />}
+          {r > 2.1 && <circle className="is-halo" cx={cx} cy={cy} r={r * 5} fill="url(#wz-you-glow)" />}
           <circle cx={cx} cy={cy} r={r} />
         </g>
       ))}
-      <path className="is-land is-far" d={`M0 ${H * 0.8}C90 ${H * 0.72} 170 ${H * 0.84} 262 ${H * 0.77}S430 ${H * 0.7} 520 ${H * 0.79}S612 ${H * 0.77} ${W} ${H * 0.74}V${H}H0Z`} />
-      <path className="is-land" d={`M0 ${H * 0.9}C120 ${H * 0.8} 214 ${H * 0.95} 330 ${H * 0.86}S548 ${H * 0.82} ${W} ${H * 0.92}V${H}H0Z`} />
+      <path fill="url(#wz-you-far)" d="M0 244C70 236 128 222 196 226S300 250 382 240S520 206 590 214S706 238 764 230V300H0Z" />
+      <path fill="url(#wz-you-near)" d="M0 272C96 252 170 262 256 274S430 286 540 262S690 246 764 266V300H0Z" />
     </svg>
   );
 }
