@@ -41,6 +41,7 @@ import { WhereSaidOnCard } from '../WhereSaid';
 import { useWorldTrip, worldTrip } from './worldTrip';
 import { landRecord } from '../../store/boardLand';
 import { lookInForce } from '../../studio/map/looks/names';
+import { atlasOn } from '../../studio/atlas/gate';   // the new map has its own two presses on an empty Map (MAPS)
 import { useArriving } from '../../studio/world/arriving';
 import { useRoomSearch } from '../search/RoomSearch';
 
@@ -475,7 +476,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           <div className="wz-world-canvas" data-world-body="">
             {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet; a land is something on it (it is held in the Board's settings, not as a stroke or a Card) */}
-            {!land?.held && (!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
+            {!land?.held && !(map && atlasOn()) && (!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
             {STUDIO_GATE && <DiceDoor key={drawerId} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
           </div>
         </section>

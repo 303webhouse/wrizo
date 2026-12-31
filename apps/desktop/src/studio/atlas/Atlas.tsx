@@ -33,9 +33,13 @@ export interface AtlasProps extends MapData {
   /** a Card pop-up stands over the map: its keys are its own */
   busy: boolean;
   newCard: () => void;
-  /** a star chart or a town in place of a land: the Board's own rollers of those */
-  scene: (kind: 'stars' | 'town') => void;
-  addPage: () => void;
+  /** a star chart or a town in place of a land: the Board's own rollers of those. Absent beside a Page and in the World room, with `addPage`: no press that does nothing */
+  scene?: (kind: 'stars' | 'town') => void;
+  addPage?: () => void;
+  /** the map stands beside other things of hers: it hears keys only while they are its own */
+  scoped?: boolean;
+  /** places and Cards that stand back (the World room's tag) */
+  quiet?: ReadonlySet<string>;
   pinName: (entryId: string) => string;
   zTop: number;
   /** the map's name is the Board's own */
@@ -279,8 +283,9 @@ export default function Atlas(p: AtlasProps) {
       else if (e.key === 'Escape') { if (markRef.current) { setMarking(false); return; } stage.current?.pick(null); pickTool('hand'); }
       else if ((e.key === '[' || e.key === ']') && sizes[tool]) setSizes((v) => ({ ...v, [tool]: clamp(v[tool] * (e.key === '[' ? .85 : 1.18), .03, .4) }));
     };
-    window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
+    const ears: HTMLElement | Window = props.current.scoped ? host.current! : window;
+    ears.addEventListener('keydown', key as EventListener, true);
+    return () => ears.removeEventListener('keydown', key as EventListener, true);
   }, [tool, sizes]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- the dice, the rain, the empty sheet ----------
@@ -386,7 +391,7 @@ export default function Atlas(p: AtlasProps) {
     </div>
     <div className="wz-atlas-line">
       {chips(([[t('atlasAny'), ''], [t('terrainCoast'), 'coast'], [t('terrainIsland'), 'island'], [t('terrainIslands'), 'islands'], [t('terrainInlandSea'), 'inland']] as const).map(([n, k]) => [n, shape === k, () => { setShape(k); random(k); }] as const))}
-      {chips([[t('terrainKindStars'), null, () => p.scene('stars')], [t('terrainKindTown'), null, () => p.scene('town')]])}
+      {p.scene ? chips([[t('terrainKindStars'), null, () => p.scene?.('stars')], [t('terrainKindTown'), null, () => p.scene?.('town')]]) : null}
     </div>
     <div className="wz-atlas-line" data-stir={on >= 0 && !!five?.[on]?.land}>
       {([['sea', t('atlasSea')], ['hills', t('atlasHills')], ['woods', t('drawWoods')]] as const).map(([k, n]) => (
@@ -426,7 +431,7 @@ export default function Atlas(p: AtlasProps) {
 
   return (
     <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={dusk} data-wide={wide} style={{ zIndex: p.zTop }}
-      onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
+      tabIndex={p.scoped ? -1 : undefined} onPointerDown={(e) => { e.stopPropagation(); if (p.scoped && !(e.target as Element).closest('input,textarea,button')) e.currentTarget.focus({ preventScroll: true }); }} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
       <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs>
         <linearGradient id="gf"><stop offset=".25" stopColor="var(--paper)" /><stop offset="1" stopColor="var(--shade)" /></linearGradient>
         <linearGradient id="gr"><stop offset=".2" stopColor="var(--roof)" /><stop offset="1" stopColor="var(--roof2)" /></linearGradient>
@@ -434,6 +439,7 @@ export default function Atlas(p: AtlasProps) {
       <svg ref={shadow} className="wz-atlas-shadow" aria-hidden="true"><polygon /></svg>
       <canvas ref={canvas} />
       <svg ref={over} className="wz-atlas-over" />
+      {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       <div className="wz-atlas-top" data-atlas-ui="">
         {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
@@ -445,7 +451,7 @@ export default function Atlas(p: AtlasProps) {
       <div className="wz-atlas-dock" data-atlas-ui="" role="toolbar" aria-label={t('mapTools')}>
         {TOOLS.map((k) => <button key={k} type="button" data-atlas-tool={k} aria-pressed={!dicing && tool === k} title={names[k]} onClick={() => pickTool(k)}><Icon k={k} /><span>{names[k]}</span></button>)}
         <button type="button" data-atlas-tool="card" title={t('beginNewCard')} onClick={p.newCard}><Icon k="card" /><span>{t('beginNewCard')}</span></button>
-        <button type="button" data-atlas-tool="page" title={t('mapAPage')} onClick={p.addPage}><Icon k="page" /><span>{t('mapAPage')}</span></button>
+        {p.addPage ? <button type="button" data-atlas-tool="page" title={t('mapAPage')} onClick={p.addPage}><Icon k="page" /><span>{t('mapAPage')}</span></button> : null}
       </div>
       {showKey ? (
         <div className="wz-atlas-key" data-atlas-ui="">
