@@ -75,3 +75,60 @@
 /* her notes in a menu and in the rail: a row is words on the pane, and when it was made is small at its end */
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-notes-here-row{ border:0; background:var(--fg-tone); padding:10px 12px; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-notes-here-row:is(:hover, :focus-visible){ color:var(--fg-act-word); } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-notes-here-when, .wz-notes-row-when, .wz-cascade-link){ font:300 max(13px, calc(13.5 * var(--u)))/1.4 var(--font-ui); letter-spacing:.02em; text-transform:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-pgedge-head{ padding:calc(6 * var(--u)) calc(17 * var(--u)) calc(8 * var(--u)); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-pgedge-head{ padding-top:calc(6 * var(--u)); }   /* the pane's name stands on the same line as its rows */
+/* ---------- ONE MARGIN IN EVERY MENU (Fable, Dec 31): what stands in a menu begins twenty from its left edge and ends twenty from its right, whichever menu and whichever tab; a mark with no ground of its own is set by its strokes, not by the square it is pressed in ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-pgedge-head, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-pgedge-head{ padding-left:calc(20 * var(--u)); padding-right:calc(20 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-sliver-body, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-tutor-body, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-links-pane, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-back-plan{ padding-left:calc(20 * var(--u)); padding-right:calc(20 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-links-pane :is(.wz-notes-here, .wz-sources){ padding-left:0; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-links-pane .wz-graft-gh{ margin-left:0; margin-right:0; padding-left:0; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-links-pane .wz-world-besiderow > .wz-graft-dock{ justify-content:center; width:44px; padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-notes-here-blank{ background:var(--fg-tone); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty{ padding:calc(14 * var(--u)) 0 0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty-line{ text-align:left; margin-left:0; margin-right:0; max-width:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty .wz-back-plan-add{ padding:0 12px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty-btn{ justify-content:flex-start; padding:0 12px; text-align:left; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools :is(.reorg-dockind-btn, .wz-back-plan-part) > span{ font-size:0; line-height:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools :is(.reorg-dockind-btn, .wz-back-plan-part) > span::before{ content:''; display:block; width:7px; height:7px; border:solid currentColor; border-width:0 1.3px 1.3px 0; rotate:45deg; translate:0 -2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools .reorg-dockind-btn, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools .wz-back-plan-part{ justify-content:flex-end; width:28px; min-width:0; padding:0 2px 0 0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight[data-row="style"] > .reorg-tm-run:first-child{ margin-left:-8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight[data-row="lines"] > .reorg-tm-run:first-child{ margin-left:-4px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight > .reorg-tm-run:last-child{ margin-right:-4px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight > .reorg-tm-run[data-highlighter]{ margin-right:-6px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row .reorg-foot-mark{ flex:0 0 14px; width:14px; min-width:0; margin:0; padding:0; text-align:right; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row .reorg-foot-word + .reorg-foot-mark{ margin-left:auto; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row{ gap:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row .reorg-foot-quiet{ margin-left:auto; margin-right:calc(10 * var(--u)); padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-pgedge-head:not([data-bare]), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-pgedge-head:not([data-bare]){ box-sizing:border-box; height:50px; min-height:50px; padding-top:0; padding-bottom:0; align-items:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head .wz-pgedge-word, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head .wz-pgedge-tools{ margin-top:0; margin-bottom:0; align-self:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head .wz-pgedge-tools{ align-items:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-foot{ margin-top:calc(-20 * var(--u)); padding-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-tail .reorg-eye{ padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .reorg-parts-more{ margin-right:-6px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-head{ justify-content:space-between; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-colours{ width:calc(100% + 8px); margin-left:-8px; margin-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-colour:not(.wz-marks-comment){ background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-comment{ margin-left:auto; margin-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-head .wz-marks-eye{ padding:0; background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-convo-send{ justify-content:flex-end; width:34px; min-width:0; padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-foot-head .wz-fb-chev{ width:14px; text-align:right; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here{ display:flex; flex-direction:column; margin-left:0; margin-right:0; padding:0 0 calc(24 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here > ul{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(20 * var(--u)) calc(12 * var(--u)); padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-add{ position:static; order:2; align-self:flex-end; width:44px; height:44px; margin:calc(14 * var(--u)) 0 0; background:var(--fg-tone); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel :is(.wz-cast-rest, .wz-cast-places){ padding-left:0; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here .wz-cast-pic{ width:100%; height:auto; aspect-ratio:3 / 4; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here :is(.wz-cast-one, .wz-cast-face){ width:100%; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-type-step, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-assets-add, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-cast-add, :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-parts-tool > span:first-child, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-back-plan-plus{ font-weight:300; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel[data-category]{ min-width:max(300px, calc(372 * var(--u))); max-width:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel > .wz-cascade-panel-body{ padding-left:12px; padding-right:12px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel-head .wz-cascade-dock-btn{ margin-right:-9px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head{ top:calc(10px + 22 * var(--u)); right:9px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head .wz-cascade-dock-btn{ margin:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-one-tabs{ margin-left:-2px; margin-right:-2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist :is(.wz-one-open, .wz-reorg-row-open){ gap:12px; padding-left:8px; padding-right:8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-one-row[data-deep] .wz-one-open{ padding-left:44px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist :is(.wz-one-icon, .fugue-pin){ display:grid; place-items:center; flex:0 0 24px; width:24px; margin:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-one-project{ gap:12px; padding:2px 0 2px 8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-row-more{ flex:0 0 28px; width:28px; min-width:0; margin:0 -9px 0 0; padding:0; justify-content:center; text-align:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-set-head{ padding-left:8px; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-set-head .wz-one-chev{ flex:0 0 14px; width:14px; text-align:right; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel .wz-set-head:is(h4){ padding-left:0; padding-right:0; }
+/* ---------- the margin ends ---------- */
