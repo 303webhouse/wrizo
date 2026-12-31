@@ -22,7 +22,7 @@ export interface MapData { boxes: Box[]; strokes: Stroke[] }
 export interface Ctx { now: string; newId: () => string; say: (key: DeskTermId) => string; /** how a map that had no land yet is being seen, kept with its first land */ view?: '3d' }
 export interface ReadMap { /** null: no land yet */ land: Float32Array | null; lines: AtlasLine[]; things: AtlasThing[] }
 export interface Edit { id: string; name?: string; text?: string; sign?: string; big?: number; built?: string; turn?: number; roll?: number }
-export type BoardAct = Act & { edit?: Edit };
+export type BoardAct = Act & { edit?: Edit; /** what lies off the land is brought onto it, along its lower edge */ bring?: boolean };
 /** `boxes`, `strokes`: the Board after the act. `undo`: the Board, as it is by then, with this act taken back and nothing else */
 export interface Done extends MapData { undo: (later: MapData, now: string) => MapData }
 
@@ -170,6 +170,14 @@ function landOf(record: BoardLand | null): { d: Float32Array | null; old: Land |
 const recordOn = (boxes: readonly Box[]): BoardLand | null => landRecord(liveBoxes(boxes).find((b) => b.kind === 'board-meta')?.land);
 const seaOn = (d: Float32Array | null) => (x: number, y: number): boolean => !d || d[(clamp(Math.floor(y * GH), 0, GH - 1) * GW + clamp(Math.floor((x / A) * GW), 0, GW - 1)) * 4] < 0;
 
+/** where a box stands: a place by its foot, any other by its middle */
+const standsAt = (boxes: readonly Box[], b: Box): [number, number] => (isPlace(boxes, b) ? [b.x, b.y] : [b.x + b.w / 2, b.y + b.h / 2]);
+/** HER CARDS THAT LIE OFF THE LAND: under the sheet's foot or past a side, where today's map had them in sight and this one draws nothing. The legend names them, and each opens from there (Fable, Dec 31) */
+export function offLand(all: readonly Box[], pinName: (entryId: string) => string = () => ''): { id: string; name: string }[] {
+  const boxes = liveBoxes(all);
+  return boxes.filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection' && !(b.kind === 'page-pin' && b.onCanvas === false) && !onLand(...standsAt(boxes, b))).map((b) => ({ id: b.id, name: b.kind === 'page-pin' ? pinName(b.entryId ?? '') : isPlace(boxes, b) ? placeName(b.text ?? '') : firstPlainLine(b.text ?? '') }));
+}
+
 /** what the new map shows of this Board; null when the Board keeps today's way (a star chart, a town) */
 export function readAtlas(data: MapData, pinName: (entryId: string) => string = () => ''): ReadMap | null {
   const land = landOf(recordOn(data.boxes));
@@ -250,6 +258,11 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
       }
     }
   }
+
+  if (act.bring) offLand(boxes).forEach(({ id }, i) => {
+    const x = 0.16 + (i % 4) * 0.226, y = FOOT - 0.07 - (Math.floor(i / 4) % 5) * 0.1, live = liveBoxes(boxes);
+    change(id, (b) => (isPlace(live, b) ? { x, y } : { x: x - b.w / 2, y: y - b.h / 2 }));
+  });
 
   for (const id of act.remove ?? []) {
     const h = held.find((q) => q.thing.id === id);

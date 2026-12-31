@@ -34,6 +34,8 @@ export interface Asks {
   camera?: (tilt: number, whole: boolean) => void;
   /** she has drawn round a part of her land (Holding.lock) */
   outline?: (poly: Pt[]) => void;
+  /** a pinch, or Ctrl and the wheel, going on out from the whole map: her Project beyond it */
+  past?: () => void;
   /** the first picture stands (a graphics driver may take a second or two to make itself ready) */
   stands?: () => void;
 }
@@ -163,7 +165,8 @@ export class AtlasStage {
     else if (doing === 'move' && d && !d.moved) this.pick(d.t?.id ?? null);
     if (!this.fingers.size) this.doing = '';
   };
-  private wheel = (e: WheelEvent): void => { if (!this.mine(e)) return; e.preventDefault(); this.going += 1; this.touched = performance.now(); this.nearer(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY); };
+  private rolled = 0;   // when the wheel last turned: past the whole map only a new roll goes on out, after a quarter of a second's rest, as on any Board (flux3/useFluxCamera.ts)
+  private wheel = (e: WheelEvent): void => { if (!this.mine(e)) return; e.preventDefault(); const now = performance.now(), rested = now - this.rolled >= 250; this.rolled = now; if ((e.ctrlKey || e.metaKey) && e.deltaY > 0 && this.fits && this.asks.past) { if (rested) this.asks.past(); return; } this.going += 1; this.touched = performance.now(); this.nearer(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY); };
   private done(): void { const w = this.was; this.was = null; if (!w) return; const lines = this.land.lines !== w.lines, land = this.land.d.some((v, i) => v !== w.d[i]); if (land || lines || this.gone.length) this.asks.act({ ...(land ? { land: this.land.d.slice() } : {}), ...(lines ? { lines: this.land.lines } : {}), ...(this.gone.length ? { remove: this.gone } : {}) }); this.gone = []; }
   /** a stroke that turned out to be something else (a second finger came down): as if it had not begun */
   private putBack(): void { const w = this.was; this.was = null; if (!w) return; this.land.d = w.d; this.land.lines = w.lines; this.line = null; this.due = 'all'; this.dueLines = true; if (this.gone.length) { this.gone = []; this.things = this.shown.things.slice(); this.build(); } this.dirty = true; }
@@ -237,6 +240,8 @@ export class AtlasStage {
   private apart(k: number): void { const taken: number[][] = [], L = this.things.filter((t): t is Extract<AtlasThing, { is: 'place' }> => t.is === 'place' && !!t.name).sort((a, b) => Number(b.id === this.picked) - Number(a.id === this.picked) || (SCALE[b.sign] ?? 0.5) * (b.big ?? 1) - (SCALE[a.sign] ?? 0.5) * (a.big ?? 1)); for (const t of L) { const g = this.drawings.get(t); if (!g) continue; let w0 = this.widths.get(t.name); if (w0 === undefined) { this.measure.font = `600 15.5px ${this.face()}`; w0 = this.measure.measureText(t.name).width; this.widths.set(t.name, w0); } const label = this.stands(t) ? this.labels.get(t) : undefined, s = label ? label[2] : k * (t.big ?? 1), [x, y] = label ?? this.screen(t.x, t.y), w = (w0 * s) / 2 + 2, b = [x - w, y + s, x + w, y + 19 * s], on = Number(g.style.opacity) > 0.4 && !taken.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); (g.lastChild as SVGElement).style.display = on ? '' : 'none'; if (on) taken.push(b); } }
   /** behind a mountain, from where she stands */
   private hidden(x: number, y: number): boolean { if (this.shown.view !== '3d') return false; const e = this.view.eye(), up = this.view.up(), z0 = Math.max(0, this.height(x, y)) * up + 0.008, n = Math.hypot(e[0] - x, e[1] - y) || 1, dx = (e[0] - x) / n, dy = (e[1] - y) / n, dz = (e[2] - z0) / n; for (let s = 0.02; s < 0.4; s += 0.01) { const X = x + dx * s, Y = y + dy * s, z = z0 + dz * s; if (z > up || !this.inside([X, Y])) return false; if (this.height(X, Y) * up > z + 0.004) return true; } return false; }
+  /** the place or the Card under a point of the screen, for what lies over the map and asks (How Long) */
+  placeAt(x: number, y: number): string | null { const t = this.at(x, y); return t && (t.is === 'place' || t.is === 'card') ? t.id : null; }
   private at(x: number, y: number): AtlasThing | null { let best: AtlasThing | null = null, least = 1e9; for (const t of this.things) { const g = this.drawings.get(t), r = g?.getBoundingClientRect(), m = this.touch ? 9 : 4; if (!g || !r || Number(g.style.opacity) < 0.3) continue; if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) { const s = r.width * r.height; if (s < least) { least = s; best = t; } } } return best; }
 
   // ---------- the clock ----------

@@ -2,7 +2,7 @@
 // and the pad for her hand. It keeps nothing: the land, the places and the words are her Board's (board.ts), each act of hers goes to the Board, and the Undo is the Board's. map-page's app.js is its pattern.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AtlasStage, curve, type AtlasThing, type Holding, type Take } from './stage';
-import { actOn, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
+import { actOn, offLand, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
 import type { AtlasLook } from './gate';
 import { blank, dice, reshape, rivers, type AtlasLand, type AtlasLine, type Pt, type RollShape } from './roll';
 import { endRolling, keepIn, keepRivers, rollAside, stays } from './lands';
@@ -12,6 +12,7 @@ import { isBuilt, STYLED } from './sites';
 import { BUILT } from './towns';
 import { landRecord } from '../../store/boardLand';
 import { liveBoxes } from '../../store/boxTombstones';
+import { askPast, isAway } from '../../flux3/boardZoom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId } from '../../store/persistence';
 import './atlas.css';
@@ -47,7 +48,7 @@ export interface AtlasProps extends MapData {
   /** told how to make her map as a picture, for Save as Picture */
   onPicture: (make: ((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null) => void;
 }
-export interface AtlasSheet { el: HTMLElement; width: number; height: number }
+export interface AtlasSheet { el: HTMLElement; width: number; height: number; /** the place under a point of the screen: How Long takes a press on one (today's map asks its own boxes, which lie elsewhere) */ at: (x: number, y: number) => string | null }
 
 type Tool = 'hand' | 'land' | 'water' | 'peak' | 'woods' | 'river' | 'road' | 'site' | 'words' | 'rub';
 const TOOLS: readonly Tool[] = ['hand', 'land', 'water', 'peak', 'woods', 'river', 'road', 'site', 'words', 'rub'];
@@ -105,7 +106,8 @@ export default function Atlas(p: AtlasProps) {
   const bar = useRef<HTMLDivElement>(null), rect = useRef<DOMRect | null>(null);
   /** what lies over the map: the room it leaves clear, and where the list and the row stand */
   const clear = useRef({ l: 16, r: 16, t: 60, b: 62 }), laying = useRef<[HTMLElement, number, number, number, number, string][]>([]);
-  const showKey = legend ?? wide;
+  const off = useMemo(() => offLand(p.boxes, (id) => props.current.pinName(id)), [p.boxes]);
+  const showKey = legend ?? (wide || off.length > 0);
 
   // her Board as the map wants it; the land is worked out again only when the land she keeps is another one
   const record = landRecord(liveBoxes(p.boxes).find((b) => b.kind === 'board-meta')?.land);
@@ -146,6 +148,8 @@ export default function Atlas(p: AtlasProps) {
     if (thing.is === 'place' || thing.is === 'card' || (thing.is === 'box' && !thing.ink)) props.current.open(id);
   };
   const openRef = useRef(openThing); openRef.current = openThing;
+  /** one step nearer or farther. Farther than the whole map she goes out to her Project, as from any Board (components/BoardZoomOut.tsx); the "−" had answered nothing there, and today's map had it (Fable, Dec 31) */
+  const nearFar = useRef((_by: number): void => {}); nearFar.current = (by) => { const s = stage.current; if (!s || isAway() || (by < 1 && s.fits && askPast())) return; s.step(by); };
   const pickedRef = useRef(picked); pickedRef.current = picked;
   const chosen = things.find((v) => v.id === picked);
   useLayoutEffect(follow);
@@ -159,6 +163,7 @@ export default function Atlas(p: AtlasProps) {
       open: (id) => openRef.current(id),
       choose: (id, r) => { rect.current = r; setPicked(id); follow(); },
       camera: () => cast.current(),
+      past: () => { if (!isAway()) askPast(); },
       outline: (poly) => { setKeptPart(poly); setMarking(false); },
     }, { look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
     stage.current = s;
@@ -247,7 +252,7 @@ export default function Atlas(p: AtlasProps) {
     const watch = new ResizeObserver(lay); watch.observe(h);
     return () => watch.disconnect();
   }, [p.flat, wide, showKey]);
-  useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height, at: (x, y) => stage.current?.placeAt(x, y) ?? null } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => props.current.onSheet(null), []);
   useEffect(() => {
     props.current.onPicture(async (bare) => {
@@ -273,6 +278,8 @@ export default function Atlas(p: AtlasProps) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const at = e.target as HTMLElement;
+      // Ctrl and + , - and 0 are this map's while it stands: the Board's own camera moved today's sheet under it, out of sight
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !props.current.busy && !isAway() && ['+', '=', '-', '_', '0'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === '0') stage.current?.whole(); else nearFar.current(e.key === '-' || e.key === '_' ? 1 / 1.6 : 1.6); return; }
       if (props.current.busy || e.ctrlKey || e.metaKey || e.altKey || at.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) && (at as HTMLInputElement).type !== 'range')) return;
       const id = pickedRef.current;
       if ((e.key === 'Delete' || e.key === 'Backspace') && id) { e.preventDefault(); e.stopPropagation(); stage.current?.pick(null); act.current({ remove: [id] }); }
@@ -438,7 +445,7 @@ export default function Atlas(p: AtlasProps) {
       <div className="wz-atlas-top" data-atlas-ui="">
         {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
-        {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => stage.current?.step(by)}><Icon k={k} /></button>)}
+        {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}
         {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}
       </div>
@@ -451,11 +458,13 @@ export default function Atlas(p: AtlasProps) {
         <div className="wz-atlas-key" data-atlas-ui="">
           <input maxLength={40} placeholder={t('atlasNameMap')} aria-label={t('atlasNameMap')} value={name ?? p.title} onChange={(ev) => setName(ev.target.value)} onBlur={named} onKeyDown={(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') ev.currentTarget.blur(); else if (ev.key === 'Escape') setName(null); }} />
           {rows.map(([art, label]) => <div key={label} className="wz-atlas-row"><svg viewBox="-1 -1 50 50" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} /><span>{label}</span></div>)}
+          {off.length ? <div className="wz-atlas-off" data-atlas-off={off.length}><b>{t('atlasOff')}</b>{off.map((c) => <button key={c.id} type="button" data-atlas-off-card={c.id} onClick={() => p.open(c.id)}>{c.name || t('boardThreadUntitled')}</button>)}<button type="button" className="wz-atlas-chip" data-atlas-bring="" onClick={() => act.current({ bring: true })}>{t('atlasOffPut')}</button></div> : null}
         </div>
       ) : null}
       {chosen ? (
         <div ref={bar} className="wz-atlas-picked" data-atlas-ui="">
           <div>
+            {chosen.is === 'place' || chosen.is === 'card' ? rowButton('open', t('rowActOpen'), () => p.open(chosen.id)) : null}
             {chosen.is !== 'ink' && !(chosen.is === 'box' && chosen.ink) && chosen.is !== 'card' ? rowButton('name', chosen.is === 'place' ? t(chosen.name ? 'atlasRename' : 'drawName') : t('atlasEdit'), retype) : null}
             {chosen.is === 'place' && STYLED.has(chosen.sign) ? rowButton('style', cap(chosen.built ?? 'medieval'), () => setStyling((v) => !v), styling) : null}
             {chosen.is === 'place' && isBuilt(chosen.sign) ? rowButton('turn', t('atlasTurn'), () => edit({ turn: ((chosen.turn ?? 0) + 30) % 360 })) : null}

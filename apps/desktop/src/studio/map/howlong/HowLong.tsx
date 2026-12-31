@@ -45,7 +45,8 @@ const MARKS: Record<Mode, JSX.Element> = {
 const WORD = { foot: 'howFoot', horse: 'howHorse', cart: 'howCart', ship: 'howShip' } as const;
 const SAID = { foot: 'howFootSaid', horse: 'howHorseSaid', cart: 'howCartSaid', ship: 'howShipSaid' } as const;
 
-export default function HowLong({ canvas, boxes, strokes, width, height, zTop, zoom, held, cover, look, view, newId, onSet }: {
+export default function HowLong({ canvas, at: placeUnder, boxes, strokes, width, height, zTop, zoom, held, cover, look, view, newId, onSet }: {
+  /** the new map says itself which place is under a point (studio/atlas): its places are drawn, and not boxes in the canvas */ at?: (x: number, y: number) => string | null;
   canvas: HTMLElement | null; boxes: readonly Box[]; strokes: readonly Stroke[]; width: number; height: number; zTop: number; zoom: number;
   held: string; cover: string | undefined; look: LookName; view?: '3d'; newId: () => string; onSet: (stroke: Stroke, card: Box) => void;
 }) {
@@ -59,6 +60,7 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
   const places = useMemo(() => new Map(placesOn(boxes, '').map((b) => [b.id, b] as const)), [boxes]);
   const ids = useRef<ReadonlySet<string>>(new Set());
   ids.current = new Set(places.keys());
+  const asks = useRef(placeUnder); asks.current = placeUnder;
   const add = (id: string) => setEnds((was) => (was[was.length - 1] === id ? was : [...was, id]));
 
   // a press on a place: heard on the window, ahead of the Ruler's own sheet, and taking nothing from it (a press it takes for no measure at all)
@@ -73,8 +75,8 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
       const was = at;
       at = null;
       if (!was || e.pointerId !== was.id || Math.hypot(e.clientX - was.x, e.clientY - was.y) > SLOP) return;
-      const id = placeAt(canvas, ids.current, e.clientX, e.clientY);
-      if (id) add(id);
+      const id = asks.current ? asks.current(e.clientX, e.clientY) : placeAt(canvas, ids.current, e.clientX, e.clientY);
+      if (id && ids.current.has(id)) add(id);
     };
     // and by the keyboard: Enter on a place with the Ruler in hand takes it for the way, where it would have opened its Card
     const key = (e: KeyboardEvent) => {

@@ -8,6 +8,7 @@
 //   B6  an older copy reads what the new one wrote: her land, her places and her lines
 //   B7  a star chart or a town keeps today's way
 //   B8  a place's building style, size, direction and layout are kept on its own Card, absent until she changes them
+//   B9  what lies off the land is named, brought onto the map by one press, and put back by one Undo
 //   M*  readings go red on something spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/atlas-board-unit.mjs
 import path from 'node:path';
@@ -21,7 +22,7 @@ const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
 const checks = [];
-const WANT = 39;
+const WANT = 43;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${String(J(detail)).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length; const clean = n === WANT && checks.length === WANT; console.log(clean ? `\nATLAS-BOARD-UNIT VERIFY: PASS (${n} checks)` : `\nATLAS-BOARD-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (${checks.length} of ${WANT} ran)`); process.exit(clean ? 0 : 1); };
 
@@ -169,6 +170,15 @@ ok('B5 the finer land is read while it fits', Math.abs(read(painted).land[(100 *
   const one = B.actOn(b0, { add: [{ is: 'place', sign: 'town', name: 'Plain', built: 'medieval', big: 1, x: 0.5, y: 0.5 }] }, ctx), two = B.actOn(b0, { add: [{ is: 'place', sign: 'town', name: 'Sand', built: 'desert', x: 0.5, y: 0.5 }] }, ctx);
   const made = (d, name) => d?.boxes.find((x) => x.text === name);
   ok('B8 a new place keeps none of the four as the map draws it by itself, and the style she built it in', FOUR.every((k) => !(k in made(one, 'Plain'))) && made(two, 'Sand')?.built === 'desert', { one: made(one, 'Plain'), two: made(two, 'Sand') });
+}
+// ---- B9 what lies off the land (Fable, Dec 31): today's map had it in sight under the land, and the new one drew nothing of it and said nothing ----
+{
+  const b0 = { boxes: boxes(), strokes: strokes() }, raw = (d, id) => d.boxes.find((x) => x.id === id), off = B.offLand(b0.boxes, () => 'The Long Road');
+  ok('B9 a Card under the land is named, and nothing of the Trash, of a Page kept off the canvas or of what stands on the land', off.some((o) => o.id === 'below') && !off.some((o) => ['gone', 'left-out', 'meta', 'def', 'p-city', 'plain', 'pin'].includes(o.id)), off);
+  const put = B.actOn(b0, { bring: true }, ctx), back = put && put.undo(put, LATER);
+  ok('B9 one press puts it on the map, in sight, with its words as they were; what stood there has not moved', !!put && !B.offLand(put.boxes).length && !!by(read(put), 'below') && raw(put, 'below').text === raw(b0, 'below').text && raw(put, 'p-city').x === raw(b0, 'p-city').x, put && raw(put, 'below'));
+  ok('B9 and one Undo puts it back where it was', !!back && raw(back, 'below').x === raw(b0, 'below').x && raw(back, 'below').y === raw(b0, 'below').y && B.offLand(back.boxes).length === off.length, back && raw(back, 'below'));
+  ok('B9 with nothing off the land it is no act', B.actOn(put, { bring: true }, ctx) === null);
 }
 { const spoiled = board(); spoiled.boxes[2] = { ...spoiled.boxes[2], x: 0.21 }; ok('M1 the reading of the Board goes red when one place is moved', !same(seen(spoiled), seen(board()))); }
 done();
