@@ -49,7 +49,9 @@ await withHarness(async (app) => {
 
   await press('[data-reorg-rail] .wz-rail-more', 900);
   const dots = await ev("(() => { const m = document.querySelector('.gh-corner-menu.wz-dots'); return m ? { rows: [...m.querySelectorAll('button')].map((b) => b.textContent.trim()), settings: !!document.querySelector('.wz-cascade-panel[data-category=\"settings\"]:not([data-visible=\"false\"]):not([data-leaving=\"true\"])') } : null; })()");
-  ok('F4 the three dots are three rows with words, and Settings is shut', !!dots && J(dots.rows) === J(['Full Screen', 'Keyboard Shortcuts', 'Sign Out']) && !dots.settings, J(dots));
+  // SUCCESSOR (FIX, Dec 31; Nick, Dec 30: no Search icon on either rail; Search is the first row behind the three dots, with its keys). The old line, verbatim:
+//>   ok('F4 the three dots are three rows with words, and Settings is shut', !!dots && J(dots.rows) === J(['Full Screen', 'Keyboard Shortcuts', 'Sign Out']) && !dots.settings, J(dots));
+  ok('F4 the three dots are Search first and then three rows, each with words, and Settings is shut', !!dots && J(dots.rows) === J(['SearchCtrl K', 'Full Screen', 'Keyboard Shortcuts', 'Sign Out']) && !dots.settings, J(dots));
   const open = () => ev("!!document.querySelector('.gh-corner-menu.wz-dots')");
   await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(600);
   const afterEsc = await open();
