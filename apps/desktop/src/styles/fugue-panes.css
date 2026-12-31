@@ -22,6 +22,7 @@
 .fugue-tabs button:is(:hover, :focus-visible){ color:var(--fg-act); }
 .fugue-how{ position:fixed; z-index:20; margin:0; text-align:center; font:300 max(14px, calc(15 * var(--u)))/1.4 var(--font-ui); letter-spacing:.06em; text-wrap:balance; color:var(--fg-word); pointer-events:none; animation:fugue-how .9s both; }
 @keyframes fugue-how{ from{ opacity:0 } }
+:root[data-fugue]:has(.wz-cascade-panel[data-visible='true'], [aria-modal='true']) .fugue-how{ visibility:hidden; }   /* a list or a window stands open where it would: it waits */
 /* ---------- the rail's places ---------- */
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel{ position:fixed; left:calc(104 * var(--u)); top:calc(72 * var(--u)); right:auto; bottom:auto; width:max(300px, calc(372 * var(--u))); height:auto; max-height:calc(100vh - 96 * var(--u)); overflow:auto; background:var(--fg-pane); border:0; box-shadow:none; border-radius:0; box-sizing:border-box; padding:calc(16 * var(--u)) calc(8 * var(--u)) calc(18 * var(--u)); }
 /* what she presses keeps its pair: two small slashes, orange when pointed at */

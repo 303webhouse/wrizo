@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { choiceOf, type Choice } from '../nomad/room';
+import '../styles/fugue-tile.css';
 
 // FUGUE IN THE THEMES PANEL. Its tile is his two slashes and does not say its name until she points at it (Nick, Dec 5); the Room row stands where Page stands in the other looks, as in Nomad: her Page is the room's own light.
 export function FuguePlate() {

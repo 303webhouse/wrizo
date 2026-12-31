@@ -1,11 +1,12 @@
 // THE PROFILE'S ROOM (Fable, Dec 30): the rail and the top row as everywhere, the page between them; on a narrow window the page alone. What it shows is read once as it opens and again when her Pages have changed.
 import { useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { useCascade } from '../components/Cascade';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { getCurrentUser } from '../store/currentUser';
-import { getDrawers, getJournalEntry, getProject, getSessions, getSystemKind, peekJournalEntries } from '../store/persistence';
+import { getDrawers, getJournalEntry, getProject, getSessions, getSystemKind, peekJournalEntries, setUnbornEntry } from '../store/persistence';
+import { mintUnbornId, readDescriptor, unbornEntry } from '../store/unbornPage';
 import { getResumeTarget } from '../store/resume';
 import { routeForEntry } from '../store/routeForEntry';
 import { isNotePage } from '../store/notePages';
@@ -23,11 +24,18 @@ import { Profile } from './Profile';
 import { readRecord, type PageMark } from './record';
 import '../styles/78-profile.css';
 
-const THEME_NAME = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux', nomad: 'Nomad' } as const;
+const THEME_NAME = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux', nomad: 'Nomad', volant: 'Fugue' } as const;
 
 export default function ProfileRoom() {
-  const [entry] = useState<JournalEntry | null>(() => { const r = getResumeTarget(), id = r && /\/page\/([^/?]+)/.exec(r.route)?.[1]; return (id && getJournalEntry(decodeURIComponent(id))) || (peekJournalEntries().find((e) => !getSystemKind(e) && e.pageType !== 'board') as JournalEntry | undefined) || null; });
-  return entry ? <Room entry={entry} /> : <Navigate to="/" replace />;
+  const [entry] = useState<JournalEntry>(() => {
+    const r = getResumeTarget(), id = r && /\/page\/([^/?]+)/.exec(r.route)?.[1], hers = (id && getJournalEntry(decodeURIComponent(id))) || (peekJournalEntries().find((e) => !getSystemKind(e) && e.pageType !== 'board') as JournalEntry | undefined);
+    if (hers) return hers;
+    // no Page of hers yet (she came from her first blank one): the rail stands here as it stands beside that one, and nothing is made or kept (store/unbornPage.ts)
+    const blank = unbornEntry(mintUnbornId(), readDescriptor(''), new Date().toISOString());
+    setUnbornEntry(blank);
+    return blank;
+  });
+  return <Room entry={entry} />;
 }
 
 function Room({ entry }: { entry: JournalEntry }) {
@@ -46,7 +54,7 @@ function Room({ entry }: { entry: JournalEntry }) {
     return { record: readRecord(getSessions(), pages), words };
   }, [t]);
   const nameOf = useProjectName(), projects = useMemo(() => getDrawers().map((d) => ({ id: d.id, name: nameOf(d.id), words: () => words.get(d.id) ?? 0 })), [words]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const themes = useMemo(() => (['plateau', 'machina', 'flux', 'nomad'] as const).filter((x) => status?.themesOpened?.[x]).map((x) => THEME_NAME[x]), [status]);
+  const themes = useMemo(() => (Object.keys(THEME_NAME) as (keyof typeof THEME_NAME)[]).filter((x) => status?.themesOpened?.[x]).map((x) => THEME_NAME[x]), [status]);
   const name = getCurrentUser()?.name?.trim() || t('youNoName');
   useEffect(() => { const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape' && !e.defaultPrevented) setMode('mine'); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, []);
   const open = (id: string): void => { const e = getJournalEntry(id); if (e) navigate(routeForEntry(e)); };
