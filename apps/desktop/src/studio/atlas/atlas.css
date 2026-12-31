@@ -38,6 +38,8 @@
 .wz-atlas-pad{ z-index:6; background:var(--paper); color:var(--ink) } .wz-atlas-pad svg{ display:block; width:100%; height:150px; touch-action:none; cursor:crosshair } .wz-atlas .wz-atlas-pad button{ display:block; width:100%; min-height:42px; font-weight:600; background:color-mix(in srgb,var(--ink),transparent 90%) }
 .wz-atlas-hint{ position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); padding:7px 13px; color:var(--sea); pointer-events:none }
 .wz-atlas-start{ position:absolute; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; gap:10px } .wz-atlas .wz-atlas-start button{ min-height:46px; padding:0 20px; font-weight:600; background:var(--bar); color:var(--text) } .wz-atlas:not([data-stands]) > .wz-atlas-start{ visibility:hidden }
+/* with places on the empty map the two stand at its foot: in the middle they lay over one of hers (Fable, Dec 31) */
+.wz-atlas:not([data-wide=false]) > .wz-atlas-start[data-foot]{ left:auto; right:14px; top:auto; bottom:58px; transform:none }
 .wz-atlas:not([data-stands])::after{ content:''; position:absolute; inset:0; pointer-events:none }
 
 /* Randomize Terrain: the five, their shapes, and what she may change in the one that is on the map */

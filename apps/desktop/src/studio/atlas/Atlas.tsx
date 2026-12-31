@@ -499,7 +499,7 @@ export default function Atlas(p: AtlasProps) {
       ) : null}
       <div className="wz-atlas-tray" hidden={p.flat} data-atlas-ui="" data-tray={dicing ? 'dice' : tool}>{tray}</div>
       {empty && !dicing && tool === 'land' ? <div className="wz-atlas-hint">{t('atlasPaint')}</div> : null}
-      {empty && !dicing && tool === 'hand' && !p.flat ? <div className="wz-atlas-start" data-atlas-ui="">
+      {empty && !dicing && tool === 'hand' && !p.flat ? <div className="wz-atlas-start" data-atlas-ui="" data-foot={things.length ? '' : undefined}>
         <button type="button" data-atlas-start="land" onClick={() => pickTool('land')}>{t('atlasPaintLand')}</button>
         <button type="button" data-atlas-start="dice" onClick={() => host.current!.querySelector<HTMLButtonElement>('[data-atlas-act=dice]')?.click()}>{t('terrainDoor')}</button>
       </div> : null}
