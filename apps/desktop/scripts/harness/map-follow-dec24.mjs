@@ -94,7 +94,7 @@ await withHarness(async (app) => {
 
   await app.emulateDpr(1, 2560, 1250);
   await app.goto('/?reorg=1');
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-walk-seen', '1'); localStorage.setItem('wrizo-theme', 'plateau'); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-walk-seen', '1'); localStorage.setItem('wrizo-theme', 'plateau'); localStorage.setItem('wrizo-atlas', '0'); null");   // MAPS, Dec 31: a check of today's drawing asks for it (the new map's hand-over to a road is atlas-follow-dec31's)
   await app.reload(); await up();
   const did = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'fl-page', text: 'The harbour book.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });

@@ -34,6 +34,8 @@ export interface Asks {
   camera?: (tilt: number, whole: boolean) => void;
   /** she has drawn round a part of her land (Holding.lock) */
   outline?: (poly: Pt[]) => void;
+  /** the right button pressed and let go where it was (dragged, it turns the land): the list of the thing under it, or of the land at `at` */
+  menu?: (id: string | null, at: Pt, screen: { x: number; y: number }) => void;
   /** a pinch, or Ctrl and the wheel, going on out from the whole map: her Project beyond it */
   past?: () => void;
   /** the first picture stands (a graphics driver may take a second or two to make itself ready) */
@@ -163,6 +165,8 @@ export class AtlasStage {
     else if (doing === 'around') { const poly = d!.poly!; d!.poly = undefined; if (poly.length > 5) { if (hand.tool === 'rub') this.takeAway((x, y) => within(poly, x, y), (b) => area(this.land.d, b, poly)); else area(this.land.d, hand.tool as Brush, poly); this.due = 'all'; this.done(); } else this.putBack(); this.dirty = true; }
     else if (doing === 'brush') this.done(); else if (doing === 'thing') { if (!d!.moved) { this.pick(d!.t!.id); } else if (d!.t !== d!.from) { const t = d!.t!; this.asks.act({ move: { id: t.id, x: t.x, y: t.y, ...(t.is === 'ink' ? { strokes: t.strokes } : {}) } }); } }
     else if (doing === 'move' && d && !d.moved) this.pick(d.t?.id ?? null);
+    // (a breath after the release: Windows tells of the browser's own list only then, and it is put away on this element, not on a list that would lie over it by then)
+    else if (doing === 'turn' && d && !d.moved && e.button === 2) { const id = this.at(e.clientX, e.clientY)?.id ?? null, g = d.g, on = { x: e.clientX, y: e.clientY }; window.setTimeout(() => this.asks.menu?.(id, g, on), 40); }
     if (!this.fingers.size) this.doing = '';
   };
   private rolled = 0;   // when the wheel last turned: past the whole map only a new roll goes on out, after a quarter of a second's rest, as on any Board (flux3/useFluxCamera.ts)

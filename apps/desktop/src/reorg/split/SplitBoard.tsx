@@ -1,7 +1,7 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import type { Box, JournalEntry, StoredFace } from '../../types';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import type { Box, JournalEntry, StoredFace, Stroke } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
+import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, patchJournalEntry, saveBoardBoxes, saveJournalEntry, stashDeletedBoxes } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
@@ -31,10 +31,14 @@ import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
 import { sceneKind } from '../../store/sceneKind';
+import { atlasLook, atlasOn } from '../../studio/atlas/gate';
+import { darkSheetInk } from '../../store/ink';
+import type { Done } from '../../studio/atlas/board';
 import { planPlaces, signBox } from '../../store/placeSigns';
-import { boardName } from '../../store/entryText';
+import { boardName, fullBoardName } from '../../store/entryText';
 import { ownName } from '../pageHead';
 
+const Atlas = lazy(() => import('../../studio/atlas/Atlas'));   // the new map, here as on its own Board (MAPS)
 const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
 const PlaceSign = lazy(() => import('../../components/board/PlaceSign'));   // a place on it stands as a sign and a name (PRESETS-B)
@@ -106,10 +110,10 @@ type Gesture =
   | { kind: 'resize'; id: number; x0: number; y0: number; box: string; from: Box; moved: boolean };
 type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; x: number; y: number; w: number; h: number } | null;
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
-type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
+type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked; map?: { undo: Done['undo']; gone: readonly string[] } };   // `map`: an act on the new map, which takes itself back
 
 // `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
-export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; onOpenCard?: (boxId: string) => void }) {
+export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet, plain }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; /** today's drawing for now: a person's road stands on it */ plain?: boolean; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -125,6 +129,12 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const [was] = useState(() => lookKept(id));
   useEffect(() => dropLook(), []);
   const [view, setView] = useState<BoardView>(was && offered.includes(was.view) ? was.view : offered.includes(home) ? home : 'open');
+  // MAPS: a Map stands here as it does on its own Board (studio/atlas/gate.ts says where the new drawing is); what it cannot draw, and a Board that is only read, keep the canvas below
+  const [tryLook, setTryLook] = useState<string | null>(null);   // a look she points at in the strip: shown, never saved
+  const mapRef = useRef<HTMLDivElement>(null);
+  const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
+  const mapBoxes = useMemo(() => liveBoxes(cur.boxes), [cur.boxes]), mapStrokes = useMemo(() => cur.strokes ?? [], [cur.strokes]);   // the same lists until the Board changes: the map is worked out again only then
+  const mapRecord = landRecord(liveBoxes(cur.boxes).find((b) => b.kind === 'board-meta')?.land);
   const [cam, setCam] = useState(was?.cam ?? { s: 1, x: 0, y: 0 });
   const camRef = useRef(cam);
   camRef.current = cam;
@@ -136,6 +146,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
+  const atlas = atlasOn() && !plain && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(lookInForce(tryLook ?? mapRecord?.look, theme)) : null;
   const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
@@ -148,6 +159,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const [fresh, setFresh] = useState<Box | null>(null);
   const freshRef = useRef<Box | null>(null);
   freshRef.current = fresh;
+  const gonesRef = useRef<Box[]>([]);                    // what the new map put in the Trash here, for its Undo
   const madeRef = useRef<string | null>(null);          // the made card once written: closed empty, it goes again
   const textRef = useRef<{ id: string; text: string; changed: boolean } | null>(null);
   const textTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -156,8 +168,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
 
   const storedLive = (): Box[] => liveBoxes(getJournalEntry(id)?.boxes);
   const write = (next: Box[], restored?: string[]) => { saveBoardBoxes(id, next, restored); bump(); };
-  // MAPS: a look she points at in the strip (shown, never saved), and her 2D or 3D and look kept with the map
-  const [tryLook, setTryLook] = useState<string | null>(null);
+  // MAPS: her 2D or 3D and look, kept with the map
   const seeMap = async (choice: { view?: '3d' | null; look?: string | null }) => {
     const { seeLand } = await import('../../studio/map/looks/seeing');
     const next = seeLand(storedLive(), choice, new Date().toISOString(), generateId);
@@ -181,6 +192,21 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const unregister = registerFlush(() => flushRef.current());
     return () => { unregister(); flushRef.current(); };
   }, []);
+
+  // her acts on the new map (MAPS), saved as the Board saves them, each one step of this side's Undo
+  const putMap = (boxes: Box[], strokes: Stroke[], back: string[]) => {
+    saveBoardBoxes(id, boxes, back);
+    const latest = getJournalEntry(id), had = latest?.strokes ?? [];
+    if (latest && (strokes.length !== had.length || strokes.some((x, i) => x !== had[i]))) saveJournalEntry({ ...latest, strokes });
+    bump();
+  };
+  const keepMap = (done: Done) => {
+    flushText();
+    const acted = done.boxes, gone = acted.filter((b) => b.deletedAt);
+    pushUndo({ before: storedLive(), ids: [], did: [], map: { undo: done.undo, gone: gone.map((b) => b.id) } });
+    gonesRef.current = gone.concat(gonesRef.current);
+    putMap(acted, done.strokes, []);
+  };
 
   // the card editor's three doors, read through a ref: the pop-up keeps the callbacks it was mounted with
   const onText = (boxId: string, text: string) => {
@@ -307,7 +333,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const ro = new ResizeObserver(measure);
     ro.observe(w);
     return () => ro.disconnect();
-  }, [view]);
+  }, [view, !!atlas]);
 
   // zoom to `s` keeping the canvas point under (cx, cy) - the wrap's own coordinates - where it is
   const zoomAt = (s: number, cx: number, cy: number) => {
@@ -336,7 +362,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     w.addEventListener('wheel', onWheel, { passive: false });
     return () => w.removeEventListener('wheel', onWheel);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view]);
+  }, [view, !!atlas]);
 
   const W = width;
   useEffect(() => {
@@ -426,6 +452,19 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     }
   };
 
+  /** a Card made at this place on the Board, open to be written: kept only once it has words */
+  const makeCard = (x: number, y: number) => {
+    const all = storedLive(), nw = newCardW(all, W || LEAST_W);
+    const box: Box = {
+      id: generateId(), kind: 'text', text: '', w: nw, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
+      x: clamp(x, 0, 1 - nw), y: clamp(y, 0, BOARD_MAX_Y - NEW_CARD_H),
+    };
+    freshRef.current = box;
+    setFresh(box);
+    setSelected(box.id);
+    setPopupId(box.id);
+  };
+
   // a double-click on a hand-typed text card opens the Board's own card editor; on the empty canvas it makes a card there
   const onDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!editable || view !== 'open' || !wrapRef.current?.contains(e.target as Node) || popupId) return;
@@ -442,15 +481,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const c = canvasRef.current;
     if (!c || W <= 0) return;
     const r = c.getBoundingClientRect(), s = camRef.current.s;
-    const all = storedLive(), nw = newCardW(all, W);
-    const box: Box = {
-      id: generateId(), kind: 'text', text: '', w: nw, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
-      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - nw), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
-    };
-    freshRef.current = box;
-    setFresh(box);
-    setSelected(box.id);
-    setPopupId(box.id);
+    makeCard((e.clientX - r.left) / (W * s), (e.clientY - r.top) / (W * s));
   };
 
   // never the whole list from before: what another road wrote since (a Page placed here, what another device did) stands (split-undo-keeps)
@@ -458,7 +489,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     flushText();
     const step = undoRef.current.pop();
     if (!step) return;
-    const { before, ids, did, tick } = step;
+    const { before, ids, did, tick, map } = step;
+    if (map) {
+      const now = storedLive();
+      const r = map.undo({ boxes: now.concat(gonesRef.current.filter((g) => map.gone.includes(g.id) && !now.some((b) => b.id === g.id))), strokes: getJournalEntry(id)?.strokes ?? [] }, new Date().toISOString());
+      putMap(r.boxes, r.strokes, [...map.gone]);
+      return;
+    }
     // an added card goes to the Trash, with whatever she has written on it since
     if (did === 'made') { stashDeletedBoxes(id, ids); setSelected(null); bump(); return; }
     const current = storedLive();
@@ -511,7 +548,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as Node;
     if (view !== 'open' || !rootRef.current?.contains(target)) return;   // the card editor's keys (a portal) are its own
-    const inCanvas = !!wrapRef.current?.contains(target);
+    const inCanvas = !!wrapRef.current?.contains(target) || !!mapRef.current?.contains(target);
     const mod = e.ctrlKey || e.metaKey;
     if (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
       if (inCanvas && editable) { e.preventDefault(); undo(); }
@@ -519,7 +556,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     }
     if (mod || e.altKey) return;
     if (inCanvas && e.key === 'Escape' && selected) { e.preventDefault(); setSelected(null); return; }
-    if (inCanvas && editable && selected && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); removeSelected(selected); return; }
+    if (inCanvas && !atlas && editable && selected && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); removeSelected(selected); return; }
     if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomMiddle(ZOOM_STEP); }
     else if (e.key === '-') { e.preventDefault(); zoomMiddle(1 / ZOOM_STEP); }
     else if (e.key === '0') { e.preventDefault(); fit(); }
@@ -569,16 +606,23 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
             <button key={v} type="button" className="show-as-btn" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} {...tip.names(t(VIEW_WORD[v]))} onClick={() => { tip.hide(); setView(v); }}><ViewIcon view={v} /></button>
           ))}
         </div>}
-        {view === 'open' && (
+        {view === 'open' && !atlas && (
           <div className="wz-split-board-zoom" role="group">
             <button type="button" data-split-zoom="out" aria-label={t('reorgSplitZoomOut')} title={t('reorgSplitZoomOut')} disabled={cam.s <= ZOOM_MIN} onClick={() => zoomMiddle(1 / ZOOM_STEP)}>−</button>
             {mapOnly ? <span className="wz-split-board-scale" data-split-scale="">{Math.round(cam.s * 100)}%</span> : <button type="button" data-split-zoom="fit" onClick={fit}>{t('reorgSplitZoomFit')}</button>}
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
-        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} cover={(land as { cover?: string }).cover} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} made={() => ({ name: boardName(cur.text, ''), boxes: liveBoxes(cur.boxes), strokes: cur.strokes ?? [] })} /></Suspense> : null}
+        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} cover={(land as { cover?: string }).cover} view={land.view} look={land.look} mapOf={() => (atlas ? mapRef.current : wrapRef.current)} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} made={() => ({ name: boardName(cur.text, ''), boxes: liveBoxes(cur.boxes), strokes: cur.strokes ?? [], ...(atlas && atlasShot.current ? { atlas: atlasShot.current } : {}) })} /></Suspense> : null}
       </div>
-      {view === 'open' ? (
+      {atlas ? (
+        <div ref={mapRef} className="wz-split-board-wrap wz-split-atlas" data-split-atlas="">
+          <Suspense fallback={null}><Atlas key={id} scoped quiet={quiet} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
+            night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => makeCard(0.42, 0.2)} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
+            title={boardName(cur.text ?? '', '')} flat={false} onSheet={noop} onPicture={(make) => { atlasShot.current = make; }}
+            rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) { patchJournalEntry(id, name, {}); bump(); } }} /></Suspense>
+        </div>
+      ) : view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
           <span ref={keysRef} tabIndex={-1} data-split-keys="" style={{ position: 'absolute', outline: 'none' }} />

@@ -1536,11 +1536,11 @@ export function BoardEditor({ id }: { id: string }) {
     swatchReturn.current = document.activeElement as HTMLElement | null;
     if (!isSystemBoard) items.push({ label: t('rowActOpen'), onSelect: () => openCard(box) });
     // the line comes out of this Card: a press on another joins them, or the arrows and Enter (board/useCardKeys.ts)
-    const joinCard: ContextMenuItem[] = createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) }] : [];
+    const joinCard: ContextMenuItem[] = !atlas && createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) }] : [];
     if (!isSystemBoard && box.kind === 'text') items.push(
       { label: t('cardWriteThis'), group_: 'make', icon: 'edit', onSelect: () => { const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); writeThis(now); } },
       ...joinCard,
-      { label: t('menuConnectPage'), group_: 'make', icon: 'connect', onSelect: () => { const el = canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${box.id}"]`); if (el) setPlaceFor({ box, el }); } },
+      { label: t('menuConnectPage'), group_: 'make', icon: 'connect', onSelect: () => { const el = (atlas ? document.querySelector<HTMLElement>(`[data-atlas] [data-id="${CSS.escape(box.id)}"]`) : null) ?? canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${box.id}"]`); if (el) setPlaceFor({ box, el }); } },   // (on the new map a place is drawn, and today's box lies elsewhere, out of sight)
       { ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' },
     );
     if (box.kind !== 'text') items.push(...joinCard);
@@ -1647,13 +1647,13 @@ export function BoardEditor({ id }: { id: string }) {
     (document.activeElement as HTMLElement | null)?.blur?.();
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   };
-  const newCardAt = (x: number, y: number, opens = true) => {
+  const newCardAt = (x: number, y: number, opens = true, on?: { x: number; y: number }) => {   // `on`: the place in the Board's own measure, where what she pressed is the new map and not this canvas
     const cv = canvasRef.current;
     if (!cv) return;
     const cr = cv.getBoundingClientRect(), W = cr.width || pageWidthPx;
     const w = newCardW(boxesRef.current, pageWidthPx), h = NEW_CARD_H;
-    const px = Math.min(Math.max((x - cr.left) / W, 0), Math.max(1 - w, 0));
-    const py = Math.min(Math.max((y - cr.top) / W, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0));
+    const px = Math.min(Math.max(on ? on.x - w / 2 : (x - cr.left) / W, 0), Math.max(1 - w, 0));
+    const py = Math.min(Math.max(on ? on.y - h / 2 : (y - cr.top) / W, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0));
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
     const box: Box = { id: generateId(), kind: 'text', x: px, y: py, w, h, z: maxZ + 1, text: '' };
     freshEmptyIdsRef.current.add(box.id);   // like a click-made card: closed still empty, it is discarded
@@ -1670,7 +1670,7 @@ export function BoardEditor({ id }: { id: string }) {
     const r = canvasRef.current.getBoundingClientRect();
     newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28, false);
   };
-  const openBoardMenu = (x: number, y: number) => {
+  const openBoardMenu = (x: number, y: number, on?: { x: number; y: number }) => {
     // DELETE FOR GOOD: Trash's own menu - Empty Trash, naming the count, always asking; greyed while Trash is empty. Every other built-in
     // place keeps no board menu, as before.
     if (systemKind === 'trash') {
@@ -1686,7 +1686,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (isSystemBoard) return;
     const items: ContextMenuItem[] = [
       { label: t('menuPaste'), group_: 'make', icon: 'paste', onSelect: () => { void pasteOnto(); } },
-      { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
+      { label: t('beginNewCard'), onSelect: () => newCardAt(x, y, true, on) },
       { label: t('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id) },
       { label: t('boardEdgePicture'), group_: 'make', icon: 'picture', onSelect: () => pictureFile.current?.click() },
       { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen('boardEdgePage') },
@@ -2153,6 +2153,7 @@ export function BoardEditor({ id }: { id: string }) {
       </div>
       {atlas && <Suspense fallback={null}><Atlas key={id} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
+        menu={(boxId, at, { x, y }) => { if (boxId) { setSelectedConnectionId(null); setSelectedId(boxId); openCardMenu(x, y, boxId); } else openBoardMenu(x, y, at); }}
         newCard={onAddCard} scene={(kind) => { setSceneAsk(kind); setTerrainOpen(true); }} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
         title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet} onPicture={(make) => { atlasShot.current = make; }}
         rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
