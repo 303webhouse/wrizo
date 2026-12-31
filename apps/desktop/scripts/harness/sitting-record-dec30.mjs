@@ -3,7 +3,7 @@
 //   S1  a Page of three hundred words, twelve typed, the Page left: one row, twelve words, the first key's time, and her time at the keys, not the time the Page stood open
 //   S2  the window closed on the Page: its row is there when she comes back
 //   S3  the window put away and brought back: one row, brought up to date, never two
-//   S4  words pasted are not words written; a paragraph cut and put elsewhere counts for nothing
+//   S4  a line of hers pasted again is not written again; a paragraph cut and put elsewhere counts for nothing
 //   S5  words taken out again are not counted; a Page only shortened counts none
 //   S6  half an hour without a key ends a sitting: the next key begins another row, and neither holds the pause
 //   S7  opened and read, no key: no words and no first key, as before; a Page passed through leaves nothing
@@ -11,7 +11,7 @@
 const { hand, sleep, J } = await import('../nomad-hand.mjs');
 const LONG = Array.from({ length: 30 }, (_, i) => `Line ${i + 1} of the tide table was copied out by hand`).join('.\n') + '.';
 await hand('SITTING-RECORD-DEC30', 11, async (k) => { const { app, ev, ok } = k; await k.window(1366, 768); await k.fresh();
-  const make = (id, text, more = '') => ev(`(() => { window.wrizoCreateJournalPage({ id: '${id}', text: ${J(text)}, createdAt: '2026-04-03T10:00:00.000Z', source: 'page', origin: 'loose'${more} }); window.wrizoFlushNow(); return null; })()`);
+  const make = (id, text, more = '') => ev(`(() => { window.wrizoCreateJournalPage({ id: '${id}', text: ${J(text)}, createdAt: '2026-04-03T10:00:00.000Z', source: 'page', origin: 'loose'${more} }); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow(); return null; })()`);
   const rows = (since) => ev(`(window.wrizoSittings?.() ?? []).filter((r) => r.startedAt >= ${J(since)}).map((r) => ({ id: r.id, words: r.words, sec: r.durationSec, first: r.firstKeystrokeAt, at: r.startedAt, end: r.endedAt, surface: r.surface }))`);
   const now = () => ev('new Date().toISOString()'), end = () => ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return null; })()");
   const type = async (words, gap = 12) => { for (const ch of words) { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(gap); } };
@@ -30,13 +30,15 @@ await hand('SITTING-RECORD-DEC30', 11, async (k) => { const { app, ev, ok } = k;
   await type(' one two three'); await hide(true); await sleep(300); const first = await rows(t); await hide(false); await type(' four five'); await hide(true); await sleep(300); const then = await rows(t); await hide(false); await leave(); const last = await rows(t), with_ = (list) => list.filter((x) => x.first);
   ok('S3 put away and brought back: one row, brought up to date', with_(first).length === 1 && with_(first)[0].words === 3 && with_(then).length === 1 && with_(then)[0].id === with_(first)[0].id && with_(then)[0].words === 5 && with_(last).length === 1 && with_(last)[0].words === 5, { first, then, last });
 
-  // the browser's own clipboard, by the browser's own keys
+  // the browser's own clipboard, by the browser's own keys. (Only words of her own can be pasted into a Page; what comes from outside is refused, and counts for nothing)
   await app.cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: app.base });
-  const clip = async (what, key, code, vk) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code, modifiers: 2, windowsVirtualKeyCode: vk, ...(type === 'rawKeyDown' ? { commands: [what] } : {}) }); await sleep(500); }, long = () => ev("document.querySelector('.forward-only-editor').innerText.length");
-  await ev(`navigator.clipboard.writeText(${J(' ' + Array.from({ length: 60 }, (_, i) => `borrowed${i}`).join(' '))}).then(() => null)`);
-  t = await now(); await leave('sr-3'); await sleep(700); await end(); await type(' and'); const before = await long(); await clip('paste', 'v', 'KeyV', 86); const after = await long(); await end(); await type(' hers too'); await leave(); r = with_(await rows(t));
-  ok('S4 sixty words pasted and three typed: three', after > before + 300 && r.length === 1 && r[0].words === 3, { before, after, r });
-  t = await now(); await leave('sr-2'); await sleep(700); await end(); await type(' but'); await ev("(() => { const rows = document.querySelectorAll('.forward-only-editor .wz-row'), s = getSelection(); s.selectAllChildren(rows[2]); return null; })()"); const whole2 = await long(); await clip('cut', 'x', 'KeyX', 88); const shorter = await long(); await end(); await clip('paste', 'v', 'KeyV', 86); const again = await long(); await leave(); r = with_(await rows(t));
+  const clip = async (what, key, code, vk) => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code, modifiers: 2, windowsVirtualKeyCode: vk, ...(type === 'keyDown' ? { commands: [what] } : {}) }); await sleep(500); }, long = () => ev("document.querySelector('.forward-only-editor').innerText.length"), say = async (key, vk, what, mod = 0) => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code: key, modifiers: mod, windowsVirtualKeyCode: vk, ...(type === 'keyDown' ? { commands: [what] } : {}) }); await sleep(120); };
+  // a line of hers chosen as a hand chooses it: a press in it, to its end, and back to its start with Shift held
+  const row = async (n) => { const p = await ev(`(() => { const all = document.querySelectorAll('.mode-page .forward-only-editor .wz-row'), r = all[all.length - ${n}].getBoundingClientRect(); return [Math.round(r.left + 60), Math.round(r.top + 8)]; })()`); await k.press(p, 200); await say('End', 35, 'moveToEndOfLine'); await say('Home', 36, 'moveToBeginningOfLineAndModifySelection', 8); return ev("getSelection().toString().split(/\\s+/).length"); };
+  t = await now(); await leave('sr-3'); await sleep(700); await end(); await type(' and'); const before = await long(), took = await row(4);   // (counted from the end: the page stands at its foot)
+  await clip('copy', 'c', 'KeyC', 67); await end(); await clip('paste', 'v', 'KeyV', 86); const after = await long(); await end(); await type(' hers too'); await leave(); r = with_(await rows(t));
+  ok('S4 a line of hers pasted again and three words typed: three', took >= 8 && after > before + 30 && r.length === 1 && r[0].words === 3, { before, after, took, r });
+  t = await now(); await leave('sr-2'); await sleep(700); await end(); await type(' but'); await row(5); const whole2 = await long(); await clip('cut', 'x', 'KeyX', 88); const shorter = await long(); await end(); await clip('paste', 'v', 'KeyV', 86); const again = await long(); await leave(); r = with_(await rows(t));
   ok('S4 a line cut and put at the end, one word typed: one', shorter < whole2 - 20 && again > shorter + 20 && r.length === 1 && r[0].words === 1, { whole2, shorter, again, r });
 
   t = await now(); await leave('sr-3'); await sleep(700); await end(); await type(' alpha beta gamma delta'); for (let i = 0; i < 12; i += 1) await k.key('Backspace', 'Backspace', 8, 0, 20); await leave(); r = with_(await rows(t)); ok('S5 four typed, two taken out again: two', r.length === 1 && r[0].words === 2, r);
