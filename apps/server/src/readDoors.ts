@@ -60,7 +60,9 @@ export interface ReadDoorDeps { signer: Signer; client: { id: string; api: strin
 export function readDoorsFromEnv(db: Db, on: boolean = DOORS_ON): ReadDoorDeps | null {
   if (!on) return null;
   const signer = signerFromEnv(true);
-  const client = signer ? clientsFromEnv().find((c) => c.api) : undefined;
+  // the real Read before any other: a test Read set beside it never gets the writers' work
+  const clients = signer ? clientsFromEnv().filter((c) => c.api) : [];
+  const client = clients.find((c) => c.id === 'wrizo-read') ?? clients[0];
   return signer && client?.api ? { signer, client: { id: client.id, api: client.api }, db } : null;
 }
 
