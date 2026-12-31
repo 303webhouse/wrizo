@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, ty
 import { MarksBar } from '../MarksBar';
 import { MarkBox } from '../MarkBox';
 import { MARK_EVENT, type MarkAsk } from '../../store/markEvents';
+import { lightForAMoment } from '../../reorg/greenLight';
 import { markBin, markBox, markCloseBox, markEye, markFlush, markMarkAt, markOffset, markEnd, markOpenBox, markPaint, markRecolour, markUncomment, markRefresh, markReviveLast, markScriptChanged, markScriptLoad, markSetEye, markSetSelected, markSubscribe, markForget, markSpans } from '../../store/markState';
 import { onLines, scriptText, type Line } from '../../store/scriptMarks';
 import { placeOf, pointOf, lineOf } from './passage';
@@ -131,6 +132,7 @@ export function ScriptMarks({ entryId, lines, root, stepped, onAct }: {
         const one = onLines(now.current, { start: from, end: markEnd(entryId, d.mark) ?? from + 1 })[0];
         const el = one && root.current.querySelector<HTMLElement>(`.script-el[data-doc-index="${now.current.findIndex((l) => l.id === one.id)}"]`);
         el?.scrollIntoView({ block: 'center' });
+        if (el) { const words = document.createRange(); words.selectNodeContents(el); lightForAMoment([words]); }
       }
     };
     window.addEventListener(MARK_EVENT, onAsk);
