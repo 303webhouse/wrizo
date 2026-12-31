@@ -1,0 +1,5 @@
+default 1: failure lines 1/1 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 3/330
+default 2: success lines 1/1 | CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+RED 1 default:size-s4-dec20.mjs
+UNFINISHED 0 

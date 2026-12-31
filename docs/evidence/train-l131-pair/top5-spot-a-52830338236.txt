@@ -1,0 +1,19 @@
+default 2: failure lines 4/4 | NOT CLEAN — tree=d3dba6a3b bundle=index-BkRsbSd6.js/2901902b
+     FAIL foot-fold-stays-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FOOT-FOLD-STAYS-DEC26 VERIFY: FAIL - 1/6 failed (expected 6 checks)
+     FAIL marks-tip2-live-dec23.mjs :: MARKS-TIP2-LIVE-DEC23 VERIFY: FAIL - 1/9 failed
+     FAIL nomad-l99-pins.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-L99-PINS VERIFY: FAIL (4 of 11, expected 11)
+     FAIL script-check-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SCRIPT-CHECK-DEC25 VERIFY: FAIL - 38 of 40
+default 3: failure lines 2/2 | NOT CLEAN — tree=d3dba6a3b bundle=index-BkRsbSd6.js/2901902b
+     FAIL board-views-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-VIEWS VERIFY: FAIL (1 of 5)
+     FAIL rail-fits-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; RAIL-FITS-LAPTOP-DEC26 VERIFY: FAIL - 2/10 failed (expected 10 checks)
+default 4: failure lines 5/5 | NOT CLEAN — tree=d3dba6a3b bundle=index-BkRsbSd6.js/2901902b
+     FAIL nomad-dusk-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-DUSK-DEC26 VERIFY: FAIL - 53 of 55, 55 expected
+     FAIL nomad-writer-dec25.mjs :: NOMAD-WRITER-DEC25 VERIFY: FAIL - 7 of 11
+     FAIL page-types-unit-dec22.mjs :: PAGE-TYPES-UNIT-DEC22 VERIFY: FAIL - 2/109 failed
+     FAIL reorg-supsub-live.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; REORG-SUPSUB-LIVE VERIFY: FAIL - 1/6 failed
+     FAIL scrollbar-flush-flux-live.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; SCROLLBAR-FLUSH-FLUX-LIVE VERIFY: FAIL - 6/28 failed
+default 1: failure lines 3/3 | NOT CLEAN — tree=d3dba6a3b bundle=index-BkRsbSd6.js/2901902b
+     FAIL fix-page-mark-left-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; FIX-PAGE-MARK-LEFT VERIFY: FAIL — 32/88 failed
+     FAIL nomad-rooms-late-dec27.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; NOMAD-ROOMS-LATE-DEC27 VERIFY: FAIL - 19 of 24, 24 expected
+RED 13 default:foot-fold-stays-dec26.mjs default:marks-tip2-live-dec23.mjs default:nomad-l99-pins.mjs default:script-check-dec25.mjs default:board-views-dec23.mjs default:rail-fits-laptop-dec26.mjs default:nomad-dusk-dec26.mjs default:nomad-writer-dec25.mjs default:page-types-unit-dec22.mjs default:reorg-supsub-live.mjs default:scrollbar-flush-flux-live.mjs default:fix-page-mark-left-dec23.mjs default:nomad-rooms-late-dec27.mjs
+UNFINISHED 0 
