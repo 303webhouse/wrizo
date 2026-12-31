@@ -55,7 +55,9 @@ async function scenario(app, theme) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
   await app.evalJs(`history.replaceState(null, '', '/?reorg=1${theme === 'plateau' ? '&reorglift=plateau.top,plateau.back' : ''}#/page/${id}')`);
   await app.reload();
-  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and its search door', timeout: 15000 }).catch(() => {});
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and its search door', timeout: 15000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-rail-more')", { label: 'the page and its search door', timeout: 15000 }).catch(() => {});
   await sleep(900);
   const steps = {};
   // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:

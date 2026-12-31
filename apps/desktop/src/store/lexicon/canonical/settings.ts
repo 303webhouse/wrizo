@@ -20,7 +20,7 @@ export const CANONICAL_SETTINGS = {
   themesDfArbor: 'The Rhizome’s vines|Leaves, gusts and the pergola’s shadow|Progress meters, goals and timers|The goal flash and the Deck’s rewards|Menus that unroll (they just appear)|The moving splash and corner mark',
   themesDfFlux: 'Glitch, Flicker and screen tears|The moving ground and its current|The corridor and the hologram show|The frame closing in|Meters, goals, timers and CHECKPOINT|Beams that draw (menus just appear)',
   themesDfMachina: 'The Run strip and its close|Progress meters, goals and timers|Deck rewards|Menu motion (menus just appear)|The moving corner mark',
-  themesDfNomad: 'The horizon’s slow change by the clock|The ember pool’s breathing|Progress meters, goals and timers|The moving splash and corner mark',
+  themesDfNomad: 'The stars and the steps that come with your goal|Day turning to night, and back|Menus that blow in as sand (they just appear)|Progress meters, goals and timers|The moving splash and corner mark',
   themesDfStays: 'Stays: your page, your words, the rail and top bar, and one still count line.',
   themesPergola: 'Pergola',
   themesPergolaHint: 'the rail as a crosscut of diamonds',
@@ -41,6 +41,7 @@ export const CANONICAL_SETTINGS = {
   themesLastGoal: 'Last finished goal',
   themesLastGoalHint: 'see its lines again',
   themesLookUp: 'Look up',
+  nomadSkyCame: 'A constellation has come out: {name}.',   // for a screen reader alone, at her goal (Nick, Dec 30: no name on the screen)
   nomadSkyStar: 'Constellation: {name}, {n} of {of}',   // for a screen reader: the star she is on (nomad/sky/SkyHands.tsx)
   themesTransition: 'Transition',   // (Nick's word, Dec 26)
   themesTransitionHint: 'five goals turn day to night, or back',

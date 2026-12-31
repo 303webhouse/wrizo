@@ -9,6 +9,9 @@
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-world{ --arb-peg:var(--arbor2-honey, #C9A46B); --arb-hole:#5A4020; }
 /* a window too narrow for the frame: no rail, and the room stands alone under the top row */
 :root[data-arbor2][data-theme='plateau'] .wz-world-bare{ display:flex; height:calc(100vh - 132px); min-height:420px; padding:0 var(--frame-host-pad-x); }
+/* the rail's words are on: the room begins where they end, and the Project's own name keeps to the same column (Fable, Dec 31) */
+:root[data-arbor2][data-theme='plateau'] .wz-world-host > .wz-world[data-words], :root[data-arbor2][data-theme='plateau'] .wz-world[data-words]{ padding-left:calc(var(--strip-width) + var(--edge) + 72px); }
+:root:not(#_):not(#_):not(#_)[data-arbor2][data-theme='plateau']:has(.wz-world[data-words]) .desk-frame-strip .wz-reorg-where-name{ max-width:106px; }
 :root[data-arbor2][data-theme='plateau'] .wz-world-bare > .wz-world{ padding-left:var(--edge); }
 :root[data-arbor2][data-theme='plateau'] .wz-world-rule{ display:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-world-cell{ display:flex; flex:0 0 calc(320px + 220px * var(--wt, 0)); min-width:0; min-height:0; }
@@ -27,7 +30,7 @@
 :root[data-arbor2][data-theme='plateau'] :is(.wz-world-other, .wz-world-pick, .wz-world-add):is(:hover, :focus-visible){ color:var(--arb-head); }
 :root[data-arbor2][data-theme='plateau'] .wz-world :is(.wz-world-other, .wz-world-pick, .wz-world-add, .wz-world-open, .wz-world-first, .wz-world-between, .wz-world-tag, .wz-world-draw):focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 /* ---- the two lists: a panel to its foot, her Cards cream on it ---- */
-:root[data-arbor2][data-theme='plateau'] .wz-world-body{ box-sizing:border-box; display:flex; flex:1 1 auto; flex-direction:column; gap:calc(7px + 4px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(9px + 7px * var(--wt, 0)); border:2px solid var(--arb-edge); border-radius:2px; background:var(--arb-panel); box-shadow:0 2px 10px rgba(0,0,0,.22); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-body{ box-sizing:border-box; display:flex; flex:1 1 auto; flex-direction:column; gap:calc(7px + 4px * var(--wt, 0)); min-height:0; overflow-y:auto; scrollbar-gutter:stable; padding:calc(9px + 7px * var(--wt, 0)); padding-right:max(0px, calc(-1px + 7px * var(--wt, 0))); border:2px solid var(--arb-edge); border-radius:2px; background:var(--arb-panel); box-shadow:0 2px 10px rgba(0,0,0,.22); }
 :root[data-arbor2][data-theme='plateau'] .wz-world-row{ box-sizing:border-box; display:flex; flex:0 0 auto; align-items:flex-start; gap:12px; width:100%; padding:calc(9px + 7px * var(--wt, 0)) 12px; border:1px solid var(--arb-card-edge); border-radius:3px; background:var(--arb-card); color:var(--arb-card-ink); box-shadow:0 1px 2px rgba(0,0,0,.2); font:inherit; text-align:left; cursor:pointer; }
 :root[data-arbor2][data-theme='plateau'] .wz-world-row:hover{ box-shadow:0 2px 6px rgba(0,0,0,.3); }
 :root[data-arbor2][data-theme='plateau'] .wz-world-row[data-world-lit]{ border-color:#A77F45; box-shadow:0 0 0 2px var(--brass, #C9A46B); }
@@ -93,10 +96,10 @@
 /* AN OPENED CARD TAKES THE PANEL'S PLACE (picture 06): a cream Card on the panel's own ground, the list under it not seen. It is drawn at the body's root, so it is found from there. No menu and no Card
    covers the Map: the Card's styling drawer would open off its left edge, so here the Card has neither grip nor drawer (the keys still style) */
 :root[data-arbor2][data-theme='plateau'] .wz-world-panel:has([data-world-close]) > .wz-world-body > :is(.wz-world-row, .wz-world-when){ visibility:hidden; }
-:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --ink-on-card:#241A10; --ink-on-card-low:#6B5F4E; box-sizing:border-box; height:auto; max-height:calc(100vh - var(--pc-top) - var(--pc-bottom, 16px)); overflow-y:auto; align-content:start; padding:22px; border:2px solid var(--ink-border); border-radius:2px; background:var(--card-stock, #FBF6EA); color:#241A10; box-shadow:inset 0 0 0 10px var(--ink-900); }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --ink-on-card:#241A10; --ink-on-card-low:#6B5F4E; box-sizing:border-box; height:auto; max-height:calc(100vh - var(--pc-top) - var(--pc-bottom, 16px)); overflow-y:auto; scrollbar-gutter:stable; align-content:start; padding:22px 12px 22px 22px; border:2px solid var(--ink-border); border-radius:2px; background:var(--card-stock, #FBF6EA); color:#241A10; box-shadow:inset 0 0 0 10px var(--ink-900); }
 /* the pop-up's own head goes, but it keeps its (empty) line of the face's grid, or her fields would climb into it above the portrait */
 /* at 1366 the panel is 232 wide: a thinner edge inside it, or her line in a box loses its last letter (VISUAL-B's walk, Dec 24: "The Harbourmaste") */
-@media (max-width:1999px){ :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ padding:14px; box-shadow:inset 0 0 0 6px var(--ink-900); } }
+@media (max-width:1999px){ :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ padding:14px 4px 14px 14px; box-shadow:inset 0 0 0 6px var(--ink-900); } }
 :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
 :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }
 :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside :is(.board-popup-dock-grip, .board-popup-dock){ display:none; }

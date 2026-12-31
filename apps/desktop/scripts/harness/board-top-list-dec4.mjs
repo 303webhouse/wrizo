@@ -8,6 +8,7 @@
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/board-top-list-dec4.mjs
 // READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
 import { bothRooms } from './helpers/both-rooms.mjs';
+import { pressFindKey } from '../find-door.mjs';
 await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -132,7 +133,9 @@ await withHarness(async (app) => {
           await sleep(300);
           // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
           //> const asked = await press('.reorg-top [data-top-search]');
-          const asked = await press('[data-rail-search]');
+          // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+          //> const asked = await press('[data-rail-search]');
+          const asked = await pressFindKey(app); await sleep(500);
           // SUPERSEDED (TRUST; Fable, Dec 25: Search opens on a Board, it no longer says it comes later), the old lines verbatim:
           // await sleep(200);
           // const s = await ev(`(() => { const e = document.querySelector('.reorg-top-soon'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);

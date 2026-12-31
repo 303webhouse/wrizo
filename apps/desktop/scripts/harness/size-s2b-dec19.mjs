@@ -114,7 +114,9 @@ try {
           ok(`[${at}] the top bar's words follow the table`, near(m.barTab, wide ? Math.max(arbor ? 12 : 11, arbor ? V(W, 11, 14, 0.5) : V(W, 11, 13, 0.5)) : (arbor ? 12 : 11)), m.barTab);
           // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
           //> ok(`[${at}] the top bar's search button follows the table`, near(m.btnW, wide ? Math.max(28, V(W, 28, 36, 1)) : 28, 0.5), m.btnW);
-          ok(`[${at}] Search stands in the rail, its icon the size of the rail's other icons, its press at least 28 high`, !!m.railSearch && Math.abs(m.railSearch.glyph - m.railSearch.other) <= 0.5 && m.railSearch.h >= 27.5, m.railSearch);
+          // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+          //> ok(`[${at}] Search stands in the rail, its icon the size of the rail's other icons, its press at least 28 high`, !!m.railSearch && Math.abs(m.railSearch.glyph - m.railSearch.other) <= 0.5 && m.railSearch.h >= 27.5, m.railSearch);
+          ok(`[${at}] no Search sign stands in the rail`, !m.railSearch, m.railSearch);
           ok(`[${at}] --paper-scale is 1: no step multiplies the page a second time`, m.paper === '1', m.paper);
           if (theme.id === 'flux') ok(`[${at}] Flux's rail words follow the table (${V(W, 10, 11, 0.5)})`, near(m.rail, V(W, 10, 11, 0.5)), m.rail);
           const s = await app.cdp('Page.captureScreenshot', { format: 'png' });

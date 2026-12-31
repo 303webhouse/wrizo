@@ -14,11 +14,11 @@ const pageNames = (type: ProjectType, t: T): string[] => type.pages.map((p) => (
 const markOf = (type: ProjectType, structure: string | null) => structureMark(type.plan?.structure ?? structure) ?? presetMark(type.pages.find((p) => p.preset)?.preset ?? null);
 
 /** "It Makes": the Pages, then the Boards, by name. */
-export function ItMakes({ typeId, t }: { typeId: string; t: T }): ReactNode {
+export function ItMakes({ typeId, t, kept }: { typeId: string; t: T; /** laid out but not shown: the room of the longest list is kept, so that the window never changes its height as she moves between the answers (Nick, Dec 31) */ kept?: boolean }): ReactNode {
   const type = projectType(typeId);
   if (!type) return null;
   return (
-    <div className="guide-makes" data-guide-makes={type.id}>
+    <div className="guide-makes" {...(kept ? { 'data-kept': '', 'aria-hidden': true } : { 'data-guide-makes': type.id })}>
       <span className="guide-makes-label">{t('doorItMakes')}</span>
       <span className="guide-makes-list">
         {pageNames(type, t).map((name) => <span key={`p-${name}`} className="guide-makes-item" data-makes="page">{name}</span>)}

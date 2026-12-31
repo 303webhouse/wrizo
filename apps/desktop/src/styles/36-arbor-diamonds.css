@@ -24,18 +24,18 @@
 
 /* ONE DIAMOND: a 31 px square turned 45 degrees (44 px point to point). It takes 22 px of the column, so the next one shares its edge.
    The left column's middle stands 31 px from the rail's edge, the right column's 22 px further. */
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item, .wz-reorg-pin){
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item, .wz-reorg-pin){
   position:relative; display:block; box-sizing:border-box; width:31px; height:31px; min-height:0; margin:-4.5px 0; padding:0; gap:0; border-radius:0; transform:rotate(45deg); transition:background-color .15s ease;
   border:1px solid var(--dia-seam); background:var(--dia-wood); color:var(--dia-ink); cursor:pointer; }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item){ margin-left:15.5px; }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[data-zig='r']{ margin-left:37.5px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item){ margin-left:15.5px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[data-zig='r']{ margin-left:37.5px; }
 /* a group's first and last diamond reach 11 px past their own share of the column */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors, .wz-strip-foot .wz-strip-section){ padding:11px 0; }
 /* THE BREAK (Nick, Dec 4: Projects, Pages, Boards, then Journal and Shelf): on the diamonds it is half a diamond of room and no line */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-rail-break{ display:block; height:22px; margin:0; background:none; }
 /* hover is not an act: it lifts a shade; the open one is an outline (49-rail-menu-options.css) */
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):hover{ background:color-mix(in srgb, var(--dia-wood) 70%, var(--dia-lit)); }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(:is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[aria-pressed='true']{ background:transparent; border:2px solid var(--dia-open); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):hover{ background:color-mix(in srgb, var(--dia-wood) 70%, var(--dia-lit)); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[aria-pressed='true']{ background:transparent; border:2px solid var(--dia-open); }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-strip-item, .wz-reorg-pin):focus-visible{ outline:3px solid var(--dia-focus); outline-offset:-4px; z-index:2; }
 /* the icon stands upright in its diamond */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-glyph{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transform:rotate(-45deg); color:var(--dia-ink); -webkit-text-fill-color:var(--dia-ink); font-size:18px; }

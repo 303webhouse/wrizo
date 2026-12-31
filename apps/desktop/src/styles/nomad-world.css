@@ -20,8 +20,6 @@
 :root[data-nomad][data-theme='nomad'] .wz-world-mapcell{ display:flex; flex:1 1 auto; min-width:0; min-height:0; }
 :root[data-nomad][data-theme='nomad'] .wz-world-cell[hidden], :root[data-nomad][data-theme='nomad'] .wz-world-mapcell[hidden]{ display:none; }
 :root[data-nomad][data-theme='nomad'] .wz-world-panel{ position:relative; display:flex; flex-direction:column; flex:1 1 auto; min-width:0; min-height:0; }
-/* the rail unfolds over the first list: her place's list stands back while it is open */
-:root[data-nomad][data-theme='nomad'][data-nomad-here='open'] .wz-world > .wz-world-cell:nth-child(2){ opacity:.14; transition:opacity .2s ease; }
 /* ---- the heads: a name, its count, bare words ---- */
 :root[data-nomad][data-theme='nomad'] .wz-world-head{ display:flex; flex:0 0 var(--head); align-items:center; gap:calc(7px + 3px * var(--wt, 0)); height:var(--head); }
 :root[data-nomad][data-theme='nomad'] .wz-world-head h2{ margin:0; font-family:var(--font-ui); font-size:calc(14px + 4px * var(--wt, 0)); font-weight:600; white-space:nowrap; color:var(--nomad-ink); }
@@ -33,7 +31,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-world-other:hover, :root[data-nomad][data-theme='nomad'] .wz-world-pick:hover, :root[data-nomad][data-theme='nomad'] .wz-world-add:hover{ color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-world :is(.wz-world-other, .wz-world-pick, .wz-world-add, .wz-world-row, .wz-world-between, .wz-world-draw, .wz-split-board-bar button):focus-visible, :root[data-nomad][data-theme='nomad'] .wz-world-pages:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:4px; }
 /* ---- her people, and her events: her Cards at reading size ---- */
-:root[data-nomad][data-theme='nomad'] .wz-world-body{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(20px + 14px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(8px + 4px * var(--wt, 0)) 4px 4px; margin:0 -4px; background:none; --wz-sb-thumb:color-mix(in srgb, var(--nomad-muted) 45%, transparent); --wz-sb-track:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-world-body{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(20px + 14px * var(--wt, 0)); min-height:0; overflow-y:auto; scrollbar-gutter:stable; padding:calc(8px + 4px * var(--wt, 0)) 4px 4px; margin:0 -14px 0 -4px; background:none; --wz-sb-thumb:color-mix(in srgb, var(--nomad-muted) 45%, transparent); --wz-sb-track:transparent; }
 :root[data-nomad][data-theme='nomad'] .wz-world-row{ position:relative; box-sizing:border-box; display:flex; flex:0 0 auto; align-items:center; gap:calc(12px + 8px * var(--wt, 0)); width:100%; padding:0; border:0; border-radius:0; background:none; color:var(--nomad-ink); font:inherit; text-align:left; cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .wz-world-portrait{ display:flex; flex:0 0 calc(46px + 26px * var(--wt, 0)); align-items:center; justify-content:center; width:calc(46px + 26px * var(--wt, 0)); height:calc(46px + 26px * var(--wt, 0)); overflow:hidden; border-radius:50%; background:var(--nomad-tone); color:var(--nomad-muted); font-family:var(--font-ui); font-size:calc(17px + 9px * var(--wt, 0)); font-weight:600; }
 :root[data-nomad][data-theme='nomad'] .wz-world-portrait > img{ width:100%; height:100%; object-fit:cover; }
@@ -117,7 +115,7 @@
 :root[data-nomad][data-theme='nomad'] .nomad-here[data-word] > svg, :root[data-nomad][data-theme='nomad'] .nomad-here[data-word]::after{ display:none; }
 :root[data-nomad][data-theme='nomad'] .nomad-here[data-word] > .nomad-here-word{ opacity:1; color:inherit; font-size:calc(13px + 2.5px * var(--wz-t, 0)); font-weight:500; letter-spacing:0; text-transform:none; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item[data-world-door] > .wz-strip-glyph{ display:none; }
-:root[data-nomad][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail[data-rail-names] :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item[data-world-door] > .wz-strip-label{ position:static !important; width:auto !important; height:auto !important; margin:0 !important; overflow:visible !important; clip-path:none; font-family:var(--font-ui); font-size:12px; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail[data-rail-names] .wz-reorg-doors > .wz-strip-item[data-world-door] > .wz-strip-label{ position:static !important; width:auto !important; height:auto !important; margin:0 !important; overflow:visible !important; clip-path:none; font-family:var(--font-ui); font-size:12px; }
 :root[data-nomad][data-theme='nomad']:where(:not([data-nomad-land])) .wz-world-host .reorg-top-back.wz-world-pages{ position:fixed; right:calc(14px + 22px * var(--wz-t, 0)); bottom:12px; z-index:5; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; box-shadow:none; color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad']:where(:not([data-nomad-land])) .wz-world-host .reorg-top-back.wz-world-pages:hover{ color:var(--nomad-ink); }
 /* ---- beside her Page (PRESETS-B, tip 1b): no edges of its own, the split's side is the width it is given. The three names, 2D, 3D and Look fill the line there (418 px at 1366), so the zoom stands on the Map itself, in its corner (nomad-walk-dec23.mjs K1) ---- */

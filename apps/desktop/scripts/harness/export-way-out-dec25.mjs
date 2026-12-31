@@ -285,7 +285,9 @@ await withHarness(async (app) => {
   // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
   //> const worded = (w, b) => !!w && w.every(Boolean) && J(w.map((x) => x.word)) === J(['Note', 'Export', 'Search']) && w.every((x) => x.whole && x.icon && x.said.includes(x.word)) && w[0].at[2] <= w[1].at[0] && w[1].at[2] <= w[2].at[0] && !!b && b.wide && (!b.right || w[0].at[0] >= b.right[2] - 1) && (!b.names || !b.right || b.names[2] <= b.right[0] + 1);
   const worded = (w) => !!w && w.every((x) => x === null);
-  const railSearch = () => ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); if (!b) return null; const l = b.querySelector('.wz-strip-label'), seen = !!l && l.getBoundingClientRect().width > 4 && getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).display !== 'none'; return { word: seen ? l.textContent.trim() : '', said: b.getAttribute('aria-label') }; })()");
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> const railSearch = () => ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); if (!b) return null; const l = b.querySelector('.wz-strip-label'), seen = !!l && l.getBoundingClientRect().width > 4 && getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).display !== 'none'; return { word: seen ? l.textContent.trim() : '', said: b.getAttribute('aria-label') }; })()");
+  const railSearch = () => ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-category=reorg-docs]'); if (!b) return null; const l = b.querySelector('.wz-strip-label'), seen = !!l && l.getBoundingClientRect().width > 4 && getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).display !== 'none'; return { word: seen ? l.textContent.trim() : '', said: l ? l.textContent.trim() : '' }; })()");
   // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
   //> const bare2 = (w) => !!w && w.every(Boolean) && w.every((x) => x.word === '' && x.icon);
   const bare2 = (w) => !!w && w.every((x) => x === null);
@@ -309,7 +311,9 @@ await withHarness(async (app) => {
       const still = !!was && !!now && was.bar[1] === now.bar[1] && was.bar[3] === now.bar[3] && !!was.page && !!now.page && was.page[1] === now.page[1] && was.page[3] === now.page[3];
       // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
       //> named.push({ look, off: bare2(off), on: worded(on, now), still, row: on, was, now });
-      named.push({ look, off: bare2(off) && !!offRail && offRail.word === '' && offRail.said === 'Search', on: worded(on, now) && !!onRail && onRail.word === 'Search', still, offRail, onRail, was, now });
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> named.push({ look, off: bare2(off) && !!offRail && offRail.word === '' && offRail.said === 'Search', on: worded(on, now) && !!onRail && onRail.word === 'Search', still, offRail, onRail, was, now });
+      named.push({ look, off: bare2(off) && !!offRail && offRail.word === '' && offRail.said !== '', on: worded(on, now) && !!onRail && onRail.word === onRail.said, still, offRail, onRail, was, now });
     }
     // a Board's row, which holds its views too, at the laptop's size
     const ids2 = await open('boat', { width: 1366, height: 768 });

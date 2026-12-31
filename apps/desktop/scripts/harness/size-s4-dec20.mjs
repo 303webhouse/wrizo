@@ -1,3 +1,4 @@
+import { pressFindKey } from '../find-door.mjs';
 // THE SIZE TABLES, S4: BUTTONS AND FIELDS, THE ICON IN A BUTTON, A FIELD FILLS ITS COLUMN, THE SMALLEST PRESS, HOVER WORDS (POLISH, Dec 20; Fable's 9:47 am GO: "S4: buttons and fields (28 to 36), the icon inside a button (14 to 18), a field fills its column,
 // the smallest press, tips, and the floor check"; "S4 does the same [names its three themes], and the S4 check carries a line that proves Nomad's column is as NOMAD left it").
 // The tables' rows (size-tables-dec18.md, Machina and Flux; Arbor's words are a pixel or two above): buttons and fields 28 -> 36 high, words 12 -> 15 (Arbor 16), the icon in a button 14 -> 18, the smallest press 24 -> 28, hover words 12 -> 13.5.
@@ -105,7 +106,9 @@ try {
         //   await click('.reorg-search-door input', 700);
         // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
         //> await click('.reorg-top [data-top-search]', 700);
-        await click('.wz-reorg-rail [data-rail-search]', 700);
+        // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+        //> await click('.wz-reorg-rail [data-rail-search]', 700);
+        await pressFindKey(app); await new Promise((r) => setTimeout(r, 700));
         await ev("(() => { const i = document.querySelector('[data-find-q]'); if (i) i.focus(); return !!i; })()");
         await app.cdp('Input.insertText', { text: 'replace' }); await sleep(500);
         await click('[data-find-or-do] [data-find-row="replace"]', 900);
@@ -174,7 +177,9 @@ try {
         if (got['home-view-btn']) { const want = Math.max(16, icon(W)); ok(`[${theme.name}, ${W}] I the icon in the Notes home's view button is max(16, the table's ${icon(W)}) = ${want}`, got['home-view-btn'].svg === want, got['home-view-btn'].svg); }
         // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
         //> { const want = Math.max(14, icon(W)); ok(`[${theme.name}, ${W}] I the top bar's search icon is max(14, the table's ${icon(W)}) = ${want}`, topIcon === want, topIcon); }
-        ok(`[${theme.name}, ${W}] I Search's icon in the rail is the size of the rail's other icons`, !!topIcon && topIcon.search > 0 && Math.abs(topIcon.search - topIcon.rail) <= 0.5, topIcon);
+        // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+        //> ok(`[${theme.name}, ${W}] I Search's icon in the rail is the size of the rail's other icons`, !!topIcon && topIcon.search > 0 && Math.abs(topIcon.search - topIcon.rail) <= 0.5, topIcon);
+        ok(`[${theme.name}, ${W}] I no Search sign stands in the rail`, topIcon === null, topIcon);
         // T: the hover words (a rail name: 13 today; the table 12 -> 13.5; Arbor's wooden ones 11 today)
         ok(`[${theme.name}, ${W}] T a rail name is drawn on hover`, tipFs !== null && tipSeen === true, tipFs);
         if (tipFs !== null) { const today = arbor ? 11 : 13; const want = Math.max(today, tip(W)); ok(`[${theme.name}, ${W}] T the hover words are max(${today}, the table's ${tip(W)}) = ${want}`, tipFs === want, tipFs); }
@@ -210,7 +215,9 @@ try {
     { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) {
       // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
       //> ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]);
-      ok(`[nomad] N Search's icon is the size of the rail's other icons at 1366 and at 2560`, [a, b].every((x) => !!x.topIcon && x.topIcon.search > 0 && Math.abs(x.topIcon.search - x.topIcon.rail) <= 0.5), [a.topIcon, b.topIcon]);
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> ok(`[nomad] N Search's icon is the size of the rail's other icons at 1366 and at 2560`, [a, b].every((x) => !!x.topIcon && x.topIcon.search > 0 && Math.abs(x.topIcon.search - x.topIcon.rail) <= 0.5), [a.topIcon, b.topIcon]);
+      ok(`[nomad] N no Search sign stands in the rail at 1366 or at 2560`, [a, b].every((x) => x.topIcon === null), [a.topIcon, b.topIcon]);
       // PARKED (Fable, Dec 21, 9:23 pm; out of date since L99's Nomad expression in nomad-v1.css scales a rail name 13 -> 15.5 by Nomad's own rule):
       // ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]);
       // SUCCESSOR (FIX; Fable, Dec 30, 12:15; Nick, 6:53 am: Nomad draws no word beside a mark until the pointer has rested on it for two seconds (.nomad-word, nomad-one-sign.css: 13, and 14 from 1900 wide)). The old line, verbatim:

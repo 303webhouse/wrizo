@@ -5,7 +5,8 @@
 import { getSelectionOffsets, setSelectionOffsets } from '../store/caretOffset';
 import { editorPlainText, redrawRows, rowsFor, rowsPointFor } from '../store/lineRows';
 import { MARK_EVENT, type MarkAsk } from '../store/markEvents';
-import { markBin, markBox, markFlush, markCloseBox, markMarkAt, markOffset, markOpenBox, markPlaces, markRecolour, markUncomment, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
+import { lightForAMoment } from '../reorg/greenLight';
+import { markBin, markBox, markEnd, markFlush, markCloseBox, markMarkAt, markOffset, markOpenBox, markPlaces, markRecolour, markUncomment, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
 import type { MarkStep } from '../store/markActs';
 import type { TextUndoStack } from '../store/textUndo';
 import { subscribe as subscribeStore } from '../store/persistence';
@@ -101,6 +102,8 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
       const pt = R && at !== null ? rowsPointFor(R, at) : null;
       const target = pt ? (pt.node.nodeType === 1 ? (pt.node as HTMLElement) : pt.node.parentElement) : null;
       target?.scrollIntoView({ block: 'center' });
+      const last = R && at !== null ? rowsPointFor(R, Math.max(at + 1, markEnd(id, d.mark) ?? at + 1)) : null;
+      if (pt && last) { const words = document.createRange(); words.setStart(pt.node, pt.offset); words.setEnd(last.node, last.offset); lightForAMoment([words]); }
     }
   };
   window.addEventListener(MARK_EVENT, onAsk);

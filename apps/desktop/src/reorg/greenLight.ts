@@ -23,3 +23,7 @@ export function lightGreen(here: Range[], other: Range[]): void {
 }
 
 export function unlightGreen(): void { shown = null; watch?.disconnect(); watch = null; paint(); }
+
+let going = 0;
+/** The same light for a moment: the words she pressed in a list are shown to her on the Page, also where they stood in sight already (a highlight or a comment in Feedback; Fable, Dec 31: the press did nothing she could see). */
+export function lightForAMoment(here: Range[], ms = 2200): void { if (!here.length) return; window.clearTimeout(going); lightGreen(here, []); going = window.setTimeout(unlightGreen, ms); }

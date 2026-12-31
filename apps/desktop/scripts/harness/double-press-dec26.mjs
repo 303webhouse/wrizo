@@ -28,7 +28,9 @@ try {
       const list = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); };
       // SUCCESSOR (FIX; Nick, Dec 30, 7:14: New Note and Search left the top row; Search stands in the rail, New Note has no button (the right click, Alt + N, the Notes tab), so five things are double pressed). The old line, verbatim:
       //> const things = [['New', '.wz-one-new', list], ['Search', '.reorg-top button[aria-label*="earch"]'], ['New Note', '.reorg-top button[aria-label*="ote"]'], ['the rail’s Themes', '[data-reorg-rail] [data-category="theme"]'], ['a menu’s tab', '.wz-sliver-grip, [data-page-edge] button'], ['a Page’s ⋯ in the list', '.wz-onelist .wz-row-more', list]];
-      const things = [['New', '.wz-one-new', list], ['Search', '[data-reorg-rail] [data-rail-search]'], ['the rail’s Themes', '[data-reorg-rail] [data-category="theme"]'], ['a menu’s tab', '.wz-sliver-grip, [data-page-edge] button'], ['a Page’s ⋯ in the list', '.wz-onelist .wz-row-more', list]];
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> const things = [['New', '.wz-one-new', list], ['Search', '[data-reorg-rail] [data-rail-search]'], ['the rail’s Themes', '[data-reorg-rail] [data-category="theme"]'], ['a menu’s tab', '.wz-sliver-grip, [data-page-edge] button'], ['a Page’s ⋯ in the list', '.wz-onelist .wz-row-more', list]];
+      const things = [['New', '.wz-one-new', list], ['the rail’s Themes', '[data-reorg-rail] [data-category="theme"]'], ['a menu’s tab', '.wz-sliver-grip, [data-page-edge] button'], ['a Page’s ⋯ in the list', '.wz-onelist .wz-row-more', list]];
       const bad = [];
       for (const [name, sel, before] of things) {
         await page(); if (before) await before(); let p = await ev(MID(sel)); if (!p) { bad.push([name, 'not there']); continue; }
@@ -45,7 +47,9 @@ try {
       }
       // SUCCESSOR (FIX; Nick, Dec 30, 7:14: New Note and Search left the top row; Search stands in the rail, New Note has no button (the right click, Alt + N, the Notes tab), so five things are double pressed). The old line, verbatim:
       //> ok(`${tag} DD1 two presses leave what one press leaves, on each of six things`, bad.length === 0, bad);
-      ok(`${tag} DD1 two presses leave what one press leaves, on each of five things`, bad.length === 0, bad);
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> ok(`${tag} DD1 two presses leave what one press leaves, on each of five things`, bad.length === 0, bad);
+      ok(`${tag} DD1 two presses leave what one press leaves, on each of four things`, bad.length === 0, bad);
       await page(); await list(); await once(await ev(MID('.wz-one-new'))); await sleep(1000);
       const x = await ev(MID('[role=dialog] button[aria-label="Close"], [role=dialog] .wz-new-x, [role=dialog] [data-new-close]')), was = await ev(STATE);
       if (x) { await once(x); await sleep(130); await once(x); await sleep(1000); }

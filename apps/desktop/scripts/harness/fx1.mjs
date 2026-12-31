@@ -563,7 +563,9 @@ if (process.env.HARNESS_PARKED === '1') {
     const startZoomParked = await app.evalJs("document.querySelector('.mode-pagecol')?.getAttribute('data-zoom') ?? null");
     // ARCHIVED PARK (#13 step 14): archive/fx1.mjs.parked.md record 6
     pok('PARKED, generation 3 (was gen-2 "PARKED, generation 2 (...) — page-size: in the Typewriter zoom a fresh page\'s first line starts at the band\'s anchor, 60% of the column") — polish #10 item 19: the anchor is the middle, 50%',
-      startZoomParked === 'true' && Math.abs(startFracParked - 0.5) <= 0.05, JSON.stringify({ startFracParked, zoom: startZoomParked }));
+      // SUPERSEDED (Nick, Dec 30, 10:48 pm: a line or two above the middle; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39). The old line, verbatim:
+      //> startZoomParked === 'true' && Math.abs(startFracParked - 0.5) <= 0.05, JSON.stringify({ startFracParked, zoom: startZoomParked }));
+      startZoomParked === 'true' && Math.abs(startFracParked - 0.39) <= 0.03, JSON.stringify({ startFracParked, zoom: startZoomParked }));
 
     // ORIGINAL (S1): ok('S1: a fresh script page\'s first line also starts
     // within 40-55% of the stage height', scriptStartFrac >= 0.40 &&

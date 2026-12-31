@@ -17,7 +17,8 @@ import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
 import { NewSky } from './sky/NewSky';
 import { NewWalk } from './sky/walk/NewWalk';
-import { SkyHands } from './sky/SkyHands';
+import { initSand } from './sand';
+import { SkyHands, SkySays } from './sky/SkyHands';
 import { initLand } from './duneRoom';
 // CalmPatch (./CalmPatch) is not mounted since the page became a sheet (Fable, Dec 17, 10:32 pm, item 3g): the sheet hides what lies behind her words; the file stays
 import { initCalm } from './calm';
@@ -69,15 +70,16 @@ function paintHorizon(): void {
 let painted = false;
 const tick = () => { if (painted && (distractionFree() || prefersReducedMotion())) return; painted = true; paintHorizon(); };
 initRoom((explicit) => { if (!painted || explicit) { painted = true; paintHorizon(); } else tick(); });
+initSand();   // her menus blow in and away as sand (nomad/sand.ts; Nick, Dec 30)
 if (NEW_LAND) initLand(host);   // the dune sea, its sky and what her words bring to it (nomad/duneRoom.ts; Nick, Dec 25)
 setInterval(tick, 30000);
 // S2: the doors in the margins (nomad/DoorsLayer.tsx), Ctrl+[ / Ctrl+] and a right-click on the ground (nomad/keys.ts). The doors are their own small React root, apart from the page's.
 const doorsHost = document.createElement('div');
 doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
-ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? <SkyHands /> : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
+ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? <><SkyHands /><SkySays /></> : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
 if (!NEW_LAND) initKeys();   // drawn again, its menus open where every look's do, and answer the same keys (Sliver.tsx, Tutor.tsx)
 initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts): Nomad as it was
-initMarkWords();   // and on the land drawn again every mark says its word after two seconds (nomad/markWords.ts)
+initMarkWords();   // and on the land drawn again every mark says its word after a second (nomad/markWords.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });

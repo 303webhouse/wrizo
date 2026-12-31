@@ -23,9 +23,17 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
   const [open, setOpen] = useState(false);
   useEffect(() => { if (openNonce) { setOpen(true); setComparing(false); } }, [openNonce]);
   const [comparing, setComparing] = useState(false);   // Compare Structures (item 18): a view of two structures in place of the list; it writes nothing
-  const compareBtn = useRef<HTMLButtonElement>(null);
+  const compareBtn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
+  // IT SHUTS BY ITSELF (Fable, Dec 31): on Esc before the menu it stands in, and at a press anywhere else. Esc shut the whole menu, and the list stood open over her Plan when she came back. A "?" open in it has its own Esc first
+  useEffect(() => {
+    if (!open || comparing) return undefined;
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented || box.current?.querySelector('[data-preset-note] [aria-expanded="true"]')) return; e.preventDefault(); e.stopPropagation(); setOpen(false); box.current?.querySelector<HTMLButtonElement>('[data-plan-presets]')?.focus({ preventScroll: true }); };
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener('keydown', key, true); document.addEventListener('pointerdown', away, true);
+    return () => { window.removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', away, true); };
+  }, [open, comparing]);
   return (
-    <div className="wz-back-plan-presets" data-plan-presets-menu="">
+    <div ref={box} className="wz-back-plan-presets" data-plan-presets-menu="">
       <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-presets="" aria-expanded={open} aria-haspopup="true" disabled={disabled} aria-label={mark ? t('planEmptyPreset') : t('reorgPlanPresetsLabel')} title={mark ? t('planEmptyPreset') : undefined} data-mark={mark ? '' : undefined} onClick={() => setOpen((o) => !o)}>{mark ? <span aria-hidden="true">▾</span> : t('reorgPlanPresets')}</button>
       {beside}
       {open && comparing && (

@@ -5,7 +5,7 @@
 //   R4  nothing is saved by looking: open the room, open a Card, close it, leave - every Board byte for byte
 //   R5  live both ways: a word typed in the room's Card is on its Board, and a word put on the Board shows in the room
 //   R6  an empty place asks its question, and makes no Board until her first word - then exactly one
-//   R7  the width it is given: three at once on a wide screen, the Map with one side at 1366, one at a time when narrow; nothing over the Map
+//   R7  the room it is given: the Map and both lists at its right on a tall screen, the Map with one list at 1366, one at a time when narrow; nothing over the Map
 //   R8  ▾ puts another of her Boards in a place for this visit, says so, and the next visit has the first again
 //   R9  the split mark puts a panel's Board beside her Page, and her back on it where she was
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/world-room.mjs      WR_FRAMES=<dir> saves pictures
@@ -44,7 +44,9 @@ await withHarness(async (app) => {
   const seed = async (theme) => {
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
-    await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+    // SUCCESSOR (FIX, Dec 31; the new map stands where the old one did, L132, and in the World room since L133; this check reads the old one, which a machine with no WebGL 2 still draws). The old line, verbatim:
+    //> await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+    await q("localStorage.clear(), localStorage.setItem('wrizo-atlas', '0'); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
     await app.reload();
     await waitSoft("!!document.querySelector('.wz-arrival')", 'front door');
     await waitSoft("!document.querySelector('.wz-splash')", 'splash gone');
@@ -116,13 +118,15 @@ await withHarness(async (app) => {
   await click('[data-world-door]');
   await waitSoft("!!document.querySelector('[data-world-card=\"maren\"]')", 'her people');
   await click('[data-world-card="maren"]');
-  const seat = await q("(() => { const d = document.querySelector('[role=\"dialog\"]'); const m = document.querySelector('[data-world-panel=\"map\"]'); if (!d || !m) return null; const a = d.getBoundingClientRect(), b = m.getBoundingClientRect(); return { right: Math.round(a.right), map: Math.round(b.left) }; })()");
+  const seat = await q("(() => { const d = document.querySelector('[role=\"dialog\"]'); const m = document.querySelector('[data-world-panel=\"map\"]'); if (!d || !m) return null; const a = d.getBoundingClientRect(), b = m.getBoundingClientRect(); return { right: Math.round(a.right), map: Math.round(b.left), left: Math.round(a.left), mapRight: Math.round(b.right) }; })()");
   await shot('room-card-1366');
   await q("document.querySelector('[role=\"dialog\"] .board-popup-done')?.click(); null"); await sleep(900);
   await click('[data-world-pages]'); await sleep(1500);
   const after = await boards();
   ok('R4: nothing is saved by looking - every Board byte for byte after the room, a Card opened and closed', after === stored, J({ same: after === stored, was: stored.length, now: after.length }));
-  ok('R7: the opened Card stands beside the Map, never over it', !!seat && seat.right <= seat.map + 2, J(seat));
+  // SUPERSEDED (Nick, Dec 31, 1:45 am: "the Timeline and Character sections next to the map should be on the same side (right side), making more room for the map"): the Map stands left with all the width there is, both lists at its right, one above the other. The old line, verbatim:
+  //> ok('R7: the opened Card stands beside the Map, never over it', !!seat && seat.right <= seat.map + 2, J(seat));
+  ok('R7 [successor]: the opened Card stands beside the Map, never over it', !!seat && seat.left >= seat.mapRight - 2, J(seat));
 
   await click('[data-world-door]');
   await waitSoft("!!document.querySelector('[data-world-card=\"maren\"]')", 'her people');
@@ -162,9 +166,13 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, w, h); await sleep(1200);
     const at = await q("(() => { const t = document.querySelector('[data-world]'); const panels = [...t.querySelectorAll('[data-world-panel]')].filter((p) => p.getClientRects().length); const m = panels.find((p) => p.dataset.worldPanel === 'map'); const r = panels.map((p) => p.getBoundingClientRect()); return { tier: t.dataset.tier, width: t.clientWidth, panels: panels.map((p) => p.dataset.worldPanel), overlap: r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1)), inside: r.every((x) => x.left >= (document.querySelector('.desk-frame-strip')?.getBoundingClientRect().right || 0) - 1 && x.right <= innerWidth + 1) }; })()");   // inside: never under the rail
     await shot(`room-${name}`);
-    const want = name === 'wide' ? ['people', 'map', 'timeline'] : name === 'mid' ? null : ['map'];
-    const good = at.tier === name && !at.overlap && at.inside && (want ? J(at.panels) === J(want) : at.panels.length === 2 && at.panels[1] === 'map');
-    ok(`R7: ${name} - laid out by the width it is given`, good, J(at));
+    // SUPERSEDED (Nick, Dec 31, 1:45 am: "the Timeline and Character sections next to the map should be on the same side (right side), making more room for the map"): the Map stands left with all the width there is, both lists at its right, one above the other. The old lines, verbatim:
+    //> const want = name === 'wide' ? ['people', 'map', 'timeline'] : name === 'mid' ? null : ['map'];
+    //> const good = at.tier === name && !at.overlap && at.inside && (want ? J(at.panels) === J(want) : at.panels.length === 2 && at.panels[1] === 'map');
+    //> ok(`R7: ${name} - laid out by the width it is given`, good, J(at));
+    const lies = await q("(() => { const p = [...document.querySelectorAll('[data-world] [data-world-panel]')].filter((v) => v.getClientRects().length), r = p.map((v) => v.getBoundingClientRect()), at = (n) => r[p.findIndex((v) => v.dataset.worldPanel === n)]; const m = at('map'), l = r.filter((x) => x !== m); return { over: r.some((a, i) => r.some((c, j) => i < j && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)), right: !m || l.every((x) => x.left >= m.right - 1), share: m ? m.width / document.querySelector('[data-world]').clientWidth : 0 }; })()");
+    const good = at.tier === (name === 'wide' ? 'both' : name) && !lies.over && lies.right && at.inside && (name === 'wide' ? J(at.panels) === J(['map', 'people', 'timeline']) && lies.share > 0.66 : name === 'mid' ? at.panels.length === 2 && at.panels[0] === 'map' && lies.share > 0.6 : J(at.panels) === J(['map']));
+    ok(`R7 [successor]: ${name} - the Map left with the room there is, her lists at its right`, good, J({ at, lies }));
   }
 
   // ---- FABLE'S EIGHT (Dec 23, 5:02 pm), against picture 01: the sizes go by the width the room is given, 1366's and 2560's ----
@@ -175,7 +183,7 @@ await withHarness(async (app) => {
     return { left: Math.round(Math.min(...panels.map((p) => p.left)) - rail), right: Math.round(innerWidth - Math.max(...panels.map((p) => p.right))),
       foot: wrap ? Math.round(R(map).bottom - R(wrap).bottom) : null, edge: wrap ? Math.round(R(wrap).left - R(map).left) : null, paper: !!wrap && !!canvas && cs(wrap, 'backgroundColor') === cs(canvas, 'backgroundColor'),
       views: [...map.querySelectorAll('[data-split-view], [data-split-zoom="fit"]')].filter(V).length, scale: map.querySelector('[data-split-scale]')?.textContent ?? null, zoomInHead: zoom.length === 2 && zoom.every((z) => z.top >= head.top - 1 && z.bottom <= head.bottom + 1),
-      side: Math.round(R(side).width), gap: Math.round(R(map).left - R(side).right), title: px(side.querySelector('h2')), name: px(side.querySelector('.wz-world-name')), words: px(side.querySelector('.wz-world-line')), face: cs(side.querySelector('.wz-world-line'), 'fontFamily') === cs(document.querySelector('[data-world-reading]') || side, 'fontFamily'),
+      side: Math.round(R(side).width), gap: Math.round(R(map).left - R(side).right), gapNow: Math.round(R(side).left - R(map).right), title: px(side.querySelector('h2')), name: px(side.querySelector('.wz-world-name')), words: px(side.querySelector('.wz-world-line')), face: cs(side.querySelector('.wz-world-line'), 'fontFamily') === cs(document.querySelector('[data-world-reading]') || side, 'fontFamily'),
       portrait: [Math.round(portrait.width), Math.round(portrait.height)], rule: rule ? [Math.round(R(rule).width - (Math.max(...panels.map((p) => p.right)) - Math.min(...panels.map((p) => p.left)))), Math.round(R(rule).height)] : null,
       boxes: [document.querySelector('.wz-world-add'), document.querySelector('[data-world-pages]')].map((e) => cs(e, 'borderTopColor')), dice: !!map.querySelector('[data-dice-mark]') }; })()`);
   await seed('machina');
@@ -189,7 +197,9 @@ await withHarness(async (app) => {
   ok('E1: the room takes the window: 32 from the rail and the window\'s edge at 2560, 16 at 1366', near(big.left, 32, 3) && near(big.right, 32, 3) && near(small.left, 16, 3) && near(small.right, 16, 3), J({ big: [big.left, big.right], small: [small.left, small.right] }));
   ok('E2: the Map\'s paper fills its panel to the foot and to its sides', near(big.foot, 0) && near(small.foot, 0) && near(big.edge, 0) && big.paper && small.paper, J({ big: [big.foot, big.edge, big.paper], small: [small.foot, small.edge, small.paper] }));
   ok('E3: the Map\'s head says what a map needs - out, the scale, in - and no views or Fit', big.views === 0 && small.views === 0 && /^\d+%$/.test(big.scale ?? '') && big.zoomInHead && small.zoomInHead, J({ views: big.views, scale: big.scale, head: [big.zoomInHead, small.zoomInHead] }));
-  ok('E4: sizes go by the width the room is given (sides, gap, names, words, portrait)', near(big.side, 540, 3) && near(big.gap, 24) && near(small.side, 320) && near(small.gap, 14) && near(big.title, 18, 0.5) && near(big.name, 18, 0.5) && near(big.words, 17, 0.5) && near(small.name, 14, 0.5) && near(small.words, 13, 0.5) && near(big.portrait[0], 72) && near(big.portrait[1], 96) && near(small.portrait[0], 46) && near(small.portrait[1], 62), J({ big: [big.side, big.gap, big.title, big.name, big.words, big.portrait], small: [small.side, small.gap, small.title, small.name, small.words, small.portrait] }));
+  // SUPERSEDED (as R7: the gap is read between the Map and the lists at its right). The old line, verbatim:
+  //> ok('E4: sizes go by the width the room is given (sides, gap, names, words, portrait)', near(big.side, 540, 3) && near(big.gap, 24) && near(small.side, 320) && near(small.gap, 14) && near(big.title, 18, 0.5) && near(big.name, 18, 0.5) && near(big.words, 17, 0.5) && near(small.name, 14, 0.5) && near(small.words, 13, 0.5) && near(big.portrait[0], 72) && near(big.portrait[1], 96) && near(small.portrait[0], 46) && near(small.portrait[1], 62), J({ big: [big.side, big.gap, big.title, big.name, big.words, big.portrait], small: [small.side, small.gap, small.title, small.name, small.words, small.portrait] }));
+  ok('E4 [successor]: sizes go by the width the room is given (sides, gap, names, words, portrait)', near(big.side, 540, 3) && near(big.gapNow, 24) && near(small.side, 320) && near(small.gapNow, 14) && near(big.title, 18, 0.5) && near(big.name, 18, 0.5) && near(big.words, 17, 0.5) && near(small.name, 14, 0.5) && near(small.words, 13, 0.5) && near(big.portrait[0], 72) && near(big.portrait[1], 96) && near(small.portrait[0], 46) && near(small.portrait[1], 62), J({ big: [big.side, big.gapNow, big.title, big.name, big.words, big.portrait], small: [small.side, small.gapNow, small.title, small.name, small.words, small.portrait] }));
   ok('E5: one 2px line under all three heads; the + and Pages → stand without a box', !!big.rule && near(big.rule[0], 0, 2) && big.rule[1] === 2 && big.boxes.every((c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c)), J({ rule: big.rule, boxes: big.boxes }));
   await app.emulateDpr(1, 2560, 1250); await sleep(1200);
   await click('[data-world-card="maren"]'); await sleep(1200);

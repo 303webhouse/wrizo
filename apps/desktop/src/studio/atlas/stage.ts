@@ -34,6 +34,8 @@ export interface Asks {
   camera?: (tilt: number, whole: boolean) => void;
   /** she has drawn round a part of her land (Holding.lock) */
   outline?: (poly: Pt[]) => void;
+  /** the right button pressed and let go where it was (dragged, it turns the land): the list of the thing under it, or of the land at `at` */
+  menu?: (id: string | null, at: Pt, screen: { x: number; y: number }) => void;
   /** a pinch, or Ctrl and the wheel, going on out from the whole map: her Project beyond it */
   past?: () => void;
   /** the first picture stands (a graphics driver may take a second or two to make itself ready) */
@@ -58,7 +60,7 @@ export class AtlasStage {
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(GW * GH); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
   private fixed = false;
-  private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; private picked: string | null = null; private stood = false; private lost = false;
+  private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
   private down: { x: number; y: number; g: Pt; moved: boolean; t?: AtlasThing; off?: Pt; poly?: Pt[]; from?: AtlasThing } | null = null;
   private line: AtlasLine | null = null; private ink: Extract<AtlasThing, { is: 'ink' }> | null = null; private settling = 0; private gone: string[] = []; private was: { d: Float32Array; lines: AtlasLine[] } | null = null;
@@ -109,6 +111,16 @@ export class AtlasStage {
     let out = ''; if (view.draw(0)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(canvas, 0, 0); out = c.toDataURL('image/jpeg', 0.92); }
     canvas.width = was.w; canvas.height = was.h; Object.assign(view.cam, was.cam); Object.assign(view, { plain: false, pad: was.pad, frame: was.frame, seed: was.seed, alive: was.alive, relief: was.relief, stale: true }); this.due = 'all'; this.dueLines = true; this.dirty = true; return out;
   }
+  /** the keyboard stands on this one: it is picked as a press picks it, and where it lies out of her sight the map slides to it */
+  reach(id: string): void {
+    const t = this.things.find((v) => v.id === id); if (!t) return;
+    this.pick(id);
+    const [x, y] = this.screen(t.x, t.y), p = this.view.pad, w = this.canvas.clientWidth, h = this.canvas.clientHeight, edge = 24;
+    if (x >= p.l + edge && x <= w - p.r - edge && y >= p.t + edge && y <= h - p.b - edge) return;
+    const c = this.view.cam, was = { ...c }; Object.assign(c, { x: t.x, y: t.y }); this.hold(); const to = { ...c }; Object.assign(c, was); this.go(to, 320);
+  }
+  /** the middle of what she has in view, on the map and never off it */
+  middle(): Pt { const r = this.canvas.getBoundingClientRect(), p = this.view.pad, [x, y] = this.ground(r.left + (r.width + p.l - p.r) / 2, r.top + (r.height + p.t - p.b) / 2); return [clamp(x, 0, A), clamp(y, 0, 1)]; }
   ground(px: number, py: number): Pt {
     const r = this.canvas.getBoundingClientRect(), nx = ((px - r.left) / r.width) * 2 - 1, ny = 1 - ((py - r.top) / r.height) * 2, m = this.view.matrix(); let z = 0, X = 0, Y = 0;
     for (let i = 0; i < 5; i += 1) { const a = m[0] - nx * m[3], b = m[4] - nx * m[7], c = nx * (m[11] * z + m[15]) - m[8] * z - m[12], d = m[1] - ny * m[3], e = m[5] - ny * m[7], f = ny * (m[11] * z + m[15]) - m[9] * z - m[13], q = a * e - b * d || 1e-9; X = (c * e - b * f) / q; Y = (a * f - c * d) / q; z = Math.max(0, this.height(X + A / 2, Y + 0.5)) * this.view.up(); }
@@ -163,10 +175,15 @@ export class AtlasStage {
     else if (doing === 'around') { const poly = d!.poly!; d!.poly = undefined; if (poly.length > 5) { if (hand.tool === 'rub') this.takeAway((x, y) => within(poly, x, y), (b) => area(this.land.d, b, poly)); else area(this.land.d, hand.tool as Brush, poly); this.due = 'all'; this.done(); } else this.putBack(); this.dirty = true; }
     else if (doing === 'brush') this.done(); else if (doing === 'thing') { if (!d!.moved) { this.pick(d!.t!.id); } else if (d!.t !== d!.from) { const t = d!.t!; this.asks.act({ move: { id: t.id, x: t.x, y: t.y, ...(t.is === 'ink' ? { strokes: t.strokes } : {}) } }); } }
     else if (doing === 'move' && d && !d.moved) this.pick(d.t?.id ?? null);
+    // (a breath after the release: Windows tells of the browser's own list only then, and it is put away on this element, not on a list that would lie over it by then)
+    else if (doing === 'turn' && d && !d.moved && e.button === 2) { const id = this.at(e.clientX, e.clientY)?.id ?? null, g = d.g, on = { x: e.clientX, y: e.clientY }; window.setTimeout(() => this.asks.menu?.(id, g, on), 40); }
     if (!this.fingers.size) this.doing = '';
   };
   private rolled = 0;   // when the wheel last turned: past the whole map only a new roll goes on out, after a quarter of a second's rest, as on any Board (flux3/useFluxCamera.ts)
-  private wheel = (e: WheelEvent): void => { if (!this.mine(e)) return; e.preventDefault(); const now = performance.now(), rested = now - this.rolled >= 250; this.rolled = now; if ((e.ctrlKey || e.metaKey) && e.deltaY > 0 && this.fits && this.asks.past) { if (rested) this.asks.past(); return; } this.going += 1; this.touched = performance.now(); this.nearer(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY); };
+  /** is the pointer over something of the map's own that scrolls by itself */
+  private rolls(e: Event): boolean { for (let n = e.target as HTMLElement | null; n && n !== this.host; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true; return false; }
+  /** her wheel comes nearer and goes farther, about the place she points at; over the map's own presses too, but for a list that scrolls (Nick, Dec 31, 1:45 am: "The scroll wheel should zoom in/out on the map") */
+  private wheel = (e: WheelEvent): void => { if (!this.mine(e) && this.rolls(e)) return; e.preventDefault(); const now = performance.now(), rested = now - this.rolled >= 250; this.rolled = now; if ((e.ctrlKey || e.metaKey) && e.deltaY > 0 && this.fits && this.asks.past) { if (rested) this.asks.past(); return; } this.going += 1; this.touched = performance.now(); this.nearer(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY); };
   private done(): void { const w = this.was; this.was = null; if (!w) return; const lines = this.land.lines !== w.lines, land = this.land.d.some((v, i) => v !== w.d[i]); if (land || lines || this.gone.length) this.asks.act({ ...(land ? { land: this.land.d.slice() } : {}), ...(lines ? { lines: this.land.lines } : {}), ...(this.gone.length ? { remove: this.gone } : {}) }); this.gone = []; }
   /** a stroke that turned out to be something else (a second finger came down): as if it had not begun */
   private putBack(): void { const w = this.was; this.was = null; if (!w) return; this.land.d = w.d; this.land.lines = w.lines; this.line = null; this.due = 'all'; this.dueLines = true; if (this.gone.length) { this.gone = []; this.things = this.shown.things.slice(); this.build(); } this.dirty = true; }

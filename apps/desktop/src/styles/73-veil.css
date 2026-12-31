@@ -1,12 +1,15 @@
-/* THE VEIL BEHIND A WINDOW (VISUAL-B; Fable, Dec 27, 3:33 am): one word for the big windows, --wz-veil, and one for the small, --wz-veil-small, by look and by
-   tone, read by every window. Black by night; by day the look's own dark ink, which is quieter on a pale room. Flux keeps its night. Nomad has no veil and is not
-   named here (nomad-answers.css). A panel beside the Page and the Card's letter layer had none and keep none. veil-dec27.mjs holds the list of windows. */
-:root{ --wz-veil:rgba(0,0,0,.45); --wz-veil-small:rgba(0,0,0,.30); }
-:root[data-theme='plateau'][data-arbor2-room='day']{ --wz-veil:rgba(36,26,16,.20); --wz-veil-small:rgba(36,26,16,.14); }
-:root[data-theme='machina'][data-machina2-room='light'], :root[data-theme='machina']:not([data-machina2-room])[data-room='light']{ --wz-veil:rgba(35,41,47,.20); --wz-veil-small:rgba(35,41,47,.14); }
+/* THE FADE BEHIND A WINDOW (VISUAL-B; Fable, Dec 27, 3:33 am; made strong in every theme, Nick, Dec 31, 1:53 am: "with all pop-outs ... (and in every theme), the background should be faded or blurred out in a way that draws attention to the pop-out but
+   doesn't slow down the app"): one word for the big windows, --wz-veil, and one for the small, --wz-veil-small, by look and by tone, read by every window. It is a FADE, one flat layer, and never a blur: a blur is worked out again
+   for every leaf and star that moves behind it. By night near black, by day the look's own dark ink. Nomad has it too: the "no veil" of Dec 27 is taken back (nomad-answers.css). A panel beside the Page and the Card's letter
+   layer have none. veil-dec27.mjs holds the list of windows. */
+:root{ --wz-veil:rgba(3,5,7,.62); --wz-veil-small:rgba(3,5,7,.54); }
+:root[data-theme='plateau'][data-arbor2-room='day']{ --wz-veil:rgba(36,24,12,.42); --wz-veil-small:rgba(36,24,12,.36); }
+:root[data-theme='machina'][data-machina2-room='light'], :root[data-theme='machina']:not([data-machina2-room])[data-room='light']{ --wz-veil:rgba(20,24,28,.42); --wz-veil-small:rgba(20,24,28,.36); }
+:root[data-theme='nomad']{ --wz-veil:rgba(8,3,4,.62); --wz-veil-small:rgba(8,3,4,.54); }
+:root[data-theme='nomad'][data-nomad-room='light']{ --wz-veil:rgba(48,28,12,.42); --wz-veil-small:rgba(48,28,12,.36); }
 
 /* the big windows */
 :root:root:not([data-theme='nomad']) :is(.wz-new-over, .wz-find-scrim, .wz-export-over, .wz-index-over, .wz-faces-over, .wz-later-over){ background:var(--wz-veil); }
 /* the small ones (the exclusions weigh nothing, so a rule that takes a veil away still wins) */
-:root:root:not([data-theme='nomad']) :is(.wz-note-veil, .wz-delete-scrim, .wz-pfs-scrim, .wz-newboard-scrim, .wz-pe-scrim, .wz-refs-veil, .help-backdrop, .sprint-modal-backdrop, .board-sheet, .wz-tutor-disclosure-backdrop, .hb1-ceremony-backdrop,
+:root:root:not([data-theme='nomad']) :is(.wz-note-veil, .wz-delete-scrim, .wz-pfs-scrim, .wz-newboard-scrim, .wz-pe-scrim, .wz-refs-veil, .help-backdrop, .sprint-modal-backdrop, .board-sheet, .wz-tutor-disclosure-backdrop, .hb1-ceremony-backdrop, .deck-wizard-backdrop, .wz-you-veil,
   .board-popup-backdrop:where(:not(.wz-pc-beside):not(.wz-letter-layer))){ background:var(--wz-veil-small); }

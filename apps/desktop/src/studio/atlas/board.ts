@@ -178,6 +178,20 @@ export function offLand(all: readonly Box[], pinName: (entryId: string) => strin
   return boxes.filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection' && !(b.kind === 'page-pin' && b.onCanvas === false) && !onLand(...standsAt(boxes, b))).map((b) => ({ id: b.id, name: b.kind === 'page-pin' ? pinName(b.entryId ?? '') : isPlace(boxes, b) ? placeName(b.text ?? '') : firstPlainLine(b.text ?? '') }));
 }
 
+/** WHERE A NEW THING GOES (Fable, Dec 31): the free place on the land nearest to `near`, the middle of what she has in view, for a Card this wide and high. The Board's own way is a free place on today's canvas, out of sight
+ *  under the map, and it could lie below the land's edge. Where nothing is free it is `near` itself, kept on the land. All in the Board's measure. */
+export function freeOnLand(all: readonly Box[], w: number, h: number, near: { x: number; y: number }): { x: number; y: number } {
+  const boxes = liveBoxes(all), foot = 1 / A, gap = 0.012;
+  const taken = boxes.filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection' && !(b.kind === 'page-pin' && b.onCanvas === false))
+    .map((b) => (isPlace(boxes, b) ? { x0: b.x - 0.05, x1: b.x + 0.05, y0: b.y - 0.06, y1: b.y + 0.035 } : { x0: b.x, x1: b.x + b.w, y0: b.y, y1: b.y + b.h }));   // a place stands on its foot, with its name under it
+  const at = (i: number, j: number) => ({ x: clamp(near.x - w / 2 + i * 0.03, gap, 1 - w - gap), y: clamp(near.y - h / 2 + j * 0.03, gap, foot - h - gap) });
+  for (let ring = 0; ring < 34; ring += 1) for (let j = -ring; j <= ring; j += 1) for (let i = -ring; i <= ring; i += Math.abs(j) === ring ? 1 : Math.max(1, 2 * ring)) {
+    const p = at(i, j);
+    if (!taken.some((b) => p.x < b.x1 + gap && p.x + w + gap > b.x0 && p.y < b.y1 + gap && p.y + h + gap > b.y0)) return p;
+  }
+  return at(0, 0);
+}
+
 /** what the new map shows of this Board; null when the Board keeps today's way (a star chart, a town) */
 export function readAtlas(data: MapData, pinName: (entryId: string) => string = () => ''): ReadMap | null {
   const land = landOf(recordOn(data.boxes));

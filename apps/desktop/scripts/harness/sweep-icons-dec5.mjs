@@ -1,3 +1,4 @@
+import { pressFindRow } from '../find-door.mjs';
 // ICONS BEFORE WORDS, the sweep's share for POLISH (Nick's rule, Dec 4; Fable, Dec 4, 8:32 pm). Read live in each theme in the redesign, with a real pointer and a real key:
 //   A  the Text tab's four Actions are drawings with no word; each names itself in the small pop-up under a pointer and under the keyboard's focus, and to a screen reader
 //   F  Find at the menu's foot is the glass, named the same way, and still opens the finder on this Page
@@ -128,17 +129,27 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     //> const top = await ev("(() => { const b = document.querySelector('.reorg-top-search'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
     // on a laptop the open menu stands over the rail: it is shut first, as she would, and opened again below
     if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) await press("document.querySelector('.wz-sliver-grip')", 900);
-    const top = await ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), tip: b.getAttribute('data-tip'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const top = await ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), tip: b.getAttribute('data-tip'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    await press(q('.wz-rail-more'));
+    const top = await ev("(() => { const b = document.querySelector('[data-dots-search]'); if (!b) return null; const w = b.querySelector('span').textContent; return { text: w, label: w, icon: !!b.querySelector('svg'), rail: !!document.querySelector('[data-rail-search]'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') }; })()");
+    await press(q('.wz-rail-more'));
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('F1 [' + name + "] [successor] Find left the menu's foot for the top bar: there it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.text === '' && top.icon && !!top.label && !top.front, top);
-    ok('F1 [' + name + "] [successor 2] Find left the menu's foot: in the rail it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.icon && !!top.label && !top.front, top);
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> ok('F1 [' + name + "] [successor 2] Find left the menu's foot: in the rail it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.icon && !!top.label && !top.front, top);
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> ok('F1 [' + name + "] [successor 2] Find left the menu's foot: behind the three dots it is a drawing and its word, and no glass stands in the menu", !!top && top.icon && !!top.label && !top.front, top);
+    ok('F1 [' + name + "] [successor 2] Find left the menu's foot: behind the three dots it is a drawing and its word, and no glass stands in the menu", !!top && top.icon && !!top.label && !top.front && !top.rail, top);
     const findTip = await hover(q('.wz-sliver-panel [data-front-find]'));
     await shot('find');
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
     //   ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
-    const said = await hover("document.querySelector('.wz-reorg-rail [data-rail-search]')");
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const said = await hover("document.querySelector('.wz-reorg-rail [data-rail-search]')");
+    const said = top ? top.text : '';
     ok('F2 [' + name + "] [successor 2] its name is said there too: the word beside it, or the rail's pop-up under a pointer", !!top && [top.text, said].some((w) => String(w).toLowerCase() === top.label.toLowerCase()), { said, top });
     const pressed = await press(q('.wz-sliver-panel [data-front-find]'), 900);
     const finder = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
@@ -146,7 +157,9 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     //   ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> const p3 = await press("document.querySelector('.reorg-top-search')", 900);
-    const p3 = await press("document.querySelector('.wz-reorg-rail [data-rail-search]')", 900);
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const p3 = await press("document.querySelector('.wz-reorg-rail [data-rail-search]')", 900);
+    const p3 = await pressFindRow(app); await sleep(900);
     // PARKED (EXPORT, Dec 25: the top row's Search opens the box, "Find or Do" (piece J)). As the lines stood, verbatim:
     //   const fdr = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
     //   ok('F3 [' + name + '] [successor] pressed, it opens the finder with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });

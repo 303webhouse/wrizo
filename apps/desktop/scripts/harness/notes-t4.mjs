@@ -76,7 +76,9 @@ try {
     };
     const toView = async () => {
       await open('/page/v-page', '&notes=1');
-      await app.waitFor("!!document.querySelector('[data-top-search]')", { label: 'the top rail', timeout: 20000 });
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await app.waitFor("!!document.querySelector('[data-top-search]')", { label: 'the top rail', timeout: 20000 });
+      await app.waitFor("!!document.querySelector('.wz-rail-more')", { label: 'the top rail', timeout: 20000 });
       // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
       //> await press('[data-top-search]');
       await app.evalJs(OPEN_PANEL);

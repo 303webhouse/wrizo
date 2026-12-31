@@ -79,7 +79,9 @@ await withHarness(async (app) => {
     //> const find = await ev(FIND), topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
     const find = await ev(FIND), inMenu = await ev("!!document.querySelector('.wz-sliver-panel [data-front-find]')");
     await click(app, '#wz-sliver-tab-text'); await sleep(700);
-    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('.wz-rail-more'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' && !document.querySelector('[data-rail-search]'); })()") };
     await menuAt(app, 'left', 'text');
     const draft = await pressDots();
     const draftEmpty = await ev(EMPTY);
@@ -88,7 +90,9 @@ await withHarness(async (app) => {
     //> ok(`D4 [${name}] Draft: Find stands at the foot, whole, inside the left margin`, !!find && find.whole && find.left >= 8 && find.left <= 24, find);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
     //> ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the top row, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
-    ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the rail, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the rail, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
+    ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and Search's door is the rail's three dots, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
     // the box check reads the menu AFTER the dots were pressed (if they are drawn): nothing bordered and empty stands in it
     ok(`D5 [${name}] Draft: no bordered, empty area stands in the open Front menu`, Array.isArray(draftEmpty) && draftEmpty.length === 0, draftEmpty);
 

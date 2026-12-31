@@ -61,7 +61,8 @@ import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
 import { usePhoneFrontUp } from './store/phoneFrontUp';
-import { openShortcuts } from './store/shortcuts';
+import { keyCaps, onMac, openShortcuts } from './store/shortcuts';
+import { openFind } from './reorg/find/findDoor';
 import { useDeskLexicon } from './store/deskLexicon';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
@@ -244,8 +245,10 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   if (gateActive) return null;
 
   const deskMenu = (inRail: boolean) => (
-    // on the rail (piece O): three rows, an icon and a word each
+    // on the rail (piece O): an icon and a word each
     <div className={`gh-corner-menu${inRail ? ' wz-dots' : ''}`} role="menu" style={inRail ? { position: 'static' } : undefined}>
+      {/* SEARCH, FIRST (Nick, Dec 30: no search icon on either rail). The box Ctrl + K opens. A pointer leaves her caret where it was; a key leaves it on this row, which goes with the menu, so the dots take it first */}
+      {inRail && <button type="button" data-dots-search onClick={(e) => { if (document.activeElement === e.currentTarget) moreRef.current?.focus(); setMenuOpen(false); openFind(); }}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="7" cy="7" r="4.500" /><path d="M13.500 13.500l-3.200-3.200" /></svg><span>{t('reorgTopSearch')}</span><kbd className="wz-dots-key">{keyCaps('Mod+K', onMac()).join(' ')}</kbd></button>}
       <FullscreenToggle />
       <SyncIndicator />
       {/* the door to Keyboard Shortcuts (wave four, section 7): where the new rail stands, which is where Settings holds the page (the old look keeps its menu as it was) */}

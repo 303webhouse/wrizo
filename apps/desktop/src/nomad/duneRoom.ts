@@ -40,6 +40,7 @@ let land: HTMLCanvasElement | null = null;   // the night's land as it was last 
 let back: HTMLCanvasElement | null = null;
 let turn = 0;
 let hers = new Map<string, Sky>();   // the stars of the constellations she has finished (sky/NewSky.tsx), by name
+const spotOf = (n: string): string => { const s = hers.get(n); return s ? `${n} ${Math.round(s.x)},${Math.round(s.y)}` : ''; };   // a star by its name AND its place: one that stood elsewhere is another (Nick, Dec 30: painted where it had been, it could not be found by her hand)
 const pageKey = (s: Seen): string => (s.page ? [s.page.l, s.page.r, s.page.t].map((v) => Math.round(v / 8)).join() : '') + (s.head ? `h${s.head}` : '');
 const roomNow = (): 'day' | 'night' => (root.getAttribute('data-nomad-room') === 'light' ? 'day' : 'night');
 
@@ -64,8 +65,8 @@ async function layDay(mine: number, W: number, H: number, dpr: number, minute: n
 }
 
 /** These of her stars, by the same hand as every other; they keep clear of her words, and of what stands on the window, as the others do. */
-function herOnes(c: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, names: string[], W: number, H: number, horizon: number, dpr: number, keep: (x: number, y: number) => number): void {
-  for (const n of names) { const s = hers.get(n); if (s) drawStar(c, scratch, { x: s.x / W, y: s.y / (horizon * H), f: s.f, t: 0.5, c: hueOf(HUES[s.h]!) }, W, H, horizon, dpr, keep, 1.5); }
+function herOnes(c: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, names: string[], W: number, H: number, horizon: number, dpr: number, keep: (x: number, y: number) => number, from = hers): void {
+  for (const n of names) { const s = from.get(n); if (s) drawStar(c, scratch, { x: s.x / W, y: s.y / (horizon * H), f: s.f, t: 0.5, c: hueOf(HUES[s.h]!) }, W, H, horizon, dpr, keep, 1.5); }
 }
 
 async function layNight(mine: number, W: number, H: number, dpr: number, minute: number, step: number): Promise<Done | null> {
@@ -80,9 +81,9 @@ async function layNight(mine: number, W: number, H: number, dpr: number, minute:
   const s = look(), keep = keeper(s.page, s.calm), scratch = pen(canvas(64 * dpr, 64 * dpr));
   let i = 0;
   for (const st of always()) { drawStar(c, scratch, dawn ? { ...st, f: st.f * dawn.stars } : st, W, H, horizon, dpr, keep); i += 1; if (i % 500 === 0) { await rest(); if (mine !== turn) return null; } }
-  const names = [...hers.keys()];
-  for (let k = 0; k < names.length; k += 150) { herOnes(c, scratch, names.slice(k, k + 150), W, H, horizon, dpr, keep); await rest(); if (mine !== turn) return null; }
-  return { to, is: { room: 'night', step, warm: [], W, H, dpr, minute, page: pageKey(s), stars: names, keep } };
+  const from = hers, names = [...from.keys()], spots = names.map(spotOf), keepHers = keeper(null, s.calm);   // hers stand clear of her words already (sky/map.ts): only what stands on the window dims them
+  for (let k = 0; k < names.length; k += 150) { herOnes(c, scratch, names.slice(k, k + 150), W, H, horizon, dpr, keepHers, from); await rest(); if (mine !== turn) return null; }
+  return { to, is: { room: 'night', step, warm: [], W, H, dpr, minute, page: pageKey(s), stars: spots, keep: keepHers } };
 }
 
 /** The night's land: the picture's own light, dimmer as the glow goes. */
@@ -165,10 +166,11 @@ export function herStars(next: Map<string, Sky>): void { hers = next; more(); }
 
 function more(): void {
   if (!laid || !back || laid.room !== 'night') return;
-  if (laid.stars.some((n) => !hers.has(n))) { later(60); return; }
-  const born = [...hers.keys()].filter((n) => !laid!.stars.includes(n)); if (!born.length) return;
+  const now = new Set([...hers.keys()].map(spotOf)), then = new Set(laid.stars);
+  if (laid.stars.some((n) => !now.has(n))) { later(60); return; }
+  const born = [...hers.keys()].filter((n) => !then.has(spotOf(n))); if (!born.length) return;
   if (born.length > 120) { later(60); return; }   // a whole sky at once is laid a slice at a time
-  herOnes(pen(back), pen(canvas(64 * laid.dpr, 64 * laid.dpr)), born, laid.W, laid.H, nightHorizon(laid.W, laid.H), laid.dpr, laid.keep); laid.stars.push(...born);
+  herOnes(pen(back), pen(canvas(64 * laid.dpr, 64 * laid.dpr)), born, laid.W, laid.H, nightHorizon(laid.W, laid.H), laid.dpr, laid.keep); laid.stars.push(...born.map(spotOf));
   if (land) pen(back).drawImage(land, 0, back.height - land.height);   // a star low in the sky is behind the land
   tell();
 }

@@ -28,7 +28,9 @@ const AFTER = '2027-06-01T00:00:00.000Z', BEFORE = '2026-04-01T00:00:00.000Z';  
 const ORDER = ['reorg-projects', 'reorg-docs', 'plan', 'journal', 'reorg-unfiled', 'trash', 'theme', 'settings'];
 // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
 //> const WHOLE = ['where', ...ORDER, 'more'];
-const WHOLE = ['where', 'search', ...ORDER, 'more'];
+// SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+//> const WHOLE = ['where', 'search', ...ORDER, 'more'];
+const WHOLE = ['where', ...ORDER, 'more'];
 // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
 //> const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
 const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-search') ? 'search' : e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
@@ -53,7 +55,9 @@ await withHarness(async (app) => {
   const first = await rail(), pins = await ev("document.querySelectorAll('.wz-reorg-pin-cell').length");
   // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
   //> ok("G1 a new writer's rail holds Pages, the eye, Themes, Settings and the dots", J(first) === J(['reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
-  ok("G1 a new writer's rail holds Search, Pages, the eye, Themes, Settings and the dots", J(first) === J(['search', 'reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> ok("G1 a new writer's rail holds Search, Pages, the eye, Themes, Settings and the dots", J(first) === J(['search', 'reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
+  ok("G1 a new writer's rail holds Pages, the eye, Themes, Settings and the dots", J(first) === J(['reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
   const before = await rect();
   await press('[data-rail-eye]');
   const every = await rail(), open = await rect();

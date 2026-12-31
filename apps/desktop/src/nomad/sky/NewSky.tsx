@@ -9,9 +9,9 @@ import { readAgain, useDriveProgress } from '../progress';
 import { goalSeed } from '../progressMath';
 import { useRoom } from '../SkyLayer';
 import { figureNamed } from './choose';
-import { measure, menusOpen } from './ground';
-import { between, figureStars, HUES, mapOf, nameAt, outBy, place, type Box, type Ground, type MapStar, type Placed, type Pt, type Sky } from './map';
-import { setStanding, useShown, useStanding } from './skyStore';
+import { measure, menusOpen, wordsBox } from './ground';
+import { between, figureStars, HUES, mapOf, outBy, place, type Box, type Ground, type MapStar, type Placed, type Pt, type Sky } from './map';
+import { setCame, setStanding, useShown, useStanding, type Standing } from './skyStore';
 
 // THE NIGHT SHE WRITES (Nick, Dec 26, 6:02 pm). Stars of every brightness and hue come out over her goal, the constellation's own hidden among them (sky/map.ts). At the goal it shows itself in brass, briefly; then the outline goes, and with it every star that was not part
 // of it, and a new map begins. The constellations she has finished stay: painted into the land's own picture (duneRoom.ts), pointed at and clicked by SkyHands.tsx, outlined here. Everything is drawn from a reading made at her pause (progress.ts): nothing here runs
@@ -33,14 +33,14 @@ function Star({ s, cls, late = 0, off }: { s: Sky; cls?: string; late?: number; 
   );
 }
 
-/** A constellation's lines in brass, its stars lit, its name under it. */
-export function Outline({ g, p, title, kind }: { g: Ground; p: { seed: string; at: readonly Pt[]; edges: readonly [number, number][] }; title: string; kind: 'goal' | 'shown' | 'lit' }) {
-  const [x, y] = nameAt(g, p.at, title);
+/** A constellation's lines in brass and its stars lit; no name (Nick, Dec 30: "Each of the shapes should be obvious enough to any normal user"): it is said to one who hears the screen (SkyHands.tsx). A line stops short of a star and runs on through a bend; a point of the drawing that no line reaches (a key, a pip) is a dot of the same brass. */
+function Outline({ p, kind }: { p: { seed: string; pts: readonly Pt[]; edges: readonly [number, number][]; lit: readonly number[] }; kind: 'goal' | 'shown' | 'lit' }) {
+  const star = new Set(p.lit), gap = (i: number): number => (star.has(i) ? 6 : 0), joined = new Set(p.edges.flat());
   return (
     <g className="nomad-lines" data-kind={kind} data-outline={p.seed}>
-      {p.edges.map(([a, b], i) => { const [x1, y1, x2, y2] = between(p.at[a]!, p.at[b]!, 6); return <line key={i} pathLength={1} style={{ '--leg': i / p.edges.length } as CSSProperties} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
-      {p.at.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2} />)}
-      <text x={x} y={y}>{title}</text>
+      {p.edges.map(([a, b], i) => { const [x1, y1, x2, y2] = between(p.pts[a]!, p.pts[b]!, gap(a), gap(b)); return <line key={i} pathLength={1} style={{ '--leg': i / p.edges.length } as CSSProperties} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
+      {p.pts.map(([x, y], i) => (star.has(i) || joined.has(i) ? null : <circle key={`d${i}`} className="nomad-dot" cx={x} cy={y} r={3} />))}
+      {p.lit.map((i) => <circle key={i} cx={p.pts[i]![0]} cy={p.pts[i]![1]} r={2.4} />)}
     </g>
   );
 }
@@ -52,7 +52,7 @@ export function NewSky() {
   // the window, measured when the land is laid (never while she writes)
   const [ground, setGround] = useState<Ground | null>(null), [words, setWords] = useState<Box | null>(null);
   useEffect(() => {
-    const read = (): void => { const g = measure(); setWords(g.page); setGround((was) => (was && was.w === g.w && was.h === g.h && was.signed === g.signed && (menusOpen() || same(was.page, g.page)) ? was : g)); };
+    const read = (): void => { const g = measure(), now = wordsBox(); setWords((was) => (same(was, now) ? was : now)); setGround((was) => (was && was.w === g.w && was.h === g.h && was.signed === g.signed && (menusOpen() || (same(was.page, g.page) && same(was.far ?? null, g.far ?? null))) ? was : g)); };
     const soon = window.setTimeout(read, 160); document.addEventListener('wz-nomad-laid', read); document.addEventListener('wz-nomad-sign', read);   // (her floating sign comes a moment after the Page: measured without it, a star lay under it)
     return () => { window.clearTimeout(soon); document.removeEventListener('wz-nomad-laid', read); document.removeEventListener('wz-nomad-sign', read); };
   }, [pageId, room]);
@@ -92,12 +92,15 @@ export function NewSky() {
 
   // the finished ones are part of the picture (duneRoom.ts), and can be pointed at (SkyHands.tsx)
   useEffect(() => {
-    const stars = new Map<string, Sky>(), can: { seed: string; title: string; at: Pt[]; mid: Pt; lit: boolean }[] = [];
-    if (night && standing) for (const k of kept) { const p = standing.get(k.seed); if (!p) continue; figureStars(p).forEach((s, i) => stars.set(`${k.seed}#${i}`, s)); if (k.seed !== moment?.seed) can.push({ seed: k.seed, title: p.f.title, at: p.at, mid: p.mid, lit: k.lit }); }
-    herStars(stars); setStanding(can, snap?.partIds ?? []);
+    const stars = new Map<string, Sky>(), can: Standing[] = [], seen = ([x, y]: Pt): boolean => !inside(words, x, y);   // (what her words lie on is put out: Free Write's are wider than Draft's)
+    if (night && standing) for (const k of kept) { const p = standing.get(k.seed); if (!p) continue; figureStars(p).forEach((s, i) => { if (seen([s.x, s.y])) stars.set(`${k.seed}#${i}`, s); }); if (k.seed !== moment?.seed) can.push({ seed: k.seed, title: p.f.title, at: p.at.filter(seen), pts: p.pts, edges: p.f.edges, mid: p.mid, lit: k.lit }); }
+    herStars(stars); setStanding(can.filter((c) => c.at.length > 0), snap?.partIds ?? []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [night, standing, kept, moment?.seed]);
-  useEffect(() => () => { herStars(new Map()); setStanding([], []); }, []);
+  }, [night, standing, kept, moment?.seed, words]);
+  useEffect(() => () => { herStars(new Map()); setStanding([], []); setCame(''); }, []);
+  // its name, said once as it comes (and when she asks to see the last one again)
+  const coming = night && moment && standing?.get(moment.seed) ? standing.get(moment.seed)!.f.title : '';
+  useEffect(() => { setCame(coming); }, [coming]);
 
   // which stars are new since she last looked: they come out one after another. Those that were there when she opened the Page stand
   const had = useRef({ seed: '', n: 0 }), from = had.current.seed === live ? Math.min(had.current.n, out) : out;
@@ -105,14 +108,14 @@ export function NewSky() {
 
   const shown = useShown(), able = useStanding();
   if (!night || !ground || !standing) return null;
-  const at = moment ? standing.get(moment.seed) ?? null : null, lines = (p: Placed) => ({ seed: p.seed, at: p.at, edges: p.f.edges });
+  const at = moment ? standing.get(moment.seed) ?? null : null, lines = (p: Placed) => ({ seed: p.seed, pts: p.pts, edges: p.f.edges, lit: p.f.lit });
   return (
     <svg className="nomad-heaven" width={ground.w} height={ground.h} viewBox={`0 0 ${ground.w} ${ground.h}`} aria-hidden="true" focusable="false" data-goal={snap!.state.number} data-out={out} data-of={now.length} data-figure={figure} data-kept={kept.length}>
       <defs>{HUES.map((c, i) => <radialGradient key={c} id={`nomad-hue-${i}`}><stop offset="0" stopColor={c} stopOpacity=".85" /><stop offset=".16" stopColor={c} stopOpacity=".34" /><stop offset=".45" stopColor={c} stopOpacity=".09" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>)}</defs>
       {now.slice(0, out).map((s, i) => <Star key={`${live}:${i}`} s={s} cls={i >= from ? 'nomad-s-new' : undefined} late={i >= from ? Math.min(3, (i - from) * 0.26) : 0} off={inside(words, s.x, s.y)} />)}
       {ending.map((s, i) => <Star key={`end:${i}`} s={s} cls={s.i < 0 || !kept.some((k) => k.seed === moment!.seed) ? 'nomad-s-gone' : 'nomad-s-stays'} off={inside(words, s.x, s.y)} />)}
-      {at && <Outline key={`${moment!.seed}:${moment!.at}`} g={ground} p={lines(at)} title={at.f.title} kind="goal" />}
-      {able.filter((k) => k.lit || k.seed === shown).map((k) => { const p = standing.get(k.seed); return p && k.seed !== moment?.seed ? <Fragment key={k.seed}><Outline g={ground} p={lines(p)} title={p.f.title} kind={k.lit ? 'lit' : 'shown'} /></Fragment> : null; })}
+      {at && <Outline key={`${moment!.seed}:${moment!.at}`} p={lines(at)} kind="goal" />}
+      {able.filter((k) => k.lit || k.seed === shown).map((k) => { const p = standing.get(k.seed); return p && k.seed !== moment?.seed ? <Fragment key={k.seed}><Outline p={lines(p)} kind={k.lit ? 'lit' : 'shown'} /></Fragment> : null; })}
     </svg>
   );
 }

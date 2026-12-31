@@ -3729,6 +3729,7 @@ export const CANONICAL_CHROME = {
   atlasWriteHere: "Write here",
   atlasLegend: "Legend",
   atlasOff: "Not on the Map",
+  atlasStops: "On the Map",
   atlasOffPut: "Put on the Map",
   atlasNameMap: "Name This Map",
   atlasRename: "Rename",

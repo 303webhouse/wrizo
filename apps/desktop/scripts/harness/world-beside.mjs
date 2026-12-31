@@ -35,7 +35,9 @@ await withHarness(async (app) => {
   const seed = async () => {
     await app.emulateDpr(1, 2560, 1250);
     await app.goto('/?reorg=1');
-    await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+    // SUCCESSOR (FIX, Dec 31; the new map stands where the old one did, L132, and in the World room since L133; this check reads the old one, which a machine with no WebGL 2 still draws). The old line, verbatim:
+    //> await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+    await q("localStorage.clear(), localStorage.setItem('wrizo-atlas', '0'); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
     await app.reload();
     await waitSoft("!!document.querySelector('.wz-arrival')", 'front door');
     await waitSoft("!document.querySelector('.wz-splash')", 'splash gone');
@@ -85,7 +87,9 @@ await withHarness(async (app) => {
   await shot('beside-2560');
   const beside = await paper();
   const same = await q("document.querySelector('.forward-only-editor').dataset.same === '1'");
-  ok('B2: the World stands beside her Page by the side\'s width - the Map with one side - and her Page is neither remade nor re-sized', at.world && at.tier === 'mid' && J(at.panels) === J(['people', 'map']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
+  // Dec 31 (Nick, 1:45 am: both lists on the map's right, the map takes the rest): this side is wide and tall enough for all three
+  //> ok('B2: the World stands beside her Page by the side\'s width - the Map with one side - and her Page is neither remade nor re-sized', at.world && at.tier === 'mid' && J(at.panels) === J(['people', 'map']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
+  ok('B2: the World stands beside her Page by the side\'s width - the Map, and both lists on its right - and her Page is neither remade nor re-sized', at.world && at.tier === 'both' && J(at.panels) === J(['map', 'people', 'timeline']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
 
   // she types: nothing in the World is drawn again (her Page's own saves included)
   await q("window.__drawn = 0; new MutationObserver((list) => { window.__drawn += list.length; }).observe(document.querySelector('.wz-split-asset [data-world]'), { childList: true, subtree: true, characterData: true, attributes: true }); const ed = document.querySelector('.forward-only-editor'); ed.focus(); null");
@@ -113,7 +117,9 @@ await withHarness(async (app) => {
   await dragTo(900);
   const wideAgain = await side();
   const kept = await q("(() => { const b = document.querySelector('.wz-split-asset [data-split-board]'); return { map: b?.__mine === 1, scale: b?.dataset.scale, card: !!document.querySelector('.board-popup-backdrop [role=\"dialog\"]') }; })()");
-  ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'mid' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
+  // Dec 31 (Nick, 1:45 am: both lists on the map's right, the map takes the rest): this side is wide and tall enough for all three
+  //> ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'mid' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
+  ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'both' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
   await q("document.querySelector('[data-world-close]')?.click(); null"); await sleep(700);
 
   await press('.wz-split-asset [data-split-full]');
