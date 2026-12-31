@@ -34,7 +34,7 @@ function askScreen(screen: string): Promise<Door> {
         heard(res);
         return { state: 'open', screen, body };
       }
-      if (res.status === 401) { endsAt = null; return { state: 'code' }; }
+      if (res.status === 401) { endsAt = null; return (await signedOut(res)) ? { state: 'gone' } : { state: 'code' }; }
       if (res.status === 404) return { state: 'gone' };
       return { state: 'unavailable' };
     } catch {
@@ -46,11 +46,16 @@ function askScreen(screen: string): Promise<Door> {
   return ask;
 }
 
+// The door's own 401 says 'code' or 'wrong'. The app's says 'Not authenticated': she is not signed in, so there is no door to show her (the front door, as for anyone it is not for).
+async function signedOut(res: Response): Promise<boolean> {
+  try { return ((await res.json()) as { error?: unknown }).error === 'Not authenticated'; } catch { return false; }
+}
+
 async function sendCode(code: string): Promise<'right' | 'wrong' | 'locked' | 'gone' | 'unavailable'> {
   try {
     const res = await fetch('/api/owner/code', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
     if (res.status === 204) { endsAt = null; heard(res); return 'right'; }
-    if (res.status === 401) return 'wrong';
+    if (res.status === 401) return (await signedOut(res)) ? 'gone' : 'wrong';
     if (res.status === 429) return 'locked';
     if (res.status === 404) return 'gone';
     return 'unavailable';

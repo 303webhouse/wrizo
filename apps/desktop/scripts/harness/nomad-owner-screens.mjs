@@ -150,7 +150,9 @@ async function scenario(app) {
   const texts = Object.entries(all).map(([name, v]) => ({ name, junk: v ? (v.all.match(/undefined|NaN|\bnull\b|\[object/) || [null])[0] : 'not drawn', others: v ? v.others : null }));
   // PARKED Dec 16 (NOMAD, F4): Support and Access gains the lookup's field and button, ordered in TRUST's door plan. The old line, verbatim:
   // ok('V11: nothing on any screen reads undefined, NaN, null or [object, and no control but the rail\'s seven is drawn', texts.every((t) => t.junk === null && t.others === 0), texts);
-  ok('V11 (successor): nothing on any screen reads undefined, NaN, null or [object, and the only controls but the rail\'s seven are the lookup\'s two, on Support and Access', texts.every((t) => t.junk === null && t.others === (t.name === 'support' ? 2 : 0)), texts);
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('V11 (successor): nothing on any screen reads undefined, NaN, null or [object, and the only controls but the rail\'s seven are the lookup\'s two, on Support and Access', texts.every((t) => t.junk === null && t.others === (t.name === 'support' ? 2 : 0)), texts);
+  ok('V11 (successor): nothing on any screen reads undefined, NaN, null or [object, and the only controls but the rail\'s seven are the light/dark switch on every screen and the lookup\'s two on Support and Access', texts.every((t) => t.junk === null && t.others === (t.name === 'support' ? 3 : 1)), texts);
 
   await read(app, '(window.__own.status.this_week = 0, true)');
   await app.emulateMedia([{ name: 'prefers-color-scheme', value: 'dark' }]);
