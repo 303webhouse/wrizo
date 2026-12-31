@@ -48,10 +48,10 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you{ --y-theme:var(--fg-ink); --y-own:var(--you-own, var(--fg-ink)); --y-on:var(--fg-paper); --y-act:var(--fg-act-word); --y-ground:var(--fg-pane); --y-ink:var(--fg-ink); --y-mid:var(--fg-word); --y-line:var(--fg-chosen); --y-card:var(--fg-pane); --y-pop:var(--fg-pane); --y-field:var(--fg-tone); --y-head:var(--font-prose); --y-face:var(--font-ui); background:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-block{ border-top:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-block h2{ font-size:17px; font-weight:400; letter-spacing:.04em; color:var(--fg-ink); }
-:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-mark, .wz-you-seals i){ border-radius:50%; background:none; box-shadow:inset 0 0 0 1.6px var(--y-own); color:var(--y-own); font-weight:400; }
-:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals i{ box-shadow:inset 0 0 0 1.6px var(--y-act); color:var(--y-act); font-family:var(--font-ui); }
-:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-next i{ box-shadow:inset 0 0 0 1.2px var(--fg-faint); color:var(--fg-word); }
-:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-theme i{ box-shadow:inset 0 0 0 1.6px var(--y-own); color:var(--y-own); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-mark, .wz-you-seals i){ border-radius:50%; background:none; border:1.6px solid var(--y-own); color:var(--y-own); font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals i{ border:1.6px solid var(--y-act); color:var(--y-act); font-family:var(--font-ui); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-next i{ border:1.2px solid var(--fg-faint); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-seals .is-theme i{ border:1.6px solid var(--y-own); color:var(--y-own); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you :is(.wz-you-maker, .wz-you-work, .wz-you-marktools, .wz-you-hint), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you-pick{ border:0; box-shadow:none; background:var(--fg-pane); color:var(--fg-ink); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-work{ background:var(--fg-paper); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-you .wz-you-work:is(:hover, :focus-within){ box-shadow:none; background:var(--fg-chosen); }
