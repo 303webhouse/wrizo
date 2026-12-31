@@ -7,9 +7,11 @@
 //   G2  what another device or another version left is read with care: a goal that makes no sense is not there, one taken away stays away
 //   L1  the look: a color that is no color, letters too many, a block unknown or twice, a list that is no list: each falls back to the default, and every block stands once
 //   L2  initials: one name, two, three, a name in another script, none
+//   N1  what is kept of a goal and of the page is what the privacy page's sentence names, field by field: a new field is red until the sentence has been read again
+//   N2  the door (profile/gate.ts) is open to a writer only when the privacy page has the sentence, and the sentence stands there only when the door is open
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..'), J = JSON.stringify;
@@ -45,4 +47,9 @@ ok('L1 each thing that makes no sense falls back, and every block stands once', 
 const plain = m.lookOf(null); ok('L1 nothing chosen: nothing is open to anybody', plain.open.length === 0 && plain.line === '' && plain.works.length === 0 && J(plain.columns) === J([['goals', 'work'], ['numbers', 'earned']]), plain);
 m.setProfile({ line: 'Counts things.' }); m.setProfile({ color: '#3C7DB8' }); const f = m.getPref('profile'); ok('L1 a change is one field with its own stamp', f.line === 'Counts things.' && f.color === '#3C7DB8' && !!f.fieldAt.line && !!f.fieldAt.color && f.fieldAt.line <= f.fieldAt.color, f);
 ok('L2 initials', J(['Maren', 'maren oake', 'Ada Maria Lim', '\u041c\u0430\u0440\u0438\u044f \u041e\u043a', '', '  ', '\u201cMar\u201d Oake'].map(m.initials)) === J(['MA', 'MO', 'AL', '\u041c\u041e', '', '', 'MO']), ['Maren', 'maren oake', 'Ada Maria Lim', '', '\u201cMar\u201d Oake'].map(m.initials));
-console.log(`PROFILE-RECORD-UNIT-DEC30 VERIFY: ${bad || n !== 12 ? 'FAIL' : 'PASS'} - ${n - bad} of ${n}, 12 expected`); process.exitCode = bad || n !== 12 ? 1 : 0;
+const whole = m.addGoal({ kind: 'words', n: 900, project: 'd1', by: '2027-06-01' }); m.keepGoal({ ...m.goals().find((g) => g.id === whole), done: at(s) }); const goalKeys = [...new Set(Object.entries(m.getPref('goals')).filter(([k, v]) => k !== 'at' && k !== 'fieldAt' && v).flatMap(([, v]) => Object.keys(v)))].sort(), lookKeys = Object.keys(plain).sort();
+ok('N1 a goal keeps its kind, its words or days, its Project, its date, when it was set and when it was reached; the page its line, two letters, color, picture, order, Pages and what is open', J(goalKeys) === J(['by', 'days', 'done', 'kind', 'made', 'n', 'project']) && J(lookKeys) === J(['art', 'color', 'columns', 'letters', 'line', 'open', 'works']), { goalKeys, lookKeys });
+const SENTENCE = 'Your goals and your profile page. For a goal: the words or days you set, when you set it, its date, its Project, and the day you reached it. For the page: the line about you, your two letters, its color, picture and order, the Pages you put on it, and what you let others see.';
+const isOpen = /const OPEN: boolean = true;/.test(readFileSync(path.join(root, 'src/profile/gate.ts'), 'utf8')), said = readFileSync(path.join(root, 'src/store/legalText.ts'), 'utf8').includes(SENTENCE);
+ok('N2 the door is open only with the sentence on the privacy page', isOpen === said, { isOpen, said });
+console.log(`PROFILE-RECORD-UNIT-DEC30 VERIFY: ${bad || n !== 14 ? 'FAIL' : 'PASS'} - ${n - bad} of ${n}, 14 expected`); process.exitCode = bad || n !== 14 ? 1 : 0;
