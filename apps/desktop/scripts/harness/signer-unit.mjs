@@ -135,9 +135,16 @@ try {
     return [!secrets.some((x) => log.includes(x)), J({ lines: said.length })];
   });
 
-  await attempt('K10 the server mounts it before the session, so no cookie or session touches it', async () => {
+  // PARKED (TRUST, Dec 30): K10 mounted the public key under the sign-in's switch. Read checks a deleted-account event against that key, and the event follows the settings, not the switch
+  // (signerEvents.ts), so the key must too: with the switch off again, Read could not check it. The old lines, verbatim:
+//   await attempt('K10 the server mounts it before the session, so no cookie or session touches it', async () => {
+//   const index = fs.readFileSync(path.join(SERVER_SRC, 'index.ts'), 'utf8');
+//   const at = index.indexOf('app.use(signerPublicRouter(signerFromEnv()));'), session = index.indexOf('app.use(sessionMiddleware)');
+//   return [at > 0 && session > 0 && at < session, J({ at, session })];
+//   });
+  await attempt('K10 the server mounts it before the session, and the public key is served whenever the settings exist, so Read can check a deletion event while the sign-in is switched off', async () => {
     const index = fs.readFileSync(path.join(SERVER_SRC, 'index.ts'), 'utf8');
-    const at = index.indexOf('app.use(signerPublicRouter(signerFromEnv()));'), session = index.indexOf('app.use(sessionMiddleware)');
+    const at = index.indexOf('app.use(signerPublicRouter(signerFromEnv(true)));'), session = index.indexOf('app.use(sessionMiddleware)');
     return [at > 0 && session > 0 && at < session, J({ at, session })];
   });
 } finally {
