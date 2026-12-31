@@ -64,7 +64,10 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
       const gave = stage.hasAttribute('data-yield');
       // AT A MIDDLE SIZE a menu or a list lies over the desk and the sheet's empty margin; where that is not enough the sheet slides; smaller only where even that is too little (Fable, Dec 26, 11:20 pm).
       // A script's left margin is an inch and a half of its 8.5, its right one inch (the page number stands there and may be covered): her words never.
-      const middle = middleAt(window.innerWidth) && !zoomed && !stage.hasAttribute('data-split') && !!reorgFor(document.documentElement.getAttribute('data-theme'));
+      // AND BESIDE SOMETHING, AT EVERY WIDTH (Fable, Dec 31): a list of the rail is 320 there, and the sheet slides toward what stands beside it, its right margin going under that, as a prose Page does (DeskFrame.tsx). It had opened at 560 over
+      // the first two thirds of every line.
+      const beside = stage.hasAttribute('data-split') ? document.querySelector<HTMLElement>('.wz-split-asset')?.getBoundingClientRect() ?? null : null;
+      const middle = (beside ? beside.width > 0 : middleAt(window.innerWidth) && !stage.hasAttribute('data-split')) && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
       const anchor = middle ? stage.querySelector<HTMLElement>(':scope > .desk-frame-cascade-anchor') : null;
       const pop = !front && !back ? anchor?.querySelector<HTMLElement>(':scope > .wz-cascade-panel:not([data-visible="false"])') ?? null : null;   // a list of the rail
       const showing = open || !!pop;
@@ -100,23 +103,28 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
           const from = anchor.getBoundingClientRect().left, oneList = !!pop.querySelector(':scope > .wz-onelist');
           // as beside a Page (DeskFrame.tsx): the one list is 360 where her words still clear the icons at the window's edge, else 320
           const least = from + 360 + 14 + (wr - wl) > window.innerWidth - lane - 4 ? 320 : 360;
-          const popW = oneList ? Math.round(Math.max(least, Math.min(560, left - 4 - from))) : 300;
+          const popW = oneList ? (beside ? 320 : Math.round(Math.max(least, Math.min(560, left - 4 - from)))) : 300;
           anchor.style.setProperty('--wz-rail-room', `${popW}px`);
           roomed.current = anchor;
           anchor.toggleAttribute('data-list-narrow', oneList && popW < 360);
-          need = Math.max(0, from + popW + 14 - wl);
+          const popEnd = beside ? (pop.offsetParent?.getBoundingClientRect().left ?? 0) + pop.offsetLeft + pop.offsetWidth : 0;   // a look's list may have a width of its own (Fugue's)
+          need = Math.max(0, Math.max(from + popW, popEnd) + 14 - wl);
         } else if (side === 'l') {
           need = Math.max(0, overRail + want + lane - wl);
         } else {
           if (viewRight - want - lane < railRight + RAIL_CLEAR + (wr - wl)) viewRight = Math.max(s.right, document.documentElement.clientWidth);   // the stage's edge is too near: the window's
           need = -Math.max(0, wr - (viewRight - want - lane));
         }
-        const mostRight = Math.max(0, window.innerWidth - MIDDLE_LANE - wr), mostLeft = Math.max(0, wl - railRight - RAIL_CLEAR);
+        const mostRight = Math.max(0, (beside ? beside.left - 10 : window.innerWidth - MIDDLE_LANE) - wr), mostLeft = Math.max(0, wl - railRight - RAIL_CLEAR);
         slide = Math.max(-mostLeft, Math.min(need, mostRight));
         const rem = Math.abs(need - slide);
         if (rem > 0.5) {   // even so too little: the column gives what is left, from the menu's side (its margin narrows with it)
           const share = need > 0 ? 1.5 / 8.5 : 1 / 8.5;
           give = Math.min(Math.ceil(rem / (1 - share)), Math.floor(width * (1 - YIELD_FLOOR)));
+        }
+        if (beside && need > 0) {   // between two: her words begin past the list and end before what stands beside the sheet, both margins narrowing with it
+          const begin = wl + need, end = beside.left - 10, w1 = Math.max(width * YIELD_FLOOR, Math.min(width, (end - begin) / (1 - 2.5 / 8.5)));
+          give = Math.round(width - w1); slide = begin - (1.5 / 8.5) * (width - give) - left - give;
         }
         const sheetL = left + slide + (need > 0 ? give : 0), sheetR = right + slide - (need > 0 ? 0 : give);
         underRail = left + slide < railRight - 1 && side !== 'l';
@@ -166,6 +174,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         if (shift) { stage.style.setProperty('--wz-script-shift', `${shift}px`); stage.setAttribute('data-script-slid', ''); }
         else { stage.style.removeProperty('--wz-script-shift'); stage.removeAttribute('data-script-slid'); }
         moved.current = shift;
+        stage.toggleAttribute('data-split-lent', !!beside && showing && (shift !== 0 || give !== 0));   // a loan, as in DeskFrame.tsx: what stands beside is measured without it
         if (open && over) stage.setAttribute('data-over', side); else stage.removeAttribute('data-over');
         stage.toggleAttribute('data-under-rail', underRail);
         if (!pop && roomed.current) { roomed.current.style.removeProperty('--wz-rail-room'); roomed.current.removeAttribute('data-list-narrow'); roomed.current = null; }

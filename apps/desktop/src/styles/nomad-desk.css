@@ -247,3 +247,5 @@
 /* FIND AND REPLACE on the land (Fable, Dec 25): the found word in the color of what is chosen, never the browser's yellow; each field on one thin line */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act-word); font-weight:600; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-field{ border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); }
+/* two rows of Settings, Timer and Progress, wore his signs from when they stood in a menu of signs; in a list of words they were two strays (Fable, Dec 31) */
+:root[data-nomad][data-theme='nomad'] [data-settings-goal] [data-session-row] .wz-reorg-default-label::before{ display:none; }

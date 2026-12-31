@@ -129,6 +129,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
   };
   const closeFull = () => { setFull(false); window.setTimeout(() => fullBtn.current?.focus(), 0); };
   const shiftRef = useRef(0);
+  const rest = useRef<{ winW: number; left: number; width: number; span: number } | null>(null);   // her Page as it stands with no list of the rail open
   const dragging = useRef(false);
 
   const measure = () => {
@@ -140,20 +141,22 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     const pr = paper.getBoundingClientRect();
     const railRight = strip.getBoundingClientRect().right;
     const winW = window.innerWidth;
-    // the paper's size and place WITHOUT the shift this host has applied: the shift is only ever a translate, so it is subtracted exactly
-    const unshiftedLeft = pr.left - shiftRef.current;
     // her words' column ends one right margin short of the paper's edge (the margin is painted at the paper's own scale)
     const k = paper.offsetWidth ? pr.width / paper.offsetWidth : 1;
-    const span = winW <= MIDDLE_W && !mapBeside ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width;
-    const g = splitGeometry(railRight, winW, frac, pr.width, span);
+    // the paper's size and place WITHOUT the shift this host has applied: the shift is only ever a translate, so it is subtracted exactly. And without what her Page lends an open list of the rail (components/DeskFrame.tsx): while one stands
+    // open, what is beside her Page keeps to where the Page was before it
+    const lent = stage.hasAttribute('data-split-lent') && rest.current?.winW === winW ? rest.current : null;
+    const her = lent ?? { winW, left: pr.left - shiftRef.current, width: pr.width, span: winW <= MIDDLE_W && !mapBeside ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width };
+    rest.current = her;
+    const g = splitGeometry(railRight, winW, frac, her.width, her.span);
     const sideLeft = railRight + SIDE_GAP;
     const sideRight = g.assetLeft - PAGE_GAP;
-    const target = Math.max((sideLeft + sideRight) / 2, sideLeft + pr.width / 2);   // over her margin: the page stays clear of the rail
-    const shift = Math.round((target - (unshiftedLeft + pr.width / 2)) * 100) / 100;
+    const target = Math.max((sideLeft + sideRight) / 2, sideLeft + her.width / 2);   // over her margin: the page stays clear of the rail
+    const shift = Math.round((target - (her.left + her.width / 2)) * 100) / 100;
     shiftRef.current = shift;
     stage.style.setProperty('--wz-split-shift', `${shift}px`);
     // where the asset lies over her margin, what stands under her Page (the count, the Run) ends before it
-    const over = Math.ceil(unshiftedLeft + shift + pr.width + PAGE_GAP - g.assetLeft);
+    const over = Math.ceil(her.left + shift + her.width + PAGE_GAP - g.assetLeft);
     stage.toggleAttribute('data-split-over', over > 0);
     if (over > 0) stage.style.setProperty('--wz-split-over', `${over}px`); else stage.style.removeProperty('--wz-split-over');
     stage.setAttribute('data-split', 'true');

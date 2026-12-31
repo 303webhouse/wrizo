@@ -98,7 +98,9 @@
 [data-atlas-over] :is([data-board-ruler],[data-map-looks]) button[aria-pressed=true]{ background:var(--atlas-on) !important; color:var(--atlas-onink) !important }
 
 /* a narrow window: the tools along the foot */
-.wz-atlas[data-wide=false] .wz-atlas-top span{ display:none } .wz-atlas[data-wide=false] .wz-atlas-key{ width:150px; max-height:40% }
-.wz-atlas[data-wide=false] .wz-atlas-dock{ left:0; right:0; top:auto; bottom:0; max-height:none; flex-direction:row; overflow-x:auto } .wz-atlas[data-wide=false] .wz-atlas-dock button{ flex:0 0 68px; min-height:54px }
-.wz-atlas[data-wide=false] .wz-atlas-tray{ left:8px; right:8px; max-width:none; bottom:70px }
+.wz-atlas[data-wide=false] .wz-atlas-top span{ display:none } .wz-atlas[data-wide=false][data-look=fugue] .wz-atlas-top button:has(span) .wz-atlas-ic{ display:block }   /* Fugue says them in words; where the words have no room it is their marks, never nothing */ .wz-atlas[data-wide=false] .wz-atlas-key{ width:150px; max-height:40% }
+/* (in rows, every tool in sight: one row ran on past the pane's edge with nothing to say so, and the dice lay on it; Fable, Dec 31. The right end is the dice's) */
+.wz-atlas[data-wide=false] .wz-atlas-dock{ left:0; right:0; top:auto; bottom:0; max-height:none; flex-flow:row wrap; padding-right:48px; overflow:visible } .wz-atlas[data-wide=false] .wz-atlas-dock button{ flex:1 0 66px; min-width:0; min-height:46px }
+.wz-atlas[data-wide=false] .wz-atlas-tray{ left:8px; right:8px; max-width:none; bottom:108px }
+.wz-atlas[data-wide=false] > .wz-atlas-start[data-foot]{ top:auto; bottom:160px; transform:translateX(-50%); white-space:nowrap }   /* there are places on it already: under them, not over them */
 @media (prefers-reduced-motion:reduce){ .wz-atlas *{ transition:none !important } }

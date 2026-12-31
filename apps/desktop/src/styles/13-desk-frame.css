@@ -587,6 +587,10 @@
   .desk-frame-stage--screenplay[data-script-slid] > .desk-frame-scroll-cap{ translate:var(--wz-script-shift, 0px) 0; }
   .desk-frame-stage--screenplay[data-yield~='r'] .desk-frame-tutor-anchor--screenplay{ --tutor-paper-half:var(--wz-script-half-r, calc(var(--wz-script-w, 8.5in) / 2 + var(--wz-script-shift, 0px))); }
 }
+/* beside something, at every width: a script's sheet slides for an open list of the rail (store/scriptYield.ts; Fable, Dec 31) */
+.desk-frame-stage--screenplay[data-split='true'][data-script-slid] > .desk-frame-scroll-cap{ translate:var(--wz-script-shift, 0px) 0; }
+.desk-frame-stage--screenplay[data-split='true'][data-yield='p'] > .desk-frame-scroll-cap{ margin-left:var(--wz-script-give, 0px); }
+.desk-frame-stage--screenplay[data-split='true'][data-yield='p'] > .desk-frame-scroll-cap .mode-pagecol{ width:calc(var(--wz-script-w, 8.5in) - var(--wz-script-give, 0px)); }
 /* a pop-out on the page never extends past the page surface: the page's drawers end at its foot (--wz-page-foot, written by DeskFrame) and scroll inside; where the page runs past the stage (the zoom), at the stage's foot [desk-frame §21] */
 .desk-frame-stage--prose .desk-frame-sliver-anchor,
 .desk-frame-stage--prose .desk-frame-tutor-anchor,

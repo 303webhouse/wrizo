@@ -86,6 +86,15 @@ export function marginYieldFor(centre: number, k: number, wordsFrom: number, mar
   return { k: yk, shift: wordsFrom - margin * PAGE_W_BASE * yk + (PAGE_W_BASE * yk) / 2 - centre };
 }
 
+// THE SAME LIST WITH SOMETHING BESIDE HER PAGE (Fable, Dec 31): her words stand between the list and what is beside them. The Page slides first, its right margin going under that; only where the two leave her words less than their width does it
+// give size, never under YIELD_FLOOR. `wordsFrom` and `wordsTo`: where her words may begin and must end; `margin` and `far`: the Page's two margins as shares of its width.
+export function besideYieldFor(centre: number, k: number, wordsFrom: number, wordsTo: number, margin: number, far: number): { k: number; shift: number } {
+  const w = PAGE_W_BASE * k;
+  if (wordsFrom <= centre - w / 2 + margin * w) return { k, shift: 0 };
+  const yk = Math.max(Math.min(k, YIELD_FLOOR), Math.min(k, (wordsTo - wordsFrom) / (PAGE_W_BASE * (1 - margin - far))));
+  return { k: yk, shift: wordsFrom + PAGE_W_BASE * yk * (0.5 - margin) - centre };
+}
+
 // #143: her type is laid out TYPE_SCALE times smaller, so the Typewriter zooms that much more to keep today's size on screen. Where the whole page must stay clear
 // of the rail it goes only as far as that allows (`share` 1); Flux's Wire In keeps today's size, the paper's blank margins passing under the rail, her words never
 // (`share`: the text column's part of the paper). Never less than the zoom as it was.
