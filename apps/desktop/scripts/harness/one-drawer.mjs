@@ -46,6 +46,8 @@ function rig(m) {
 }
 // A fake document in which the band holds neither drawer's fallback width together (band 20px < tools 200 + cascade 300): the width law answers NO, so a missed cascade is VISIBLE.
 const fakeDocument = () => ({
+  // SUCCESSOR (FIX, Dec 31): the drawers ask the page which look it wears, so the pretend page has a root element that wears none.
+  documentElement: { getAttribute: () => null },
   querySelector: (sel) => {
     const box = (b) => ({ getBoundingClientRect: () => ({ ...b, right: b.left + b.width, bottom: b.top + b.height }) });
     if (sel.includes('.mode-page')) return box({ left: 100, top: 0, width: 500, height: 500 });
@@ -93,6 +95,8 @@ function verdict(o) {
 const DRAWER_MIN = 200;
 const box = (b) => ({ getBoundingClientRect: () => ({ ...b, right: b.left + b.width, bottom: b.top + b.height }) });
 const docWith = (stage, page) => ({
+  // SUCCESSOR (FIX, Dec 31): the drawers ask the page which look it wears, so the pretend page has a root element that wears none.
+  documentElement: { getAttribute: () => null },
   querySelector: (sel) => {
     if (sel.includes('.mode-page')) return box({ left: page.left, top: 0, width: page.width, height: 800 });
     if (sel.includes('.desk-frame-stage')) return box({ left: stage.left, top: 0, width: stage.width, height: 800 });
