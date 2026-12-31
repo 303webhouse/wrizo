@@ -7,7 +7,7 @@
 import { MapView, type Camera, type Pad } from './engine';
 import { GW, GH, A } from './measure';
 import { blank, inkLines, type AtlasLand, type AtlasLine, type Pt } from './roll';
-import { sides } from '../map/looks/hexLines';
+import { sides } from './walk';
 import { area, cut, dab, within, type Brush } from './brushes';
 import { FLAT, SITE } from './signs';
 import { shift, together, type Packed } from './kit';
