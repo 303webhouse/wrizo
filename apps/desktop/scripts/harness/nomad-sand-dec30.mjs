@@ -10,7 +10,7 @@
 const { hand, sleep } = await import('../nomad-hand.mjs');
 const SAND = "document.querySelectorAll('.nomad-sand').length", LIST = '.wz-strip-item[data-category="reorg-docs"]';
 const PANEL = "(() => { const e = document.querySelector('.wz-cascade-panel[data-visible=\"true\"]:not([data-leaving])'); if (!e) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(), m = document.elementFromPoint(r.left + r.width / 2, r.top + 40); return { mask: s.maskImage, opacity: s.opacity, w: Math.round(r.width), hit: !!m && e.contains(m) }; })()";
-await hand('NOMAD-SAND-DEC30', 16, async (k) => {
+await hand('NOMAD-SAND-DEC30', 15, async (k) => {
   const { app, ev, ok } = k; await k.window(1536, 864); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await k.fresh();
   // what came and went, heard from the page itself: a slow machine's look comes too late
   const WATCH = "(() => { window.__sand = { came: 0, went: 0, read: 0 }; if (window.__sandOn) return true; window.__sandOn = true; new MutationObserver((ms) => { for (const m of ms) { for (const n of m.addedNodes) if (n.className === 'nomad-sand') window.__sand.came += 1; for (const n of m.removedNodes) if (n.className === 'nomad-sand') window.__sand.went += 1; } }).observe(document.body, { childList: true }); const was = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { if (!this.canvas.isConnected) window.__sand.read += 1; return was.apply(this, a); }; return true; })()", heard = () => ev('window.__sand');

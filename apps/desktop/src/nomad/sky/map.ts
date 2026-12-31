@@ -87,7 +87,7 @@ export interface MapStar extends Sky { /** which of the figure's stars, or -1 fo
 /** Every star this goal brings, in the order they come out. */
 export function mapOf(g: Ground, seed: string, figure: Placed | null, others: readonly Pt[]): MapStar[] {
   const r = rng(seedOf(`map|${seed}`)), own: MapStar[] = figure ? figureStars(figure).map((s, i) => ({ ...s, i })) : [], stand: Pt[] = [...others, ...own.map((s): Pt => [s.x, s.y])];
-  const sky = strips(g).reduce((a, s) => a + (s.r - s.l) * (s.b - s.t), 0), many = Math.round(Math.max(14, Math.min(STRAYS, sky / 15000))), strays: MapStar[] = [];
+  const sky = strips(g).reduce((a, s) => a + (s.r - s.l) * (s.b - s.t), 0), many = Math.round(Math.max(20, Math.min(STRAYS, sky / 12000))), strays: MapStar[] = [];
   for (let n = 0; n < many; n += 1) {
     for (let t = 0; t < 14; t += 1) {
       const x = r() * g.w, y = 10 + r() ** 1.08 * (g.low - 18), gap = t < 8 ? 30 : 16;

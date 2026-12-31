@@ -1,6 +1,6 @@
 // NO WORD BESIDE A MARK IN NOMAD FOR TWO SECONDS (NOMAD, Dec 30; Nick, 6:53 am; Fable, i to l; nomad/markWords.ts, wordsFact.ts).
 //   W1  at rest no word stands by a mark: the rail, the top row (the mode she is in is the orange mark alone), the sign's tabs; a new writer's either; and every mark says its name to a screen reader
-//   W2  under a resting pointer nothing after a second, the word after two, 8 px from the mark itself, in the rail and in the top row; the browser's own tip is put away meanwhile
+//   W2  under a resting pointer nothing after half a second, the word after one (it was two until Dec 30, 10:52 pm), 8 px from the mark itself, in the rail and in the top row; the browser's own tip is put away meanwhile
 //   W3  while one word is up the next mark's comes at once, and it goes with the pointer
 //   W4  by the keyboard it comes at once
 //   W5  "Floating Menu Text" stands in Settings where Rail Names stands in the other looks, off; on, the words stand beside the rail's marks at the same 8 px, under the modes and beside the sign's tabs, and are kept over a reload
@@ -15,8 +15,10 @@ await hand('NOMAD-MARK-WORDS-DEC30', 9, async (k) => { const { app, ev, ok } = k
   await k.window(1366, 768); await k.fresh(); await k.go('zp'); await app.mouseMove(700, 740); await sleep(200); const bare = await ev(DRAWN); await k.press('[data-nomad-one-sign]'); const out = await ev(DRAWN), dumb = await ev(NAMES);
   ok('W1 no word stands by a mark, with the signs in or out', bare.length === 0 && out.length === 0, { bare, out }); ok('W1 and every mark says its name', dumb.length === 0, dumb); await k.press('[data-nomad-one-sign]');
   const rest = async (q) => { const p = await k.at(q); await app.mouseMove(p[0] - 5, p[1] + 3); await sleep(40); await app.mouseMove(...p); return p; };
-  await app.mouseMove(700, 740); await sleep(600); await rest(BOARDS); await sleep(1000); const early = await ev(WORD), title = await ev(`document.querySelector(${J(BOARDS)}).title`); await sleep(1300); const late = await ev(WORD), g = await ev(GLYPH(BOARDS)); await k.shot('words-rail');
-  ok('W2 in the rail: nothing after one second, "Boards" after two, 8 px from its mark, and no tip of the browser', early === null && late?.[0] === 'Boards' && Math.abs(late[1] - g[1] - 8) <= 1.5 && !title, { early, late, g, title });
+  await app.mouseMove(700, 740); await sleep(600); await rest(BOARDS); await sleep(500); const early = await ev(WORD), title = await ev(`document.querySelector(${J(BOARDS)}).title`); await sleep(1300); const late = await ev(WORD), g = await ev(GLYPH(BOARDS)); await k.shot('words-rail');
+  // SUCCESSOR (Fable; Nick, Dec 30, 10:52 pm: "Let's make the text appearance on hover over on the Nomad rails only last 1 second instead of 2"). It read a full second in, and its name was, verbatim:
+  //> 'W2 in the rail: nothing after one second, "Boards" after two, 8 px from its mark, and no tip of the browser'
+  ok('W2 [successor] in the rail: nothing after half a second, "Boards" after one, 8 px from its mark, and no tip of the browser', early === null && late?.[0] === 'Boards' && Math.abs(late[1] - g[1] - 8) <= 1.5 && !title, { early, late, g, title });
   await rest(REVISE); await sleep(180); const next = await ev(WORD), t = await ev(GLYPH(REVISE)); await k.shot('words-top');
   ok('W3 the next mark says its word at once, under it, 8 px from it', next?.[0] === 'Revise' && Math.abs(next[2] - t[3] - 8) <= 3.5, { next, t }); await app.mouseMove(700, 740); await sleep(120); const gone = await ev(WORD); ok('W3 and it goes with the pointer', gone === null, gone);
   await sleep(500); await ev(`document.querySelector(${J(BOARDS)}).focus(); null`); await k.key('Tab', 'Tab', 9, 0, 200); const keyed = await ev("[document.activeElement?.dataset?.railWord ?? document.activeElement?.className, document.querySelector('.nomad-word')?.textContent ?? null]"); ok('W4 by the keyboard at once', !!keyed[1] && keyed[0] === keyed[1], keyed);

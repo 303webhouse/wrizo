@@ -7,6 +7,7 @@
 //   N4  going from one star to the next along a line keeps it; leaving it takes it away
 //   N5  back in Free Write, and after a reload: the same places
 //   N6  a rail's word is not there after seven tenths of a second and is after one and a half
+process.env.WS_FLOURISH = '1';   // her sky and what comes with a goal, which the harness holds still by itself
 const { hand, sleep, J } = await import('../nomad-hand.mjs');
 const { LIGHT } = await import('../nomad-sky-kit.mjs');
 const SKY = "(() => { const g = document.querySelector('.nomad-lines'), h = document.querySelector('.nomad-heaven'); return { kept: Number(h?.dataset.kept ?? -1), figure: h?.dataset.figure, kind: g?.dataset.kind ?? null, said: document.querySelector('[data-sky-says]')?.textContent ?? null, text: g?.querySelectorAll('text').length ?? 0, at: g ? [...g.querySelectorAll('circle:not(.nomad-dot)')].map((c) => [+c.getAttribute('cx'), +c.getAttribute('cy')]) : [], lines: g ? [...g.querySelectorAll('line')].map((l) => ['x1', 'y1', 'x2', 'y2'].map((a) => +l.getAttribute(a))) : [] }; })()";
@@ -16,7 +17,7 @@ await hand('NOMAD-NIGHT-DEC30', 17, async (k) => {
   const { app, ev, ok } = k;
   for (const [W, H] of [[2048, 1152], [1366, 768]]) {
     const tag = `[${W} x ${H}]`; await k.window(W, H); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await k.fresh(); await ev("(() => { const r = Storage.prototype; const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.flourishOff; delete p.distractionFree; localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(p)); return !!r; })()");
-    const w = LINE.split(' '), text = Array.from({ length: 494 }, (_, i) => w[i % w.length]).join(' ');
+    const w = LINE.split(' '), text = Array.from({ length: 244 }, (_, i) => w[i % w.length]).join(' ');
     await ev(`window.wrizoCreateJournalPage({ id: 'nn', text: ${J(text)}, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'manuscript' }); window.wrizoSetWritingGoal({ n: 250, unit: 'words' }); window.wrizoFlushNow(); true`);
     await k.go('nn', { tone: 'night', mode: 'journal' }); await sleep(2200);
     await ev("(() => { const e = document.querySelector('.mode-page .forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); for (const c of ' and so they went over the old wall in the rain') { await app.typeKeys(c); await sleep(18); }
