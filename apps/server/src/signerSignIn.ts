@@ -63,6 +63,7 @@ export function signInFromEnv(db: Db, on: boolean = SIGNER_ON): SignInDeps | nul
   return { signer, clients, db };
 }
 
+// Fugue ('volant') joins this list the day it opens (Nick said yes to it Dec 30): without it a writer in Fugue would send Read no theme and never know why (Fable, Dec 30).
 const THEMES = ['plateau', 'flux', 'machina', 'nomad'];
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -182,13 +183,15 @@ export function signerSignInRouter(deps: SignInDeps | null): Router {
 
   router.get('/oauth/resume', askLimit, asyncHandler(async (req: Request, res: Response) => {
     const kept = cookieOf(req, ASK_COOKIE);
-    if (!kept) return refusePlainly(res);
+    // she pressed Back, or the ten minutes went by: nothing is asked for, and she is signed in, so she goes into Wrizo. The plain refusal is for a client or an address we do not know.
+    if (!kept) { res.setHeader('Cache-Control', 'no-store'); res.redirect(302, '/'); return; }
     await answer(req, res, Object.fromEntries(new URLSearchParams(kept)));
   }));
 
   /** The claims that are about her, made again each time so a changed theme shows. */
   const about = (clientId: string, userId: string, scope: string, prefs: unknown): Record<string, unknown> => {
     const theme = scope.split(' ').includes('wrizo.theme') ? themeClaim(prefs) : null;
+    // 'adult' may be said of everybody: every account made since the sign-up box says so (auth.ts takes no account without it), and the two older ones are Nick's own (Fable, Dec 30)
     return { sub: pairwiseSub(signer, clientId, userId), adult: true, ...(theme ? { theme } : {}) };
   };
 
