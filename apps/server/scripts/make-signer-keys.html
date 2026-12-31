@@ -59,13 +59,13 @@
 // ---- makes ----
 var ISSUER = 'https://writer-studio-app-production.up.railway.app';
 
-function b64url(bytes) {
+function b64(bytes) {
   var s = '';
   for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function random32() { return b64url(crypto.getRandomValues(new Uint8Array(32))); }
+function random32() { return b64(crypto.getRandomValues(new Uint8Array(32))); }
 
 // an https address and nothing after the host, or null
 function readAddress(text) {
@@ -76,7 +76,7 @@ function readAddress(text) {
 // one Read: its id, its secret (typed into Read), and the line Wrizo keeps, which holds only the secret's fingerprint
 async function makeClient(address, real) {
   var secret = random32();
-  var hash = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
+  var hash = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
   var id = real ? 'wrizo-read' : 'wrizo-read-staging';
   var line = JSON.stringify({ id: id, secretHash: hash, returnTo: [address + '/api/v1/auth/callback'], eventsTo: address + '/api/v1/events/account-deleted', api: address });
   return { id: id, secret: secret, name: 'SIGNER_CLIENT_' + (real ? 2 : 1), line: line };
