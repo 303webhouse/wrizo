@@ -31,3 +31,10 @@ registerThemeFonts('flux', () => Promise.all([
   import('@fontsource/titillium-web/700.css'),
   import('@fontsource/titillium-web/700-italic.css'),
 ]));
+
+// Fugue's two faces: Jost for everything the app says, Crimson Pro for her words
+registerThemeFonts('volant', () => Promise.all([
+  import('@fontsource-variable/jost/wght.css'),
+  import('@fontsource-variable/crimson-pro/wght.css'),
+  import('@fontsource-variable/crimson-pro/wght-italic.css'),
+]));

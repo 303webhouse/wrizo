@@ -82,7 +82,7 @@ export const DRAWER_MIN = 200;   // a drawer's narrowest open width, px - page-s
 // #139 (Nick, Nov 26): a Board takes the screen and its menus open inward over it, each outer edge on the Board's edge. Flux's first (under its new look); Machina's and Arbor's
 // too since Dec 4 (Nick: "the Board take up most of the real estate with the Front/Back menus opening in and over"), where the reorg is on. Nomad's too, on its new land (Nick, Dec 25, 5:59 am).
 export const menusOpenInward = (theme: string, pageKind: string): boolean =>
-  pageKind === 'board' && ((FLUX3 && theme === 'flux') || ((theme === 'machina' || theme === 'plateau' || (NEW_LAND && theme === 'nomad')) && reorgFor(theme)));
+  pageKind === 'board' && ((FLUX3 && theme === 'flux') || ((theme === 'machina' || theme === 'plateau' || theme === 'volant' || (NEW_LAND && theme === 'nomad')) && reorgFor(theme)));
 export function canHoldBoth(): boolean {
   if (typeof document === 'undefined') return true;
   const paper = menusPaper();

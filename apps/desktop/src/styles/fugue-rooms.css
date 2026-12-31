@@ -1,0 +1,18 @@
+/* FUGUE, BOARDS AND THE OTHER ROOMS: Cards are the Page's own tone on the room itself, square, no edge. */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-canvas, .board-canvas-wrap, .board-canvas-blur-wrap, .desk-frame-stage--board .mode-page){ background:transparent !important; border-color:transparent; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.board-box, .board-text){ box-shadow:none; border-color:transparent; border-radius:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-box:is(.selected, [data-selected='true']) > .board-text{ outline:1.5px solid var(--fg-act); outline-offset:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge{ background:none; border:0; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn{ background:none; border:0; color:var(--fg-mark); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-btn:is(:hover, :focus-visible, [aria-pressed='true']){ color:var(--fg-act); background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-edge-left{ left:calc(-10 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom, :root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom button{ background:none; border:0; box-shadow:none; color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom button:hover{ color:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-canvas-resize-handle{ opacity:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .board-connections :is(path, line, polyline){ stroke:var(--fg-mark); }
+/* ---------- her World: the map on the room itself, her people and her days on the page's tone ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) :is(.wz-split-board-wrap, .wz-world-canvas, .wz-split-board, .wz-world-rows, .wz-world-panel){ background:transparent; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-rule{ display:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) [data-world-card]{ background:var(--fg-paper); border:0; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-head{ background:none; border:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-head :is(h2, h3, .wz-world-title){ font:400 max(16px, calc(17 * var(--u)))/1.3 var(--font-ui); letter-spacing:.04em; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-name{ font-family:var(--font-prose); font-weight:500; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-portrait{ background:var(--fg-pane); }
+/* ---------- a Board's other views: the same Cards on the same room ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.walk-card, .board-sb-card, .wz-tl-event, .wz-tl-ev, .wz-tl-card){ background:var(--fg-paper); border:0; box-shadow:none; }

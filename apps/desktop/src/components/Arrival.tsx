@@ -24,7 +24,7 @@ import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme, wearTheme } from '../store/theme';
 import { IntakeSplash, intakeSplash } from './IntakeSplash';
-import { NomadSplash, SplashMark, prefersReducedMotion } from './SplashMark';
+import { FugueSplashMark, NomadSplash, SplashMark, prefersReducedMotion } from './SplashMark';
 import { MachinaFront } from './MachinaFront';
 import { splashSizeFor, arborBoxFor, takeNomadWrite, NOMAD_WANT_WRITE } from './Splash';
 import { isNomad } from '../nomad/flag';
@@ -166,7 +166,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   const fluxRunning = useFluxRunning();
   // NOMAD (splash v4, behind the gate): the splash's finished frame is the front door, in the same box, with its two doors live. If the drawing cannot be fetched the plain front door stands.
   const [nomadLost, setNomadLost] = useState(false);
-  const nomadFront = isNomad() && theme === 'nomad' && !nomadLost;
+  const nomadFront = ((isNomad() && theme === 'nomad') || theme === 'volant') && !nomadLost;   // Fugue's too: fugue/Splash.tsx
+  const OwnSplash = theme === 'volant' ? FugueSplashMark : NomadSplash;
   // MACHINA: the splash's finished frame is the front door, in the same box, with the tagline and its two doors under it (components/MachinaFront.tsx)
   const machinaFront = theme === 'machina';
   const sizeFor = isArbor2() && theme === 'plateau' ? arborBoxFor : fluxFive ? fluxBoxFor : splashSizeFor;
@@ -431,7 +432,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       ) : nomadFront && stage === 'doors' ? (
         <section className="nomad-front" aria-label="Wrizo">
           <div style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px` }}>
-            <NomadSplash mode="door" reduced={false} width={frontBox.width} height={frontBox.height} authed={authState === 'authed'} live={ready && !landing}
+            <OwnSplash mode="door" reduced={false} width={frontBox.width} height={frontBox.height} authed={authState === 'authed'} live={ready && !landing}
               onFloorReached={() => {}} onFail={() => setNomadLost(true)} onWrite={() => writeRef.current()} onSecond={handleOpen} />
           </div>
           {landing && <div className="wz-sub wz-arrival-loading nomad-front-loading" role="status">Loading your pages…</div>}
@@ -478,7 +479,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
           )}
           {nomadFront && (
             <div className="wz-popout-chart nomad-behind" aria-hidden="true" style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px` }}>
-              <NomadSplash mode="still" reduced width={frontBox.width} height={frontBox.height} onFloorReached={() => {}} />
+              <OwnSplash mode="still" reduced width={frontBox.width} height={frontBox.height} onFloorReached={() => {}} />
             </div>
           )}
           {/* THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18): sign-in and sign-up are a small panel over the splash picture, not a page of their own. The picture stays (dimmed by a veil, `behind`), and the panel opens over it;

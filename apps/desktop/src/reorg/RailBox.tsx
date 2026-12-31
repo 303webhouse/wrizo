@@ -56,10 +56,12 @@ export function letterInk(colour: string): string {
   return INKS.reduce((best, ink) => (contrast(ink, colour) > contrast(best, colour) ? ink : best), INKS[0] as string);
 }
 
+const FuguePin = lazy(() => import('../fugue/Pin'));   // in Fugue a pin is its letter alone
 const PinFace = lazy(() => import('../nomad/PinFace'));   // (in Nomad a Project's row wears the circle its pin has in the rail: Fable, Dec 30, 8:49 am)
 /** `pin`: what the pin is (a Page's or a Board's box shows an icon until she chooses otherwise, on parchment; her first Page's wears its edge). */
 export function RailBox(p: { id: string | null; name: string; size?: 'rail' | 'pin' | 'row'; pin?: Pick<Pin, 'kind' | 'first'> }) {
   const theme = useTheme();
+  if (theme === 'volant') return <Suspense fallback={null}><FuguePin id={p.id} name={p.name} size={p.size ?? 'rail'} /></Suspense>;
   return p.size === 'row' && p.id && theme === 'nomad' && NEW_LAND ? <Suspense fallback={<Box {...p} />}><PinFace id={p.id} name={p.name} /></Suspense> : <Box {...p} />;
 }
 function Box({ id, name, size = 'rail', pin }: { id: string | null; name: string; size?: 'rail' | 'pin' | 'row'; pin?: Pick<Pin, 'kind' | 'first'> }) {

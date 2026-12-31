@@ -13,6 +13,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { useTheme } from '../store/theme';
 import { Boundary, Fault } from './Boundary';
 import { useScriptYield } from '../store/scriptYield';
+import { menusFloat } from '../store/menusFloat';
 
 // AB1 S1 — the Page and its Desk. One component owning the viewport at
 // >=1100px (DESKFRAME_MIN_WIDTH). Below that, per the ticket's own non-goal
@@ -183,9 +184,11 @@ const NOTE_ROOM = 12;   // #145: a box beside the page, with its 8 px off the pa
 
 // Nomad's one floating sign (nomad/newLand.ts ONE_SIGN), fetched only where it stands
 const OneSign = lazy(() => import('../nomad/OneSign'));
+// Fugue's two menus stand where she pressed in the empty room (fugue/Menus.tsx)
+const FugueMenus = lazy(() => import('../fugue/Menus'));
 export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalGlow, rhizome, footTool, corkboard, meter, dissolved, children }: DeskFrameProps) {
   const { t } = useDeskLexicon();
-  const oneSign = useTheme() === 'nomad' && ONE_SIGN;
+  const look = useTheme(), oneSign = look === 'nomad' && ONE_SIGN, fugue = look === 'volant';
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Tell App.tsx's GlobalHeader to collapse its orphaned top-right controls
@@ -269,7 +272,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const note = zoomed ? null : stage.querySelector<HTMLElement>('[data-flux3-port-box], [data-flux3-plus-box]');
       // NOMAD N2: a Front or Back menu floating from the point she pressed (nomad/keys.ts sets data-nomad-front-at / data-nomad-back-at, Nomad worn only) stands over the sky and takes no room from the page
       // and since Dec 30 every menu there does: one box against the floating sign, over her Page if she put the sign so (nomad/OneSign.tsx; Nick: "It's fine in Nomad if the menu overlaps the page")
-      const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && (ONE_SIGN || document.documentElement.hasAttribute(a));
+      const floats = menusFloat;
       // beside something (a Board, the Workshop) both menus are out of sight (23-reorg-back.css) and take no room: an open one left the Page at the size it had given up, for a menu nobody sees (Fable, Dec 25)
       const alone = !stage.hasAttribute('data-split');
       const tools = alone && hands.tools && !floats('data-nomad-front-at'), tutor = alone && hands.tutor && !floats('data-nomad-back-at');
@@ -457,7 +460,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-script-w', `${w}px`);
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
-      const floats = (a: string): boolean => root.getAttribute('data-theme') === 'nomad' && (ONE_SIGN || root.hasAttribute(a));
+      const floats = menusFloat;
       if (!((hands.tools && !floats('data-nomad-front-at')) || (hands.tutor && !floats('data-nomad-back-at'))) || !col) return;
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const cr = col.getBoundingClientRect(), centre = cr.left + cr.width / 2;
@@ -487,6 +490,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
   return (
     <div ref={rootRef} className="desk-frame" data-writing={dissolved ? 'true' : 'false'}>
       {oneSign && <Suspense fallback={null}><OneSign /></Suspense>}
+      {fugue && <Suspense fallback={null}><FugueMenus /></Suspense>}
       <div className="desk-frame-grid" data-corkboard={hasCorkboard ? 'true' : 'false'}>
         {/* FX10 S2 — the strip is chrome, and chrome vanishes: it now
             carries the same `chrome-fade desk-dissolve` pair every other

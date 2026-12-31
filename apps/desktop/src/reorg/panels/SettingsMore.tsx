@@ -19,7 +19,7 @@ export function RailNamesRow() {
   const { t } = useDeskLexicon();
   const named = useRailNames(), theme = useTheme(), words = useWordsOn();
   // in Nomad the words beside every mark have a switch of their own in this place (Nick, Dec 30, 6:53 am; nomad/markWords.ts)
-  if (theme === 'nomad' && !oldNomad(theme)) {
+  if ((theme === 'nomad' && !oldNomad(theme)) || theme === 'volant') {
     return (
       <button type="button" className="wz-cascade-switch" role="switch" data-nomad-words-switch="" aria-checked={words ? 'true' : 'false'} onClick={() => setWordsOn(!words)}>
         <span>{t('settingsFloatingText')}</span>

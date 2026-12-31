@@ -1,0 +1,17 @@
+/* FUGUE'S SPLASH AND FRONT DOOR (fugue/Splash.tsx): his slashes on the room's own ground, by day and by night. */
+.wz-fugue-splash{ position:fixed; inset:0; width:100vw; height:100vh; overflow:visible; fill:none; --fs-ink:#23272B; --fs-soft:#4E545B; --fs-line:#6E747A; --fs-act:#B86200; }
+:root[data-fugue-room='night'] .wz-fugue-splash{ --fs-ink:#E8E9E6; --fs-soft:#A6ABB1; --fs-line:#6E747A; --fs-act:#FF9800; }
+.wz-fugue-splash text{ font-family:'Jost Variable', 'Figtree Variable', system-ui, sans-serif; text-anchor:middle; dominant-baseline:central; text-transform:uppercase; fill:var(--fs-ink); } .wz-fugue-splash text.fg-soft{ fill:var(--fs-soft); }
+.wz-fugue-splash line{ stroke:var(--fs-ink); } .wz-fugue-splash line.fg-soft{ stroke:var(--fs-line); }
+.wz-fugue-splash .fg-door[role='button']{ cursor:pointer; outline:0; } .wz-fugue-splash .fg-door[role='button']:is(:hover, :focus-visible):not([aria-disabled]) .fg-s{ stroke:var(--fs-act); } .wz-fugue-splash .fg-door[aria-disabled]{ cursor:default; opacity:.6; }
+.wz-splash[data-splash-theme='volant'] .wz-splash-veil, .fugue-half{ background:#DFDFDC; } :root[data-fugue-room='night'] .wz-splash[data-splash-theme='volant'] .wz-splash-veil, :root[data-fugue-room='night'] .fugue-half{ background:#0A0B0D; }
+.fugue-half{ position:fixed; inset:0; z-index:2147482990; pointer-events:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .nomad-front{ position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; background:#DFDFDC; } :root:not(#_):not(#_):not(#_)[data-fugue][data-fugue-room='night'] .nomad-front{ background:#0A0B0D; }
+:root:not(#_):not(#_):not(#_)[data-fugue][data-splash-hold='true'] .nomad-front{ opacity:0; pointer-events:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .nomad-front-loading{ position:absolute; left:0; right:0; bottom:6%; text-align:center; font:300 15px/1.4 var(--font-ui); letter-spacing:.06em; color:var(--fg-word); }
+/* the sign-in over it */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-hero.behind{ visibility:hidden; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival:has(.nomad-behind){ background:#DFDFDC; } :root:not(#_):not(#_):not(#_)[data-fugue][data-fugue-room='night'] .wz-arrival:has(.nomad-behind){ background:#0A0B0D; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-ambient{ display:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival{ --wz-ink:var(--fg-ink); --wz-ink-dim:var(--fg-word); --wz-hint:var(--fg-word); --wz-orange:var(--fg-act); --wz-lift:var(--fg-room); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-screen.wz-popout{ background:var(--fg-window); border:0; box-shadow:none; border-radius:0; color:var(--fg-ink); --adult-edge:var(--fg-mark); --adult-mark:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-popout :is(.wz-bighead, .wz-adult, .wz-field, .wz-btn){ color:var(--fg-ink); font-family:var(--font-ui); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-popout :is(.wz-sub, .wz-error, .wz-link){ color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-popout .wz-field{ background:var(--fg-pane); border:0; border-radius:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-popout .wz-field::placeholder{ color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-arrival .wz-popout .wz-field:focus{ outline:1.5px solid var(--fg-act); }

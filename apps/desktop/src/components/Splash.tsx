@@ -133,7 +133,7 @@ export function Splash({ ready, authed = null }: { ready: boolean; authed?: bool
   const arborFront = isArbor2() && theme === 'plateau';
   const arborFloor = useCallback(() => startArborFront(onFloorReached), [onFloorReached]);
   // NOMAD (splash v4): behind the gate its finished frame is the front door, so on '/' it hands over in the same box with no fade, and any click or key skips to it
-  const nomadFront = isNomad() && theme === 'nomad';
+  const nomadFront = (isNomad() && theme === 'nomad') || theme === 'volant';   // (Fugue's splash hands over in the same way: its last frame is the front door)
   // MACHINA (Nick, Nov 9, 6:44 pm: "A click or any key during the run skips to the finished frame. Enter means Write at any moment"): the same hand-over as Nomad's (components/MachinaFront.tsx)
   const ownFront = nomadFront || theme === 'machina';
 

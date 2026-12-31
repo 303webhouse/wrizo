@@ -6,6 +6,7 @@ import { WORD_FACE } from './store/pageGeometry';
 import { isArbor2 } from './arbor2/flag';
 import { isMachina2 } from './machina2/flag';
 import { isNomad } from './nomad/flag';
+import { isFugue } from './fugue/flag';
 
 // THE FIRST THING SHE SEES IS ALREADY DRESSED (Fable, Dec 26). The app used to draw first and dress after: the look's sheet came once it stood, then each typeface as it arrived, and every arrival laid out
 // every line of her Page again (seven times for a 48,000-word one, about half of what its opening cost). Now her look's sheet and the letters its first screen is set in are sent for as the app starts, beside
@@ -17,9 +18,10 @@ const FACES: Record<ThemeId, { all: string[]; serif: string[]; sans: string[] }>
   plateau: { all: ["400 13px 'Arbor Garamond'"], serif: ["400 16px 'EB Garamond Variable'", "italic 400 16px 'EB Garamond Variable'"], sans: [] },
   flux: { all: ["500 13px 'Rajdhani'", "600 13px 'Rajdhani'", "700 13px 'Rajdhani'", "400 13px 'Chakra Petch'", "500 13px 'Chakra Petch'", "600 13px 'Chakra Petch'"], serif: ["400 16px 'Crimson Pro Variable'", "400 16px 'Titillium Web'", "italic 400 16px 'Titillium Web'", "700 16px 'Titillium Web'"], sans: [] },
   nomad: { all: [], serif: [], sans: [] },
+  volant: { all: ["300 15px 'Jost Variable'", "400 15px 'Jost Variable'"], serif: ["400 16px 'Crimson Pro Variable'", "italic 400 16px 'Crimson Pro Variable'"], sans: [] },
 };
 
-const sheetsOf = (): Promise<unknown> => (isArbor2() ? import('./arbor2/sheets') : isMachina2() ? import('./machina2/sheets') : isNomad() ? import('./nomad/sheets') : Promise.resolve());
+const sheetsOf = (): Promise<unknown> => (isArbor2() ? import('./arbor2/sheets') : isMachina2() ? import('./machina2/sheets') : isNomad() ? import('./nomad/sheets') : isFugue() ? import('./fugue/sheets') : Promise.resolve());
 const letters = (list: string[]): Promise<unknown> => Promise.all(list.map((f) => document.fonts.load(f).catch(() => undefined)));
 
 /** Her look's sheet and its first letters. Never fails: what doesn't come is drawn without, as before. */

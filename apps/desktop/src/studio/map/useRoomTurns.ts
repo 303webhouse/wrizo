@@ -2,7 +2,7 @@
 // watches for this itself (MapLand.tsx); the trays are told what to draw by the Board, which reads the sheet's tone as it draws. So the Board is drawn again, and only while a tray is open.
 import { useEffect, useState } from 'react';
 
-const ROOM = ['data-theme', 'data-page', 'data-room', 'data-nomad-room', 'data-arbor2-room', 'data-machina2-room'];
+const ROOM = ['data-theme', 'data-page', 'data-room', 'data-nomad-room', 'data-fugue-room', 'data-arbor2-room', 'data-machina2-room'];
 
 export function useRoomTurns(on: boolean): number {
   const [turns, setTurns] = useState(0);

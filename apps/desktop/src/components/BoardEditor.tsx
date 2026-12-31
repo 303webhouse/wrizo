@@ -168,7 +168,7 @@ import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 import { planName } from './PlanFlag';
-const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux'];
+const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux', 'volant'];
 
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';

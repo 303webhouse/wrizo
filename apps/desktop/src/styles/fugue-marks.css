@@ -1,0 +1,18 @@
+/* FUGUE'S MARKS, as masks: one stroke is a mode, two are a place, the right angle is Boards wherever Boards are, all four at once are Publish. Drawn by scripts/fugue-marks.py's table (the page "Fugue, to Try"); 18 by 18, square ends. */
+:root[data-fugue]{
+  --fgm-free:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3 9L15 9' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-draft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 14L14 4' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-revise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 3L9 15' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-workshop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 4L14 14' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-publish:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 9L15.5 9M4.4 13.6L13.6 4.4M9 2.5L9 15.5M4.4 4.4L13.6 13.6' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-boards:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 3L5 14M5 14L15.5 14' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-projects:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M1.5 6.5L16.5 6.5M1.5 11.5L16.5 11.5' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-pages:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 14L8 3.5M10 14L15.5 3.5' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-world:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 14.5L15.5 14.5M2.5 14.5L12 3.5' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-notes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 3.5L8 14M10 3.5L15.5 14' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-shelf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M1.5 9L8 9M10.5 4L16 14' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-trash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2 4L8 14M16 4L10 14' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-themes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M8 4L2 14M10 4L16 14' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-settings:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M1.5 9L9 9M13 3.5L13 14.5' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+  --fgm-more:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3 9L4 9M8.5 9L9.5 9M14 9L15 9' fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='square'/%3E%3C/svg%3E");
+}

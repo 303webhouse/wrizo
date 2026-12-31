@@ -3,10 +3,10 @@ import { plansOn } from '../../store/plansGate';
 import type { Seed } from './arrive';
 
 /** Machina first (Fable, Dec 24: "a theme that is not dressed yet has no door to it"); Nomad's dress is styles/nomad-character.css, Arbor's arbor-character.css, Flux's flux-character.css */
-const DRESSED: readonly string[] = ['machina', 'nomad', 'plateau', 'flux'];
+const DRESSED: readonly string[] = ['machina', 'nomad', 'plateau', 'flux', 'volant'];
 export const characterOn = (theme: string): boolean => DRESSED.includes(theme) && plansOn(theme);
 /** a House's and a Place's own screen: Machina first. A theme joins this list when its dress stands (NOMAD's, POLISH's) */
-const KINDS_DRESSED: readonly string[] = ['machina', 'nomad', 'plateau', 'flux'];
+const KINDS_DRESSED: readonly string[] = ['machina', 'nomad', 'plateau', 'flux', 'volant'];
 export const screenOn = (kind: 'person' | 'house' | 'place', theme: string): boolean => (kind === 'person' ? characterOn(theme) : KINDS_DRESSED.includes(theme) && plansOn(theme));
 /** How a theme stands her, a big window first and a laptop second: the floor under her feet, the air kept over her, the room beside her; the strip the Cast's names are on, and their size. `stage`: the sheet draws its own floor. */
 export interface Stage { foot: readonly [number, number]; air: readonly [number, number]; side: readonly [number, number]; names: readonly [number, number]; name: readonly [number, number]; stage?: true }
