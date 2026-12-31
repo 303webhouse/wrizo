@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { countLineEquivalents } from './lineEquivalents';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { countLineEquivalents, lineMeasureVersion, subscribeLineMeasure } from './lineEquivalents';
 import { readLead, readMarks, removeMarkers } from './markRuns';
 import { wordsOnly } from '../reorg/footnotes';
 import { withFigureWords } from './wordCount';
@@ -121,8 +121,13 @@ export function useWritingGoal(): WritingGoal | null {
     return () => { subs.delete(fn); };
   }, []);
   const theme = typeof document === 'undefined' ? null : document.documentElement.getAttribute('data-theme');
+  // a goal in lines is counted again when a line of her page becomes longer or shorter (another face, another size, another view)
+  useSyncExternalStore(subscribeLineMeasure, value?.unit === 'lines' ? lineMeasureVersion : never, never);
   return useMemo(() => inTheme(value, theme), [value, theme]);
 }
+const never = (): number => 0;
+/** What a count of this goal stands on: another number means it was counted anew, and a goal passed by counting anew was not reached by her (components/WritingIncentives.tsx, nomad/progress.ts). */
+export const goalBasis = (goal: WritingGoal | null): number => (goal?.unit === 'lines' ? lineMeasureVersion() : 0);
 
 /** Words the writer wrote: line tokens and emphasis markers are not words, neither is a lone mark like "—", and neither is a footnote (its marker and its note line). */
 export function countGoalWords(text: string): number {

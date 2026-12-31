@@ -5,6 +5,7 @@ import {
 } from './persistence';
 import { getFramework } from './frameworks';
 import { routeForEntry } from './routeForEntry';
+import { isNotePage } from './notePages';
 
 // Resume data layer (A3 → F1). The typed resume pointer: the target is the most
 // recently edited writing surface, whatever it is — a binder Page (any pageType),
@@ -124,6 +125,7 @@ export function getResumeTarget(): ResumeTarget | null {
   // read-only check (persistence.ts's own S1 helper).
   for (const e of entries) {
     if (getSystemKind(e)) continue;
+    if (isNotePage(e)) continue;   // a note from her phone waits in Notes: the last thing she touched on another device is not the writing she left here (Nick, Dec 30, 5:26 pm: Continue opened his note)
     const at = new Date(e.updatedAt).getTime();
     cands.push({ at, build: () => fromEntry(e, at) });
   }

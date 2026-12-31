@@ -257,4 +257,16 @@
 .wz-ink-sheet[data-note-sheet]{ width:calc(19.386 * var(--note-letters)) !important; max-width:100%; margin-inline:auto; }
 .mode-pagecol:not([data-zoom='true']) .wz-ink-sheet[data-note-sheet]{ padding-top:calc(0.3976 * var(--note-letters)) !important; }   /* (the zoom keeps its own: ink is measured from where the words start) */
 .wz-ink-sheet[data-note-sheet] .forward-only-editor{ padding:0 1.1929em !important; font-size:var(--note-letters) !important; line-height:1.6 !important; }
+/* THE SLIP ON ITS MAT (Fable, Dec 30; components/notes/NoteSlip.tsx): a note is as wide as the phone's, and on a whole Page it read as a page with broken margins (Nick, 5:26 pm). The Page is the mat, a step darker, and keeps its two tabs; the note is
+   a slip of paper lying on it. In Nomad the Page has no paper: there what is not the note is darkened, over the land. In Free Write her note is a Page like any other, without its drawing. */
+.desk-frame-stage .mode-page:has(> .mode-scroll > .wz-ink-sheet[data-note-sheet]){ background-color:color-mix(in srgb, var(--paper) 92%, var(--ink-on-paper)); }
+.wz-ink-sheet[data-note-sheet]{ --slip-px:calc(1px / var(--wz-k, 1)); background-color:var(--paper); box-shadow:0 0 0 var(--slip-px) color-mix(in srgb, var(--ink-on-paper) 12%, transparent), 0 calc(8 * var(--slip-px)) calc(28 * var(--slip-px)) calc(-10 * var(--slip-px)) rgba(0,0,0,.28); }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage .mode-page:has(> .mode-scroll > .wz-ink-sheet[data-note-sheet]){ background-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-ink-sheet[data-note-sheet]{ background-color:transparent; box-shadow:0 0 0 200vmax color-mix(in srgb, var(--ink-on-paper) 9%, transparent); }
+.wz-ink-sheet[data-note-free] > .ink-canvas{ visibility:hidden; }
+.wz-note-slip{ position:absolute; left:100%; top:calc(26 * var(--slip-px)); z-index:3; width:max-content; max-width:calc(210 * var(--slip-px)); margin-left:calc(26 * var(--slip-px)); color:var(--ink-on-paper); font-family:var(--font-contentLabel); font-size:calc(14 * var(--slip-px)); line-height:1.4; letter-spacing:0; text-transform:none; }
+.wz-ink-sheet:not([data-note-sheet]) > .wz-note-slip{ display:none; }
+.wz-note-slip p{ margin:0 0 calc(10 * var(--slip-px)); opacity:.8; }
+.wz-note-slip button{ box-sizing:border-box; min-height:calc(36 * var(--slip-px)); padding:0 calc(14 * var(--slip-px)); border:var(--slip-px) solid color-mix(in srgb, currentColor 34%, transparent); border-radius:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.wz-note-slip button:is(:hover, :focus-visible){ border-color:currentColor; }
 .wz-ink-sheet[data-note-sheet] .md-fig-pcap[data-t=""]{ display:none; }   /* her picture on a note has no number under it, so her words stand where they stood on the phone and her marks on them */

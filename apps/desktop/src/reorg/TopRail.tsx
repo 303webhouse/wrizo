@@ -7,6 +7,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { pressTripBack, useBoardTrip } from './split/fullTrip';
 import { addPageLink, flushNow, getDrawer, getJournalEntries, getJournalEntry, getPageLinksOf, getPageLinksTo, getPairedPageId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, isUnborn, peekJournalEntries, renameDrawer, saveProject, subscribe } from '../store/persistence';
 import { firstLine } from '../store/entryText';
+import { isNotePage } from '../store/notePages';
 import { NOTEBOOK, isJournalPage } from './railData';
 import { useProjectName, useWhereSheIs } from './ReorgRail';
 import { partsOfDoc, renamePart } from './partsSeam';
@@ -150,7 +151,7 @@ const Sep = ({ glyph = '/' }: { glyph?: string }) => <span className="reorg-top-
 function ProjectName({ entry }: { entry: JournalEntry }) {
   const { t } = useDeskLexicon();
   const nameOf = useProjectName();
-  const here = useWhereSheIs(entry);
+  const at = useWhereSheIs(entry), here = isNotePage(entry) ? NOTEBOOK : at;   // (a note from her phone: Notes)
   const drawer = here && here !== NOTEBOOK ? getDrawer(here) : null;
   return (
     <Name id="project" text={nameOf(here)} editable={!!drawer} why={drawer ? undefined : t('reorgTopPlace')}
@@ -338,7 +339,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
           if (made) { const set = getProject(parts.doc.set!.id); if (set && v.trim() && v.trim() !== docName) saveProject({ ...set, title: v.trim() }); }   // the name shown, left as it is, writes nothing
           else renamePart(latest.id, v);
         })} />
-      <Sep glyph={own ? '//' : undefined} />
+      {!isNotePage(latest) && <><Sep glyph={own ? '//' : undefined} />{/* a note has no Sections */}
       <span className="reorg-top-part" data-top-part>
         {!own && !scened && trackCount}
         {dropped && <PartsDrop entry={latest} beforeLeave={beforeWrite} onClose={() => setDropped(false)} />}
@@ -352,7 +353,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
         )}
         {!own && scened && <>{made && part && <span className="reorg-top-dot" aria-hidden="true">·</span>}{trackCount}</>}
         {own && trackCount}
-      </span>
+      </span></>}
     </nav>
   );
 }

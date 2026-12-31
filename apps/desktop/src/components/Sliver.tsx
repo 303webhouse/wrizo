@@ -8,7 +8,7 @@ import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
-import { boardStrip, edgeHere, menusAway, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
+import { boardStrip, edgeHere, menusAway, lastMenu, noteLastMenu, restTab, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
@@ -480,8 +480,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     window.addEventListener('resize', read);
     return () => window.removeEventListener('resize', read);
   }, [boardFrame, open, named]);
-  toLast.current = () => { if (boardFrame) { boardRow?.onChange('ink'); return; } const id = lastMenu('left'); if (edgeRow && id !== edgeRow.value && id !== 'ink' && edgeRow.items.some((i) => i.id === id && !i.disabled)) edgeRow.onChange(id); };
-  const edgeValue = edgeRow?.value;
+  toLast.current = () => { if (boardFrame) { boardRow?.onChange('ink'); return; } const id = lastMenu('left'); if (edgeRow && id !== edgeRow.value && edgeRow.items.some((i) => i.id === id && !i.disabled)) edgeRow.onChange(id); };
+  const edgeValue = edgeRow?.value, atRest = edge && edgeRow ? restTab('left', edgeRow.items) : undefined;   // the tab last used here stands at rest (store/pageEdge.ts)
   useEffect(() => { if (!open || !edgeValue || boardFrame) return; openedHere.current = true; noteLastMenu('left', edgeValue); }, [open, edgeValue, boardFrame]);
   // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is greyed, opens nothing
   const rowNow = useRef<DrawerTabsConfig<string> | undefined>();
@@ -512,7 +512,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         onClick={toggleOpen}
         tabIndex={(edge || boardFrame) && !open ? -1 : undefined}
       >
-        <span className="wz-sliver-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="left" open={open} word={named ? t('edgeTools') : undefined} /> : drawerArrow('left', open)}</span>
+        <span className="wz-sliver-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="left" open={open} mark={atRest} word={named ? edgeRow?.items.find((i) => i.id === atRest)?.label ?? t('edgeTools') : undefined} /> : drawerArrow('left', open)}</span>
         {/* with the drawer shut, the arrow tab carries a tiny pen while the page is in INK: a state in the tab's olive, never brass; absent in TEXT [Sliver §11] */}
         {content.kind === 'freewrite' && content.instrument?.value === 'ink' && (
           <span className="wz-sliver-grip-mark" data-instrument="ink" aria-hidden="true">{TIP_ICONS.pen}</span>

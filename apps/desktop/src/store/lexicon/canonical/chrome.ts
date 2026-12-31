@@ -4438,6 +4438,7 @@ export const CANONICAL_CHROME = {
   copyUndo: "Undo",
   copyBringBack: "Bring This Back",
   copyMakePage: "Make It a Page",
+  noteFromPhone: "A note from your phone",
   copyClose: "Close",
   copyMade: "\u201c{name}\u201d is a Page now.",
   copyOpen: "Open",

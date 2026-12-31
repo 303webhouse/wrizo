@@ -104,7 +104,7 @@
 [data-theme='machina'] .brand-mark::after{ content:''; display:inline-block; width:.7em; height:.7em; border:1.5px solid var(--line-active); margin-left:1px; vertical-align:-1px; }
 /* ORANGE IS SCARCE (the first Phase B screens): Arbor's warm lights are NOT Machina's. The paper's resting and focused halos, the goal's glow and the celebration flare are all Arbor ember; under
    Machina the page sits in a plain dark shadow, the goal glow is dialled down (the token's own contract: themes dial the cap, never remove it) and recoloured to the live gray, and the flare is not
-   drawn at all - the ONE celebration is the Run strip closing orange (components/RunStrip.tsx). */
+   drawn at all - the ONE celebration is the Run strip closing orange (components/RunStrip.tsx) and, since Dec 30, the brass line it sends round the page (components/GoalEdge.tsx). */
 [data-theme='machina'] .mode-page{ box-shadow:0 10px 44px rgba(0, 0, 0, .55); }
 [data-theme='machina'] .mode-page.focused{ box-shadow:0 0 0 1px var(--paper-border), 0 10px 44px rgba(0, 0, 0, .55); }
 [data-theme='machina']{ --goal-glow-cap:.16; }
@@ -125,6 +125,20 @@
 .machina-run[data-still='true'] .machina-run-strip > i{ transition:none; }
 .machina-run-burst{ position:absolute; right:5px; top:50%; width:0; height:0; }
 .machina-run-burst > span{ position:absolute; left:0; top:0; width:9px; height:1px; background:var(--orange); opacity:0; transform-origin:left center; animation:machina-tick .6s ease-out forwards; }
+.machina-run[data-emptying] .machina-run-strip > i{ transition-delay:calc(var(--i) * 26ms); }   /* after the goal the squares go out one after another */
+.machina-run-kept{ display:flex; align-items:center; gap:3px; margin-left:-4px; }
+.machina-run-kept > i{ width:6px; height:6px; background:var(--orange); }
+.machina-run-kept > b{ margin-left:3px; font-weight:500; }
+/* THE GOAL MOMENT (components/GoalEdge.tsx): the line runs for .95s, its light comes when it has closed, both are gone at 2.5s */
+.machina-goal-edge{ position:absolute; left:0; top:0; z-index:6; pointer-events:none; overflow:hidden; animation:machina-edge-go .7s ease-in 1.75s forwards; }
+.machina-goal-edge > svg{ position:absolute; inset:0; fill:none; stroke:var(--orange); }
+.machina-goal-edge path{ stroke-width:calc(3px * var(--edge-k, 1)); stroke-dasharray:1; stroke-dashoffset:1; animation:machina-edge-run .95s cubic-bezier(.45, .05, .3, 1) forwards; }
+.machina-goal-edge > i{ position:absolute; inset:0; opacity:0; box-shadow:inset 0 0 calc(34px * var(--edge-k, 1)) color-mix(in srgb, var(--orange) 62%, transparent); animation:machina-edge-light .85s ease-out .85s forwards; }
+.machina-goal-edge[data-still], .machina-goal-edge[data-still] path{ animation:none; stroke-dashoffset:0; }
+.machina-goal-edge[data-still] > i{ display:none; }
+@keyframes machina-edge-run{ to{ stroke-dashoffset:0; } }
+@keyframes machina-edge-light{ 35%{ opacity:1; } to{ opacity:.5; } }
+@keyframes machina-edge-go{ to{ opacity:0; } }
 @keyframes machina-tick{ from{ opacity:.95; transform:rotate(var(--r)) translateX(3px); } to{ opacity:0; transform:rotate(var(--r)) translateX(19px); } }
-@media (prefers-reduced-motion: reduce){ .machina-run-strip > i{ transition:none; } .machina-run-burst{ display:none; } }
+@media (prefers-reduced-motion: reduce){ .machina-run-strip > i{ transition:none; } .machina-run-burst{ display:none; } .machina-goal-edge, .machina-goal-edge path{ animation:none; stroke-dashoffset:0; } .machina-goal-edge > i{ display:none; } }
 

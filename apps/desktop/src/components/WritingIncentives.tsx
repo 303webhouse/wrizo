@@ -28,25 +28,29 @@ export const CELEBRATE_MS = 1100;
 // Tracks a value against a repeating goal (a "lap"): returns the fraction
 // within the current lap (0..1) and a `celebrating` flag that pulses true for
 // CELEBRATE_MS whenever a new lap completes (value crosses a goal multiple).
-export function useGoalProgress(value: number, goal: number): { frac: number; celebrating: boolean } {
+export function useGoalProgress(value: number, goal: number, basis = 0): { frac: number; celebrating: boolean } {
   const [celebrating, setCelebrating] = useState(false);
   // laps are seeded from the first render, so a page opened with words already written never celebrates an earlier session's laps [WritingIncentives §2]
   const lapsRef = useRef(goal > 0 ? Math.floor(value / goal) : 0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const laps = goal > 0 ? Math.floor(value / goal) : 0;
+  // another goal, or her words counted anew (store/writingGoal.ts goalBasis), is a new start: what stands past it already was not reached now (Fable, Dec 30)
+  const stands = `${goal}|${basis}`, standsRef = useRef(stands);
   useEffect(() => {
-    if (laps > lapsRef.current) {
+    if (standsRef.current !== stands) {
+      standsRef.current = stands; lapsRef.current = laps; setCelebrating(false);
+    } else if (laps > lapsRef.current) {
       lapsRef.current = laps;
       setCelebrating(true);
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => setCelebrating(false), CELEBRATE_MS);
     } else {
-      lapsRef.current = laps;
+      lapsRef.current = laps; setCelebrating(false);   // she took words out again
     }
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [laps]);
+  }, [laps, stands]);
 
   const frac = goal > 0 ? (value % goal) / goal : 0;
   return { frac, celebrating };

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { subscribe, getJournalEntry, getProject, getStoryPlanByProjectId, storedCardsMark } from '../store/persistence';
 import { partsOfDoc } from '../reorg/partsSeam';
-import { countGoalWords, goalCount, type WritingGoal } from '../store/writingGoal';
+import { countGoalWords, goalBasis, goalCount, type WritingGoal } from '../store/writingGoal';
 import { goalSeed, goalState, reached, seedParts, skyGoal, type GoalState } from './progressMath';
 import { chooseFigure, lastWords, upTo, upToLine } from './sky/choose';
-import { countLineEquivalents } from '../store/lineEquivalents';
+import { countLineEquivalents, subscribeLineMeasure } from '../store/lineEquivalents';
 import { pickFigure, type Figure } from './figures';
 import { litCount } from './stars';
 import { isLifted, settle } from './calm';
@@ -21,7 +21,7 @@ export const PAUSE_MS = 1500;
 
 /** The goal just finished: its number, its seed and the figure it finished (nomad/progressMath.ts). */
 export interface Moment { goal: number; at: number; seed: string; figure: string }
-export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null; docId: string; docWords: number /* her whole Page's words: the land's (nomad/duneRoom.ts) */ }
+export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null; docId: string; docWords: number /* her whole Page's words: the land's (nomad/duneRoom.ts) */; basis: number /* what the count stands on (store/writingGoal.ts) */ }
 
 let changedAt = 0;
 let pending = false;
@@ -76,7 +76,7 @@ function readNow(pageId: string, asked: WritingGoal | null): Omit<Snapshot, 'mom
   const drawn = (): Figure => chooseFigure({ words: wordsBefore(stood(), partIds.slice(0, Math.max(0, doc.here - 1))), used: [...kept.map((g) => String(g.figure ?? '')), ...[...holding].filter(([s]) => s !== on && !kept.some((g) => g.seed === s) && partIds.includes(seedParts(s).pageId)).map(([, f]) => f.name)], hints: [sectionName, ...planRows, title], seed: on });
   const figure = holding.get(on) ?? (NEW_LAND ? drawn() : pickFigure({ sectionName, planRows, title, text, seed: pageId }));
   if (NEW_LAND || litCount({ frac: state.frac, words: state.wordsInFigure }) > 0) holding.set(on, figure);
-  return { pageId, words, state, goalKey, figure, section: sectionName, partIds, partNames, kept, docId: doc.doc.id || pageId, docWords };
+  return { pageId, words, state, goalKey, figure, section: sectionName, partIds, partNames, kept, docId: doc.doc.id || pageId, docWords, basis: goalBasis(goal) };
 }
 
 let current: Snapshot | null = null;
@@ -96,7 +96,7 @@ function take(goal: WritingGoal | null, force: boolean): void {
   // how long one reading took, for the browser checks to read (a 50,000-word Page is counted here once a pause, never as she types)
   (window as unknown as { wrizoNomadReadMs?: number }).wrizoNomadReadMs = performance.now() - t0;
   if (!now) { if (current) publish(null); return; }
-  const done = reached(current ? { pageId: current.pageId, number: current.state.number, goalKey: current.goalKey } : null, { pageId: now.pageId, number: now.state.number, goalKey: now.goalKey });
+  const done = reached(current && current.basis === now.basis ? { pageId: current.pageId, number: current.state.number, goalKey: current.goalKey } : null, { pageId: now.pageId, number: now.state.number, goalKey: now.goalKey });
   let moment = current?.pageId === now.pageId ? current.moment : null;
   if (done !== null) {
     const seed = goalSeed(now.pageId, done, now.goalKey);
@@ -127,11 +127,12 @@ export function useDriveProgress(goal: WritingGoal | null): Snapshot | null {
   useEffect(() => {
     const opened = () => { const had = current; current = null; take(goal, true); if (had && !current) publish(null); };
     take(goal, true);
+    const anew = goal?.unit === 'lines' ? subscribeLineMeasure(() => take(goal, true)) : null;   // the same Page, its lines longer or shorter
     window.addEventListener('hashchange', opened);
     // the router's own doors change the address without a hashchange (the World's door does): the last Page's stars stood over her Timeline until she wrote again (the walk, Dec 23). The half-second look sees it
     // opened straight onto a Page, the first reading comes before her saved Page is there and finds nothing: on the new land it is asked again until it is (what she has written draws her stars and her walk)
     const timer = window.setInterval(() => { if (NEW_LAND && !current && pageIdOf(location.hash)) take(goal, true); else if (current && pageIdOf(location.hash) !== current.pageId) opened(); else take(goal, false); }, 500);
-    return () => { window.removeEventListener('hashchange', opened); window.clearInterval(timer); };
+    return () => { anew?.(); window.removeEventListener('hashchange', opened); window.clearInterval(timer); };
   }, [goal]);
   return value;
 }

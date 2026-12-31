@@ -76,7 +76,7 @@ import { SearchField } from '../reorg/search/SearchField';
 import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward, closeDrawer, openDrawerNow } from '../store/menusDrawers';
-import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
+import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, restTab, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
 import { middleAt, onePanelAt } from '../store/pageScale';
@@ -1167,6 +1167,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const boardRow = rightTabs.items.map((i) => i.id).join('|');
   useEffect(() => { noteOpenTab('right', open && !searching ? rightTab : null, boardRow.split('|')); }, [open, searching, rightTab, boardRow]);
   useEffect(() => () => noteOpenTab('right', null, []), []);
+  const atRest = edge ? restTab('right', rightTabs.items) : undefined;   // the tab last used here stands at rest (store/pageEdge.ts)
   const square = useEdgeSquare();
   const named = useRailNames();
   const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
@@ -1322,7 +1323,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* FX18 S1 (SV25): the RIGHT drawer mirrors the left. Closed → '›' (points right/
               outward); open → '‹' (points left/inward, toward the panel that slides out).
               The mirror of Sliver.tsx's left grip; that literal is left untouched. */}
-          <span className="wz-tutor-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="right" open={open} mark={boardFrame ? 'links' : undefined} word={named ? t('reorgBackPlan') : undefined} /> : drawerArrow('right', open)}</span>
+          <span className="wz-tutor-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="right" open={open} mark={boardFrame ? 'links' : atRest} word={named ? rightTabs.items.find((i) => i.id === atRest)?.label ?? t('reorgBackPlan') : undefined} /> : drawerArrow('right', open)}</span>
         </button>
       </div>
 

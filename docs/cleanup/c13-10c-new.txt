@@ -5264,3 +5264,4 @@ atlasLayout=New Layout
 atlasSmaller=Smaller
 atlasLarger=Larger
 atlasDelete=Delete
+noteFromPhone=A note from your phone

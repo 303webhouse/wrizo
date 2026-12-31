@@ -1,3 +1,4 @@
+import { isNotePage } from '../store/notePages';
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { openFind } from './find/findDoor';
 import type { JournalEntry } from '../types';
@@ -116,7 +117,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const { t } = useDeskLexicon();
   const lex = useLexicon();
   const nameOf = useProjectName();
-  const here = useWhereSheIs(entry);
+  const at = useWhereSheIs(entry), here = isNotePage(entry) ? NOTEBOOK : at;   // a note from her phone is in Notes, not on the Shelf (Fable, Dec 30)
   const memory = useRailMemory();
   const has = useRailHas();   // THE RAIL THAT GROWS (./railGrows.ts): a place with nothing in it waits
   // D8: Rail names off leaves icons only; a name comes out beside the rail (RailTip.tsx)
