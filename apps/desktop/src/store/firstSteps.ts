@@ -3,8 +3,8 @@ import { getCurrentUser } from './currentUser';
 // TRUST S5, FIRST STEPS, THE APP'S HALF (Nick's Q10; notice sentence 2; Fable's go, Dec 14, 5:40 am). Before an account exists, each first step a visitor reaches adds ONE to a daily total on the server (apps/server/src/firstStepsRoutes.ts):
 //   started   a first word was taken        reached   the 100th word        theme   a theme was picked
 // IT REMEMBERS NOTHING. A set in memory makes one send per step per page load; a reload is another visit. No cookie, no storage on the device, no id. The send is the word and nothing else, credentials omitted, fire and forget.
-// Nothing is sent from a signed-in account. OFF (FIRST_STEP_CALL_ON) until the turn-on, with the route. Checked by scripts/harness/first-steps-unit.mjs.
-export const FIRST_STEP_CALL_ON = false;
+// Nothing is sent from a signed-in account. On since the dashboard went live (Dec 30), with the route. Checked by scripts/harness/first-steps-unit.mjs.
+export const FIRST_STEP_CALL_ON = true;
 
 const STEPS = ['started', 'reached', 'theme'];
 

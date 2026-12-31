@@ -25,8 +25,9 @@ export async function recordOpened(db: Pool, who: string, screen: string): Promi
   }
 }
 
+// ordered by the column itself (o.at): a bare "at" would be the answer's own text, which stops at the second, so two openings in one second could come back in either order (found by dash-door-pg D10)
 /** The newest 100, as a time, who and screen. `db` is a connection the dashboard's read role holds. */
 export async function readOpened(db: { query(sql: string): Promise<{ rows: any[] }> }): Promise<OpenedRow[]> {
-  const r = await db.query(`select to_char(at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as at, who, screen from dash.opened order by at desc limit 100`);
+  const r = await db.query(`select to_char(at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as at, who, screen from dash.opened o order by o.at desc limit 100`);
   return r.rows.map((x) => ({ at: x.at, who: x.who, screen: x.screen }));
 }

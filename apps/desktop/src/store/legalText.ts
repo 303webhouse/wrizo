@@ -52,6 +52,10 @@ export const PRIVACY: LegalDoc = {
         'A running total of the words you have written, and which themes you have opened.',
         // HER GOALS AND HER PROFILE (Nick's yes to keeping them, Dec 30, 5:30 pm; profile/goals.ts, look.ts): profile-record-unit-dec30 N1 fails when either keeps something new
         'Your goals and your profile page. For a goal: the words or days you set, when you set it, its date, its Project, and the day you reached it. For the page: the line about you, your two letters, its color, picture and order, the Pages you put on it, and what you let others see.',
+        // TRUST, THE COUNTING GOES ON (Dec 30): sentence 5 of Part B (Nick's yes, Dec 12, 11:29 pm), then sentences 1 and 2 of Dec 13 (his yes, Dec 15, 2:29 pm), word for word. dash-live-unit.mjs holds them to the switches
+        'We count totals from what your account already holds, such as how many writers wrote this week: never your words, and never a number about fewer than five writers.',
+        "Each day we keep two totals for the whole app, with no account on either: how many times the AI was asked, and how many of those a daily limit stopped. Once a day we also keep how much space writers' files take up together. They are numbers only: never what anyone asked, what it answered or what was written.",
+        'Before you have an account, each time a visitor reaches a first step, such as writing a hundred words or picking a theme, we add one to a daily total. We keep nothing about the visitor: no account, no cookie, and no address with the count. (Like any website, our host can see the network address a request comes from.)',
         'Notes the Tutor keeps for you, but only when you say yes.',
         // TRUST S7d (Nick's yes, Dec 15, 2:03 pm: sentence 7): support_copies, legal-pages-unit L12 and L19
         'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.',
@@ -65,7 +69,9 @@ export const PRIVACY: LegalDoc = {
         // TRUST piece D (Nick's yes, Dec 6; Fable, 2:52 am: "as you wrote it at 12:10 am"): legal-pages-unit L18 holds these two sentences to the code that keeps them
         'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.',
         'A picture or file that cannot be sent yet waits there too, and goes when it can.',
-        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
+        // PARKED (Dec 30; Part B's sentence 6, Nick's yes of Dec 12), the old line verbatim:
+        //   `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
+        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except those totals and the Alpha record described below, and no tools from other companies on our screens.`,
       ],
     },
     {
@@ -109,6 +115,8 @@ export const PRIVACY: LegalDoc = {
         'Nobody else. We do not sell your information, and we do not show ads.',
         // PROMISE (needs Nick's yes): the owner does not read writing
         'The person who runs Wrizo can open the database. We do not read your writing. We look at your account only to fix a problem you have asked us about, or where the law makes us.',
+        // TRUST S7b (sentence 5 of Dec 13; Nick's yes, Dec 15, 2:29 pm): dash.opened, written before any number is shown
+        'Each time the owner opens the dashboard of totals, we record who, when and which screen. That record is only ever added to.',
         // TRUST S7c (Nick's yes, Dec 15, 2:03 pm: sentence 6): staff_actions, legal-pages-unit L12 and L19. Nobody runs a staff script before this is live
         'When someone at Wrizo does something on your account, such as restoring your account or setting a password at your request, we record the date, what was done and why. You can see that list in Settings.',
       ],
@@ -126,7 +134,8 @@ export const PRIVACY: LegalDoc = {
     },
     {
       heading: 'Who Wrizo is for',
-      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`],
+      // the second line is sentence 0 of Dec 13 (Nick's yes, Dec 15, 2:29 pm)
+      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`, 'For now, Wrizo is for writers in the United States only.'],
     },
     {
       heading: 'If this changes',

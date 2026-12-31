@@ -38,11 +38,13 @@ if (!TEXT) {
   const mkLoad = (text) => load(text, { './currentUser': { getCurrentUser: () => user0() } });
   // a stand-in fetch that records what is sent
   const rig = () => { const sent = []; const g = globalThis; g.fetch = (url, init) => { sent.push({ url, init }); return Promise.resolve({ ok: true }); }; return sent; };
-  const ON = (text) => text.replace('export const FIRST_STEP_CALL_ON = false', 'export const FIRST_STEP_CALL_ON = true');
+  const ON = (text) => text.replace('export const FIRST_STEP_CALL_ON = false', 'export const FIRST_STEP_CALL_ON = true');   // on since Dec 30: nothing left to replace, and the mutant is the shipped code
 
   // U1
   { const sent = rig(); user = null; const m = mkLoad(TEXT); m.noteFirstStep('started'); m.noteFirstStep('reached'); m.noteFirstStep('theme');
-    ok('U1 as shipped the call is OFF: three steps pressed, nothing sent', /export const FIRST_STEP_CALL_ON = false\b/.test(TEXT) && sent.length === 0, { sent: sent.length }); }
+    // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+    //   ok('U1 as shipped the call is OFF: three steps pressed, nothing sent', /export const FIRST_STEP_CALL_ON = false\b/.test(TEXT) && sent.length === 0, { sent: sent.length }); }
+    ok('U1 as shipped the call is ON: three steps pressed, three words sent and nothing else', /export const FIRST_STEP_CALL_ON = true\b/.test(TEXT) && J(sent.map((s) => s.init.body)) === J(['{"step":"started"}', '{"step":"reached"}', '{"step":"theme"}']), { sent: sent.length }); }
 
   const sample = (text, fn) => { const sent = rig(); user = null; const m = mkLoad(ON(text)); fn(m); return sent; };
   // U2

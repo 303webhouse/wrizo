@@ -434,6 +434,8 @@ async function applyMigrations(): Promise<void> {
 
   // TRUST S7a - "LEAVE ME OUT OF THE TOTALS" (Q12; Fable, Dec 14, 3:39 pm). ONE nullable column, the same recipe: no default, no change to any old row. Set when she turns the switch on in Settings (totalsOutRoutes.ts), empty when it is off. The counts that start from an account (dashCounts.ts) leave an account that is set when a week is counted; a week already stored is never recounted.
   await pool.query(`alter table users add column if not exists totals_out_at timestamptz`);
+  // TRUST, the day last signed in (Nick, Dec 15, 2:10 pm): a day and never a time, empty until signedInDay.ts is turned on; notice sentence 13
+  await pool.query(`alter table users add column if not exists last_signed_in_on date`);
 
   // TRUST S7c - WHAT STAFF DID ON HER ACCOUNT (Q14; notice sentence 6; Fable, Dec 14, 3:39 pm). One row each time someone at Wrizo acts on her account: a word from a short list, one plain line, the time. No body, no address. She sees the list in Settings
   // (staffActions.ts); her download carries it and her delete removes it (accountTables.ts). The list of words is the table's too, so a row off it cannot exist.
