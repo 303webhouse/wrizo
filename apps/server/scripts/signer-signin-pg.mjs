@@ -69,7 +69,7 @@ const ISSUER = 'https://wrizo.check.invalid';
 const sha = (v) => createHash('sha256').update(v).digest('base64url');
 const CLIENT = { id: 'wrizo-read-check', secret: randomBytes(32).toString('base64url'), back: 'https://read.check.invalid/auth/wrizo/return' };
 const OTHER = { id: 'wrizo-read-other', secret: randomBytes(32).toString('base64url'), back: 'https://other.check.invalid/auth/wrizo/return' };
-const clientLine = (c) => J({ id: c.id, secretHash: sha(c.secret), returnTo: [c.back] });
+const clientLine = (c) => J({ id: c.id, secretHash: sha(c.secret), returnTo: [c.back], eventsTo: `${new URL(c.back).origin}/api/v1/events/account-deleted` });
 const spent = [CLIENT.secret, OTHER.secret, ID_SECRET, KEY.d];   // every secret, code and token made, for G18
 
 let clock = Date.now();
@@ -164,8 +164,8 @@ try {
   }
   { // G2
     const read = main.signIn.readClient;
-    const good = { id: 'wrizo-read', secretHash: sha('x'), returnTo: ['https://read.example/return'] };
-    const bad = { none: undefined, words: 'not json', noId: J({ ...good, id: undefined }), spacedId: J({ ...good, id: 'wrizo read' }), rawSecret: J({ ...good, secretHash: 'the-secret-itself' }), noReturn: J({ ...good, returnTo: [] }), plain: J({ ...good, returnTo: ['http://read.example/return'] }), fragment: J({ ...good, returnTo: ['https://read.example/return#x'] }), oneBad: J({ ...good, returnTo: ['https://read.example/return', 'javascript:alert(1)'] }) };
+    const good = { id: 'wrizo-read', secretHash: sha('x'), returnTo: ['https://read.example/return'], eventsTo: 'https://read.example/api/v1/events/account-deleted' };
+    const bad = { none: undefined, words: 'not json', noId: J({ ...good, id: undefined }), spacedId: J({ ...good, id: 'wrizo read' }), rawSecret: J({ ...good, secretHash: 'the-secret-itself' }), noReturn: J({ ...good, returnTo: [] }), plain: J({ ...good, returnTo: ['http://read.example/return'] }), fragment: J({ ...good, returnTo: ['https://read.example/return#x'] }), oneBad: J({ ...good, returnTo: ['https://read.example/return', 'javascript:alert(1)'] }), noEvents: J({ ...good, eventsTo: undefined }), plainEvents: J({ ...good, eventsTo: 'http://read.example/api' }) };
     const stood = Object.entries(bad).filter(([, v]) => read(v) !== null).map(([n]) => n);
     ok('G2 a client setting is read exactly; a broken one is no client', stood.length === 0 && J(read(`${J(good)}\r\n`)) === J(good), { stood });
   }
