@@ -2,7 +2,7 @@
    Orange only where she acts: the pointer, the keys' focus, the slashes as they fall. Every rule stands under :root[data-fugue], which is there only while Fugue is the look. --u is one point of the drawing (2048 by 1060, his screen). */
 /* ---------- the tones, by day and by night ---------- */
 :root[data-fugue]{
-  --fg-room:#DFDFDC; --fg-light:#F4F4F1; --fg-paper:#FFFFFF; --fg-pane:#EBEBE8; --fg-ink:#23272B; --fg-word:#4E545B; --fg-mark:#6E747A; --fg-faint:#A9ADB0; --fg-act:#B86200; --fg-act-word:#9A5200; --fg-tone:#DFDFDB; --fg-rim:#FFFFFF;
+  --fg-room:#DFDFDC; --fg-light:#F4F4F1; --fg-paper:#FFFFFF; --fg-pane:#EBEBE8; --fg-ink:#23272B; --fg-word:#4E545B; --fg-mark:#6E747A; --fg-faint:#A9ADB0; --fg-act:#B86200; --fg-act-word:#944F00; --fg-tone:#DFDFDB; --fg-rim:#FFFFFF;
   --u:clamp(.62px, min(calc(100vw / 2048), calc(100vh / 1060)), 1.15px);
   color-scheme:light; font-synthesis-weight:none;
 }
@@ -102,3 +102,4 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:is(:hover, :focus-visible){ border-color:var(--fg-act); outline:none; } :root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:disabled{ opacity:.45; }
 /* on a laptop the open Front menu lies over the rail, as in the other looks */
 :root:not(#_):not(#_):not(#_)[data-fugue]:has(.wz-sliver-panel[data-open='true']) aside.desk-frame-strip{ z-index:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-strip-item .wz-strip-glyph{ font-size:0; line-height:0; }   /* the marks alone: the dots a button wrote as letters are Fugue's three short strokes */
