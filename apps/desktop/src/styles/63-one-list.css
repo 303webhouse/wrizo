@@ -65,8 +65,6 @@
 :root .wz-onelist li.wz-one-row[data-deep] > .wz-one-open.is-naming{ padding-left:48px; }
 :root .wz-onelist .is-naming :is(.wz-one-text, .wz-thumb-text){ flex:1; min-width:0; }
 @media (max-width:1599px){ :root .wz-onelist .wz-one-open.is-naming{ gap:10px; } }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-open.is-naming{ padding-left:0; font-size:var(--sz-menu-row-words); }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist li.wz-one-row[data-deep] > .wz-one-open.is-naming{ padding-left:32px; }
 .wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 /* a long name keeps as many whole words as two lines hold (reorg/panels/TitleWords.tsx; Fable, Dec 23) */
 :root:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }

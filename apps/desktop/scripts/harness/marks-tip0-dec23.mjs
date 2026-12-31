@@ -72,7 +72,8 @@ const CENSUS = {
   'reorg/pageSetupScope.ts': [4, 'next is a spread of base; markOwn / markGone keep the rest; writeLineNumbers spreads the settings and sets or takes out one key'],
   // SUCCESSORS (Fable, Dec 24, the L118 join: each new writer read). The former lines, verbatim:
   //> 'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
-  'reorg/parts.ts': [5, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them); keepTrack spreads the Section\'s settings and puts Track Changes\' copy back on it (TRUST)'],
+  //> 'reorg/parts.ts': [5, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them); keepTrack spreads the Section\'s settings and puts Track Changes\' copy back on it (TRUST)'],
+  'reorg/parts.ts': [6, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them); keepTrack spreads the Section\'s settings and puts Track Changes\' copy back on it (TRUST); a new Section, no words and no marks yet, is dressed over its own settings with what the Page wears (dressForNext names five rows, a face and a size: Fable, Dec 31)'],
   'reorg/TrackChanges.tsx': [1, 'spreads the fallback, then the entry\'s own settings, and changes `track` alone (TRUST)'],
   // SUCCESSOR (TRUST's Both Right, Dec 23; MOBILE-B read both writers: each spreads the settings it was given, so neither can drop `marks`). The former line, verbatim:
   //> 'store/carryPageSettings.ts': [2, 'the one carry itself'],
@@ -88,7 +89,8 @@ const CENSUS = {
   //> 'store/unbornPage.ts': [3, 'a page that is not born yet: no marks'],
   // SUPERSEDED (EXPORT, Dec 25: what she set before her first word made the row already, and birth() keeps it (a style guide or margins were lost at the first letter)). As it stood:
   //> 'store/unbornPage.ts': [4, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped'],
-  'store/unbornPage.ts': [5, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped; the fifth, at birth, spreads the settings her row already has (marks and all) and sets the address\'s own lens, type and name'],
+  //> 'store/unbornPage.ts': [5, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped; the fifth, at birth, spreads the settings her row already has (marks and all) and sets the address\'s own lens, type and name'],
+  'store/unbornPage.ts': [6, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped; the fifth, at birth, spreads the settings her row already has (marks and all) and sets the address\'s own lens, type and name; the sixth dresses a Section not born yet as the Page is dressed, over what is there (Fable, Dec 31)'],
   // (EXPORT, Dec 24: Import a Draft opens a file)
   // SUPERSEDED (EXPORT, Dec 27: words she pasted with no Project to go into are made a Page there too). As it stood:
   //> 'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
