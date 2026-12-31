@@ -27,7 +27,9 @@ await withHarness(async (app) => {
   const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   const room = async (to) => { await ev(`document.documentElement.setAttribute('data-room', ${J(to)}); null`); await until(`document.documentElement.getAttribute('data-nomad-room') === ${J(to)}`, `the room ${to}`, 8000); await sleep(3000); };
   await app.emulateDpr(1, 2560, 1250);
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','nomad'); localStorage.setItem('wrizo-nomad','1'); window.__was = 1; history.replaceState(null, '', '/?reorg=1&nomad=1#/'); null");
+  // SUCCESSOR (FIX; Nick's yes, Dec 30, 10:51 am: the new map stands where the old one did, and this check reads the old one, which a machine with no WebGL 2 still draws). The old line, verbatim:
+  //> await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','nomad'); localStorage.setItem('wrizo-nomad','1'); window.__was = 1; history.replaceState(null, '', '/?reorg=1&nomad=1#/'); null");
+  await ev("localStorage.clear(), localStorage.setItem('wrizo-atlas', '0'); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','nomad'); localStorage.setItem('wrizo-nomad','1'); window.__was = 1; history.replaceState(null, '', '/?reorg=1&nomad=1#/'); null");
   await app.reload();
   await until("!window.__was && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document', 45000);
   await ev(`(() => { const p = window.wrizoCreateProject('Salt Road'), at = '2026-04-01T00:00:00.000Z';
