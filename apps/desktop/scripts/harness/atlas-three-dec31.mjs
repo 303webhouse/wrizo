@@ -49,6 +49,8 @@ await withHarness(async (app) => {
   await tap('[data-atlas-tool=river]'); await drag(spot(0.47, 0.30), spot(0.52, 0.72));
   await tap('[data-atlas-tool=road]'); await drag(spot(0.36, 0.42), spot(0.66, 0.36));
   await tap('[data-atlas-tool=woods]'); await drag(spot(0.40, 0.56), spot(0.50, 0.50));
+  await tap('[data-atlas-tool=words]'); await sleep(1200); await press(spot(0.55, 0.20).x, spot(0.55, 0.20).y);
+  if (await until("!!document.querySelector('.wz-atlas-typing')", 'the line to write on', 15000)) { await app.typeKeys('The Grey Water'); await app.key('Enter'); await sleep(2500); }
   await tap('[data-atlas-tool=hand]'); await sleep(3000);
   const made = await stored();
 

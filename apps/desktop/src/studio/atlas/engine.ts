@@ -183,7 +183,7 @@ export class MapView {
   private roseAt(): [number, number, number] {
     const g = this.ground; if (!g) return [0, 0, 0];
     const wet = (x: number, y: number) => x > 0.04 && y > 0.04 && x < A - 0.04 && y < 0.96 && g[(Math.floor(y * GH) * GW + Math.floor((x / A) * GW)) * 4] < 0;
-    for (const r of [0.1, 0.075, 0.052]) {
+    for (const r of [0.085, 0.065, 0.048]) {
       let best: [number, number, number] | null = null;
       for (let y = 0.9; y > 0.1; y -= 0.03) for (let x = A - 0.1; x > 0.1; x -= 0.03) {
         if (best && x + y * 1.4 <= best[0] + best[1] * 1.4) continue;

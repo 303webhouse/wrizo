@@ -16,12 +16,12 @@ export const INKWASH = `
 vec3 inkwash(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, g=fbm(p*30.,3), lam=max(dot(n,sun),0.); vec3 paper=hex(0xF5EFE1), ink=hex(0x2B2320), c=paper;
   if(h>0.){ float e=clamp(h,0.,1.)+g*.035, s=clamp(1.-lam*mix(.45,1.,L.r)*1.18,0.,1.)+fbm(p*46.,3)*.07;
     c=mix(c,hex(0xD8CB93),.34*smoothstep(.000,.020,e)); c=mix(c,hex(0xE3C48C),.62*smoothstep(.095,.112,e)); c=mix(c,hex(0xC9A778),.42*smoothstep(.30,.33,e)); c=mix(c,paper,smoothstep(.62,.70,e));
-    c=mix(c,hex(0x8D959E),.52*smoothstep(.36,.40,s)); c=mix(c,hex(0x6F7986),.50*smoothstep(.58,.62,s));
-    float steep=smoothstep(.05,.30,1.-n.z); c=mix(c,ink,line(S.b+.20,1.15)*steep*.85); c=mix(c,ink,line(fract(dot(p,vec2(.62,.79))*430.+gn(p*44.)*.45)-.5,.8)*smoothstep(.52,.66,s)*.55);
-    c=mix(c,ink,shore(S.b-.34,1.3)*steep*.6);
+    c=mix(c,hex(0x8D959E),.52*smoothstep(.36,.40,s)); c=mix(c,hex(0x6F7986),.30*smoothstep(.62,.68,s));
+    float steep=smoothstep(.05,.30,1.-n.z); c=mix(c,ink,line(S.b+.22,1.)*steep*.55); c=mix(c,ink,line(fract(dot(p,vec2(.62,.79))*430.+gn(p*44.)*.45)-.5,.8)*smoothstep(.58,.74,s)*.30);
+    c=mix(c,ink,shore(S.b-.34,1.1)*steep*.32);
     if(S.a>.05){ float q=smoothstep(.15,.6,S.a+g*.4); float t=line(fract(p.y*430.)-.5,1.)*step(.25,gn(p*vec2(150.,40.))); c=mix(c,ink,t*q*.6); c=mix(c,hex(0x8FB0B4),q*.35); }
     float cover=smoothstep(.12,.75,S.g+fbm(p*14.,4)*.35)*(1.-smoothstep(.15,.34,1.-n.z)); vec4 tr=wood(p,cover*.95,150.,0.), sh=wood(p,cover*.95,150.,.55); if(sh.z>0.&&tr.z<=0.) c=mix(c,hex(0x7C8779),.55);
-    if(tr.z>0.){ vec3 leaf=mix(hex(0x97A47C),hex(0x6D7C63),smoothstep(-.1,.5,-dot(tr.xy,sun.xy))); c=mix(hex(0xF1EBDA),leaf,.55+.35*tr.w); c=mix(c,ink,(1.-smoothstep(.06,.30,tr.z))*.85); } }
+    if(tr.z>0.){ vec3 leaf=mix(hex(0x97A47C),hex(0x6D7C63),smoothstep(-.1,.5,-dot(tr.xy,sun.xy))); c=mix(hex(0xF1EBDA),leaf,.55+.35*tr.w); c=mix(c,ink,(1.-smoothstep(.04,.20,tr.z))*.50); } }
   else { float w=-d+g*.010; c=mix(paper,hex(0x8FB0B4),.20+.42*(1.-smoothstep(.028,.032,w))+.22*(1.-smoothstep(.009,.012,w)));
     float broke=smoothstep(.02,.20,gn(p*60.)); for(int k=1;k<4;k++) c=mix(c,hex(0x6F979F),line(-d-float(k)*float(k)*.0042-.002-g*.002,1.05)*broke*(1.-float(k)*.24)); }
   c=mix(c,hex(0x8FB0B4),smoothstep(.35,.60,ln.r)*step(0.,h)); c=mix(c,ink,smoothstep(.08,.35,ln.r)*(1.-smoothstep(.35,.6,ln.r))*.85*step(0.,h));
@@ -38,7 +38,7 @@ vec3 seachart(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, g=fbm(p
   else { float w=-d+g*.006; c=mix(paper,hex(0xDDECEB),1.-smoothstep(.0445,.0455,w)); c=mix(c,hex(0xBCDADF),1.-smoothstep(.0175,.0185,w));
     float along=(p.x-p.y)+gn(p*9.)*.01; float r1=step(.45,fract(along*520.)), r2=step(.34,fract(along*150.)), r3=step(.24,fract(along*70.));
     c=mix(c,ink,line(w-.009,.9)*r1*.62); c=mix(c,ink,line(w-.018,1.)*r2*.60); c=mix(c,ink,line(w-.045,1.)*r3*.55); c=mix(c,ink,line(w-.078,.9)*.34*step(.12,fract(along*40.))); c=mix(c,ink,line(w-.118,.9)*.26);
-    vec2 cell=floor(p*34.), at=(cell+.2+h2(ivec2(cell)+91)*.6)/34.; if(w>.024&&h2(ivec2(cell)+17).x<.55){ float r=length(p-at); c=mix(c,ink,(1.-smoothstep(.0011,.0011+pix*1.2,r))*.75); c=mix(c,ink,(1.-smoothstep(0.,pix*1.4,abs(r-.0034)))*.40*step(.5,h2(ivec2(cell)+53).y)); }
+    vec2 cell=floor(p*34.), at=(cell+.2+h2(ivec2(cell)+91)*.6)/34.; if(w>.030&&h2(ivec2(cell)+17).x<.24){ float r=length(p-at); c=mix(c,ink,(1.-smoothstep(.0011,.0011+pix*1.2,r))*.75); c=mix(c,ink,(1.-smoothstep(0.,pix*1.4,abs(r-.0034)))*.40*step(.5,h2(ivec2(cell)+53).y)); }
     if(rose.z>0.){ vec2 v=p-rose.xy; float a=atan(v.y,v.x); c=mix(c,mag,line(fract(a*16./6.2831853)-.5,.7)*.22*smoothstep(rose.z,rose.z*1.2,length(v))*step(.012,w)); } }
   if(rose.z>0.){ vec2 v=(p-rose.xy)/rose.z; float r=length(v); if(r<1.35){ float a=atan(v.y,v.x), x=max(fwidth(r),1e-4); if(r<1.05&&h<=0.) c=mix(c,paper,.85);
       c=mix(c,mag,(1.-smoothstep(x*.6,x*1.8,abs(r-1.0)))*.95); c=mix(c,mag,(1.-smoothstep(x*.4,x*1.4,abs(r-.84)))*.8); c=mix(c,mag,line(fract(a*72./6.2831853)-.5,.8)*step(.84,r)*step(r,1.)*.75);
