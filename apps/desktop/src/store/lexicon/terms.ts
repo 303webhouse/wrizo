@@ -1275,6 +1275,7 @@ export type DeskTermId =
   // the Map's strip of tools (MAPS; studio/map/MapStrip.tsx): its own name, and the tools no other word says yet
   | 'mapTools' | 'mapShape' | 'mapName' | 'mapAPage'
   // the new map over a Map Board (MAPS; studio/atlas/Atlas.tsx). No word names a Board, a Page or a Card.
+  | 'atlasSea' | 'atlasHills' | 'atlasLockPart' | 'atlasLockSay'
   | 'atlasHand' | 'atlasMountains' | 'atlasWords' | 'atlasEraser' | 'atlasEmpty' | 'atlasWhole' | 'atlasDrawAround' | 'atlasFlatten' | 'atlasBrush' | 'atlasRub' | 'atlasTextBox' | 'atlasTyped' | 'atlasHandwritten' | 'atlasBend' | 'atlasDone' | 'atlasSun' | 'atlasTilt' | 'atlasRain' | 'atlasRandomize' | 'atlasAny' | 'atlasRivers' | 'atlasPlaces' | 'atlasEverything' | 'atlasPaint' | 'atlasPaintLand' | 'atlasRiverSay' | 'atlasRoadSay' | 'atlasBorderSay' | 'atlasWriteSay' | 'atlasBoxSay' | 'atlasWriteHere'
   | 'atlasLegend' | 'atlasNameMap' | 'atlasRename' | 'atlasEdit' | 'atlasTurn' | 'atlasLayout' | 'atlasSmaller' | 'atlasLarger' | 'atlasDelete'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
