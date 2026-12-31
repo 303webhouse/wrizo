@@ -3707,6 +3707,11 @@ export const CANONICAL_CHROME = {
   atlasBend: "Bend",
   atlasDone: "Done",
   atlasSun: "Sun",
+  // Randomize Terrain on the new map (Fable, Dec 30): the five lands' three sliders, and the part of hers that stays
+  atlasSea: "Sea",
+  atlasHills: "Hills",
+  atlasLockPart: "Lock a Part",
+  atlasLockSay: "Draw around the part of your land that stays.",
   atlasTilt: "Tilt",
   atlasRain: "Let It Rain",
   atlasRandomize: "Randomize",

@@ -32,11 +32,13 @@ export interface Asks {
   /** a thing is picked, or none; `rect` is where it stands on the screen, again whenever it moves there */
   choose: (id: string | null, rect: DOMRect | null) => void;
   camera?: (tilt: number, whole: boolean) => void;
+  /** she has drawn round a part of her land (Holding.lock) */
+  outline?: (poly: Pt[]) => void;
   /** the first picture stands (a graphics driver may take a second or two to make itself ready) */
   stands?: () => void;
 }
-export interface Holding { tool: AtlasTool; /** the brush's width, in the map's own measure (the map is 1.6 wide) */ size: number; /** outline a place and all of it is done at once */ around: boolean; take: Take; sign: string; built?: string }
-export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean }
+export interface Holding { tool: AtlasTool; /** the brush's width, in the map's own measure (the map is 1.6 wide) */ size: number; /** outline a place and all of it is done at once */ around: boolean; take: Take; sign: string; built?: string; /** the outline is asked for alone: nothing is done to the land in it */ lock?: boolean }
+export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean; /** the part of her land that stays when the rest is rolled again: its outline is shown */ kept?: Pt[] | null }
 
 /** how large each kind of place writes its name */
 const SCALE: Record<string, number> = { village: 0.86, town: 1.02, port: 1.02, city: 1.26, metropolis: 1.56 };
@@ -50,7 +52,7 @@ export const canStand = (): boolean => { try { return !!document.createElement('
 export class AtlasStage {
   view: MapView; shown: Shown;
   private things: AtlasThing[] = []; private land: AtlasLand = blank(); private over: SVGSVGElement; private ring: HTMLElement; private ends: (() => void)[] = [];
-  private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' });
+  private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' }); private fence = svg('path', { class: 'atlas-around atlas-kept' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(GW * GH); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
   private fixed = false;
@@ -96,11 +98,20 @@ export class AtlasStage {
   pick(id: string | null): void { if (this.picked === id) return; const cls = (q: string | null, on: boolean) => { const t = this.things.find((v) => v.id === q); if (t) this.drawings.get(t)?.classList.toggle('sel', on); }; cls(this.picked, false); this.picked = id; cls(id, true); this.dirty = true; if (!id) this.asks.choose(null, null); }
   /** the map as a picture of its own, for a file, a Page or a small preview: the land alone; what stands on it is the overlay's */
   picture(w: number): HTMLCanvasElement { const c = document.createElement('canvas'), h = Math.round(w / A), { canvas, view } = this, was = { w: canvas.width, h: canvas.height, cam: { ...view.cam }, pad: view.pad, frame: view.frame }; canvas.width = w; canvas.height = h; view.pad = { l: 0, r: 0, t: 0, b: 0 }; Object.assign(view.cam, { x: A / 2, y: 0.5, zoom: 1.03, tilt: 0, turn: 0 }); view.draw(0); c.width = w; c.height = h; c.getContext('2d')!.drawImage(canvas, 0, 0); canvas.width = was.w; canvas.height = was.h; view.pad = was.pad; Object.assign(view.cam, was.cam); this.dirty = true; return c; }
+  /** A small picture of another land in the look she is in, for the five she chooses from; '' while the look is still being made ready. The map is put back at once: the next frame draws it before anything is shown. */
+  small(land: AtlasLand, seed: number, w: number): string {
+    const { canvas, view } = this, h = Math.round(w / A), was = { w: canvas.width, h: canvas.height, cam: { ...view.cam }, pad: view.pad, frame: view.frame, seed: view.seed, alive: view.alive, relief: view.relief };
+    Object.assign(view, { plain: true, seed: seed % 9973, pad: { l: 0, r: 0, t: 0, b: 0 }, frame: 0, alive: 0, relief: 0.155, part: null }); view.setLand(land.d); inkLines(this.paper, land.lines); view.setLines(this.paper); canvas.width = w; canvas.height = h; Object.assign(view.cam, { x: A / 2, y: 0.5, zoom: 1.03, tilt: 0, turn: 0 });
+    let out = ''; if (view.draw(0)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(canvas, 0, 0); out = c.toDataURL('image/jpeg', 0.92); }
+    canvas.width = was.w; canvas.height = was.h; Object.assign(view.cam, was.cam); Object.assign(view, { plain: false, pad: was.pad, frame: was.frame, seed: was.seed, alive: was.alive, relief: was.relief, stale: true }); this.due = 'all'; this.dueLines = true; this.dirty = true; return out;
+  }
   ground(px: number, py: number): Pt {
     const r = this.canvas.getBoundingClientRect(), nx = ((px - r.left) / r.width) * 2 - 1, ny = 1 - ((py - r.top) / r.height) * 2, m = this.view.matrix(); let z = 0, X = 0, Y = 0;
     for (let i = 0; i < 5; i += 1) { const a = m[0] - nx * m[3], b = m[4] - nx * m[7], c = nx * (m[11] * z + m[15]) - m[8] * z - m[12], d = m[1] - ny * m[3], e = m[5] - ny * m[7], f = ny * (m[11] * z + m[15]) - m[9] * z - m[13], q = a * e - b * d || 1e-9; X = (c * e - b * f) / q; Y = (a * f - c * d) / q; z = Math.max(0, this.height(X + A / 2, Y + 0.5)) * this.view.up(); }
     return [X + A / 2, Y + 0.5];
   }
+  /** does the map lie under this point of its window? (asked of the ground at the sea's level; near by the map's corners are behind her, so they cannot be asked where they are) */
+  lies(x: number, y: number): boolean { const m = this.view.m ?? this.view.matrix(), nx = (x / (this.canvas.clientWidth || 1)) * 2 - 1, ny = 1 - (y / (this.canvas.clientHeight || 1)) * 2, a = m[0] - nx * m[3], b = m[4] - nx * m[7], c = nx * m[15] - m[12], d = m[1] - ny * m[3], e = m[5] - ny * m[7], f = ny * m[15] - m[13], q = a * e - b * d || 1e-9, X = (c * e - b * f) / q, Y = (a * f - c * d) / q; return Math.abs(X) < A / 2 && Math.abs(Y) < 0.5 && m[3] * X + m[7] * Y + m[15] > 0; }
   height(x: number, y: number): number { return this.land.d[(clamp(Math.floor(y * GH), 0, GH - 1) * GW + clamp(Math.floor((x / A) * GW), 0, GW - 1)) * 4]; }
 
   // ---------- the camera ----------
@@ -144,6 +155,7 @@ export class AtlasStage {
     if (!this.fingers.delete(e.pointerId)) return; const d = this.down, { hand } = this.shown, doing = this.doing;
     if (doing === 'line') { const L = this.line!; this.line = null; if (L.pts.length < 3) this.putBack(); else { if (L.kind === 'river' && this.height(...L.pts[0]) < this.height(...L.pts[L.pts.length - 1])) L.pts.reverse(); this.dueLines = true; this.asks.act({ lines: this.land.lines }); } }
     else if (doing === 'ink') { clearTimeout(this.settling); this.settling = window.setTimeout(() => this.settle(), 1400); } else if (doing === 'word') this.asks.word(hand.tool as 'name' | 'box', d!.g, { x: e.clientX, y: e.clientY }, this.height(...d!.g) < 0);
+    else if (doing === 'around' && hand.lock) { const poly = d!.poly!; d!.poly = undefined; this.putBack(); if (poly.length > 5) this.asks.outline?.(poly); this.dirty = true; }
     else if (doing === 'around') { const poly = d!.poly!; d!.poly = undefined; if (poly.length > 5) { if (hand.tool === 'rub') this.takeAway((x, y) => within(poly, x, y), (b) => area(this.land.d, b, poly)); else area(this.land.d, hand.tool as Brush, poly); this.due = 'all'; this.done(); } else this.putBack(); this.dirty = true; }
     else if (doing === 'brush') this.done(); else if (doing === 'thing') { if (!d!.moved) { this.pick(d!.t!.id); } else if (d!.t !== d!.from) { const t = d!.t!; this.asks.act({ move: { id: t.id, x: t.x, y: t.y, ...(t.is === 'ink' ? { strokes: t.strokes } : {}) } }); } }
     else if (doing === 'move' && d && !d.moved) this.pick(d.t?.id ?? null);
@@ -186,7 +198,7 @@ export class AtlasStage {
       else g.append(svg('path', { class: `atlas-pen${t === this.ink ? ' live' : ''}` }));
       this.over.append(g);
     });
-    this.over.append(this.outline); this.place();
+    this.over.append(this.fence, this.outline); this.place();
   }
   private place(): void {
     const z = this.view.cam.zoom, wide = this.canvas.clientWidth >= 700, k = Math.pow(z / (wide ? 1 : 1.7), 0.5) * (wide ? 1.05 : 0.92), flat = (1.6 / 1130) * Math.pow(z, -0.32) * (wide ? 1 : 1.2), show = clamp(this.rise * 2 - 1, 0, 1), ys: [number, SVGElement][] = [];
@@ -198,7 +210,8 @@ export class AtlasStage {
       else { g.setAttribute('transform', `translate(${x} ${y}) scale(${k * (t.big ?? 1)})`); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.16; }
       g.style.opacity = String(op);
     }
-    this.apart(k); if (this.shown.view === '3d') { ys.sort((a, b) => a[0] - b[0]); const next = ys.map((q) => q[1]); if (next.some((g, i) => g !== this.order[i])) { this.order = next; for (const g of next) this.over.append(g); this.over.append(this.outline); } }
+    this.apart(k); if (this.shown.view === '3d') { ys.sort((a, b) => a[0] - b[0]); const next = ys.map((q) => q[1]); if (next.some((g, i) => g !== this.order[i])) { this.order = next; for (const g of next) this.over.append(g); this.over.append(this.fence, this.outline); } }
+    const kept = this.shown.kept; this.fence.setAttribute('d', kept?.length ? `M${kept.map(([x, y]) => this.screen(x, y).map((v) => v.toFixed(1)).join(' ')).join('L')}z` : '');
     const poly = this.down?.poly; this.outline.setAttribute('d', poly ? `${curve(poly.map(([x, y]) => this.screen(x, y)))}z` : ''); if (this.picked) { const t = this.things.find((v) => v.id === this.picked), g = t && this.drawings.get(t); if (g) this.asks.choose(this.picked, g.getBoundingClientRect()); }
   }
   /** built as a model, and not a sign drawn on the paper */
@@ -232,7 +245,7 @@ export class AtlasStage {
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
       this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.land.lines); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
       if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }
-      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
+      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 60 && !this.fixed) this.view.spare = true; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
     }
     this.last = now; this.frame = requestAnimationFrame(this.tick);
   };

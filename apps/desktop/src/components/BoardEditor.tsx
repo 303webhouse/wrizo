@@ -1326,7 +1326,8 @@ export function BoardEditor({ id }: { id: string }) {
   const mapView = mapLifts && (mapTool !== null || inkNow === 'ink') ? undefined : mapLand.view;
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
-  const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
+  const [sceneAsk, setSceneAsk] = useState<'stars' | 'town' | null>(null);   // she asked for a star chart or a town from the new map's tray: today's rollers of those stand until one is kept, or put away
+  const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && sceneAsk === null && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
   const [atlasSheet, setAtlasSheet] = useState<{ el: HTMLElement; width: number; height: number } | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
   const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
@@ -2151,7 +2152,7 @@ export function BoardEditor({ id }: { id: string }) {
       </div>
       {atlas && <Suspense fallback={null}><Atlas key={id} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
-        newCard={onAddCard} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
+        newCard={onAddCard} scene={(kind) => { setSceneAsk(kind); setTerrainOpen(true); }} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
         title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet} onPicture={(make) => { atlasShot.current = make; }}
         rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
       {/* FX4 S4 — the board canvas's own quiet bottom-right resize handle,
@@ -2174,13 +2175,14 @@ export function BoardEditor({ id }: { id: string }) {
       {!isSystemBoard && !atlas && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
-      {!atlas && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
+      {!atlas && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneAsk ?? sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => { setTerrainOpen(false); setSceneAsk(null); }} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
         words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') },
           kinds: { land: t('terrainKindLand'), stars: t('terrainKindStars'), town: t('terrainKindTown') }, scenes: { cluster: t('terrainCluster'), arm: t('terrainArm'), rift: t('terrainRift'), chain: t('terrainChain'), ring: t('terrainRing'), harbor: t('terrainHarbor'), river: t('terrainRiver'), crossroads: t('terrainCrossroads'), hill: t('terrainHill'), castle: t('terrainCastle') } }}
         onTry={setTryLand} onKeep={(held) => {   // and the eleven stand where the five stood (the brief, part D)
           const fresh = mapLand.held === '';
           setTryLand(null);
           void mapLand.keep(held).then((kept) => {
+            setSceneAsk(null);
             if (!sceneKind(held)) takeMapTool('draw');   // a star chart or a town takes no brushes (MAPS)
             // the first land taken back: the brushes go with it, and the Map offers its two doors again
             const la = lastActionRef.current, back = kept && fresh ? la?.land : undefined;

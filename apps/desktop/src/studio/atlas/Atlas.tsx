@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AtlasStage, curve, type AtlasThing, type Holding, type Take } from './stage';
 import { actOn, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
 import type { AtlasLook } from './gate';
-import { blank, dice, rivers, roll, type AtlasLine, type Pt, type RollShape } from './roll';
+import { blank, dice, reshape, rivers, type AtlasLand, type AtlasLine, type Pt, type RollShape } from './roll';
+import { endRolling, keepIn, keepRivers, rollAside, stays } from './lands';
 import { FLAT, SITE, SITES } from './signs';
 import { A } from './measure';
 import { isBuilt, STYLED } from './sites';
@@ -32,6 +33,8 @@ export interface AtlasProps extends MapData {
   /** a Card pop-up stands over the map: its keys are its own */
   busy: boolean;
   newCard: () => void;
+  /** a star chart or a town in place of a land: the Board's own rollers of those */
+  scene: (kind: 'stars' | 'town') => void;
   addPage: () => void;
   pinName: (entryId: string) => string;
   zTop: number;
@@ -56,7 +59,7 @@ const ICON: Record<string, string> = {
   words: 'M5 19L11 5h2l6 14M7.5 14h9', rub: 'M8 20l-4.5-4.5 10-11L20 11l-8.5 9zM8 9.5l6.5 6.5M8 20h12', dice: 'M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
   key: 'M4 5h4v4H4zM4 15h4v4H4zM11 7h9M11 17h9', turn: 'M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4', less: 'M6 12h12', more: 'M6 12h12M12 6v12', bin: 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6',
   undo: 'M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9', blank: 'M5 4h14v16H5zM9 12h6', whole: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
-  card: 'M4 5h16v14H4zM8 10h8M8 14h5', page: 'M6 3h8l5 5v13H6zM14 3v5h5',
+  back: 'M14 6l-6 6 6 6', card: 'M4 5h16v14H4zM8 10h8M8 14h5', page: 'M6 3h8l5 5v13H6zM14 3v5h5',
 };
 const Icon = ({ k }: { k: string }) => <svg className="wz-atlas-ic" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[k]} /></svg>;
 const cap = (w: string): string => w[0].toUpperCase() + w.slice(1);
@@ -64,6 +67,10 @@ const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(
 
 interface Typing { box: boolean; at: Pt; x: number; y: number; sea: boolean; value: string; old?: AtlasThing }
 interface Pad { at: Pt; x: number; y: number }
+/** one of the five she chooses from; its picture belongs to the look it was made in */
+interface Rolling { seed: number; shape: RollShape; land: AtlasLand | null; small: string; of: string }
+const PLAIN = { sea: 0, hills: 0, woods: 0 };
+const SHAPE_WORD = { coast: 'terrainCoast', island: 'terrainIsland', islands: 'terrainIslands', inland: 'terrainInlandSea' } as const;
 
 export default function Atlas(p: AtlasProps) {
   const { t } = useDeskLexicon();
@@ -80,6 +87,14 @@ export default function Atlas(p: AtlasProps) {
   const [sun, setSun] = useState(.3);
   const [shape, setShape] = useState<RollShape | ''>('');
   const [dicing, setDicing] = useState(false);
+  // Randomize Terrain: five lands stand in the tray, and a press puts one on the map. The first goes there by itself when the map is empty or one of the five was on it; a land of her own stays until she presses
+  const [five, setFive] = useState<Rolling[] | null>(null);
+  const [on, setOn] = useState(-1);
+  const past = useRef<{ five: Rolling[]; on: number }[]>([]), asked = useRef(0), ours = useRef(false);   // `ours`: the next change of the land is one of the five put down; any other makes the land hers
+  const [mix, setMix] = useState(PLAIN), stirring = useRef<Float32Array | null>(null);
+  // the part of her land that stays when the rest is rolled again
+  const [keptPart, setKeptPart] = useState<Pt[] | null>(null), [marking, setMarking] = useState(false);
+  const partRef = useRef<Pt[] | null>(null); partRef.current = keptPart;
   const [typing, setTyping] = useState<Typing | null>(null);
   const [pad, setPad] = useState<Pad | null>(null);
   const [wide, setWide] = useState(true);
@@ -88,6 +103,8 @@ export default function Atlas(p: AtlasProps) {
   const [legend, setLegend] = useState<boolean | null>(null);   // null: as the window has room for it
   const [name, setName] = useState<string | null>(null);        // the map's name while she types it
   const bar = useRef<HTMLDivElement>(null), rect = useRef<DOMRect | null>(null);
+  /** what lies over the map: the room it leaves clear, and where the list and the row stand */
+  const clear = useRef({ l: 16, r: 16, t: 60, b: 62 }), laying = useRef<[HTMLElement, number, number, number, number, string][]>([]);
   const showKey = legend ?? wide;
 
   // her Board as the map wants it; the land is worked out again only when the land she keeps is another one
@@ -102,7 +119,7 @@ export default function Atlas(p: AtlasProps) {
   const seed = useRef(21);
   const made = useRef<Set<string> | null>(null);
 
-  const holding = (): Holding => ({
+  const holding = (): Holding => (dicing && marking ? { tool: 'land', size: .1, around: true, take, sign: site, lock: true } : {
     tool: tool === 'peak' ? (mode.flat ? 'flatten' : 'raise') : tool === 'woods' ? (mode.wet ? 'marsh' : 'woods') : tool === 'road' ? (mode.border ? 'border' : 'road') : tool === 'site' ? 'place' : tool === 'words' ? (mode.boxed ? 'box' : mode.hand ? 'pen' : 'name') : tool,
     size: sizes[tool] ?? .1, around: mode.around, take, sign: site, built,
   });
@@ -110,8 +127,11 @@ export default function Atlas(p: AtlasProps) {
 
   const follow = () => {
     const b = bar.current, h = host.current, r = rect.current; if (!b || !h || !r) return;
-    const box = h.getBoundingClientRect(), w = b.offsetWidth, top = r.top - box.top - b.offsetHeight - 8;
-    b.style.transform = `translate(${clamp(r.left - box.left + r.width / 2 - w / 2, 8, box.width - w - 8)}px,${top < 62 ? Math.min(box.height - 130, r.bottom - box.top + 8) : top}px)`;
+    // beside what is picked, clear of the list, the row, the tray and the legend; and it goes while what is picked is out of the window
+    const box = h.getBoundingClientRect(), w = b.offsetWidth, tall = b.offsetHeight, { l, r: right, t: high, b: foot } = clear.current, x0 = Math.max(8, l), x1 = box.width - Math.max(8, right) - w, y1 = box.height - foot - tall, x = r.left - box.left + r.width / 2, y = r.top - box.top + r.height / 2;
+    b.style.visibility = x < 0 || y < 0 || x > box.width || y > box.height ? 'hidden' : '';
+    const over = r.top - box.top - tall - 8, under = r.bottom - box.top + 8;
+    b.style.transform = `translate(${x1 > x0 ? clamp(x - w / 2, x0, x1) : clamp(x - w / 2, 8, box.width - w - 8)}px,${clamp(over >= high ? over : under, high, Math.max(high, y1))}px)`;
   };
   const word = (kind: 'name' | 'box', at: Pt, screen: { x: number; y: number }, sea: boolean) => {
     const r = host.current!.getBoundingClientRect(), x = screen.x - r.left, y = screen.y - r.top;
@@ -139,6 +159,7 @@ export default function Atlas(p: AtlasProps) {
       open: (id) => openRef.current(id),
       choose: (id, r) => { rect.current = r; setPicked(id); follow(); },
       camera: () => cast.current(),
+      outline: (poly) => { setKeptPart(poly); setMarking(false); },
     }, { look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
     stage.current = s;
     given.current = { land: '', lines: '' };
@@ -146,13 +167,14 @@ export default function Atlas(p: AtlasProps) {
     const door = window as unknown as { wrizoAtlas?: unknown };
     door.wrizoAtlas = { stage: s, things: () => thingsRef.current, land: () => landRef.current };
     void document.fonts?.ready.then(() => { if (stage.current === s) s.set({ things: thingsRef.current }); });
-    return () => { stage.current = null; delete door.wrizoAtlas; s.end(); };
+    return () => { stage.current = null; delete door.wrizoAtlas; s.end(); endRolling(); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const s = stage.current; if (!s) return;
     const fresh = given.current.land !== landKey || given.current.lines !== linesKey;
     given.current = { land: landKey, lines: linesKey };
+    if (fresh) { if (ours.current) ours.current = false; else setOn(-1); }
     s.set(fresh ? { land: { ...landRef.current }, things: thingsRef.current } : { things: thingsRef.current });
     // a place she has just set down stands picked
     if (made.current) { const had = made.current, got = thingsRef.current.find((v) => !had.has(v.id)); if (got) { made.current = null; s.pick(got.id); } }
@@ -162,10 +184,14 @@ export default function Atlas(p: AtlasProps) {
   const view = p.flat ? '2d' : p.view;
   const [laid, setLaid] = useState(() => document.documentElement.getAttribute('data-nomad-laid'));
   useEffect(() => {
-    const watch = new MutationObserver(() => setLaid(document.documentElement.getAttribute('data-nomad-laid')));
+    const read = () => setLaid(document.documentElement.getAttribute('data-nomad-laid')), watch = new MutationObserver(read);
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-laid'] });
+    read();   // the land may have been laid between the first drawing and the watch
     return () => watch.disconnect();
   }, []);
+  // Nomad's map is light sand at every hour, but its tools stand on her desk and take the desk's night. The stage writes its own land's night on the same element (a picture made off the screen needs it there), so this is said after it
+  const dusk = p.look === 'nomad' ? !!p.own && laid === 'night' : p.night;
+  useEffect(() => { host.current!.dataset.night = String(dusk); });
   const shadow = useRef<SVGSVGElement>(null);
   /** its shadow on her desk: the tray's foot (in 2D the sheet), thrown away from the sun, drawn behind the canvas and blurred */
   const cast = useRef(() => {});
@@ -173,10 +199,15 @@ export default function Atlas(p: AtlasProps) {
     const s = stage.current, poly = shadow.current?.firstElementChild;
     if (!s || !poly) return;
     const [sx, sy] = s.view.sun, far = s.view.cam.tilt > .05 ? .06 : .025, foot = s.view.cam.tilt > .05 ? -.085 : 0;
-    poly.setAttribute('points', [[0, 0], [A, 0], [A, 1], [0, 1]].map(([x, y]) => s.screen(x - sx * far, y - sy * far, foot).join(',')).join(' '));
+    // the land under the list and the row gives them a ground (Nomad has them bare over the open desk), and a land that runs out of its window shows where the window ends
+    const h = host.current!, W = h.clientWidth, H = h.clientHeight, on = (x: number, y: number) => s.lies(x, y);
+    for (const [, l, t, r, b, name] of laying.current) h.toggleAttribute(name, [l, (l + r) / 2, r].some((x) => [t, (3 * t + b) / 4, (t + b) / 2, (t + 3 * b) / 4, b].some((y) => on(x, y))));
+    const ends = [[1, 1], [W - 1, 1], [1, H - 1], [W - 1, H - 1], [1, H / 2], [W - 1, H / 2], [W / 2, 1], [W / 2, H - 1]].map(([x, y]) => on(x, y));
+    h.toggleAttribute('data-fills', ends.some(Boolean));
+    poly.setAttribute('points', ends.slice(0, 4).every(Boolean) ? '' : [[0, 0], [A, 0], [A, 1], [0, 1]].map(([x, y]) => s.screen(x - sx * far, y - sy * far, foot).join(',')).join(' '));
   };
   // the top row and the legend keep clear of the Back menu's tabs, and of the open Back menu; what stands beside the map (Ruler, 2D, 3D, Look) is drawn in the map's own colours; and in Flux the white sheet goes
-  const roomRef = useRef(room); roomRef.current = room;
+  const standRef = useRef(() => {});
   useEffect(() => {
     const h = host.current!, around = h.parentElement!, cleared = new Set<Element>();
     let was = '';
@@ -189,8 +220,8 @@ export default function Atlas(p: AtlasProps) {
         const b = el.getBoundingClientRect();
         if (b.width > 0 && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && b.left > r.left + r.width / 2 && b.left < edge && b.right > r.right - r.width / 2 && b.top < r.top + r.height / 2 && b.bottom > r.top) edge = b.left;
       }
-      const clear = `${Math.max(10, Math.ceil(r.right - edge) + 8)}px`;
-      if (clear !== was) { was = clear; h.style.setProperty('--clear', clear); stage.current?.set({ pad: roomRef.current() }); }
+      const free = `${Math.max(10, Math.ceil(r.right - edge) + 8)}px`;
+      if (free !== was) { was = free; h.style.setProperty('--clear', free); standRef.current(); }
       around.dataset.atlasOver = props.current.look;
       for (const k of ['--bar', '--text', '--on', '--onink']) around.style.setProperty(`--atlas${k.slice(1)}`, css.getPropertyValue(k));
       if (props.current.look !== 'flux' || !props.current.own) return;
@@ -225,10 +256,12 @@ export default function Atlas(p: AtlasProps) {
     });
     return () => props.current.onPicture(null);
   }, []);
-  useEffect(() => { stage.current?.set({ hand: holding() }); }, [tool, sizes, mode, take, site, built]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { stage.current?.set({ hand: holding() }); }, [tool, sizes, mode, take, site, built, dicing, marking]);
+  useEffect(() => { stage.current?.set({ kept: dicing ? keptPart : null }); }, [dicing, keptPart]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stage.current?.sun(sun); }, [sun]);
   useLayoutEffect(() => {
-    const h = host.current!, stand = () => { setWide(h.clientWidth >= 700); stage.current?.set({ pad: room() }); };
+    const h = host.current!, stand = () => { setWide(h.clientWidth >= 700); clear.current = room(); laying.current = ([['.wz-atlas-dock', 'data-dock-on'], ['.wz-atlas-top', 'data-top-on']] as const).flatMap(([q, name]) => { const e = h.querySelector<HTMLElement>(q); return e ? [[e, e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight, name] as [HTMLElement, number, number, number, number, string]] : []; }); stage.current?.set({ pad: clear.current }); cast.current(); follow(); };
+    standRef.current = stand;
     stand();
     const watch = new ResizeObserver(stand);
     watch.observe(h);
@@ -236,14 +269,14 @@ export default function Atlas(p: AtlasProps) {
     return () => watch.disconnect();
   }, [tool, wide, dicing, showKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pickTool = (k: Tool) => { setPad(null); setTyping(null); setDicing(false); setTool(k); };
+  const pickTool = (k: Tool) => { setPad(null); setTyping(null); setDicing(false); setMarking(false); setTool(k); };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const at = e.target as HTMLElement;
       if (props.current.busy || e.ctrlKey || e.metaKey || e.altKey || at.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) && (at as HTMLInputElement).type !== 'range')) return;
       const id = pickedRef.current;
       if ((e.key === 'Delete' || e.key === 'Backspace') && id) { e.preventDefault(); e.stopPropagation(); stage.current?.pick(null); act.current({ remove: [id] }); }
-      else if (e.key === 'Escape') { stage.current?.pick(null); pickTool('hand'); }
+      else if (e.key === 'Escape') { if (markRef.current) { setMarking(false); return; } stage.current?.pick(null); pickTool('hand'); }
       else if ((e.key === '[' || e.key === ']') && sizes[tool]) setSizes((v) => ({ ...v, [tool]: clamp(v[tool] * (e.key === '[' ? .85 : 1.18), .03, .4) }));
     };
     window.addEventListener('keydown', key, true);
@@ -251,14 +284,40 @@ export default function Atlas(p: AtlasProps) {
   }, [tool, sizes]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- the dice, the rain, the empty sheet ----------
+  const markRef = useRef(marking); markRef.current = marking;
+  const others = () => landRef.current.lines.filter((l) => l.kind !== 'river');   // her places, names, roads and borders stay; a river of the land that was goes with it
+  /** one of the five, on the map: one act of hers */
+  const put = (v: Rolling) => { if (!v.land) return; seed.current = v.seed; stage.current?.set({ seed: v.seed }); setMix(PLAIN); ours.current = true; act.current({ land: v.land.d, lines: others().concat(v.land.lines) }); stage.current?.arrive(1500); };
+  /** five more: rolled beside the window one after another, each with the part she keeps already in it */
   const random = (want: RollShape | '' = shape) => {
-    const n = Math.random; seed.current = 1 + ((n() * 1e6) | 0);
-    const land = roll(seed.current, { shape: want || (['coast', 'island', 'islands', 'inland', 'coast'] as const)[(n() * 5) | 0], mountains: .35 + n() * .6, water: .3 + n() * .4, woods: .3 + n() * .5 });
-    stage.current?.set({ seed: seed.current });
-    // her places, names, roads and borders stay; a river of the land that was goes with it
-    act.current({ land: land.d, lines: landRef.current.lines.filter((l) => l.kind !== 'river').concat(land.lines) });
-    stage.current?.arrive(1500);
+    const n = Math.random, me = (asked.current += 1), at0 = (n() * 5) | 0, first = !landRef.current.d.some((h, i) => i % 4 === 0 && h > 0) || on >= 0, had = { d: landRef.current.d, lines: landRef.current.lines }, part = partRef.current, stay = part ? stays(part) : null;
+    const all = (['coast', 'island', 'islands', 'inland', 'coast'] as const), list: Rolling[] = all.map((_, i) => ({ seed: 1 + ((n() * 1e6) | 0), shape: want || all[(i + at0) % 5], land: null, small: '', of: '' }));
+    if (five?.some((v) => v.land)) past.current.push({ five, on });
+    setFive(list); setOn(first ? 0 : -1); setMix(PLAIN);
+    list.forEach((v, i) => void rollAside(v.seed, { shape: v.shape, mountains: .35 + n() * .6, water: .3 + n() * .4, woods: .3 + n() * .5 }).then((land) => {
+      if (asked.current !== me || !stage.current) return;
+      if (stay && part) { keepIn(land.d, had.d, stay); land.lines = keepRivers(rivers(land.d, dice(v.seed), 5), had.lines, part); }
+      v.land = land; setFive([...list]); if (i === 0 && first) put(v);
+    }));
   };
+  const before = () => { const was = past.current.pop(); if (!was) return; asked.current += 1; setFive(was.five); setOn(-1); setMix(PLAIN); };
+  // Sea, Hills and Woods, on the land of the five that is on the map: it follows the slider, and it is one act when she lets go
+  const stir = (key: keyof typeof PLAIN, v: number) => {
+    const land = five?.[on]?.land, next = { ...mix, [key]: v }; if (!land?.from) return; setMix(next);
+    const d = land.d.slice(); reshape(d, land.from, next); if (keptPart) keepIn(d, landRef.current.d, stays(keptPart)); stirring.current = d; stage.current?.set({ land: { d, lines: landRef.current.lines } });
+  };
+  const stirred = () => { const d = stirring.current; if (!d) return; stirring.current = null; const fresh = rivers(d, dice(seed.current), 5); ours.current = true; act.current({ land: d, lines: others().concat(keptPart ? keepRivers(fresh, landRef.current.lines, keptPart) : fresh) }); };
+  // their small pictures, in the look she is in: one at a time, between two frames, and again when she changes the look
+  const lookNow = `${p.look} ${p.night}`;
+  useEffect(() => {
+    if (!dicing || !five) return;
+    const make = window.setInterval(() => {
+      const v = five.find((q) => q.land && q.of !== lookNow), s = stage.current; if (!s) return;
+      if (!v) { if (five.every((q) => q.land)) window.clearInterval(make); return; }
+      const small = s.small(v.land!, v.seed, 300); if (small) { v.small = small; v.of = lookNow; setFive((q) => (q === five ? [...five] : q)); }
+    }, 60);
+    return () => window.clearInterval(make);
+  }, [dicing, five, lookNow]);
   const rain = () => act.current({ lines: landRef.current.lines.filter((l) => l.kind !== 'river').concat(rivers(landRef.current.d, dice((Math.random() * 1e6) | 0), 6)) });
   const wipe = () => { act.current({ land: blank().d, lines: [] }); pickTool('land'); };
 
@@ -313,7 +372,29 @@ export default function Atlas(p: AtlasProps) {
   const ways = (brush: string) => chips([[brush, !mode.around, () => setMode((m) => ({ ...m, around: false }))], [t('atlasDrawAround'), mode.around, () => setMode((m) => ({ ...m, around: true }))]]);
 
   let tray: React.ReactNode = null;
-  if (dicing) tray = chips([[t('atlasRandomize'), null, () => random(), 'go'], ...([[t('atlasAny'), ''], [t('terrainCoast'), 'coast'], [t('terrainIsland'), 'island'], [t('terrainIslands'), 'islands'], [t('terrainInlandSea'), 'inland']] as const).map(([n, k]) => [n, shape === k, () => { setShape(k); random(k); }] as const)]);
+  if (dicing) tray = <>
+    <div className="wz-atlas-five">
+      <div className="wz-atlas-chips">
+        <button type="button" className="wz-atlas-chip go" data-atlas-more="" onClick={() => random()}><Icon k="dice" />{t('atlasRandomize')}</button>
+        {past.current.length ? <button type="button" className="wz-atlas-chip" data-atlas-before="" title={t('terrainBack')} aria-label={t('terrainBack')} onClick={before}><Icon k="back" /></button> : null}
+      </div>
+      <div className="wz-atlas-shelf">{(five ?? []).map((v, i) => (
+        <button key={i} type="button" className="wz-atlas-small" data-atlas-land={i} aria-pressed={on === i} disabled={!v.land} onClick={() => { setOn(i); put(v); }}>
+          {v.small ? <img src={v.small} alt="" draggable={false} /> : <i />}<span>{t(SHAPE_WORD[v.shape])}</span>
+        </button>))}
+      </div>
+    </div>
+    <div className="wz-atlas-line">
+      {chips(([[t('atlasAny'), ''], [t('terrainCoast'), 'coast'], [t('terrainIsland'), 'island'], [t('terrainIslands'), 'islands'], [t('terrainInlandSea'), 'inland']] as const).map(([n, k]) => [n, shape === k, () => { setShape(k); random(k); }] as const))}
+      {chips([[t('terrainKindStars'), null, () => p.scene('stars')], [t('terrainKindTown'), null, () => p.scene('town')]])}
+    </div>
+    <div className="wz-atlas-line" data-stir={on >= 0 && !!five?.[on]?.land}>
+      {([['sea', t('atlasSea')], ['hills', t('atlasHills')], ['woods', t('drawWoods')]] as const).map(([k, n]) => (
+        <label key={k} className="wz-atlas-sl"><span>{n}</span><input type="range" data-atlas-slider={k} min={-1} max={1} step={.02} value={mix[k]} disabled={on < 0 || !five?.[on]?.land} onChange={(e) => stir(k, Number(e.target.value))} onPointerUp={stirred} onKeyUp={stirred} onBlur={stirred} /></label>))}
+      {empty ? null : chips([[t('atlasLockPart'), marking || !!keptPart, () => { if (keptPart || marking) { setKeptPart(null); setMarking(false); } else setMarking(true); }]])}
+      {marking ? <p>{t('atlasLockSay')}</p> : null}
+    </div>
+  </>;
   else if (tool === 'hand') tray = <>{slider(t('atlasSun'), 'sun', sun, 0, 1, setSun)}{p.view === '3d' ? slider(t('atlasTilt'), 'tilt', stage.current?.view.cam.tilt ?? .86, .2, 1.24, (v) => stage.current?.tilt(v)) : null}</>;
   else if (tool === 'land' || tool === 'water') tray = <>{ways(t('atlasBrush'))}{mode.around ? null : size()}</>;
   else if (tool === 'peak') tray = <>{chips([[t('drawRaise'), !mode.flat, () => setMode((m) => ({ ...m, flat: false }))], [t('atlasFlatten'), mode.flat, () => setMode((m) => ({ ...m, flat: true }))]])}{size()}</>;
@@ -344,7 +425,7 @@ export default function Atlas(p: AtlasProps) {
   const top = (k: string, name: string, f: () => void, on?: boolean, off?: boolean) => <button type="button" data-atlas-act={k} title={name} aria-label={name} aria-pressed={on} disabled={off} onClick={f}><Icon k={k} /><span>{name}</span></button>;
 
   return (
-    <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={p.look === 'nomad' ? !!p.own && laid === 'night' : p.night} data-wide={wide} style={{ zIndex: p.zTop }}
+    <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={dusk} data-wide={wide} style={{ zIndex: p.zTop }}
       onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
       <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs>
         <linearGradient id="gf"><stop offset=".25" stopColor="var(--paper)" /><stop offset="1" stopColor="var(--shade)" /></linearGradient>
@@ -355,7 +436,7 @@ export default function Atlas(p: AtlasProps) {
       <svg ref={over} className="wz-atlas-over" />
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       <div className="wz-atlas-top" data-atlas-ui="">
-        {top('dice', t('terrainDoor'), () => { if (!dicing) setDicing(true); random(); }, dicing)}
+        {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}
         {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}

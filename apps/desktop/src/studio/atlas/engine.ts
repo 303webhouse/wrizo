@@ -2,6 +2,8 @@
 // Raw WebGL2, no package. Every line here is written for Wrizo: no code was taken from anybody. Ideas only: relief shading with open valleys (Jenny 2021, Imhof), standing hills in a flat map (Patterson), gullies as stripes that run down the slope.
 import { GW, GH, A } from './measure';
 import { Models } from './models';
+import { Forest, WOODS } from './forest';
+import { NOISE } from './noise';
 import { UNIT, type Packed } from './kit';
 
 export const STYLES = ['arbor', 'nomad', 'machina', 'flux'] as const;
@@ -9,15 +11,6 @@ export interface Camera { x: number; y: number; zoom: number; tilt: number; turn
 export interface Pad { l: number; r: number; t: number; b: number }
 type Give = Record<string, WebGLTexture | number | readonly number[] | Float32Array>;
 type Rect = [number, number, number, number];
-
-const NOISE = `
-uvec2 pcg(uvec2 v){ v=v*1664525u+1013904223u; v.x+=v.y*1664525u; v.y+=v.x*1664525u; v^=v>>16u; v.x+=v.y*1664525u; v.y+=v.x*1664525u; v^=v>>16u; return v; }
-vec2 h2(ivec2 p){ return vec2(pcg(uvec2(p+ivec2(8192))+uvec2(uint(seed)*7919u)))*(1./4294967295.); }
-float gn(vec2 p){ ivec2 i=ivec2(floor(p)); vec2 f=fract(p), u=f*f*f*(f*(f*6.-15.)+10.); 
-  float a=dot(h2(i)*2.-1.,f), b=dot(h2(i+ivec2(1,0))*2.-1.,f-vec2(1,0)), c=dot(h2(i+ivec2(0,1))*2.-1.,f-vec2(0,1)), d=dot(h2(i+ivec2(1,1))*2.-1.,f-vec2(1,1));
-  return mix(mix(a,b,u.x),mix(c,d,u.x),u.y)*1.5; }
-float fbm(vec2 p,int n){ float s=0.,a=.5; for(int i=0;i<n;i++){ s+=a*gn(p); p=mat2(1.62,1.18,-1.18,1.62)*p+17.3; a*=.5; } return s; }
-float ridged(vec2 p,int n){ float s=0.,a=.5,w=1.; for(int i=0;i<n;i++){ float v=1.-abs(gn(p))*1.6; v=max(v,0.); v*=v; s+=a*v*w; w=clamp(v*1.4,0.,1.); p=mat2(1.6,1.2,-1.2,1.6)*p+9.1; a*=.5; } return s; }`;
 
 const QUAD = `#version 300 es
 out vec2 uv; void main(){ vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); uv=q; gl_Position=vec4(q*2.-1.,0.,1.); }`;
@@ -44,7 +37,10 @@ vec3 stripes(vec2 p,vec2 side){ ivec2 i=ivec2(floor(p)); vec2 f=fract(p); vec3 s
 void main(){ vec2 p=uv*vec2(A,1.); vec4 b,t; calm=smoothstep(0.,.95,texture(towns,uv).r)*.86; float e=.0016, h=rise(p,b), hx=rise(p+vec2(e,0.),t), hy=rise(p+vec2(0.,e),t); vec2 s=vec2(hx-h,hy-h)/e; float cut=0.;
   float on=smoothstep(.055,.25,h)*gully*(1.-calm); float fr=17., am=.058;
   for(int k=0;k<5;k++){ float l=length(s); vec2 side=vec2(-s.y,s.x)/max(l,1e-3); vec3 g=stripes(p*fr+float(k)*13.7,side); float a=am*on*smoothstep(.05,1.3,l); h+=a*(g.x*.72-.10); s+=a*fr*g.yz*.72; cut+=a*g.x; fr*=2.03; am*=.47; }
-  float river=textureLod(lines,uv,2.5).r; h=mix(h,min(h,max(.008,h*.55)),clamp(river*1.6,0.,1.)*smoothstep(0.,.03,h));
+  float river=textureLod(lines,uv,2.5).r;
+  // a river runs in a valley: the hills beside it sink towards the land's own broad rise, and its bed lies a little under that (it was a trench cut half the height of the land)
+  float dale=0.; for(int i=0;i<6;i++){ float a=float(i)*1.0472; dale+=textureLod(lines,uv+vec2(cos(a),sin(a))*.013/vec2(A,1.),4.4).r; } dale=smoothstep(.02,.52,dale+river*.8); float low=max(b.r*.80,.010);
+  h=mix(h,min(h,mix(h,low,.82)),dale*smoothstep(0.,.03,h)); h=mix(h,min(h,max(.008,h-.022)),clamp(river*1.7,0.,1.)*smoothstep(0.,.03,h));
   float bare=1.-smoothstep(.05,.45,calm); o=vec4(h,b.g*bare,cut*12.*bare,b.b*bare); }`;
 
 // 2. HOW FAR EVERYTHING IS FROM THE SHORE (jump flooding: each point asks its neighbours whether they know a nearer shore)
@@ -69,7 +65,7 @@ const VERT = `#version 300 es
 precision highp float; precision highp sampler2D; layout(location=0) in vec3 at; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up,floorz; const float A=${A.toFixed(4)};
 void main(){ uv=at.xy; side=at.z; vec2 q=min(uv,1.-uv)*vec2(A,1.); float h=max(textureLod(shape,uv,0.).r,0.)*up*smoothstep(.026,.060,min(q.x,q.y)); float z=at.z>1.5?floorz:h; wp=vec3((uv.x-.5)*A,uv.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
 const HEAD = `#version 300 es
-precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,night,frame,time,alive; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
+precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,night,frame,time,alive,grown; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
 ${NOISE}
 vec3 hex(int c){ vec3 v=vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.; return pow(v,vec3(2.2)); }
 float H(vec2 u){ return textureLod(shape,u,0.).r; }
@@ -79,7 +75,7 @@ float soft(vec2 u,float l){ return textureLod(shape,u,l).r; }
 // trees from above: small domes, each with its own size and tint. xy lean, z height, w which
 vec4 trees(vec2 p,float dens,float f){ p*=f; ivec2 i=ivec2(floor(p)); vec2 q=fract(p); vec4 r=vec4(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 a=h2(i+ivec2(x,y)), b=h2(i+ivec2(x+311,y-97)); if(a.x>dens) continue; vec2 c=vec2(x,y)+.5+(b-.5)*.9-q; float R=.42+.30*a.y, v=1.-dot(c,c)/(R*R); if(v>r.z) r=vec4(-c/R,v,b.x); } return r; }
 // near by, the same wood with smaller trees, so that a house and a tree beside it are of one world
-float pix=.001; vec4 wood(vec2 p,float dens,float f,float off){ float k=smoothstep(.00100,.00066,pix); vec4 r=vec4(0.); if(k<1.) r+=trees(p+sun.xy*off/f,dens,f)*(1.-k); if(k>0.) r+=trees(p+sun.xy*off/f/1.9,dens,f*1.9)*k; return r; }`;
+float pix=.001; vec4 wood(vec2 p,float dens,float f,float off){ float k=smoothstep(.00100,.00066,pix); vec4 r=vec4(0.); if(k<1.) r+=trees(p+sun.xy*off/f,dens,f)*(1.-k); if(k>0.) r+=trees(p+sun.xy*off/f/1.9,dens,f*1.9)*k; r.z-=grown*1.05; return r; }`;
 const ARBOR = `
 vec3 arbor(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, e=clamp(h,0.,1.), g=fbm(p*14.,4), fine=fbm(p*70.,3), lam=max(dot(n,sun),0.); vec3 c;
   if(h>0.){ float t=e+g*.055+gn(p*5.+9.)*.030; c=mix(hex(0x87975C),hex(0xA3AC74),smoothstep(.0,.09,t)); c=mix(c,hex(0xC9BD84),smoothstep(.095,.21,t)); c=mix(c,hex(0xAB8B5C),smoothstep(.21,.38,t)); c=mix(c,hex(0x776049),smoothstep(.36,.60,t)); c=mix(c,hex(0xF1E8D4),smoothstep(.60,.80,t+n.z*.10-.05));
@@ -95,14 +91,14 @@ vec3 arbor(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, e=clamp(h,
   float fib=gn(p*vec2(420.,60.))*gn(p*vec2(60.,420.)); c*=1.+fib*.10+gn(p*3.)*.05; vec2 k=abs(uv-vec2(.5)); float cr=exp(-abs(fract(uv.x*4.)-.0)*0.)*0.; float f1=min(abs(uv.x-.25),min(abs(uv.x-.5),abs(uv.x-.75)))*A, f2=abs(uv.y-.5); c*=1.-.10*exp(-f1*420.)-.10*exp(-f2*420.)+.07*exp(-abs(f1-.0032)*520.)+.07*exp(-abs(f2-.0032)*520.);
   return c; }`;
 const NOMAD = `
-vec3 nomad(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, g=fbm(p*8.,4), gr=h2(ivec2(p*1900.)).x; vec3 c=hex(0xF4E6C9), dark=hex(0xDCC59C); vec3 m=n; float w;
+vec3 nomad(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, g=fbm(p*8.,4), gr=h2(ivec2(p*(pix<.00034?7600.:1900.))).x; vec3 c=hex(0xF4E6C9), dark=hex(0xDCC59C); vec3 m=n; float w;
   if(h>0.){ float e=clamp(h,0.,1.); c=mix(c,hex(0xFBF1DD),smoothstep(.2,.7,e)); c=mix(c,hex(0xE9D3AC),smoothstep(.10,.45,1.-n.z)*.5); float calm=(1.-smoothstep(.03,.20,1.-n.z))*smoothstep(.006,.03,d); float ph=dot(p,vec2(.36,.93))*620.+fbm(p*7.,3)*26.; m.xy+=vec2(.36,.93)*cos(ph)*.085*calm;
     float cover=smoothstep(.12,.75,S.g+g*.35)*(1.-smoothstep(.15,.34,1.-n.z)); vec4 tr=wood(p,cover*.95,120.,0.), t2=wood(p,cover*.95,120.,.74); if(tr.z>0.){ m=normalize(vec3(tr.xy*.95,.6)); c=mix(hex(0xC9BE92),hex(0xDCCFA4),tr.w); } else if(t2.z>0.) c*=.74;
     if(S.a>.05){ float q=smoothstep(.15,.6,S.a+g*.4); m.y+=q*cos(p.y*760.+gn(p*30.)*5.)*.20; c=mix(c,dark,q*.45); } }
   else { c=mix(hex(0xEEDCB9),hex(0xE6D1A9),smoothstep(0.,.5,-h)); float ring=-d; float f=500.; if(ring<.105){ m.xy+=normalize(vec2(dFdx(d),dFdy(d))+1e-7)*0.; float a=cos(ring*f*1.); vec2 e=vec2(.0012,0.); vec2 gd=vec2(textureLod(light,uv+e/K,0.).b-textureLod(light,uv-e/K,0.).b,textureLod(light,uv+e.yx/K,0.).b-textureLod(light,uv-e.yx/K,0.).b); gd/=max(length(gd),1e-5); m.xy+=gd*a*.46*smoothstep(0.,.004,ring); } else m.y+=cos((p.y)*f)*.40; m.xy+=vec2(gn(p*200.),gn(p*200.+9.))*.05; }
   float rv=ln.r; if(rv>.02&&h>0.){ vec2 e=vec2(1.6/ts.x,0.), f=vec2(0.,1.6/ts.y); vec2 gl=vec2(textureLod(lines,uv+e,1.).r-textureLod(lines,uv-e,1.).r,textureLod(lines,uv+f,1.).r-textureLod(lines,uv-f,1.).r); m.xy+=gl*1.5; c=mix(c,hex(0xCDB083),smoothstep(.4,.7,rv)); }
   float rd=ln.g; if(rd>.02&&h>0.){ c=mix(c,hex(0x8A6438),smoothstep(.25,.55,rd)*.85); } c=mix(c,hex(0xB5553A),smoothstep(.45,.75,ln.b)*.75*step(0.,h));
-  m=normalize(m); float lam=max(dot(m,sun),0.); float sh=mix(.30,1.,L.r); c*=1.+(gr-.5)*.11+g*.04; c*=vec3(1.16,1.07,.93)*1.16*lam*sh+vec3(.56,.48,.49)*.80*L.g; c=c/(1.+max(dot(c,vec3(.33))-.62,0.)*.8); c*=1.+.22*clamp(S.b,-.6,.8); c*=1.-.22*(1.-smoothstep(0.,.0035,abs(d))); float sp=h2(ivec2(p*1500.)+5).y; c+=step(.9965,sp)*.35*lam*sh; return c; }`;
+  m=normalize(m); float lam=max(dot(m,sun),0.); float sh=mix(.30,1.,L.r); c*=1.+(gr-.5)*.11+g*.04; c*=vec3(1.16,1.07,.93)*1.16*lam*sh+vec3(.56,.48,.49)*.80*L.g; c=c/(1.+max(dot(c,vec3(.33))-.62,0.)*.8); c*=1.+.22*clamp(S.b,-.6,.8); c*=1.-.22*(1.-smoothstep(0.,.0035,abs(d))); float sp=h2(ivec2(p*1500.)+5).y; c+=step(.9965,sp)*.35*lam*sh*smoothstep(.00030,.00055,pix); return c; }`;
 const MACHINA = `
 vec3 machina(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot(n,sun),0.); bool dk=night>.5; vec3 land0=dk?hex(0x1E2124):hex(0xF6F6F3), land1=dk?hex(0x34393D):hex(0xD9DAD6), sea=dk?hex(0x14181B):hex(0xDDE6EA), sea2=dk?hex(0x0E1113):hex(0xC4D3DA), ink=dk?hex(0xB9C2C8):hex(0x2B2F33), blue=dk?hex(0x5E8CA6):hex(0x5B87A0); vec3 c;
   if(h>0.){ float e=clamp(h,0.,1.); c=mix(land0,land1,smoothstep(.05,.7,e)); c*=mix(1.,(.50+.86*lam)*mix(.72,1.,L.r)*mix(.80,1.,L.g),dk?.85:.80); float q=max(soft(uv,3.1),0.)*28.; float a=line(fract(q-.5)-.5,.9)*(1.-smoothstep(.34,.9,fwidth(q))), b=line(fract(q/5.-.5)-.5,1.6)*(1.-smoothstep(.34,.9,fwidth(q/5.))); float st=1.-smoothstep(.35,.8,1.-n.z)*.45; c=mix(c,ink,a*.30*st); c=mix(c,ink,b*.60*st);
@@ -118,9 +114,12 @@ const MAIN = `
 vec3 wall(){ float t=clamp((wp.z-(-.085))/.085,0.,1.); vec3 c; if(style<.5){ c=mix(hex(0x5A3A1E),hex(0x9A6C3A),t)*(1.+gn(vec2((uv.x+uv.y)*90.,wp.z*260.))*.25); c=mix(c,hex(0xC9A46B),smoothstep(.86,.9,t)*(1.-smoothstep(.94,.98,t))*.8);} else if(style<1.5){ c=mix(hex(0xB98F5E),hex(0xE3C795),t)*(1.+gn(vec2((uv.x+uv.y)*140.,wp.z*900.))*.10+sin(wp.z*700.+gn(uv*30.)*3.)*.06);} else if(style<2.5){ float k=step(.5,fract(wp.z*120.)); c=night>.5?mix(hex(0x2A2E32),hex(0x383D42),k):mix(hex(0xC9CAC6),hex(0xE9E9E5),k);} else { c=hex(0x0C2233)+hex(0x2AA7E0)*(line(fract(wp.z*90.)-.5,1.)*.5+smoothstep(.93,1.,t)); } float l=side<2.5?.0:1.; return c*mix(.62,.95,abs(uv.x-.5)>.499?0.4:1.); }
 void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
   vec2 p=uv*K, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); if(style<2.5) ln.g=0.; float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
+  vec3 bare=n;
   // come closer and the ground has a grain of its own: worked out here, point by point, so it stays sharp however near she is
   pix=length(vec2(length(dFdx(p)),length(dFdy(p)))); float near=(1.-smoothstep(.0006,.0016,pix))*step(0.,h); if(near>.01){ float steep=smoothstep(.06,.40,1.-n.z); vec2 g=vec2(gn(p*240.),gn(p*240.+31.))*.5+vec2(gn(p*530.),gn(p*530.+7.))*.34+vec2(gn(p*1150.),gn(p*1150.+3.))*.22; n=normalize(vec3(n.xy+g*near*mix(.10,.42,steep)*n.z,n.z)); }
   vec3 c=LOOKS_LIKE(p,h,L,n,S,ln);
+  // the trees that stand here now (forest.ts) lay their shade on the ground, and it is darker under them
+  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01){ float f=WOOD_F, a=trees(p+sun.xy*.45/f,dn,f).z, b2=trees(p+sun.xy*1.05/f,dn,f).z, u=trees(p,dn,f).z; c*=1.-grown*(style<1.5?.44:style<2.5?.30:.0)*max(max(smoothstep(0.,.18,a),smoothstep(.10,.30,b2)),smoothstep(.0,.5,u)); } }
   if(alive>.01&&style<1.5){ vec2 w=p*1.7+vec2(time*.020,time*.009); float cl=smoothstep(.04,.24,fbm(w+fbm(w*1.6+4.,2)*.5,4)); c*=1.-(style<.5?.36:.20)*cl*alive; if(style<.5) c+=vec3(.010,.014,.024)*cl*alive; }
   if(frame>.5){ vec2 q=min(uv,1.-uv)*K; float b=min(q.x,q.y); 
     if(style<.5){ float w=.030; if(b<w){ vec3 pa=hex(0xD9BC84)*(1.+fbm(p*20.,4)*.22); float t=b/w; float along=(q.x<q.y?p.y:p.x)*20.; float bar=step(.5,fract(along*.5)); if(t>.62&&t<.84) pa=mix(pa,bar>.5?hex(0x241A10):hex(0xEFE4CB),.92); pa=mix(pa,hex(0x241A10),max(max(line(b-w*.62,1.3),line(b-w*.84,1.3)),line(b-w*.97,1.8))*.95); pa=mix(pa,hex(0x8A5F2C),line(b-w*.36,1.2)*.8); pa*=.62+.42*smoothstep(0.,.25,t); c=pa; } else c*=1.-.40*exp(-(b-w)*85.); }
@@ -134,7 +133,7 @@ export class MapView {
   gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; tw: number; th: number; jw: number; jh: number; count = 0; vao: WebGLVertexArrayObject; empty: WebGLVertexArrayObject;
   P: Record<string, { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }> = {}; T: Record<string, WebGLTexture>; F: Record<string, WebGLFramebuffer>;
   sun: number[]; sunN: number[] = [0, 0, 1]; seed: number; rough: number; gully: number; zs: number; style: number; night: number; frame: number; cam: Camera; relief: number; pad: Pad; alive = 0;
-  stale = true; part: Rect | null = null; m: Float32Array | null = null; private ahead: { COMPLETION_STATUS_KHR: number } | null; private making: Record<string, { p: WebGLProgram; S: WebGLShader[] }> = {}; private stood = ''; private models: Models | null = null;
+  stale = true; part: Rect | null = null; m: Float32Array | null = null; private forest: Forest | null = null; /** a machine that is slow at this: fewer trees, and later (stage.ts says so) */ spare = false; /** the land alone, with nothing of hers built on it: a small picture of another land */ plain = false; private ahead: { COMPLETION_STATUS_KHR: number } | null; private making: Record<string, { p: WebGLProgram; S: WebGLShader[] }> = {}; private stood = ''; private models: Models | null = null;
   constructor(canvas: HTMLCanvasElement, { tw = 1536, jw = 768 }: { tw?: number; jw?: number } = {}) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, stencil: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no webgl2'); this.gl = gl; this.canvas = canvas;
     gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
@@ -144,7 +143,7 @@ export class MapView {
     const tex = (w: number, h: number, ifmt: number, fmt: number, type: number, min: number, mag: number, mip?: number) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (mip) gl.texStorage2D(gl.TEXTURE_2D, mip, ifmt, w, h); else gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
     const fb = (t: WebGLTexture) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
     const HF = gl.HALF_FLOAT, F16 = gl.RGBA16F, LIN = gl.LINEAR;
-    this.T = { land: tex(GW, GH, gl.RGBA16F, gl.RGBA, gl.FLOAT, LIN, LIN), shape: tex(this.tw, this.th, F16, gl.RGBA, HF, gl.LINEAR_MIPMAP_LINEAR, LIN, 8), a: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), b: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), light: tex(this.tw, this.th, F16, gl.RGBA, HF, LIN, LIN), lines: tex(2048, 1280, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, LIN), towns: tex(GW, GH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN) };
+    this.T = { land: tex(GW, GH, gl.RGBA16F, gl.RGBA, gl.FLOAT, LIN, LIN), shape: tex(this.tw, this.th, F16, gl.RGBA, HF, gl.LINEAR_MIPMAP_LINEAR, LIN, 8), a: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), b: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), light: tex(this.tw, this.th, F16, gl.RGBA, HF, LIN, LIN), lines: tex(2048, 1280, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, LIN), towns: tex(GW, GH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN), none: tex(4, 4, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN) };
     gl.bindTexture(gl.TEXTURE_2D, this.T.lines); gl.generateMipmap(gl.TEXTURE_2D);
     this.F = { shape: fb(this.T.shape), a: fb(this.T.a), b: fb(this.T.b), light: fb(this.T.light) }; if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) throw new Error('no half floats to draw into'); this.empty = gl.createVertexArray(); this.mesh(640, 400);
     this.sun = [-.55, .60, .62]; this.seed = 3; this.rough = 1; this.gully = 1; this.zs = .25; this.style = 0; this.night = 0; this.frame = 1; this.cam = { x: A / 2, y: .5, zoom: 1, tilt: 0, turn: 0 }; this.relief = .155; this.pad = { l: 0, r: 0, t: 0, b: 0 };
@@ -169,7 +168,7 @@ export class MapView {
   /** What stands on the land, and the ground it takes (`calm`: one byte for each of the land's points, 0 to 255). `part`: only there has the ground changed. */
   setParts(parts: Packed, calm?: Uint8Array, part?: Rect | null): void { const gl = this.gl; (this.models ??= new Models(this)).set(parts); if (!calm) return; gl.bindTexture(gl.TEXTURE_2D, this.T.towns); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GW, GH, gl.RED, gl.UNSIGNED_BYTE, calm); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); if (part && !this.stale) this.part = this.part ? [Math.min(part[0], this.part[0]), Math.min(part[1], this.part[1]), Math.max(part[2], this.part[2]), Math.max(part[3], this.part[3])] : part; else this.stale = true; }
   setLines(canvas: HTMLCanvasElement): void { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.T.lines); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); this.stale = true; }
-  work(): void { const gl = this.gl, T = this.T, P = this.stale ? null : this.part, by = (m: number): Rect | null => P && [P[0] - m, P[1] - m, P[2] + m, P[3] + m], l = Math.hypot(...this.sun), sun = this.sun.map((v) => v / l); this.sunN = sun; this.pass('shape', this.F.shape, this.tw, this.th, { land: T.land, lines: T.lines, towns: T.towns, gs: [GW, GH], seed: this.seed, rough: this.rough, gully: this.gully }, by(.075)); gl.bindTexture(gl.TEXTURE_2D, T.shape); gl.generateMipmap(gl.TEXTURE_2D);
+  work(): void { const gl = this.gl, T = this.T, P = this.stale ? null : this.part, by = (m: number): Rect | null => P && [P[0] - m, P[1] - m, P[2] + m, P[3] + m], l = Math.hypot(...this.sun), sun = this.sun.map((v) => v / l); this.sunN = sun; this.pass('shape', this.F.shape, this.tw, this.th, { land: T.land, lines: T.lines, towns: this.plain ? T.none : T.towns, gs: [GW, GH], seed: this.seed, rough: this.rough, gully: this.gully }, by(.075)); gl.bindTexture(gl.TEXTURE_2D, T.shape); gl.generateMipmap(gl.TEXTURE_2D);
     this.pass('seedj', this.F.a, this.jw, this.jh, { shape: T.shape, ts: [this.jw, this.jh] }); let from = 'a', to = 'b'; for (let hop = 512; hop >= 1; hop /= 2) { this.pass('flood', this.F[to], this.jw, this.jh, { was: T[from], ts: [this.jw, this.jh], hop }); [from, to] = [to, from]; }
     this.pass('light', this.F.light, this.tw, this.th, { shape: T.shape, near: T[from], sun, zs: this.zs }, by(.23)); this.stale = false; this.part = null; }
   // The camera. `pad` is what the page keeps clear at each side (in screen pixels), so that nothing lies over the map at rest.
@@ -197,8 +196,11 @@ export class MapView {
   up(): number { return this.relief * Math.min(1, this.cam.tilt / .5); }
   /** the picture, now. False: something is still being made ready (the look asked for, or everything), so ask again at the next frame */
   draw(time = 0): boolean {
-    const gl = this.gl, c = this.canvas, want = `look${this.style}`; if (!this.P[want] && !this.making[want]) this.begin(want, VERT, `${HEAD}\nconst float style=${this.style}.;\n${LOOK[this.style]}\n#define LOOKS_LIKE ${STYLES[this.style]}\n${MAIN}`);
+    const gl = this.gl, c = this.canvas, want = `look${this.style}`; if (!this.P[want] && !this.making[want]) this.begin(want, VERT, `${HEAD}\nconst float style=${this.style}.;\n${WOODS[this.style].defs}\n${LOOK[this.style]}\n#define LOOKS_LIKE ${STYLES[this.style]}\n${MAIN}`);
     const base = ['shape', 'seedj', 'flood', 'light'].map((k) => this.made(k)).every(Boolean), there = this.made(want); if (!base || (!there && !this.stood)) return false; if (there) this.stood = want; if (this.stale || this.part) this.work(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); this.m = this.matrix();
-    this.use(this.stood, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, night: this.night, frame: this.frame, time, alive: this.alive, mvp: this.m, up: this.up(), floorz: this.cam.tilt > .01 ? -.085 : 0 }); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
-    const stand = Math.min(1, this.cam.tilt / .5); return !this.models || this.models.draw(this.style, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, up: this.up(), mvp: this.m, stand, swell: this.swell(), lean: .62 * (1 - stand), north: [Math.sin(this.cam.turn), Math.cos(this.cam.turn)], sun: this.sunN, zs: this.zs, night: this.night, time, alive: this.alive }) ? there : false; }
+    // so near that a wood is trees (forest.ts): the domes sink and the trees stand up out of them
+    const near = Math.min(1, Math.max(0, ((this.spare ? 0.00036 : 0.00056) - this.unit()) / 0.00010)) * Math.min(1, Math.max(0, (this.cam.tilt - 0.12) / 0.3)), wood = near > 0 ? (this.forest ??= new Forest(this)) : null, planted = !wood || wood.ready(this.style), grown = wood && planted ? near : 0;
+    this.use(this.stood, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, night: this.night, frame: this.frame, time, alive: this.alive, grown, mvp: this.m, up: this.up(), floorz: this.cam.tilt > .01 ? -.085 : 0 }); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+    if (grown > 0) wood!.draw(this.style, this.m, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], up: this.up(), zs: this.zs, seed: this.seed, sun: this.sunN, night: this.night, grown, time, alive: this.alive }, this.up() * 0.7, this.spare || this.unit() > 0.00030);
+    const stand = Math.min(1, this.cam.tilt / .5); return ((!this.models || this.plain) && there && planted) || (!!this.models && !this.plain && this.models.draw(this.style, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, up: this.up(), mvp: this.m, stand, swell: this.swell(), lean: .62 * (1 - stand), north: [Math.sin(this.cam.turn), Math.cos(this.cam.turn)], sun: this.sunN, zs: this.zs, night: this.night, time, alive: this.alive }) && there && planted); }
 }

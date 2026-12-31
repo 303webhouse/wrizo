@@ -23,8 +23,8 @@ export type Colour = readonly [number, number, number];
 export const hex = (n: number): Colour => [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 export const shade = (c: Colour, k: number): Colour => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
 
-export interface Put { /** turned, on the spot */ turn?: number; /** how wide the top is against the foot, across and along */ top?: number | [number, number]; bend?: 'dome' | 'eaves' | 'bulb'; mark?: Mark; round?: boolean; /** it stands on dry land alone (the rule), on the water alone, or on either */ on?: 'land' | 'water' | 'any' }
-const BEND = { dome: 1, eaves: 2, bulb: 3 } as const, ON = { land: 0, water: 1, any: 2 } as const;
+export interface Put { /** turned, on the spot */ turn?: number; /** how wide the top is against the foot, across and along */ top?: number | [number, number]; bend?: 'dome' | 'eaves' | 'bulb'; mark?: Mark; round?: boolean; /** it stands on dry land alone (the rule), on the water alone, or on either; `moored`: it is measured from where the land ends on the way from the middle of its place to where it stands, and lies square to the shore there */ on?: 'land' | 'water' | 'any' | 'moored' }
+const BEND = { dome: 1, eaves: 2, bulb: 3 } as const, ON = { land: 0, water: 1, any: 2, moored: 3 } as const;
 
 /** One place under construction, in its own measure. */
 export class Kit {
