@@ -102,11 +102,11 @@
     // SUCCESSOR (FIX; Fable, Dec 31, 2:00 am: the tab used last stands at rest, Nick, Dec 30, so a press on it is a press on Ink; every change of stage still puts the pen down). The old lines, verbatim:
     //> await v().openDrawer();
     //> ok('P9: and BUILD comes back in words', paper() !== 'ink' && !q('.wz-ink-face'), { paper: paper() });
-    const down = { paper: paper(), open: menuOpen(), face: !!q('.wz-ink-face') }, rests = (q('.wz-sliver-grip .wz-pgedge-rest-word')?.textContent || '').trim();
+    const down = { paper: paper(), open: menuOpen(), face: !!q('.wz-ink-face') }, rests = q('.wz-sliver-grip .wz-pgedge-mark svg path')?.getAttribute('d') || '';
     await v().openDrawer(); await until(() => !!q('.wz-ink-face'));
     const taken = paper() === 'ink' && !!q('.wz-ink-face');
     await tab('text');
-    ok('P9 successor: BUILD comes with the pen down and no menu open; Ink stands at rest, pressed it takes the pen, and Text gives her words back', down.paper !== 'ink' && !down.open && !down.face && rests === 'Ink' && taken && paper() !== 'ink' && !q('.wz-ink-face'), { down, rests, taken, paper: paper() });
+    ok('P9 successor: BUILD comes with the pen down and no menu open; Ink stands at rest, pressed it takes the pen, and Text gives her words back', down.paper !== 'ink' && !down.open && !down.face && rests.startsWith('M3.5 16.5') && taken && paper() !== 'ink' && !q('.wz-ink-face'), { down, rests, taken, paper: paper() });
     return out;
   };
 
