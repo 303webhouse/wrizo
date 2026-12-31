@@ -11,7 +11,9 @@ export async function openBox(app, press = byClick(app)) {
   // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
   //> await press('[data-rail-search]');
   await pressFindKey(app);
-  return app.waitFor("!!document.querySelector('[data-find-or-do] [data-find-q]')", { label: 'the box', timeout: 8000 }).then(() => true, () => false);
+  // SUCCESSOR (FIX, Dec 31): after a second opening the box is drawn still holding the last word, and empties a moment later (a frame or so). A hand cannot type that fast; a check can, and then types onto the old word. So wait for the empty field. The old line, verbatim:
+//> return app.waitFor("!!document.querySelector('[data-find-or-do] [data-find-q]')", { label: 'the box', timeout: 8000 }).then(() => true, () => false);
+  return app.waitFor("document.querySelector('[data-find-or-do] [data-find-q]')?.value === ''", { label: 'the box', timeout: 8000 }).then(() => true, () => false);
 }
 
 /** Type into the box's field, as a hand does. */
