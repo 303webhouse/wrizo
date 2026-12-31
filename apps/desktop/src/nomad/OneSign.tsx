@@ -108,7 +108,7 @@ export default function OneSign() {
     const root = document.documentElement, look = (): void => { const pane = seen(document.querySelector(PANE)); if (pane) root.style.setProperty('--one-head', `${Math.round(pane.top)}px`); };
     // (what stands in it can be put in another's place while it is open: a source with its boxes, a saved copy, and the list again. The × stayed at the first one's head. Fable, Dec 31)
     const grew = new ResizeObserver(look), hold = (): void => { grew.disconnect(); document.querySelectorAll(PANE).forEach((e) => grew.observe(e)); look(); }, put = new MutationObserver(hold);
-    hold(); document.querySelectorAll('.wz-sliver, .wz-tutor-panel').forEach((e) => put.observe(e, { childList: true }));
+    hold(); document.querySelectorAll('.wz-sliver-panel, .wz-tutor-panel').forEach((e) => put.observe(e, { childList: true }));
     const later = [60, 240].map((ms) => window.setTimeout(look, ms));
     return () => { grew.disconnect(); put.disconnect(); later.forEach((n) => window.clearTimeout(n)); };
   }, [open, at, win]);

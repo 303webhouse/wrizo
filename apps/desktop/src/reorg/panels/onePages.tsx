@@ -1,4 +1,5 @@
 import { dayWord } from '../../store/dayWord';
+import { fillsItself } from '../../store/fillsItself';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { bringInSightSoon } from '../inSight';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -196,7 +197,7 @@ export function useDocRows({ currentId, sort, onOpen, pageMenu, sectionMenu }: P
       const e = d.parts.find((p) => p.id === s.id);
       if (!e) return null;
       return (
-        <Row key={s.id} deep icon="section" name={s.name} right={s.words ? w.wordsStr(s.words) : t('olNotBegun')} current={s.id === currentId} entryId={s.id} onPress={() => onOpen(e)}
+        <Row key={s.id} deep icon="section" name={s.name} right={s.words ? w.wordsStr(s.words) : t(fillsItself(e) ? 'refsBuildsItself' : 'olNotBegun')} current={s.id === currentId} entryId={s.id} onPress={() => onOpen(e)}
           menu={sectionMenu?.(e, s.name)} />
       );
     })];

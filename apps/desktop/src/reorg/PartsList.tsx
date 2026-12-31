@@ -1,5 +1,6 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
+import { fillsItself } from '../store/fillsItself';
 import { buildsOf, buildsWorld } from '../store/worldSections';
 import { TimelineShows } from './TimelineShows';
 import { MapShows } from './MapShows';
@@ -669,7 +670,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
                 {/* a script's list says each script's scenes (SCRIPT); any other list its words, short in a narrow menu (NOMAD) */}
                 {scriptList
                   ? <span className="reorg-parts-words" data-n={p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : ''}</span>
-                  : buildsWorld(getJournalEntry(p.id) ?? {}) ? <span className="reorg-parts-words reorg-parts-builds" data-builds="">{t('refsBuildsItself')}</span>   // a Section from her world has no words of hers to count
+                  : fillsItself(getJournalEntry(p.id)) ? <span className="reorg-parts-words reorg-parts-builds" data-builds="">{t('refsBuildsItself')}</span>   // her sources, a contents, the index, one from her world: no words of hers to count
                   : <PartWords n={p.words} said={fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })} none={t('olNotBegun')} />}
               </button>
               )}

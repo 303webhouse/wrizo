@@ -70,6 +70,8 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
   const toggle = useRef<HTMLButtonElement>(null);
   // a real script only: an ordinary Page's stored 'screenplay' label never made it one (Fable, Dec 22)
   const screenplay = entry.pageType === 'script';
+  // a letter or a ship's log out of the story is no part of a paper, of work or of an article (Fable, Dec 31)
+  const type = menuTypeOf(entry.id), tells = !screenplay && type !== 'paper' && type !== 'work' && type !== 'article';
   // a preset that gives its Page a kind of its own ("Session Notes") is not offered on a screenplay Project: the new kind would take the screenplay away (Fable, Dec 9)
   const keepsKind = !!entry.projectId && getProject(entry.projectId)?.kind === 'screenplay';
   const close = (focus: boolean) => { setOpen(false); if (focus) toggle.current?.focus(); };
@@ -130,8 +132,8 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
                   {/* IN THE STORY (PRESETS-B, Dec 24): Sections that look like things out of the story, each a small picture of its page and its name */}
-                  {!screenplay && <div className="reorg-dockind-world" data-story-head="">{t('storyGroup')}</div>}
-                  {!screenplay && STORY_KINDS.map((k) => (
+                  {tells && <div className="reorg-dockind-world" data-story-head="">{t('storyGroup')}</div>}
+                  {tells && STORY_KINDS.map((k) => (
                     <button key={k} type="button" className="reorg-dockind-story" data-story-pick={k} onClick={() => story(k)}>
                       <StoryArt kind={k} /><span>{t(STORY_NAME[k])}</span>
                     </button>
