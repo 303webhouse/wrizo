@@ -85,7 +85,9 @@ async function walk(app) {
   let kind = null, items = [];
   const folds = {};
   for (const t of (tabs.length ? tabs : ['(no tabs)'])) {
-    if (tabs.length) { await app.evalJs(`document.getElementById('wz-sliver-tab-${t}')?.click(); null`); await sleep(450); }
+    // SUCCESSOR (FIX; Dec 30: the tab used last leads the row, so the walk's first tab can be the open one, and a press on the open tab shuts the drawer). The old line, verbatim:
+    //> if (tabs.length) { await app.evalJs(`document.getElementById('wz-sliver-tab-${t}')?.click(); null`); await sleep(450); }
+    if (tabs.length) { await app.evalJs(`(() => { const b = document.getElementById('wz-sliver-tab-${t}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true')) b.click(); })()`); await sleep(450); }
     note(t, await app.evalJs(SEEN));
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> if (!(await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-kind]')"))) continue;
