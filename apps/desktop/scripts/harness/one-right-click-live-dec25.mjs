@@ -46,7 +46,9 @@ try {
       await choose('Maren Oake'); await sleep(700);
       const bar = await picks(), l1 = await lines();
       ok(`[${name}] C1 chosen words that are a name: the small bar (Cut, Copy, Paste, B, I, U, one copy mark), then Comment and Highlight, the name's two lines, and New Section From Here`,
-        JSON.stringify(bar) === JSON.stringify(['Cut', 'Copy', 'Paste', 'Bold', 'Italic', 'Underline']) && JSON.stringify(l1) === JSON.stringify(['|', 'Comment', 'Highlight', '|', 'Open Maren Oake', 'Every Line That Names Them', '|', 'New Section From Here']), { bar, l1 });
+        // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
+        //> JSON.stringify(bar) === JSON.stringify(['Cut', 'Copy', 'Paste', 'Bold', 'Italic', 'Underline']) && JSON.stringify(l1) === JSON.stringify(['|', 'Comment', 'Highlight', '|', 'Open Maren Oake', 'Every Line That Names Them', '|', 'New Section From Here']), { bar, l1 });
+        JSON.stringify(bar) === JSON.stringify(['Cut', 'Copy', 'Paste', 'Bold', 'Italic', 'Underline']) && JSON.stringify(l1) === JSON.stringify(['|', 'New Note', 'Comment', 'Highlight', '|', 'Open Maren Oake', 'Every Line That Names Them', '|', 'New Section From Here']), { bar, l1 });
       const colours = await ev("[...document.querySelectorAll('.wz-ctx-picks--word .wz-ctx-pick')].map((b) => getComputedStyle(b).backgroundColor)");
       ok(`[${name}] C2 the three highlights show their colors`, colours.length === 3 && colours.every((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') && new Set(colours).size === 3, colours);
       await shut();
@@ -69,7 +71,9 @@ try {
       const blank = await lines();
       // SUCCESSOR (Fable, Dec 26: the row is called Copy All in every look, as this check's own name says; it read "Copy page text", and "Clone page text" in Flux). As the two stood, verbatim:
       //> ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy page text']), blank);
-      ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy All']), blank);
+      // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
+      //> ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy All']), blank);
+      ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All, then New Note`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy All', 'New Note']), blank);
       //> await ev("window.__wzLastCopy = null; true"); await pick('Copy page text'); await sleep(500);
       await ev("window.__wzLastCopy = null; true"); await pick('Copy All'); await sleep(500);
       const all = await ev("window.__wzLastCopy ?? ''");
@@ -95,8 +99,12 @@ try {
 
       await right('.board-canvas', 0.6, 0.7); await sleep(600);
       const bare = await lines();
-      const want = ['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset'];
-      ok(`[${name}] C7 bare ground: Paste, New Card, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
+      //> const want = ['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset'];
+      const want = ['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset'];
+      // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
+      //> ok(`[${name}] C7 bare ground: Paste, New Card, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      ok(`[${name}] C7 bare ground: Paste, New Card, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
       await clip('a sentence she never typed, from some other place entirely');
       const n0 = await ev("document.querySelectorAll('.board-canvas [data-box-id]').length");
       await pick('Paste'); await sleep(900);

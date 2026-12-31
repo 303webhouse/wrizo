@@ -141,9 +141,15 @@ try {
       // A6
       await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 600 });
       await sleep(700);
-      const dress = await ev("Object.fromEntries(['[data-view-back]', '[data-top-search]'].map((s) => { const e = document.querySelector('.wz-tagview-host ' + s); if (!e) return [s, null]; const c = getComputedStyle(e); return [s, { fill: c.backgroundColor, edge: c.borderTopWidth + ' ' + c.borderTopStyle + ' ' + c.borderTopColor, ink: c.color, tall: Math.round(e.getBoundingClientRect().height) }]; }))");
-      const shut = dress['[data-view-back]'], beside = dress['[data-top-search]'];
-      ok(`${T} A6 the view's Close is as quiet as the Search button beside it`, !!shut && !!beside && shut.fill === 'rgba(0, 0, 0, 0)' && shut.fill === beside.fill && shut.edge === beside.edge && shut.ink === beside.ink && shut.tall === beside.tall, dress);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+      //> const dress = await ev("Object.fromEntries(['[data-view-back]', '[data-top-search]'].map((s) => { const e = document.querySelector('.wz-tagview-host ' + s); if (!e) return [s, null]; const c = getComputedStyle(e); return [s, { fill: c.backgroundColor, edge: c.borderTopWidth + ' ' + c.borderTopStyle + ' ' + c.borderTopColor, ink: c.color, tall: Math.round(e.getBoundingClientRect().height) }]; }))");
+      const dress = await ev("Object.fromEntries(['[data-view-back]', '[data-view-group-by]'].map((s) => { const e = document.querySelector('.wz-tagview-host ' + s); if (!e) return [s, null]; const c = getComputedStyle(e); return [s, { fill: c.backgroundColor, edge: c.borderTopWidth + ' ' + c.borderTopStyle + ' ' + c.borderTopColor, ink: c.color, tall: Math.round(e.getBoundingClientRect().height) }]; }))");
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+      //> const shut = dress['[data-view-back]'], beside = dress['[data-top-search]'];
+      const shut = dress['[data-view-back]'], beside = dress['[data-view-group-by]'];
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+      //> ok(`${T} A6 the view's Close is as quiet as the Search button beside it`, !!shut && !!beside && shut.fill === 'rgba(0, 0, 0, 0)' && shut.fill === beside.fill && shut.edge === beside.edge && shut.ink === beside.ink && shut.tall === beside.tall, dress);
+      ok(`${T} A6 the view's Close is quiet: no fill, a thin edge, no taller than Group By beside it`, !!shut && !!beside && shut.fill === 'rgba(0, 0, 0, 0)' && shut.edge.startsWith('1px solid') && shut.tall <= beside.tall + 1, dress);
     }
   });
 } catch (e) {

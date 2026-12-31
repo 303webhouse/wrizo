@@ -222,7 +222,10 @@ try {
   // Word parts, put back here before the sum. The line as it stood:
   //> ok('D11 (control): a Page with no notes is written exactly as it was, but for the hidden marks of its Sections', unmarked === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42' && sum !== unmarked, { sum, unmarked, names: Object.keys(bare.z.files) });
   const LIST = '<w:pPr><w:contextualSpacing/></w:pPr></w:style>', styled = bare.z.files['word/styles.xml'] ?? '';
-  const asWas = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${(n === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : bare.z.files[n]).replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
+  // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head under another has its own room over and under it, single, in the Word file). The old line, verbatim:
+  //> const asWas = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${(n === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : bare.z.files[n]).replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
+  const HEADROOM = /(<w:pStyle w:val="Heading\d"\/>(?:<w:[a-zA-Z]+\/>)*)<w:spacing w:before="\d+" w:after="\d+" w:line="240" w:lineRule="auto"\/>/g;
+  const asWas = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${(n === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : bare.z.files[n]).replace(HEADROOM, '$1').replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
   ok('D11 (control): a Page with no notes is written exactly as it was, but for the hidden marks of its Sections and the list style\'s own line', asWas === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42' && styled.split(LIST).length === 2 && sum !== unmarked, { sum, unmarked, asWas, names: Object.keys(bare.z.files) });
 } catch (e) {
   for (const name of NAMES) if (!checks.some((c) => c.name.startsWith(name + ':'))) ok(`${name}: it ran`, false, String((e && e.stack) || e).slice(0, 600));

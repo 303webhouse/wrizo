@@ -75,8 +75,13 @@ await withHarness(async (app) => {
 //   ok('SS1 [successor] More\'s styling row holds S and then Superscript and Subscript, in that order',
 //     !!row && JSON.stringify(row.slice(0, 3)) === JSON.stringify(['S', 'sup', 'sub']), { row });
   const row = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"more\"] .reorg-tm-tools button')].map((x) => x.getAttribute('data-style-pick') || (x.textContent || '').trim()).filter((x) => x === 'S' || x === 'sup' || x === 'sub')");
-  ok('SS1 [successor 2] More Tools holds S and then Superscript and Subscript, in that order',
-    JSON.stringify(row) === JSON.stringify(['S', 'sup', 'sub']), { row });
+  // SUCCESSOR (FIX; the Text menu's first row holds B, I, U and S (reorg/TextMenu.tsx)). The old line, verbatim:
+  //> ok('SS1 [successor 2] More Tools holds S and then Superscript and Subscript, in that order',
+  const lead = await app.evalJs("[...document.querySelectorAll('.wz-sliver .reorg-tm-eight .reorg-tm-run:not([data-highlighter]) button')].map((x) => (x.textContent || '').trim())");
+  ok('SS1 [successor 3] S stands in the Text menu\'s first row, after B, I and U; More Tools holds Superscript and Subscript, in that order',
+    // SUCCESSOR (FIX; the Text menu's first row holds B, I, U and S (reorg/TextMenu.tsx)). The old line, verbatim:
+    //> JSON.stringify(row) === JSON.stringify(['S', 'sup', 'sub']), { row });
+    JSON.stringify(lead) === JSON.stringify(['B', 'I', 'U', 'S']) && JSON.stringify(row) === JSON.stringify(['sup', 'sub']), { lead, row });
 
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__ssMark = 1; " + PAGE);
   await app.evalJs(selectIn('H2O', 1, 2)); await sleep(300);

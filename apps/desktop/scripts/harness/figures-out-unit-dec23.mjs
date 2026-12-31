@@ -81,8 +81,13 @@ try {
   // and the line is put back here before the sum. The line as it stood:
   //> ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections', u === WAS.word && w !== u && p === WAS.pdf, { w, u, p });
   const LIST = '<w:pPr><w:contextualSpacing/></w:pPr></w:style>', styled = bare['word/styles.xml'] ?? '';
-  const asWas = crypto.createHash('sha256').update(JSON.stringify({ ...bare, 'word/styles.xml': styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') })).digest('hex');
-  ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections and the list style\'s own line', asWas === WAS.word && styled.split(LIST).length === 2 && w !== u && p === WAS.pdf, { w, u, asWas, p });
+  // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head has its own room over and under. The old PDF sum comes out of the tree just before that rule (8c82f67ab~1); this one out of the tree just after it (cd9b0605f) and out of today's). The old line, verbatim:
+  //> const asWas = crypto.createHash('sha256').update(JSON.stringify({ ...bare, 'word/styles.xml': styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') })).digest('hex');
+  const HEADROOM = /(<w:pStyle w:val="Heading\d"\/>(?:<w:[a-zA-Z]+\/>)*)<w:spacing w:before="\d+" w:after="\d+" w:line="240" w:lineRule="auto"\/>/g;
+  const asWas = crypto.createHash('sha256').update(JSON.stringify({ ...bare, 'word/document.xml': (bare['word/document.xml'] ?? '').replace(HEADROOM, '$1<w:spacing w:line="384" w:lineRule="auto"/>'), 'word/styles.xml': styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') })).digest('hex');
+  // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head has its own room over and under. The old PDF sum comes out of the tree just before that rule (8c82f67ab~1); this one out of the tree just after it (cd9b0605f) and out of today's). The old line, verbatim:
+  //> ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections and the list style\'s own line', asWas === WAS.word && styled.split(LIST).length === 2 && w !== u && p === WAS.pdf, { w, u, asWas, p });
+  ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections the list style\'s own line and a head\'s own room', asWas === WAS.word && styled.split(LIST).length === 2 && w !== u && p === '934223dd65306c0c01bf74064f9a65b0bbc9801847f651768bfc099926af614c', { w, u, asWas, p });
 } catch (e) { ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before', false, String(e)); }
 
 let O = null, figures = null, captions = null, chart = null, html = null;

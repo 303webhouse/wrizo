@@ -277,8 +277,12 @@ await withHarness(async (app) => {
   // SUCCESSOR (VISUAL-B, Dec 26; piece H: a Board's top row has no door to its Page, its way there stands under More), verbatim:
   //> ok('T16 the TRK readout and Connect Docs are 11 px in the chrome\'s face, the button in sentence case; no second Start Docs button stands beside the door', chrome(docType && docType.trk) && chrome(cType && cType.connect) && cType.connect.tt === 'none' && cType.pair === null && !!cType.door && /^start/i.test(cType.door.word), { trk: docType && docType.trk, connect: cType && cType.connect, pair: cType && cType.pair, door: cType && cType.door });
   ok('T16 [successor] the TRK readout and Connect Docs are 11 px in the chrome\'s face, the button in sentence case; no Start Docs button and no door stand on the Board\'s row', chrome(docType && docType.trk) && chrome(cType && cType.connect) && cType.connect.tt === 'none' && cType.pair === null && !cType.door, { trk: docType && docType.trk, connect: cType && cType.connect, pair: cType && cType.pair, door: cType && cType.door });
-  const sd = await app.evalJs("(() => { const b = document.querySelector('.reorg-top .reorg-top-search'); if (!b) return null; const s = getComputedStyle(b); return { edge: s.borderTopWidth + ' ' + s.borderTopColor, word: (b.innerText || '').trim(), title: b.getAttribute('title'), icon: !!b.querySelector('svg') }; })()");
-  ok('T12 the search door is an icon in the strip\'s command style (1 px #5F8F95), no word drawn, "Search" on hover', !!sd && sd.edge === `1px ${FIELD}` && sd.word === '' && sd.title === 'Search' && sd.icon, sd);
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+  //> const sd = await app.evalJs("(() => { const b = document.querySelector('.reorg-top .reorg-top-search'); if (!b) return null; const s = getComputedStyle(b); return { edge: s.borderTopWidth + ' ' + s.borderTopColor, word: (b.innerText || '').trim(), title: b.getAttribute('title'), icon: !!b.querySelector('svg') }; })()");
+  const sd = await app.evalJs("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); if (!b) return null; return { top: document.querySelectorAll('.reorg-top .reorg-top-search').length, said: b.getAttribute('aria-label'), icon: !!b.querySelector('svg') }; })()");
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+  //> ok('T12 the search door is an icon in the strip\'s command style (1 px #5F8F95), no word drawn, "Search" on hover', !!sd && sd.edge === `1px ${FIELD}` && sd.word === '' && sd.title === 'Search' && sd.icon, sd);
+  ok('T12 no search door stands in the strip; Search is the rail\'s, an icon that says "Search"', !!sd && sd.top === 0 && sd.said === 'Search' && sd.icon, sd);
 
   // ---- Machina ----
   await visit(app, '/?reorg=1&arbor2=0', 'ft-2', 'machina');

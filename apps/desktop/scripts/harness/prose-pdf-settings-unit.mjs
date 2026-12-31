@@ -187,7 +187,9 @@ try {
   parts8[1].level = 1;
   const out8 = P.prosePdf('The Long Day', parts8, null, fonts, null, null);
   const sum = crypto.createHash('sha256').update(out8.bytes).digest('hex');
-  ok('P8 (control): a Page set the way the file used to be is written exactly as it was', sum === '2f4818fd1251e01d085352a7450f2600a05643c2f152bb96d240a8a7c4733116', { sum, bytes: out8.bytes.length });
+  // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head has its own room over and under. The old sum comes out of the tree just before that rule (8c82f67ab~1); this one out of the tree just after it (cd9b0605f) and out of today's). The old line, verbatim:
+  //> ok('P8 (control): a Page set the way the file used to be is written exactly as it was', sum === '2f4818fd1251e01d085352a7450f2600a05643c2f152bb96d240a8a7c4733116', { sum, bytes: out8.bytes.length });
+  ok('P8 (control): a Page set the way the file used to be is written exactly as it was, but for a head\'s own room', sum === '47b80e124ee798d519a33bb481252caaafd541636b3bc2445e6815e4f1c37e82', { sum, bytes: out8.bytes.length });
 
   // P9
   const lacks = make(null, [sec('z', '', 'Plain words.', set({ headers: { on: true, text: 'Chapter 一' } }))]);

@@ -410,7 +410,9 @@ await withHarness(async (app) => {
     //   ok('SL-HEADS [successor] MARKUP\'s first head reads Typeface and TRACKS\' one + holds From a Preset, which opens its list', head === 'Typeface' && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('SL-HEADS [successor 2] MARKUP draws no head, and TRACKS\' one + holds From a Preset, which opens its list', head === 0 && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
-    ok('SL-HEADS [successor 3] MARKUP draws one head, Headings, and TRACKS\' one + holds From a Preset, which opens its list', JSON.stringify(head) === JSON.stringify(['Headings']) && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    // SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). The old line, verbatim:
+    //> ok('SL-HEADS [successor 3] MARKUP draws one head, Headings, and TRACKS\' one + holds From a Preset, which opens its list', JSON.stringify(head) === JSON.stringify(['Headings']) && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    ok('SL-HEADS [successor 4] MARKUP draws no small head, and TRACKS\' one + holds From a Preset, which opens its list', JSON.stringify(head) === JSON.stringify([]) && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-PROGRESS'], async () => {
