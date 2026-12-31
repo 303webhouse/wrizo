@@ -1,0 +1,7 @@
+/* FUGUE'S TILE IN THE THEMES PANEL (Fable, Dec 31): two slashes on the light, and its name between them under the pointer. A sheet of its own, brought by the drawing (fugue/themeParts.tsx) and not with Fugue's others:
+   those come only when Fugue is her theme, and the tile stands in every theme's panel. For an afternoon it had no colors anywhere but in Fugue itself. */
+.wz-theme-card-fugue{ --ft-room:#DFDFDC; --ft-light:#FFFFFF; --ft-ink:#23272B; } .wz-theme-card-fugue[data-tone='dark']{ --ft-room:#1A1D22; --ft-light:#050607; --ft-ink:#E8E9E6; }
+.wz-theme-card-fugue .wz-theme-plate{ background:var(--ft-room); } .wz-fugue-plate{ position:absolute; inset:0; width:100%; height:100%; } .wz-fugue-plate .fg-light{ fill:var(--ft-light); } .wz-fugue-plate line{ stroke:var(--ft-ink); stroke-width:2.2; stroke-linecap:square; transition:transform .42s cubic-bezier(.45,0,.55,1); }
+.wz-theme-card-fugue .wz-theme-wm-fugue{ font:400 17px/1 'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; letter-spacing:.3em; text-indent:.3em; text-transform:uppercase; color:var(--ft-ink); opacity:0; transition:opacity .3s .12s; }
+.wz-theme-card-fugue:is(:hover, :focus-visible, [aria-pressed='true']) .wz-theme-wm-fugue{ opacity:1; } .wz-theme-card-fugue:is(:hover, :focus-visible, [aria-pressed='true']) .fg-l{ transform:translateX(-46px); } .wz-theme-card-fugue:is(:hover, :focus-visible, [aria-pressed='true']) .fg-r{ transform:translateX(46px); }
+@media (prefers-reduced-motion:reduce){ .wz-fugue-plate line, .wz-theme-card-fugue .wz-theme-wm-fugue{ transition:none; } }
