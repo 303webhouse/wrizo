@@ -327,7 +327,9 @@ await withHarness(async (app) => {
   // unbroken run past CANONICAL_MEASURE_CH (60ch), so lines becomes
   // ceil(61/60)=2 === target (2) -> fraction 1.0, deterministically.
   const bodyNodesBefore = await app.evalJs("document.querySelectorAll('*').length");
-  await app.typeKeys('x'.repeat(60));
+  // SUCCESSOR (FIX; Dec 30: a goal in lines counts the lines on her screen now, so 61 letters are one line; 140 are two). The old line, verbatim:
+  //> await app.typeKeys('x'.repeat(60));
+  await app.typeKeys('x'.repeat(139));
   await sleep(300);
   const glowFull = await app.evalJs(`(() => {
     const el = document.querySelector('.wz-goal-glow');
