@@ -15,10 +15,10 @@ import { pairwiseSub, signerFromEnv, signJwt, SIGNER_ON, type Signer } from './s
 // Her page tone and Machina's cast are kept on each device only, not on her account, so they are not in the theme.
 //
 // SETTINGS, on top of the signer's (signer.ts): one line of JSON for each client of Read, SIGNER_CLIENT_1 to SIGNER_CLIENT_4:
-//   {"id":"<its own id>","secretHash":"<SHA-256 of its secret, base64url>","returnTo":["https://<its exact return address>"],"eventsTo":"https://<where it hears of a deleted account>"}
+//   {"id":"<its own id>","secretHash":"<SHA-256 of its secret, base64url>","returnTo":["https://<its exact return address>"],"eventsTo":"https://<where it hears of a deleted account>","api":"https://<Read's own address, for the doors; optional>"}
 // Wrizo keeps only the hash of a client's secret; the secret itself is typed into Read's settings.
 
-export interface ReadClient { id: string; secretHash: string; returnTo: string[]; eventsTo: string }
+export interface ReadClient { id: string; secretHash: string; returnTo: string[]; eventsTo: string; api?: string }
 interface Db { query(sql: string, params?: any[]): Promise<{ rows: any[] }> }
 export interface SignInDeps { signer: Signer; clients: ReadClient[]; db: Db; now?: () => number }
 
@@ -41,7 +41,8 @@ export function readClient(line: string | undefined): ReadClient | null {
     if (!Array.isArray(c.returnTo) || c.returnTo.length < 1 || c.returnTo.length > 4) return null;
     const usable = (u: unknown): boolean => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+(:\d+)?\/[^\s#]*$/.test(u);
     if (!c.returnTo.every(usable) || !usable(c.eventsTo)) return null;
-    return { id: c.id, secretHash: c.secretHash, returnTo: c.returnTo, eventsTo: c.eventsTo as string };
+    if (c.api !== undefined && !(typeof c.api === 'string' && /^https:\/\/[a-z0-9.-]+(:\d+)?$/.test(c.api))) return null;   // Read's address and nothing after it: the doors add the path
+    return { id: c.id, secretHash: c.secretHash, returnTo: c.returnTo, eventsTo: c.eventsTo as string, ...(c.api === undefined ? {} : { api: c.api as string }) };
   } catch {
     return null;
   }

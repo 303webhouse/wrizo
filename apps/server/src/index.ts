@@ -22,6 +22,7 @@ import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
 import { signerFromEnv, signerPublicRouter } from './signer';
 import { signInFromEnv, signerSignInRouter } from './signerSignIn';
+import { readDoorsFromEnv, readDoorsRouter } from './readDoors';
 import { pool } from './db';
 import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
@@ -109,7 +110,7 @@ const BODY_LIMIT_BYTES = 5 * 1024 * 1024;
 const SYNC_BODY_LIMIT = '16mb';
 const SYNC_BODY_LIMIT_BYTES = 16 * 1024 * 1024;
 const smallJson = express.json({ limit: BODY_LIMIT });
-app.use((req: Request, res: Response, next: NextFunction) => (req.path === '/api/sync' ? next() : smallJson(req, res, next)));
+app.use((req: Request, res: Response, next: NextFunction) => (req.path === '/api/sync' || req.path.startsWith('/api/read/') ? next() : smallJson(req, res, next)));
 
 // Health check — no DB, no session, always cheap.
 app.get('/healthz', (_req: Request, res: Response) => {
@@ -134,6 +135,8 @@ app.use('/auth', authRouter);
 app.use('/auth', resetRouter);
 // TRUST T4: GET /auth/contact, public: the address the privacy notice and the terms tell writers to write to (the CONTACT_EMAIL setting).
 app.use('/auth', contactRouter);
+// TRUST, the doors (readDoors.ts): Wrizo's server calling Read for the signed-in writer. They parse their own bodies, after the sign-in check. Nothing while DOORS_ON is false.
+app.use('/api/read', readDoorsRouter(readDoorsFromEnv()));
 
 // ITEM 203 (P3): authenticate FIRST, then read the larger body.
 app.use('/api/sync', requireAuth, express.json({ limit: SYNC_BODY_LIMIT }));
