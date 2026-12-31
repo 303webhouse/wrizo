@@ -31,7 +31,7 @@ function look(ed: HTMLElement, sc: HTMLElement, text: string, left: number | nul
   const mine = caretRow(ed), r = mine?.getBoundingClientRect();
   const own = !!r && r.bottom > box.top + 1 && r.top < Math.min(box.bottom, window.innerHeight) - 1;
   const row = own ? rows.indexOf(mine!) : firstShown(rows, box.top);
-  return row < 0 ? null : { text, at, row, y: rows[row].getBoundingClientRect().top, own };
+  return row < 0 ? null : { text, at, row, y: rows[row].getBoundingClientRect().top, own, edge: box.top, first: sc.scrollTop <= 1 };
 }
 
 /** Puts her there: her caret at once, the page held to it until it has settled (rows are laid out as they are needed, and the page draws back out of Free Write's zoom) or she acts. Returns the undoing. */
@@ -41,7 +41,13 @@ function give(ed: HTMLElement, sc: HTMLElement, was: HerPlace, now: string, how:
   if (was.at && how !== 'theme') { setSelectionOffsets(ed, Math.min(to(was.at.start), n), Math.min(to(was.at.end), n)); ed.dispatchEvent(new Event(CARET_PLACED)); }
   const mine = same ? null : caretRow(ed), row = same ? was.row : was.own && mine ? rowsIn(ed).indexOf(mine) : -1;   // her words changed while she was away: her own row is the one that can still be told
   if (row < 0) { revealCaret(ed); return () => {}; }
-  const box = sc.getBoundingClientRect(), y = Math.max(box.top - 400, Math.min(was.y, Math.min(box.bottom, window.innerHeight) - 40));
+  // WHERE HER LINE STANDS NOW. Not every theme's page begins at the same height: Nomad's begins 55 px over Machina's, and her first line, held where it had stood, was scrolled up out of sight there: her Page looked empty (Fable, Dec 30).
+  // So: at the top of her Page she is at its top still; her own line stays where it stood, but always on the page; with her caret elsewhere, the first row that shows is as far under the page's edge as it was
+  const stands = (row: HTMLElement): number => {
+    const box = sc.getBoundingClientRect(), low = Math.min(box.bottom, window.innerHeight) - 40;
+    if (was.first) { const top = row.getBoundingClientRect().top + sc.scrollTop * paintScaleOf(sc); if (top <= low) return top; }
+    return Math.min(low, was.own ? Math.max(box.top + 24, was.y) : Math.max(box.top - 400, box.top + was.y - was.edge));
+  };
   const caret = JSON.stringify(getSelectionOffsets(ed));
   let raf = 0, still = 0, hers = false, left = -1;
   const from = performance.now(), act = () => { hers = true; };
@@ -51,7 +57,7 @@ function give(ed: HTMLElement, sc: HTMLElement, was: HerPlace, now: string, how:
     const spent = performance.now() - from;
     if (hers || !ed.isConnected || spent > 900) { done(); return; }
     const at = sc.getAttribute('data-typewriter') === 'true' ? undefined : rowsIn(ed)[row];   // the Typewriter keeps her line where it keeps it
-    const off = at ? at.getBoundingClientRect().top - y : 0;
+    const off = at ? at.getBoundingClientRect().top - stands(at) : 0;
     // she came to a place in it (a find, a note, a tag): that is where she wants to be
     if (how === 'arrives' && left >= 0 && ((Math.abs(sc.scrollTop - left) > 1 && Math.abs(off) > 1) || JSON.stringify(getSelectionOffsets(ed)) !== caret)) { done(); return; }
     if (Math.abs(off) > 1) { sc.scrollTop += off / paintScaleOf(sc); still = 0; } else still += 1;

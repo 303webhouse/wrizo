@@ -174,7 +174,7 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 [data-theme='plateau'] .wz-you .wz-you-seals .is-next i::before{ background:none; box-shadow:inset 0 0 0 1.5px var(--y-line); }
 [data-theme='plateau'] .wz-you .wz-you-mark{ width:124px; height:124px; margin:-10px -10px -10px -10px; }
 /* Flux: two corners cut, its cyan */
-[data-theme='flux'] .wz-you{ --y-theme:#00C2FF; --y-own:var(--you-own, #00C2FF); --y-on:#04121C; --y-ground:var(--ink-800); }
+[data-theme='flux'] .wz-you{ --y-theme:var(--flux-glow); --y-own:var(--you-own, var(--flux-glow)); --y-on:#04121C; --y-ground:var(--ink-800); }
 [data-theme='flux'] .wz-you :is(.wz-you-mark, .wz-you-seals i){ clip-path:polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
 [data-theme='flux'] .wz-you .wz-you-seals .is-next i{ clip-path:none; }
 /* Nomad: the open circle, over the land */

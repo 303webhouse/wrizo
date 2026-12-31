@@ -118,9 +118,12 @@ await withHarness(async (app) => {
   const was = J((await app.evalJs(ENTRY('bl-board')))?.boxes);
   const menu = await boardMenu(app);
   await pickItem(app, 'Save as Preset');
-  const s1 = await app.evalJs(`(() => { const d = document.querySelector('[data-save-board-preset]'); if (!d) return null; return { kind: d.querySelector('[data-sap-kind]')?.textContent.trim(), lines: [...d.querySelectorAll('[data-sap-line]')].map((l) => l.querySelector('.wz-pfs-name')?.textContent), ticks: [...d.querySelectorAll('[data-sap-tick]')].map((i) => i.checked), save: !!d.querySelector('[data-save-preset-save]')?.disabled, focus: document.activeElement === d.querySelector('[data-sap-name]') }; })()`);
-  ok('S1: the Board\'s menu offers "Save as Preset"; the box says Board, lists every first line with a tick, none ticked, and waits for a name',
-    !!menu && menu.includes('Save as Preset') && !!s1 && s1.kind.toLowerCase() === 'board' && J(s1.lines) === J(['Odrenword', 'Senaword', 'Corrowword']) && J(s1.ticks) === J([false, false, false]) && s1.save && s1.focus, J({ menu, s1 }));
+  const s1 = await app.evalJs(`(() => { const d = document.querySelector('[data-save-board-preset]'); if (!d) return null; return { kind: d.querySelector('[data-sap-kind]')?.textContent.trim(), lines: [...d.querySelectorAll('[data-sap-line]')].map((l) => l.querySelector('.wz-pfs-name')?.textContent), ticks: [...d.querySelectorAll('[data-sap-tick]')].map((i) => i.checked), save: !!d.querySelector('[data-save-preset-save]')?.disabled, focus: document.activeElement === d.querySelector('[data-sap-name]'), name: d.querySelector('[data-sap-name]')?.value ?? '', all: (() => { const i = d.querySelector('[data-sap-name]'); return !!i && i.selectionStart === 0 && i.selectionEnd === i.value.length; })() }; })()`);
+  // SUCCESSOR (Fable, Dec 30: since Dec 27 the box comes with the Board's own name filled in and chosen, there to keep or to type over). As it stood, verbatim:
+  //> ok('S1: the Board\'s menu offers "Save as Preset"; the box says Board, lists every first line with a tick, none ticked, and waits for a name',
+  //>   !!menu && menu.includes('Save as Preset') && !!s1 && s1.kind.toLowerCase() === 'board' && J(s1.lines) === J(['Odrenword', 'Senaword', 'Corrowword']) && J(s1.ticks) === J([false, false, false]) && s1.save && s1.focus, J({ menu, s1 }));
+  ok('S1 [successor]: the Board\'s menu offers "Save as Preset"; the box says Board, lists every first line with a tick, none ticked, and its name is the Board\'s, chosen, so that one keeps it or types over it',
+    !!menu && menu.includes('Save as Preset') && !!s1 && s1.kind.toLowerCase() === 'board' && J(s1.lines) === J(['Odrenword', 'Senaword', 'Corrowword']) && J(s1.ticks) === J([false, false, false]) && !s1.save && s1.focus && s1.name.trim().length > 0 && s1.all, J({ menu, s1 }));
 
   await type(app, 'Kingdom Starter');
   await press(app, '[data-save-board-preset] [data-sap-line]:nth-of-type(1) [data-sap-tick]');

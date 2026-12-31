@@ -71,8 +71,12 @@ await withHarness(async (app) => {
   await openDrawer(app);
   const tabs = await app.evalJs(TABS);
   const byId = (id) => (tabs || []).find((t) => t.id === id) || {};
-  ok('S1 in SPRINT the tab row reads Plan, Assets, Feedback; Plan and Assets are greyed, Feedback is chosen',
-    !!tabs && tabs.length === 3 && tabs.map((t) => t.id).join() === 'plan,links,tutor' && byId('plan').disabled === 'true' && byId('links').disabled === 'true' && byId('plan').locked === 'true' && byId('links').locked === 'true' && byId('tutor').disabled === null && byId('tutor').selected === 'true',
+  // SUCCESSOR (Fable, Dec 30; Nick, 5:26 pm: the tab last used stands at rest and the others unfold under it, so the chosen one is the first of the three). As it stood, verbatim:
+  //> ok('S1 in SPRINT the tab row reads Plan, Assets, Feedback; Plan and Assets are greyed, Feedback is chosen',
+  //>   !!tabs && tabs.length === 3 && tabs.map((t) => t.id).join() === 'plan,links,tutor' && byId('plan').disabled === 'true' && byId('links').disabled === 'true' && byId('plan').locked === 'true' && byId('links').locked === 'true' && byId('tutor').disabled === null && byId('tutor').selected === 'true',
+  //>   JSON.stringify(tabs));
+  ok('S1 [successor] in SPRINT the row holds Feedback, chosen and first, then Plan and Notes, both greyed',
+    !!tabs && tabs.length === 3 && tabs.map((t) => t.id).join() === 'tutor,plan,links' && byId('plan').disabled === 'true' && byId('links').disabled === 'true' && byId('plan').locked === 'true' && byId('links').locked === 'true' && byId('tutor').disabled === null && byId('tutor').selected === 'true',
     JSON.stringify(tabs));
 
   await click(app, 'plan'); await sleep(250); await click(app, 'links'); await sleep(250);

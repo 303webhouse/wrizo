@@ -214,8 +214,12 @@ await withHarness(async (app) => {
   //> ok('FB8-2 [successor] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open tab turns its left side orange, with no brass block',
   //> Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabSide && tabSide['border-left-color'] === 'rgb(255, 152, 0)' && parseFloat(tabSide['border-left-width']) >= 2 && tabSide['border-top-color'] !== 'rgb(255, 152, 0)'
   //> && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
-  ok('FB8-3 [successor 2] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open menu\'s icon stands on the choice cyan, with no brass block',
-    Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && (await app.evalJs("getComputedStyle(document.getElementById('wz-tutor-tab-links')).backgroundColor")) === 'rgb(0, 194, 255)' && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
+  // PARKED, NOT DELETED (Fable, Dec 30: since the tabs unfold under the one at rest (Nick, 5:26 pm), a hairline parts each from the one before it, drawn as its ::before). The line as it stood, verbatim:
+  //> ok('FB8-3 [successor 2] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open menu\'s icon stands on the choice cyan, with no brass block',
+  //>   Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && (await app.evalJs("getComputedStyle(document.getElementById('wz-tutor-tab-links')).backgroundColor")) === 'rgb(0, 194, 255)' && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
+  ok('FB8-4 [successor 3] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open menu\'s icon stands on the choice cyan, with no brass block: at most the hairline that parts two tabs',
+    Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && (await app.evalJs("getComputedStyle(document.getElementById('wz-tutor-tab-links')).backgroundColor")) === 'rgb(0, 194, 255)' && !!tabBlock
+    && (/^(none|normal)$/.test(tabBlock.content) || (!!tabBar && parseFloat(tabBar.height) <= 1 && tabBar['background-color'] !== 'rgb(255, 152, 0)')), { rows, tabSide, tabBlock, tabBar });
 
   // FB9 (REAL 2 and 3, and REAL 1's Uplink half): Uplink keeps the bar's one row and the page's rectangle; the view is dressed (node-dress buttons, cyan ticks), has no box of its own, and lies exactly over the page
   await open(app, 'fb-1', { lift: 'flux.back,flux.top,flux.uplink' });

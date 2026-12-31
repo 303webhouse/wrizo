@@ -1,8 +1,7 @@
 import type { Box } from '../types';
 import type { DeskTermId } from './lexicon/terms';
-import { kindsOn, withKind, withField } from './cardKinds';
+import { kindsOn, namesAPerson, withKind, withField } from './cardKinds';
 import { liveBoxes } from './boxTombstones';
-import { namesAPerson } from './keptNew';
 
 // RULES, CANON, FACTIONS (PRESETS-B; Fable, Dec 24, 4:15 am, next-wave brief 1). Pure. Three starting layouts beside People and Houses, and Places: each is one ordinary Card kind with its lines, and ONE Card
 // of it with the lines empty. Only the ids are fixed (as People's are), so a renamed kind or line still answers. Nothing new is saved.

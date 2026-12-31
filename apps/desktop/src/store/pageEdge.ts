@@ -17,6 +17,14 @@ export function edgeSquare(winW: number, named: boolean, coarse: boolean): { w: 
   return { w: coarse ? 44 : 30, h: 60 };
 }
 const now = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 30, h: 60 } : edgeSquare(window.innerWidth, railNamesOn(), finger()));
+/** A BOARD'S OWN TWO SQUARES on its right keep the size they had (styles/69-board-edge.css), and its right menu stands at their inner edge: it asks for theirs, not for a Page's tab, or it lies over half of them (Fable, Dec 30). */
+export function boardSquare(winW: number, named: boolean, coarse: boolean): { w: number; h: number } {
+  const small = winW > 0 && winW < 1600;
+  if (named) return small ? { w: 56, h: 50 } : { w: 72, h: 66 };
+  const side = coarse ? 44 : small ? 36 : 46;
+  return { w: side, h: side };
+}
+const nowBoard = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 46, h: 46 } : boardSquare(window.innerWidth, railNamesOn(), finger()));
 /** The lane between the Page and an open menu, in this theme. */
 export const menuLane = (theme: string | null | undefined): number => (edgeHere(theme) ? now().w : HANDLE_LANE);
 
@@ -64,11 +72,13 @@ export function menuOverRail(stage: Element, frame: Element | null, on: boolean)
 }
 
 const watch = (fn: () => void): (() => void) => { const off = watchRailNames(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
-export function useEdgeSquare(): { w: number; h: number } {
-  const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w}x${s.h}`; });
+const useSquare = (read: () => { w: number; h: number }): { w: number; h: number } => {
+  const key = useSyncExternalStore(watch, () => { const s = read(); return `${s.w}x${s.h}`; });
   const [w, h] = key.split('x').map(Number);
   return { w, h };
-}
+};
+/** the tabs' size on the Page's edge; `board`: a Board's own two squares */
+export const useEdgeSquare = (board = false): { w: number; h: number } => useSquare(board ? nowBoard : now);
 
 /** Beside something (a Board, the Workshop) a Page's two menus are out of sight (styles/23-reorg-back.css): their keys do nothing there, or they would open one nobody sees (Fable, Dec 25). */
 export const menusAway = (): boolean => !!document.querySelector('.desk-frame-stage[data-split]');

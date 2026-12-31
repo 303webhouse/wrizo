@@ -1168,7 +1168,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   useEffect(() => { noteOpenTab('right', open && !searching ? rightTab : null, boardRow.split('|')); }, [open, searching, rightTab, boardRow]);
   useEffect(() => () => noteOpenTab('right', null, []), []);
   const atRest = edge ? restTab('right', rightTabs.items) : undefined;   // the tab last used here stands at rest (store/pageEdge.ts)
-  const square = useEdgeSquare();
+  const square = useEdgeSquare(boardFrame && !edge);
   const named = useRailNames();
   const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
   const edgePress = (id: string) => {

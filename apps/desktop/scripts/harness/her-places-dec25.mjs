@@ -9,6 +9,7 @@
 //   V8  nothing of it is saved
 //   V10 a wide Board: its far corner, a Page, and Back: the Board stands where she left it (components/board/tagDoor.ts)
 //   V9  another theme, then hers again: her words are laid out anew, and the line she is on stays where it stands
+//   V11 (Fable, Dec 30) a Page of one line, at its top: another theme, and hers again: her line stands on the page in both, and the page at its top (Nomad's page begins higher than the others': held where it had stood, her line went up out of sight and the Page looked empty)
 // Run: node scripts/harness/her-places-dec25.mjs (from apps/desktop; Actions or the box).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -25,7 +26,9 @@ const PLACE = `(() => { const ed = document.querySelector('.forward-only-editor'
   return { at: r.toString().length, y: row ? Math.round(row.getBoundingClientRect().top) : null, row: row ? row.textContent.slice(0, 6) : null, here: document.activeElement === ed, page: location.hash.slice(7), wide: Math.round(document.querySelector('.mode-page')?.getBoundingClientRect().width ?? 0) }; })()`;
 const LINEAT = `(() => { const el = document.querySelector('.script-el-active'), s = getSelection(), cap = document.querySelector('.desk-frame-scroll-cap'); if (!el || !s.rangeCount || !el.contains(s.focusNode)) return { line: el?.dataset.docIndex ?? null, at: null };
   const r = document.createRange(); r.selectNodeContents(el); r.setEnd(s.focusNode, s.focusOffset); return { line: el.dataset.docIndex, at: r.toString().length, scroll: Math.round(cap?.scrollTop ?? 0), y: Math.round(el.getBoundingClientRect().top) }; })()`;
-const KEYS = "Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter((k) => k !== 'wrizo-way-back').sort()";   // (the way back's own slot comes and goes)
+// SUCCESSOR (Fable, Dec 30: the tab last used at a Page's edge is this sitting's own since Nick's 5:26 pm; store/pageEdge.ts). As it stood, verbatim:
+//> const KEYS = "Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter((k) => k !== 'wrizo-way-back').sort()";   // (the way back's own slot comes and goes)
+const KEYS = "Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter((k) => k !== 'wrizo-way-back' && k !== 'wz-last-menus').sort()";   // (the way back's own slot comes and goes)
 
 try {
   await withHarness(async (app) => {
@@ -43,6 +46,7 @@ try {
         W.wrizoCreateJournalPage({ id: 'pw', text: 'Everything', createdAt: now, source: 'page', origin: 'project', projectId: s.id, orderIndex: 3, pageType: 'board', boxes: Array.from({ length: 60 }, (_, i) => ({ id: 'w' + i, kind: 'text', text: 'Card ' + i, x: (i % 12) * 0.42 + 0.04, y: Math.floor(i / 12) * 0.36 + 0.04, w: 0.34, h: 0.2 })) });
         const body = Array.from({ length: 60 }, (_, i) => ({ id: 'ps-' + (i + 1), t: 'action', text: '(' + (i + 1) + ') Maren counts the ropes and the lamp burns low over the water.' }));
         W.wrizoCreateJournalPage({ id: 'ps', text: 'INT. HARBOR - NIGHT', createdAt: now, source: 'page', origin: 'loose', pageType: 'script' }); W.wrizoPatchEntry('ps', { script: { v: 1, scenes: [{ id: 'ps-0', heading: { id: 'ps-0', t: 'scene', text: 'INT. HARBOR - NIGHT' }, body }] } });
+        W.wrizoCreateJournalPage({ id: 'pz', text: 'Nobody had asked the harbormaster.', createdAt: now, source: 'page', origin: 'loose', pageType: 'manuscript' }); localStorage.setItem('wrizo-mode-page-pz', 'drafting');
         W.wrizoFlushNow(); return true; })()`);
       await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams again', timeout: 20000 });
     };
@@ -89,6 +93,9 @@ try {
         const board = () => ev("(() => { const c = document.querySelector('.board-canvas'); if (!c) return null; const at = []; for (let n = c; n; n = n.parentElement) if (n.scrollTop > 1 || n.scrollLeft > 1) at.push([Math.round(n.scrollLeft), Math.round(n.scrollTop)]); return at; })()");
         await go('pw'); await ev("(() => { for (let n = document.querySelector('.board-canvas'); n; n = n.parentElement) { n.scrollLeft = 1500; n.scrollTop = 700; } return true; })()"); await sleep(400); const u = await board(); await go('pa'); await back(); const w = await board();
         ok(`[${name}] V10 a wide Board, its far corner, a Page and Back: it stands where she left it`, !!u && u.length > 0 && u[0][0] + u[0][1] > 300 && J(u) === J(w), { u, w });
+        const first = () => ev("(() => { const s = document.querySelector('.mode-scroll'), r = document.querySelector('.mode-page .wz-row'); if (!s || !r) return null; const a = s.getBoundingClientRect(), b = r.getBoundingClientRect(); return { seen: b.top >= a.top - 1 && b.bottom <= Math.min(a.bottom, innerHeight) + 1, scroll: Math.round(s.scrollTop) }; })()");
+        await go('pz'); const tops = [await first()]; for (const to of [other, theme]) { await ev(`window.wrizoTheme.set('${to}'); true`); await sleep(1400); tops.push(await first()); }
+        ok(`[${name}] V11 a Page of one line at its top, another theme and hers again: her line stands on the page in each, and the page at its top`, tops.length === 3 && tops.every((s) => s && s.seen && s.scroll === 0), tops);
       } catch (e) { ok(`[${name}] ran to its end`, false, String(e).slice(0, 300)); }
     }
   });
@@ -96,7 +103,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 40;
+const EXPECTED = 44;   // 40 until V11 (Dec 30)
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nHER-PLACES-DEC25 VERIFY: PASS (${count} checks)` : `\nHER-PLACES-DEC25 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

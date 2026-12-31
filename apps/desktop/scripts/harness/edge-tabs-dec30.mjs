@@ -7,6 +7,7 @@
 //   T5  it is the same on the next Page and after a reload; a new sitting begins with Text and Plan
 //   T6  where the last one used is not on this Page (a screenplay has no Sections tab of prose's), the side's first stands
 //   T7  a press on the tab at rest opens that menu
+process.env.WS_LAST_TAB = '1';   // this file holds the memory: the harness forgets it for every other (runtime-verify.mjs, THE TAB PIN)
 const { hand, sleep, J } = await import('../nomad-hand.mjs');
 const SEE = `(() => { const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10); };
   const side = (grip, row) => { const g = document.querySelector(grip), z = document.querySelector(row), t = [...document.querySelectorAll(row + ' [role=tab]')], on = z?.dataset.out === 'true', clip = z ? getComputedStyle(z.querySelector('.wz-drawer-tabs')).clipPath : '';

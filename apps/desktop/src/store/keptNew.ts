@@ -5,14 +5,14 @@
 //   new   no Person is open: a new Person Card on this Board (the Board's own Person kind, made if it has none), nameless, with the kept person in its Portrait. Undo takes the Card away only while it is still as it was made.
 import type { Box, CardValue } from '../types';
 import type { DeskTermId } from './lexicon/terms';
-import { kindsOn, withCardValue, withField, withFieldShown, withKind } from './cardKinds';
+import { kindsOn, namesAPerson, withCardValue, withField, withFieldShown, withKind } from './cardKinds';
 import { withPeopleKinds } from './peopleKinds';
+
+export { namesAPerson };   // it stands in cardKinds.ts, where the kinds a world starts with can ask it too (a ring of imports otherwise; Fable, Dec 30)
 
 export const PORTRAIT = 'portrait';
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** a kind's name that means a person: hers may say Character, the word most writers will type (Fable, Dec 27, 3:28 am) */
-export const namesAPerson = (name: string, word = 'Person'): boolean => [word.trim().toLowerCase(), 'person', 'character', 'characters'].includes(name.trim().toLowerCase());
 /** is this a kind of person: the preset's own, or one she called Person or Character. The one function to ask */
 export const isPersonKind = (boxes: Box[], kindId: string | null | undefined, say: (k: DeskTermId) => string): boolean =>
   !!kindId && (kindId === 'person' || kindsOn(boxes).some((k) => k.id === kindId && namesAPerson(k.name, say('peopleKindPerson'))));

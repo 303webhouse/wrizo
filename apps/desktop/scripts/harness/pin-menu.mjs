@@ -173,7 +173,10 @@ await withHarness(async (app) => {
     // one pin, as on her first day: the other Page's pin comes off (in the first theme; the rail keeps it off)
     if (theme === 'machina') { await rightClick(app, cell('pg-2')); await click(app, '[data-pin-menu] [data-pin-unpin]', 700); }
     const fit = await app.evalJs(FIT);
-    ok(`F1 ${name} at 1536 x 706: the doors and the foot keep their heights with a pin on the rail, and the pin is seen whole`, fit.withPin === fit.without && fit.whole && fit.foot <= fit.inner, fit);
+    // SUCCESSOR (Fable, Dec 30: Search is a door of the rail since L131, and in a low window the doors give way together, only by what is missing (styles/28-rail-short.css); in Flux that is a pixel or two). As it stood, verbatim:
+    //> ok(`F1 ${name} at 1536 x 706: the doors and the foot keep their heights with a pin on the rail, and the pin is seen whole`, fit.withPin === fit.without && fit.whole && fit.foot <= fit.inner, fit);
+    const tall = (s) => s.split(',').map(Number), gave = tall(fit.without).map((h, i) => h - tall(fit.withPin)[i]);
+    ok(`F1 [successor] ${name} at 1536 x 706: a pin costs the doors and the foot at most three pixels each, all alike, and the pin is seen whole`, gave.length > 6 && gave.every((g) => g >= 0 && g <= 3) && Math.max(...gave) - Math.min(...gave) <= 2 && fit.whole && fit.foot <= fit.inner, fit);
   }
   // F2 (FIX, Dec 1; Fable 1:35 pm, the L27 pair's three Flux reds): at 1366 x 768 the rail holds every door and the foot WHOLE above the "..." box, with her first pin on it, in each theme
   // PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes; every box, the dots included, must stand whole inside the window). Was, verbatim:

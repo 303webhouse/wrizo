@@ -57,7 +57,9 @@ try {
       await soft("[...document.querySelectorAll('[role=menuitem]')].some((m) => m.innerText.trim().startsWith('Trash'))", 6000);
       await ev("[...document.querySelectorAll('[role=menuitem]')].find((m) => m.innerText.trim().startsWith('Trash'))?.click(); true");
       await sleep(500);
-      await ev("[...document.querySelectorAll('.wz-delete-dialog button, [role=dialog] button')].find((b) => /^(Trash|Delete)/.test(b.innerText.trim()))?.click(); true");
+      // (Fable, Dec 30: since Dec 27 Flux's small windows draw their presses in capitals, and innerText reads what is drawn; the old line, verbatim:)
+      //> await ev("[...document.querySelectorAll('.wz-delete-dialog button, [role=dialog] button')].find((b) => /^(Trash|Delete)/.test(b.innerText.trim()))?.click(); true");
+      await ev("[...document.querySelectorAll('.wz-delete-dialog button, [role=dialog] button')].find((b) => /^(Trash|Delete)/i.test(b.innerText.trim()))?.click(); true");
       const left = await soft("!document.querySelector('.wz-onelist [data-entry-id=\"lm-gone\"]')", 6000);
       await ev(`document.querySelector('[data-reorg-rail] [data-category="trash"]').click(); true`);
       await soft("document.querySelector('.wz-onelist')?.getAttribute('data-onelist') === 'trash'");
