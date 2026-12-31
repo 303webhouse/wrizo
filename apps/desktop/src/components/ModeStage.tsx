@@ -421,7 +421,13 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   // a press on the paper off the text: below the last line, the caret goes to the end; beside a line, to the nearest spot on that line (caret-from-point, read at press time, applied next frame); on the text, the browser's own [ModeStage §14]
   // FIX B1 (Nick, Dec 21): a press that BEGAN in her words and was let go anywhere else (a drag: the right margin, the left, below the last line) still ends in a click here, on the paper; that click must not take the caret and with it the words she just selected. Read at the press, applied at the click
   const pressBeganInWordsRef = useRef(false), pressAtRef = useRef<[number, number]>([0, 0]);
-  const onPaperDown = (e: React.PointerEvent<HTMLDivElement>) => { pressAtRef.current = [e.clientX, e.clientY]; const t = e.target as Element | null; pressBeganInWordsRef.current = !!t && typeof t.closest === 'function' && !!t.closest('.forward-only-editor'); };
+  const onPaperDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pressAtRef.current = [e.clientX, e.clientY]; const t = e.target as Element | null; pressBeganInWordsRef.current = !!t && typeof t.closest === 'function' && !!t.closest('.forward-only-editor');
+    // Her caret already stands where this press would put it (at the start of the line she begins beside): the browser takes the press for one on what is chosen, and the drag after it chooses nothing, the first time she tries. Taken off here, the press puts it there anew; where the browser puts none, it goes back
+    const sel = document.getSelection(), node = sel?.anchorNode, at = sel?.anchorOffset ?? 0;
+    if (e.button !== 0 || e.pointerType !== 'mouse' || pressBeganInWordsRef.current || !sel?.isCollapsed || !node || !scrollRef.current?.querySelector('.forward-only-editor')?.contains(node) || t?.closest?.('button, a, input, textarea, select, [role="button"], [role="option"]')) return;
+    sel.removeAllRanges(); window.setTimeout(() => { if (!document.getSelection()?.rangeCount && node.isConnected) document.getSelection()?.collapse(node, at); }, 0);
+  };
   const onPaperPress = (e: React.MouseEvent<HTMLDivElement>) => {
     // VISUAL 1a: in BUILD and EDIT with the drawing pen down, a press on the paper is the pen's. A stroke ends in a click here, which must not move her caret or give the words the focus: her next key brings her back where she left it (PageEditor)
     if (instrument === 'ink' && mode !== 'journal') return;

@@ -352,18 +352,28 @@ const rs = src('components/RunStrip.tsx');
 // the Run included): the mount reads `!plain && glitch`. The original, verbatim:
 // ok('M15: Run is gated on Machina + the instruments + Progress: Words + a goal - NOT on the style slot (it is Machina\'s only instrument) - and is mounted beside GlitchMeter on the framed page only',
 //   /theme === 'machina' && settings\.instrumentsOn && settings\.progress === 'words' && goal != null && n > 0/.test(rs) && !/progressStyle/.test(rs.replace(/\/\/.*$/gm, '')) && /\{glitch && <RunStrip text=\{text\} \/>\}/.test(src('components/DeskInstrument.tsx')), '');
-ok('M15 [successor]: Run is gated on Machina + the instruments + Progress: Words + a goal - NOT on the style slot - and is mounted beside GlitchMeter on the framed page only, unless the plain tracker has the lane (Use Theme Progress Tracker off)',
-  /theme === 'machina' && settings\.instrumentsOn && settings\.progress === 'words' && goal != null && n > 0/.test(rs) && !/progressStyle/.test(rs.replace(/\/\/.*$/gm, '')) && /\{!plain && glitch && <RunStrip text=\{text\} \/>\}/.test(src('components/DeskInstrument.tsx'))
+// SUCCESSOR (FIX; Dec 30: the gate asks her Machina flourish too, and the strip is told its Page and paper, for the brass line). The old lines, verbatim:
+//> ok('M15 [successor]: Run is gated on Machina + the instruments + Progress: Words + a goal - NOT on the style slot - and is mounted beside GlitchMeter on the framed page only, unless the plain tracker has the lane (Use Theme Progress Tracker off)',
+//>   /theme === 'machina' && settings\.instrumentsOn && settings\.progress === 'words' && goal != null && n > 0/.test(rs) && !/progressStyle/.test(rs.replace(/\/\/.*$/gm, '')) && /\{!plain && glitch && <RunStrip text=\{text\} \/>\}/.test(src('components/DeskInstrument.tsx'))
+//>     && /const plain = settings\.instrumentsOn && settings\.themeTracker === false;/.test(src('components/DeskInstrument.tsx')), '');
+ok('M15 [successor 2]: Run is gated on Machina + the instruments + Progress: Words + a goal + her flourish - NOT on the style slot - and is mounted beside GlitchMeter on the framed page only, unless the plain tracker has the lane (Use Theme Progress Tracker off)',
+  /theme === 'machina' && settings\.instrumentsOn && settings\.progress === 'words' && goal != null && n > 0 && wanted;/.test(rs) && /const wanted = useFlourish\('machina'\);/.test(rs) && !/progressStyle/.test(rs.replace(/\/\/.*$/gm, '')) && /\{!plain && glitch && <RunStrip text=\{text\} page=\{seedKey\} pageRef=\{paperRef\} \/>\}/.test(src('components/DeskInstrument.tsx'))
     && /const plain = settings\.instrumentsOn && settings\.themeTracker === false;/.test(src('components/DeskInstrument.tsx')), '');
 ok('M15: twenty units; ONE celebration - the closed strip - and the sparks (eight ticks) appear ONLY under NEUTRAL and only when motion is welcome',
   /const UNITS = 20;/.test(rs) && /const sparks = celebrating && cast === 'neutral' && !still;/.test(rs) && /BURST_ANGLES = \[-90, -64, -38, -12, 12, 38, 64, 90\]/.test(rs) && /still = prefersReducedMotion\(\) \|\| dial === 0/.test(rs), '');
-ok('M15: the lap reuses useGoalProgress (one celebration grammar) and nothing in RunStrip is random', /useGoalProgress\(count, n\)/.test(rs) && !/Math\.random/.test(rs), '');
+// SUCCESSOR (FIX; Dec 30: the lap is told what the goal stands on, so a goal counted anew is not one reached). The old line, verbatim:
+//> ok('M15: the lap reuses useGoalProgress (one celebration grammar) and nothing in RunStrip is random', /useGoalProgress\(count, n\)/.test(rs) && !/Math\.random/.test(rs), '');
+ok('M15 [successor]: the lap reuses useGoalProgress (one celebration grammar) and nothing in RunStrip is random', /useGoalProgress\(count, n, goalBasis\(goal\)\)/.test(rs) && !/Math\.random/.test(rs), '');
 const machinaParks = {};   // page-size: observations for the parked records
 const clean = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '');
 const ccss = clean(css);
-ok('M15: the CSS - the in-progress notch is 3 x 16 px ORANGE, a finished unit is the live gray, the closed strip is orange, and reduced motion removes the sparks and the crossfade',
+// SUCCESSOR (FIX; Dec 30: stillness also stops the brass line, inside the same rule). The old lines, verbatim:
+//> ok('M15: the CSS - the in-progress notch is 3 x 16 px ORANGE, a finished unit is the live gray, the closed strip is orange, and reduced motion removes the sparks and the crossfade',
+//>   /\.machina-run-strip > i\.here::after\{[^}]*width:3px; height:16px; background:var\(--orange\)/.test(ccss) && /\.machina-run-strip > i\.on\{ background:var\(--signal-live\)/.test(ccss)
+//>   && /\.machina-run\[data-closed='true'\] \.machina-run-strip > i\{ background:var\(--orange\)/.test(ccss) && /@media \(prefers-reduced-motion: reduce\)\{ \.machina-run-strip > i\{ transition:none; \} \.machina-run-burst\{ display:none; \} \}/.test(ccss), '');
+ok('M15 [successor]: the CSS - the in-progress notch is 3 x 16 px ORANGE, a finished unit is the live gray, the closed strip is orange, and reduced motion removes the sparks and the crossfade',
   /\.machina-run-strip > i\.here::after\{[^}]*width:3px; height:16px; background:var\(--orange\)/.test(ccss) && /\.machina-run-strip > i\.on\{ background:var\(--signal-live\)/.test(ccss)
-  && /\.machina-run\[data-closed='true'\] \.machina-run-strip > i\{ background:var\(--orange\)/.test(ccss) && /@media \(prefers-reduced-motion: reduce\)\{ \.machina-run-strip > i\{ transition:none; \} \.machina-run-burst\{ display:none; \} \}/.test(ccss), '');
+  && /\.machina-run\[data-closed='true'\] \.machina-run-strip > i\{ background:var\(--orange\)/.test(ccss) && /@media \(prefers-reduced-motion: reduce\)\{ \.machina-run-strip > i\{ transition:none; \} \.machina-run-burst\{ display:none; \}/.test(ccss), '');
 // M16 - the way-back glyph
 const rail = src('components/DeskRail.tsx');
 ok('M16: the way-back chip draws "◂" under Machina and the old "↩" elsewhere; gray under COOL, the one orange under NEUTRAL',

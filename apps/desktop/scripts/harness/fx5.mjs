@@ -411,7 +411,9 @@ await withHarness(async (app) => {
     document.querySelector('.forward-only-editor').focus();
     return true;
   })()`);
-  await app.typeKeys('x'.repeat(720)); // reach fraction 1.0
+  // SUCCESSOR (FIX; Dec 30: a goal in lines counts the lines on her screen now; no line holds more than 139 letters, so 24 lines take 3,360). The old line, verbatim:
+  //> await app.typeKeys('x'.repeat(720)); // reach fraction 1.0
+  await app.typeKeys('x'.repeat(2640)); // 3,360 in all: 24 lines at the least, so fraction 1.0
   await sleep(1700);
   const glowAtFull = await app.evalJs("parseFloat(getComputedStyle(document.querySelector('.wz-goal-glow')).opacity)");
   ok('S2: at 100% progress the glow still eases to rest exactly at the untouched cap (.34) — "the field never burns" holds after the retune',
