@@ -1,7 +1,8 @@
 // TRUST: THE DASHBOARD'S WALL (Nick accepted A1 to A9, Dec 10; Fable's GO on step B, Dec 10, 10:35 pm). Built at every boot (buildWallAtBoot, at the foot) since the dashboard went live (Dec 30).
 //
 // A schema `dash` holds totals only: which week or month, which measure from a fixed list, and a number or nothing. Two database roles stand either side of it:
-//   dash_read  the dashboard signs in as this. It may read the totals and nothing else. It has no password until one is typed by hand.
+//   dash_read  may read the totals and nothing else. The owner's page reads as it inside the app (set local role); nobody signs in as it, since Nick chose the page inside Wrizo.
+//              It stays 'login' with NO password (so nobody can): the checks give it a throwaway one and sign in, to prove what it can reach from outside (Fable, Dec 30, 7:34 pm).
 //   dash_fill  the app switches to this to count. It may read the named number and date columns below and add totals. It cannot sign in.
 //   dash_support  the app switches to this for the owner's account lookup. It may run one function, in a schema of its own (support_desk), and read nothing. It cannot sign in.
 // No view and no function goes in `dash` (either would run with its owner's rights and so reach past the wall). scripts/dash-wall-pg.mjs asks a real database what each role can reach.

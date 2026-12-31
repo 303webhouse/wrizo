@@ -28,7 +28,8 @@ export interface Visits { week: string; visits: Record<string, number> }
 const SURFACES: readonly string[] = ['page', 'journal', 'sprint', 'script'];
 const DOORS: readonly string[] = ALPHA_DOORS;
 
-const WROTE = 'words > 0';
+// A day of writing is a sitting she typed in (a first key). Not the Page's words: a Page only read carries them too, and counted as a day of writing until Dec 30 (Fable, 7:34 pm). Right for old rows as well.
+const WROTE = 'first_keystroke_at is not null';
 const CONSENTED = 'alpha_consent_at is not null';
 // S7a Q12 "Leave me out of the totals": an account that is out is in no count made from accounts, from the week counted after she turns it on; a week already stored is never recounted. The visit, Tutor and storage totals hold no account (or measure the disk) and never read it.
 const NOT_OUT = 'totals_out_at is null';
