@@ -196,7 +196,9 @@ try {
     ok('S9 the Board shows the rename and keeps it when it saves again', face === `${B}#seed at the gate` && kept.a1 === `${B}#seed at the gate` && kept.a2 === 'a #seed and a #gate' && kept.b1 === 'late #seed', { face, kept });
 
     const keysAfter = await keys();
-    const added = keysAfter.device.filter((k) => !keysBefore.device.includes(k) && !/search|prefs|ttfk|resume|scroll|caret|return|drawer|tutor|sync-base/i.test(k));
+    // SUCCESSOR (FIX, Dec 31; the sitting's own record is not the Note's: writer-studio-sessions stood before this build and is written sooner now). The old line, verbatim:
+//>     const added = keysAfter.device.filter((k) => !keysBefore.device.includes(k) && !/search|prefs|ttfk|resume|scroll|caret|return|drawer|tutor|sync-base/i.test(k));
+    const added = keysAfter.device.filter((k) => !keysBefore.device.includes(k) && !/search|prefs|ttfk|resume|scroll|caret|return|drawer|tutor|sync-base|sessions/i.test(k));
     ok('S10 nothing new is saved', added.length === 0 && J(keysAfter.board) === J(keysBefore.board) && J(keysAfter.box) === J(keysBefore.box), { added, board: keysAfter.board, box: keysAfter.box });
   });
 } catch (e) {

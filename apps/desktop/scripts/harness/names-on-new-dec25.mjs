@@ -21,15 +21,21 @@ try {
     await app.emulateDpr(1, 2560, 1250);
     for (const [theme, look] of [['machina', 'Machina'], ['plateau', 'Arbor']]) {
       await clean(theme); await page('n1', AFTER); await go('n1'); const a = await ev(SEE);
-      ok(`[${look}] N1 a new writer sees Tools and Plan on her first Page, and nothing is saved`, a.L === 'Tools' && a.R === 'Plan' && a.rail !== 'off' && a.pref === null, a);
+      // SUCCESSOR (FIX, Dec 31; a resting tab's word is the tab that stands there, the one last used or the side's first, Nick's laptop list of Dec 30; on a new writer's first Page that is Text). The old line, verbatim:
+//>       ok(`[${look}] N1 a new writer sees Tools and Plan on her first Page, and nothing is saved`, a.L === 'Tools' && a.R === 'Plan' && a.rail !== 'off' && a.pref === null, a);
+      ok(`[${look}] N1 a new writer sees Tools and Plan on her first Page, and nothing is saved`, a.L === 'Text' && a.R === 'Plan' && a.rail !== 'off' && a.pref === null, a);
       await page('n2', AFTER); await go('n2'); const b = await ev(SEE);
-      ok(`[${look}] N2 still so on her second Page`, b.L === 'Tools' && b.R === 'Plan' && b.pref === null, b);
+      // SUCCESSOR (FIX, Dec 31; a resting tab's word is the tab that stands there, the one last used or the side's first, Nick's laptop list of Dec 30; on a new writer's first Page that is Text). The old line, verbatim:
+//>       ok(`[${look}] N2 still so on her second Page`, b.L === 'Tools' && b.R === 'Plan' && b.pref === null, b);
+      ok(`[${look}] N2 still so on her second Page`, b.L === 'Text' && b.R === 'Plan' && b.pref === null, b);
       await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600); const c = await ev(SEE); await go('n2'); const d = await ev(SEE);
       ok(`[${look}] N3 she turns it off: off on the rail and the Edge, and after a reload`, c.L === '' && c.R === '' && c.rail === 'off' && d.L === '' && d.rail === 'off' && d.pref?.on === false, { c, d });
       await clean(theme); await page('o1', BEFORE); await page('n3', AFTER); await go('n3'); const e = await ev(SEE);
       ok(`[${look}] N4 a writer from before the day: off, and nothing is saved`, e.L === '' && e.rail === 'off' && e.pref === null, e);
       await ev("window.wrizoPrefs.set('railNames', { on: true }); null"); await go('n3'); const f = await ev(SEE);
-      ok(`[${look}] N5 she turned it on herself: on`, f.L === 'Tools' && f.rail !== 'off', f);
+      // SUCCESSOR (FIX, Dec 31; a resting tab's word is the tab that stands there, the one last used or the side's first, Nick's laptop list of Dec 30; on a new writer's first Page that is Text). The old line, verbatim:
+//>       ok(`[${look}] N5 she turned it on herself: on`, f.L === 'Tools' && f.rail !== 'off', f);
+      ok(`[${look}] N5 she turned it on herself: on`, f.L === 'Text' && f.rail !== 'off', f);
     }
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }

@@ -65,7 +65,9 @@ const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDow
     ok('B3 a scene under a chapter runs on: two pages', !!moved && J(f3) === '[2,2]', { moved, f3 });
 
     const short = await fresh('story', 'short-story'); await write(['The water had been in the kitchen.']); const f4 = await foot('[1,1]');
-    await menuAt(app, 'left', 'parts'); const rows = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length");
+    // SUCCESSOR (FIX, Dec 31; the bars fade while she types and take no press until the pointer moves, as a hand would move it). The old line, verbatim:
+//>     await menuAt(app, 'left', 'parts'); const rows = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length");
+    await app.mouseMove(700, 420); await sleep(150); await app.mouseMove(760, 470); await sleep(500); await menuAt(app, 'left', 'parts'); const rows = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length");
     ok('B4 a short story in its Parts still says one page', short.every(Boolean) && rows > 1 && J(f4) === '[1,1]', { short, rows, f4 });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }

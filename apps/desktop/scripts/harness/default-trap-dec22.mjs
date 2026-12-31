@@ -65,6 +65,8 @@ function loadAll() {
     '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api,
     '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } }, '../store/markRuns': MARKRUNS, '../store/partMarks': PARTMARKS, '../store/track': TRACK, '../store/scriptMetrics': METRICS,
     '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) }, './flag': { REORG: false },
+    // (FIX, Dec 31: the menu's acts read the export memory, which asks this module for a safe file name; the stand-in lacked it)
+    '../store/pageExport': { safeFilenameBase: (s) => String(s ?? '') },
     '../store/wholePageSettings': WHOLE, '../store/scriptDoc': { createEmptyScriptDoc: () => ({ elements: [] }) }, '../store/scriptText': { serializeScriptDoc: () => '' },
     '../store/worldSections': { buildsOf: (e) => { const b = e?.pageSettings?.builds; return b && typeof b.kind === 'string' && !!b.board?.id ? b : null; } },   // a Section from her World (TRUST, Dec 24): its own two lines
   };

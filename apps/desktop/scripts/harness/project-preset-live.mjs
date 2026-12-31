@@ -139,7 +139,9 @@ await withHarness(async (app) => {
     && J(s1.boards) === J([['Beats', [['Inciting turn', true, true], ['Climax turn', true, true]]], ['World Map', [['Harrowword', false, false], ['Vexword', false, false]]]])
     && /names you typed/i.test(s1.kept || '') && !/None of your writing/.test(s1.all) && /All but what is listed under Kept/.test(s1.all), J({ door, s1: s1 && { ...s1, all: undefined } }));
 
-  await press(app, '[data-sap-name]'); await type(app, 'Kingdom Starter');
+  // SUCCESSOR (FIX, Dec 31; as Fable's successor in preset-inside-live: the name comes filled in since Dec 27, so it is chosen first, as a hand would). The old line, verbatim:
+//>   await press(app, '[data-sap-name]'); await type(app, 'Kingdom Starter');
+  await press(app, '[data-sap-name]'); await app.evalJs("document.querySelector('[data-sap-name]').select(); null"); await type(app, 'Kingdom Starter');
   await press(app, '[data-save-project-preset] [data-sap-board]:nth-of-type(2) [data-sap-line]:nth-of-type(1) [data-sap-tick]');
   await press(app, '[data-save-preset-save]', 900);
   const one = await live(app);
