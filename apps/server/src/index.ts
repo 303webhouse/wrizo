@@ -20,6 +20,7 @@ import { supportCopyRouter } from './supportCopies';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
+import { signerFromEnv, signerPublicRouter } from './signer';
 import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { makeStudioRouter, STUDIO_ON } from './studio';
@@ -117,6 +118,9 @@ app.get('/healthz', (_req: Request, res: Response) => {
 
 // TRUST S5: First Steps counts a visit before any account exists. Mounted BEFORE the session middleware so no session or cookie touches it, and OFF (FIRST_STEPS_ON) until the turn-on.
 app.use('/api', firstStepsRouter());
+
+// TRUST, the signer (signer.ts): the public key and the discovery page Read reads. Before the session, so no cookie touches them; nothing while SIGNER_ON is false.
+app.use(signerPublicRouter(signerFromEnv()));
 
 app.use(sessionMiddleware);
 
