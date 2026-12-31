@@ -48,7 +48,7 @@ const SESSIONS = [
   ['B1', 'B', T('2026-12-07', '10:00:00'), 10, 60, 'journal', T('2026-12-07', '10:00:00'), T('2026-12-07', '10:01:00')],
   ['B2', 'B', T('2026-12-07', '11:00:00'), 20, 120, 'rogue', null, null],                                                  // a surface that is not one of ours
   ['C1', 'C', T('2026-12-08', '10:00:00'), 40, 300, 'page', T('2026-12-08', '10:00:00'), T('2026-12-08', '10:00:30')],
-  ['C2', 'C', T('2026-12-09', '10:00:00'), 60, 300, 'page', T('2026-12-09', '10:00:00'), null],                              // no first key
+  ['C2', 'C', T('2026-12-09', '10:00:00'), 60, 300, 'page', T('2026-12-09', '10:00:00'), T('2026-12-09', '09:59:00')],     // a first key before the desk: left out of the seconds, as D3
   ['C3', 'C', T('2026-12-03', '10:00:00'), 5, 60, 'page', null, null],                                                      // the day after she joined
   ['C4', 'C', T('2027-01-02', '10:00:00'), 5, 60, 'page', null, null],                                                      // day 31 after she joined
   ['D1', 'D', T('2026-12-08', '10:00:00'), 70, 600, 'sprint', T('2026-12-08', '10:00:00'), T('2026-12-08', '10:00:40')],
@@ -59,6 +59,7 @@ const SESSIONS = [
   ['G2', 'G', T('2026-12-18', '10:00:00'), 5, 60, 'script', null, null],                                                    // day 6 after she joined: not week 1
   ['G3', 'G', T('2026-12-26', '10:00:00'), 5, 60, 'script', null, null],                                                    // day 14: not week 1
   ['E1', 'E', T('2026-12-10', '10:00:00'), 0, 600, 'page', null, null],                                                     // she opened it and wrote nothing
+  ['E2', 'E', T('2026-12-11', '10:00:00'), 500, 60, 'page', null, null],                                                    // a Page she only read: its words, no first key
   ['F1', 'F', T('2026-12-15', '10:00:00'), 5, 60, 'page', null, null],                                                      // the day after she joined
 ];
 const PEOPLE = { A: ['2026-11-20', true], B: ['2026-11-25', false], C: ['2026-12-02', false], D: ['2026-12-08', true], E: ['2026-12-09', false], F: ['2026-12-14', false], G: ['2026-12-12', true] };
@@ -74,7 +75,7 @@ try {
       [`${who}@check.invalid`, who, T(created), consent ? T(created) : null, who === 'E' ? T('2026-12-11') : null])).rows[0].id;
   }
   for (const [sid, who, at, words, secs, surface, desk, key] of SESSIONS) {
-    await pool.query(`insert into sessions_log (id, user_id, started_at, first_keystroke_at, words, duration_sec, surface, desk_opened_at, updated_at) values ($1, $2, $3::timestamptz, $4::timestamptz, $5, $6, $7, $8, now())`, [sid, id[who], at, key, words, secs, surface, desk]);
+    await pool.query(`insert into sessions_log (id, user_id, started_at, first_keystroke_at, words, duration_sec, surface, desk_opened_at, updated_at) values ($1, $2, $3::timestamptz, $4::timestamptz, $5, $6, $7, $8, now())`, [sid, id[who], at, key ?? (words > 0 && sid !== 'E2' ? at : null) /* a sitting she wrote in has a first key, as the app records it */, words, secs, surface, desk]);
   }
   for (const [who, door, at] of EVENTS) await pool.query(`insert into alpha_events (user_id, door, at) values ($1, $2, $3::date)`, [id[who], door, at]);
 
@@ -91,7 +92,9 @@ try {
 
   const c1 = w1.counts, a1 = w1.amounts;
   ok('K2 accounts: open at the week\'s end (a waiting account counts), joined, asked to leave', c1.accounts_open === 6 && c1.accounts_joined === 3 && c1.accounts_leaving === 1, { open: c1.accounts_open, joined: c1.accounts_joined, leaving: c1.accounts_leaving });
-  ok('K3 writers who wrote (a session of one word or more; E wrote nothing), and the week\'s edges: the first and last second are in, the second before and the next week\'s first second are out',
+  // PARKED (Dec 30: a day of writing is a sitting with a first key, not a Page with words; Fable, 7:34 pm), the old line verbatim:
+  //   ok('K3 writers who wrote (a session of one word or more; E wrote nothing), and the week\'s edges: the first and last second are in, the second before and the next week\'s first second are out',
+  ok('K3 writers who wrote (a sitting with a first key; E opened a Page and, another day, only read one), and the week\'s edges: the first and last second are in, the second before and the next week\'s first second are out',
     c1.writers_wrote === 5 && a1.words_written.value === 870 && a1.minutes_written.value === 103 && a1.words_written.writers === 5 && a1.minutes_written.writers === 5, { wrote: c1.writers_wrote, words: a1.words_written, minutes: a1.minutes_written });
   ok('K4 the week after is counted on its own: A at the first second, D, F and G (the same sessions never counted twice)',
     w2.counts.writers_wrote === 4 && w2.amounts.words_written.value === 55 && w2.amounts.minutes_written.value === 10, { wrote: w2.counts.writers_wrote, words: w2.amounts.words_written, minutes: w2.amounts.minutes_written });
@@ -125,7 +128,9 @@ try {
   };
   await mutant('M1 (mutant) the week\'s end taken in: the next week\'s first second is counted, K3 turns red', 'started_at < $2::timestamptz', 'started_at <= $2::timestamptz', (r) => r.amounts.words_written.value !== 870);
   await mutant('M2 (mutant) the week\'s first second left out: K3 turns red', 'started_at >= $1::timestamptz', 'started_at > $1::timestamptz', (r) => r.amounts.words_written.value !== 870);
-  await mutant('M3 (mutant) a session of no words counted as writing: K3 turns red', "const WROTE = 'words > 0'", "const WROTE = 'true'", (r) => r.counts.writers_wrote !== 5);
+  // PARKED (Dec 30: a day of writing is a sitting with a first key, not a Page with words; Fable, 7:34 pm), the old line verbatim:
+  //   await mutant('M3 (mutant) a session of no words counted as writing: K3 turns red', "const WROTE = 'words > 0'", "const WROTE = 'true'", (r) => r.counts.writers_wrote !== 5);
+  await mutant('M3 (mutant) a Page with words and no first key counted as writing, as the old rule did: K3 turns red', "const WROTE = 'first_keystroke_at is not null'", "const WROTE = 'words > 0'", (r) => r.counts.writers_wrote !== 5);
   await mutant('M4 (mutant) a door counted without her yes: K8 turns red', "const CONSENTED = 'alpha_consent_at is not null'", "const CONSENTED = 'true'", (r) => J(r.parts.writers_door) !== J(wantDoors));
   await mutant('M5 (mutant) a surface of nobody\'s making kept: K7 turns red', 'SURFACES.includes(row.surface)', 'true', (r) => J(r.parts.writers_surface) !== J({ page: 2, journal: 1, sprint: 1, script: 1 }));
   await mutant('M6 (mutant) days counted by session, not by day: K5 turns red', "const DISTINCT_DAYS = \"count(distinct (started_at at time zone 'UTC')::date)\"", 'const DISTINCT_DAYS = "count(*)"', (r) => r.counts.writers_1_day !== 2);

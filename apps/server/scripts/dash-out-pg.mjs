@@ -45,9 +45,9 @@ try {
   for (let i = 1; i <= 6; i += 1) {
     id[`P${i}`] = (await pool.query(`insert into users (email, pass_hash, name, created_at, alpha_consent_at) values ($1, 'x', $2, $3::timestamptz, $3::timestamptz) returning id`, [`p${i}-out@check.invalid`, `P${i}`, T('2026-11-10')])).rows[0].id;
     made.push(id[`P${i}`]);
-    await pool.query(`insert into sessions_log (id, user_id, started_at, words, duration_sec, surface, updated_at) values ($1, $2, $3::timestamptz, 100, 600, 'page', now())`, [`w${i}`, id[`P${i}`], T('2026-12-08')]);
+    await pool.query(`insert into sessions_log (id, user_id, started_at, first_keystroke_at, words, duration_sec, surface, updated_at) values ($1, $2, $3::timestamptz, $3::timestamptz, 100, 600, 'page', now())`, [`w${i}`, id[`P${i}`], T('2026-12-08')]);
     await pool.query(`insert into alpha_events (user_id, door, at) values ($1, 'new:blank', '2026-12-09')`, [id[`P${i}`]]);
-    if (i <= 3) await pool.query(`insert into sessions_log (id, user_id, started_at, words, duration_sec, surface, updated_at) values ($1, $2, $3::timestamptz, 10, 60, 'page', now())`, [`d${i}`, id[`P${i}`], T('2026-11-11')]);
+    if (i <= 3) await pool.query(`insert into sessions_log (id, user_id, started_at, first_keystroke_at, words, duration_sec, surface, updated_at) values ($1, $2, $3::timestamptz, $3::timestamptz, 10, 60, 'page', now())`, [`d${i}`, id[`P${i}`], T('2026-11-11')]);
   }
   const counts = s.load('dashCounts.ts');
   const asFill = async (fn) => { const c = await pool.connect(); try { await c.query('set role dash_fill'); return await fn(c); } finally { await c.query('reset role').catch(() => {}); c.release(); } };
