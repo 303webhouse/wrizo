@@ -84,7 +84,7 @@ await withHarness(async (app) => {
       // PARKED (Fable, Dec 30; Nick, 5:26 pm: the tab last used stays as the opening tab, so it leads the row and the others follow it in their order). As it stood:
       //> ok(`T1 [${name}]: the tab row reads Plan · Notes · Feedback, and no tab is called Assets, Inputs, Sources or Grafts`,
       //>   same(tabs.map((t) => t[0]), ['plan', 'links', 'tutor']) && words[1] === 'notes' && !words.some((w) => /assets|inputs|sources|grafts/.test(w)), tabs);
-      const rest = await app.evalJs("document.querySelector('.wz-tutor-grip')?.closest('[data-edge-rest]')?.dataset.edgeRest ?? 'plan'");
+      const rest = await app.evalJs("JSON.parse(sessionStorage.getItem('wz-last-menus') ?? '{}').right ?? 'plan'");   // the Back tab last used in this sitting (store/pageEdge.ts)
       ok(`T1 [${name}] [successor]: the tab row holds Plan, Notes and Feedback, the last one used first and the others in their order, and no tab is called Assets, Inputs, Sources or Grafts`,
         same(tabs.map((t) => t[0]), [rest, ...['plan', 'links', 'tutor'].filter((x) => x !== rest)]) && words[tabs.findIndex((t) => t[0] === 'links')] === 'notes' && !words.some((w) => /assets|inputs|sources|grafts/.test(w)), { rest, tabs });
     });
