@@ -97,6 +97,7 @@ import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { drawsNorth, lookInForce } from '../studio/map/looks/names';
 import { atlasLook, atlasOn } from '../studio/atlas/gate';
+import type { AtlasSheet } from '../studio/atlas/Atlas';
 import { cardSizes, cardSizeVars } from '../store/boardCardSize';
 import { BoardFaceMark, boardFaces, boardMeanings, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
@@ -1328,7 +1329,7 @@ export function BoardEditor({ id }: { id: string }) {
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
   const [sceneAsk, setSceneAsk] = useState<'stars' | 'town' | null>(null);   // she asked for a star chart or a town from the new map's tray: today's rollers of those stand until one is kept, or put away
   const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && sceneAsk === null && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
-  const [atlasSheet, setAtlasSheet] = useState<{ el: HTMLElement; width: number; height: number } | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
+  const [atlasSheet, setAtlasSheet] = useState<AtlasSheet | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
   const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
   const keepMap = (done: { boxes: Box[]; strokes: Stroke[]; undo: (later: { boxes: Box[]; strokes: Stroke[] }, now: string) => { boxes: Box[]; strokes: Stroke[] } }) => {
@@ -2231,8 +2232,8 @@ export function BoardEditor({ id }: { id: string }) {
           setBoxes((prev) => [...prev, { ...card, z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1 }]);
         }} /></Suspense>}
       {/* MAPS: How Long Does It Take? - beside the Ruler and only while it is in hand: a press on a place (a drag still measures); her scale, where the map has none, saved as the Ruler saves it */}
-      {mapTool === 'ruler' && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><HowLong key={id} canvas={atlas ? atlasSheet?.el ?? null : canvasRef.current} boxes={boxes} strokes={boardStrokes} width={atlas ? atlasSheet?.width ?? 0 : pageWidthPx} height={atlas ? atlasSheet?.height ?? 0 : canvasHeightPx} zoom={boardZoomNow}
-        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} held={mapLand.held} cover={mapLand.cover} look={lookInForce(mapLand.look, theme)} view={mapLand.view} newId={generateId}
+      {mapTool === 'ruler' && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><HowLong key={id} canvas={atlas ? atlasSheet?.el ?? null : canvasRef.current} at={atlas ? atlasSheet?.at : undefined} boxes={boxes} strokes={boardStrokes} width={atlas ? atlasSheet?.width ?? 0 : pageWidthPx} height={atlas ? atlasSheet?.height ?? 0 : canvasHeightPx} zoom={atlas ? 1 : boardZoomNow}
+        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} held={mapLand.held} cover={mapLand.cover} look={lookInForce(mapLand.look, theme)} view={atlas ? undefined : mapLand.view} newId={generateId}
         onSet={(stroke, card) => {
           const had = boardStrokes;
           lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };

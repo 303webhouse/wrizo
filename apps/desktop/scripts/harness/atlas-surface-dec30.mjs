@@ -8,7 +8,9 @@
 //   A10 it all opens again                              A11 the hand, pressing a place twice, opens its Card
 //   A12 her Ruler: the map lies flat, a sheet over its land, and her first measure is kept as a line and a #scale Card
 //   A14 Save as Picture gives her the new map
-//   A15 Save as 3D File
+//   A15 Save as 3D File                                 A16 How Long: two places pressed with the Ruler in hand
+//   A17 Ctrl with +, - and 0 are the new map's; one step out from the whole map is her Project
+//   A18 a Card that lies off the land is named in the legend, opens from it and is put on the map
 //   A13 a picked place: Larger is kept on its Card; the legend names what is on the map
 // RED before studio/atlas/Atlas.tsx (A2 on). Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-surface-dec30.mjs. Pictures go to the runner's kept folder, else $WS_SHOTS.
 import fs from 'node:fs';
@@ -186,11 +188,42 @@ await withHarness(async (app) => {
   const scale = await q("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); return { card: (e?.boxes || []).find((b) => !b.deletedAt && /#scale/.test(b.text || ''))?.text ?? null, plain: (e?.strokes || []).filter((s) => !s.line && !s.letter && !s.eraser).length }; })()");
   ok('A12: her Ruler: the map lies flat with a sheet over its land, and her first measure is a line and a #scale Card', !!sheet && Math.abs(sheet.h / sheet.w - .625) < .02 && asked && scale.card === 'a day #scale' && scale.plain === 1, { sheet, asked, scale });
   await shot('arbor-2048-ruler');
+  // HOW LONG DOES IT TAKE?, on the new map (Fable, Dec 31): it asked today's map which place lay under a press, and today's map lies elsewhere, out of sight: two places pressed gave nothing
+  {
+  await tap('[data-board-ruler] button'); await sleep(900);
+  await tap('[data-atlas-tool=site]'); map = await centre('[data-atlas] canvas'); await press(spot(.3, .62).x, spot(.3, .62).y);
+  const two = await until("window.wrizoAtlas.things().filter((v) => v.is === 'place').length >= 2", 'a second place', 15000);
+  await tap('[data-atlas-tool=hand]'); await sleep(500); await tap('[data-board-ruler] button'); await sleep(1800);
+  const at = await q("(() => { const r = document.querySelector('.wz-atlas-sheet').getBoundingClientRect(); return window.wrizoAtlas.things().filter((v) => v.is === 'place').slice(0, 2).map((v) => [Math.round(r.left + (v.x / 1.6) * r.width), Math.round(r.top + (1 - v.y) * r.height)]); })()");
+  for (const [x, y] of at ?? []) { await press(x, y); await sleep(400); }
+  const long = await until("document.querySelectorAll('[data-howlong-end]').length === 2 && !!document.querySelector('[data-howlong-said]')?.textContent.trim()", 'the way', 15000);
+  const way = await q("(() => { const e = [...document.querySelectorAll('[data-howlong-end]')].map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }); return { ends: e, said: document.querySelector('[data-howlong-said]')?.textContent.trim() ?? null, card: !!document.querySelector('.board-popup') }; })()");
+  ok('A16: How Long: with the Ruler in hand two places pressed draw the way between them, and its line says it; no Card opens', two && long && !way.card && at.length === 2 && way.ends.every((e, i) => Math.hypot(e[0] - at[i][0], e[1] - at[i][1]) < 6), { two, at, ...way });
+  await shot('arbor-2048-how-long');
+  }
+  // PAST THE WHOLE MAP (Fable, Dec 31): "\u2212" at the whole map answered nothing, where today's map went out to her Project as every Board does; and Ctrl + moved today's sheet, out of sight
+  {
+  await tap('[data-board-ruler] button'); await sleep(900);
+  const held = async (key, code, vk) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: 2 }); };
+  await held('=', 'Equal', 187); await sleep(1100); const nearer = await q("window.wrizoAtlas.stage.fits");
+  await held('0', 'Digit0', 48); await sleep(1800); const whole = await q("window.wrizoAtlas.stage.fits");
+  await tap('[data-atlas-act=less]'); const out = await until("!!document.querySelector('[data-zoom-out]')", 'her Project', 12000); await shot('arbor-2048-past'); await sleep(900);
+  await app.key('Escape'); await until("!document.querySelector('[data-zoom-out]')", 'her map again', 12000); await sleep(600); const back = await q("!document.querySelector('[data-zoom-out]') && !!document.querySelector('[data-atlas] canvas') && window.wrizoAtlas.stage.fits");
+  ok('A17: Ctrl + is this map\u2019s, Ctrl 0 the whole of it; and from the whole map one step out is her Project, and back', nearer === false && whole === true && out && back, { nearer, whole, out, back });
+  }
+  // WHAT LIES OFF THE LAND (Fable, Dec 31): today's map had a Card under the land in sight; here the legend names it, opens it, and puts it on the map
+  {
+  await q("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); window.wrizoPatchEntry('as-map', { boxes: [...e.boxes, { id: 'as-under', kind: 'text', text: 'Ask the pilot', x: 0.3, y: 0.86, w: 0.18, h: 0.08, z: 90, updatedAt: new Date().toISOString() }] }); window.wrizoFlushNow(); return true; })()");
+  await app.reload(); await until("!!document.querySelector('[data-atlas] canvas')", 'the map again', 40000); await until("!!document.querySelector('[data-atlas-off-card=\"as-under\"]')", 'the legend names it', 15000); await sleep(1500); await shot('arbor-2048-off');
+  const said = await q("document.querySelector('[data-atlas-off]')?.innerText.replace(/\\s+/g, ' ')"); await tap('[data-atlas-off-card="as-under"]'); await sleep(1200); const opened = await q("!!document.querySelector('.board-popup') && /Ask the pilot/.test(document.querySelector('.board-popup').innerText + [...document.querySelectorAll('.board-popup textarea')].map((e) => e.value).join())"); await app.key('Escape'); await sleep(700);
+  await tap('[data-atlas-bring]'); await sleep(1500); const on = await q("({ off: !!document.querySelector('[data-atlas-off]'), thing: window.wrizoAtlas.things().some((v) => v.id === 'as-under') })");
+  ok('A18: a Card under the land is named in the legend, opens from it, and one press puts it on the map', /Not on the Map Ask the pilot Put on the Map/.test(said || '') && opened && !on.off && on.thing, { said, opened, on });
+  }
 
 });
 
 let fails = 0;
 for (const c of checks) if (!c.pass) fails += 1;
-console.log(fails === 0 && checks.length === 15 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
+console.log(fails === 0 && checks.length === 18 ? `\nATLAS-SURFACE-DEC30 VERIFY: PASS (${checks.length} checks)` : `\nATLAS-SURFACE-DEC30 VERIFY: FAIL - ${fails}/${checks.length} failed`);
 if (process.env.HARNESS_PARKED === '1') console.log('\nATLAS-SURFACE-DEC30 PARKED: PASS (0 records) - a new file; it parks nothing');
-process.exit(fails === 0 && checks.length === 15 ? 0 : 1);
+process.exit(fails === 0 && checks.length === 18 ? 0 : 1);
