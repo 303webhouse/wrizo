@@ -216,6 +216,7 @@ export function ThemePicker() {
 
   // Machina's faces load WITH the theme (store/themeFonts.ts), never at boot - so the card asks for them on the first sign of intent (hover / focus), and shows its fallback stack until they land.
   const loadMachinaFaces = () => ensureThemeFonts('machina');
+  const loadFugueFaces = () => ensureThemeFonts('volant');   // its name comes under the pointer, in its own letters
 
   return (
     <div className="wz-cascade-panel-body wz-theme-picker" data-still={stillFrame ? 'true' : 'false'}>
@@ -264,7 +265,7 @@ export function ThemePicker() {
         )}
         {/* FUGUE (Dec 31), behind store/fugueGate.ts: two slashes, and its name between them under the pointer */}
         {FUGUE_GATE && (
-          <button type="button" className="wz-theme-card wz-theme-card-fugue" data-tone={tones.nomad} aria-label="Fugue" aria-pressed={current === 'volant'} onClick={() => setTheme('volant')}>
+          <button type="button" className="wz-theme-card wz-theme-card-fugue" data-tone={tones.nomad} aria-label="Fugue" aria-pressed={current === 'volant'} onClick={() => setTheme('volant')} onMouseEnter={loadFugueFaces} onFocus={loadFugueFaces}>
             <div className="wz-theme-plate" aria-hidden="true"><FuguePlate /></div>
             <div className="wz-theme-nameblock" aria-hidden="true"><div className="wz-theme-wm wz-theme-wm-fugue">Fugue</div></div>
           </button>
