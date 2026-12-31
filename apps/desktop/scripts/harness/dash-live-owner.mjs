@@ -30,10 +30,8 @@ const STUB = (screen) => `(() => {
     if (!url.includes('/api/owner')) return real(u, o);
     window.__own.calls.push(url);
     const a = window.__own.screen;
-    // one answer for the screen under test; This Week, which the door opens first, has nothing counted yet
-    const which = url.split('/api/owner/screen/')[1];
-    if (a.status === 200 && which && which !== 'support') return new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } });
-    return new Response(JSON.stringify(a.body), { status: a.status, headers: { 'Content-Type': 'application/json' } });
+    // the door opens on This Week: a 200 there answers as the server does before anything is counted (nothing), and the body asked for stands on Support and Access (Fable, Dec 30: given to every screen it broke This Week)
+    return new Response(JSON.stringify(a.status === 200 && !url.endsWith('/support') ? null : a.body), { status: a.status, headers: { 'Content-Type': 'application/json' } });
   };
   return true;
 })()`;
