@@ -362,8 +362,8 @@ export default function Atlas(p: AtlasProps) {
   };
 
   const names: Record<Tool, string> = { hand: t('atlasHand'), land: t('drawLand'), water: t('drawWater'), peak: t('atlasMountains'), woods: t('drawWoods'), river: t('drawRiver'), road: t('drawRoad'), site: t('drawPlace'), words: t('atlasWords'), rub: t('atlasEraser') };
-  const chips = (L: readonly (readonly [string, boolean | null, () => void, string?])[]) => (
-    <div className="wz-atlas-chips">{L.map(([text, on, f, cls]) => <button key={text} type="button" className={`wz-atlas-chip${cls ? ` ${cls}` : ''}`} aria-pressed={on ?? undefined} onClick={f}>{text}</button>)}</div>
+  const chips = (L: readonly (readonly [string, boolean | null, () => void, string?, string?])[]) => (
+    <div className="wz-atlas-chips">{L.map(([text, on, f, cls, kind]) => <button key={text} type="button" data-terrain-kind={kind} className={`wz-atlas-chip${cls ? ` ${cls}` : ''}`} aria-pressed={on ?? undefined} onClick={f}>{text}</button>)}</div>
   );
   const slider = (name: string, key: string, v: number, lo: number, hi: number, set: (n: number) => void) => (
     <label className="wz-atlas-sl"><span>{name}</span><input type="range" data-atlas-slider={key} min={lo} max={hi} step={(hi - lo) / 200} value={v} onChange={(e) => set(Number(e.target.value))} /></label>
@@ -386,7 +386,7 @@ export default function Atlas(p: AtlasProps) {
     </div>
     <div className="wz-atlas-line">
       {chips(([[t('atlasAny'), ''], [t('terrainCoast'), 'coast'], [t('terrainIsland'), 'island'], [t('terrainIslands'), 'islands'], [t('terrainInlandSea'), 'inland']] as const).map(([n, k]) => [n, shape === k, () => { setShape(k); random(k); }] as const))}
-      {chips([[t('terrainKindStars'), null, () => p.scene('stars')], [t('terrainKindTown'), null, () => p.scene('town')]])}
+      {chips([[t('terrainKindStars'), null, () => p.scene('stars'), undefined, 'stars'], [t('terrainKindTown'), null, () => p.scene('town'), undefined, 'town']])}
     </div>
     <div className="wz-atlas-line" data-stir={on >= 0 && !!five?.[on]?.land}>
       {([['sea', t('atlasSea')], ['hills', t('atlasHills')], ['woods', t('drawWoods')]] as const).map(([k, n]) => (
