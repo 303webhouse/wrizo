@@ -2447,6 +2447,12 @@ export function BoardEditor({ id }: { id: string }) {
   const fromSt = location.state as { fromBoardId?: string; fromBoardTitle?: string } | null;
   const fromPage = fromSt?.fromBoardId && fromSt.fromBoardId !== id ? getJournalEntry(fromSt.fromBoardId) : null;
   const placeCameFrom: CameFrom | null = fromPage && fromPage.pageType !== 'board' ? { entryId: fromPage.id, title: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
+  // the picker of Pages, over whichever view the door was pressed in: it stood in the Walk alone, and "Connect to a Page" on a Card's own list opened nothing (Fable, Dec 31)
+  const placePicker = placeFor && (
+    <GraftPicker mode="pages" title={t('walkPlace')} subject={{ entryId: id, boxId: placeFor.box.id }} boxes={boxes} anchor={placeFor.el} cameFrom={placeCameFrom}
+      onClose={() => setPlaceFor(null)} onPicked={() => setPlacedTick((n) => n + 1)}
+      beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />
+    );
   // a Board made from a preset of hers is a departure: one tap returns her (the same Back box a Page wears)
   const madeBack = fromPage && (fromSt as { backHere?: boolean }).backHere ? { id: fromPage.id, name: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
 
@@ -2567,11 +2573,7 @@ export function BoardEditor({ id }: { id: string }) {
       )}
       empty={<BeginningsRow surface="projection" doors={beginningDoors} />}
     />
-    {placeFor && (
-      <GraftPicker mode="pages" title={t('walkPlace')} subject={{ entryId: id, boxId: placeFor.box.id }} boxes={boxes} anchor={placeFor.el} cameFrom={placeCameFrom}
-        onClose={() => setPlaceFor(null)} onPicked={() => setPlacedTick((n) => n + 1)}
-        beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />
-    )}
+    {placePicker}
     </>
   ) : null;
   // W1 - THE JOURNAL AS A BOOK: Flip (one page at a time, the Walk's own chevrons and swipe) and Thumbnails (a grid of tall pages). The pages are the loose Journal in the writer's order (J1); nothing here writes a page or a pin.
@@ -2808,6 +2810,7 @@ export function BoardEditor({ id }: { id: string }) {
         </DeskFrame>
 
         {pageFaceSheets}
+        {boardMode !== 'walk' && placePicker}
         {actionToast.node}
       </div>
     );
@@ -2836,6 +2839,7 @@ export function BoardEditor({ id }: { id: string }) {
 
       <GoalCelebration celebrating={deckRewards.deck} />
       {boardContent}
+      {boardMode !== 'walk' && placePicker}
       {presetsWindow}
       {actionToast.node}
     </div>
