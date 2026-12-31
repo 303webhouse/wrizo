@@ -1,0 +1,5 @@
+deploy: L128 e11d51fe624c2916012709e87a8e6cdb9fddb33e (train-l128-1), cleared by Fable Dec 27 2:18 am, under Nick's standing yes of Dec 16
+at: 2026-12-27 02:24:33 -07:00
+live before: index-d135GmPk (L127 864b0f7bc); way back: L127, rehearsed (way-back.txt)
+built here: index-DBxrLEJe.js/2983717b = hosted runs 52084511159 and 52085453108; browserless 52084513687 and 52087141113 green
+outside the web app: apps/server/src/tutorPrompts.ts, apps/server/src/wordCount.ts and three tutor-eval script files; no new env names; 0 database statements

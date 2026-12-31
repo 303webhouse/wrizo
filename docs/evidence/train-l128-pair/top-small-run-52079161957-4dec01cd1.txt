@@ -1,0 +1,4 @@
+default 1: failure lines 14/14 | NOT CLEAN — tree=4dec01cd1 bundle=index--ErtvVLI.js/2983598b
+     FAIL nomad-evening-dec27.mjs :: NOMAD-EVENING-DEC27 VERIFY: FAIL - 63 of 66, 66 expected
+RED 1 default:nomad-evening-dec27.mjs
+UNFINISHED 0 

@@ -1,0 +1,41 @@
+default 10: cancelled lines 89/93 | NO RESULT LINE
+     FAIL fix-press-work.mjs :: ROWS-SHADOW VERIFY: PASS (24 renders checked, shadow == DOM on every one) ;; FIX-PRESS-WORK VERIFY: FAIL (4/5)
+     FAIL nomad-n2-mend.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-MEND VERIFY: FAIL (1 of 10, expected 10)
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+     unfinished 4 wirein-tunnel-ramp.mjs,world-folder-unit-dec24.mjs,writing-r3.mjs,zz-rhizome-rects.mjs
+default 9: failure lines 93/93 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL page-small-133.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; PAGE-SMALL-133 VERIFY: FAIL - 9/87 failed
+default 8: cancelled lines 91/94 | NO RESULT LINE
+     FAIL flux3-s3.mjs :: ROWS-SHADOW VERIFY: PASS (432 renders checked, shadow == DOM on every one) ;; FLUX3-S3 VERIFY: FAIL - 2/44 failed
+     FAIL fx2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FX2 VERIFY: FAIL — 1/34 failed
+     FAIL opening-dressed-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; OPENING-DRESSED-DEC26 VERIFY: FAIL - 2/9 failed
+     FAIL page-138.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (48 renders checked, shadow == DOM on every one) ;; PAGE-138 VERIFY: FAIL - 18/169 failed ;; R
+     unfinished 3 walk-trust-flux-wide-dec25.mjs,workshop-feedback-dec5.mjs,workshop-gate-dec2.mjs
+default 7: failure lines 93/93 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL lists-box-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; LISTS-BOX-LIVE-DEC23 VERIFY: FAIL - 1/32 failed
+     FAIL machina-doc-word.mjs :: MACHINA-DOC-WORD VERIFY: FAIL - 5/15 failed
+     FAIL one-words-nov30.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; ONE-WORDS-NOV30 VERIFY: FAIL - 3/37 failed 
+     FAIL sweep-icons-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every 
+default 1: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL flux-chrome.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-CHROME VERIFY: FAIL - 1/14 failed
+     FAIL item112a.mjs :: ROWS-SHADOW VERIFY: PASS (74 renders checked, shadow == DOM on every one) ;; ITEM112A VERIFY: FAIL — 3/60 failed
+     FAIL menus-move-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; MENUS-MOVE-DEC2 VERIFY: FAIL - 3/19 failed
+     FAIL nomad-n2-insides.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-INSIDES VERIFY: FAIL (1 of 13, expected 13)
+default 2: failure lines 93/93 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL page-142.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; PAGE-142 VERIFY: FAIL - 9/75 failed ;; ROO
+     FAIL prose-docx-unit.mjs :: PROSE-DOCX-UNIT VERIFY: FAIL - 1/11 failed
+     FAIL reorg-flux-split-live.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-FLUX-SPLIT-LIVE VERIFY: FAIL - 1/6 failed
+default 4: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL board-context-menu.mjs :: BOARD-CONTEXT-MENU VERIFY: FAIL - 3/87 failed
+     FAIL reorg-quick-preset-unit.mjs :: REORG-QUICK-PRESET-UNIT VERIFY: FAIL - 2/16 failed
+     FAIL script-hands-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SCRIPT-HANDS-DEC26 VERIFY: FAIL - 33 of 34, 34 expected
+default 5: cancelled lines 89/94 | NO RESULT LINE
+     FAIL reorg-arbor-split-live.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-SPLIT-LIVE VERIFY: FAIL - 1/7 failed
+     unfinished 5 wa-red-62.mjs,walk-note-literal.mjs,walk-title-dec23.mjs,walk8-first-chart-dec26.mjs,writing-r2.mjs
+default 6: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL reorg-flux-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (16 renders checked, shadow == DOM on every one) ;; REORG-FLUX-FRONT-LIVE VERIFY: FAIL - 1/25 failed
+default 3: failure lines 93/93 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL prose-pdf-settings-unit.mjs :: PROSE-PDF-SETTINGS-UNIT VERIFY: FAIL - 1/9 failed
+     FAIL reorg-attach-unit.mjs :: REORG-ATTACH-UNIT VERIFY: FAIL - 4/13 failed
+RED 26 default:fix-press-work.mjs default:nomad-n2-mend.mjs default:reorg-backmenu.mjs default:page-small-133.mjs default:flux3-s3.mjs default:fx2.mjs default:opening-dressed-dec26.mjs default:page-138.mjs default:lists-box-live-dec23.mjs default:machina-doc-word.mjs default:one-words-nov30.mjs default:sweep-icons-dec5.mjs default:flux-chrome.mjs default:item112a.mjs default:menus-move-dec2.mjs default:nomad-n2-insides.mjs default:page-142.mjs default:prose-docx-unit.mjs default:reorg-flux-split-live.mjs default:board-context-menu.mjs default:reorg-quick-preset-unit.mjs default:script-hands-dec26.mjs default:reorg-arbor-split-live.mjs default:reorg-flux-front-live.mjs default:prose-pdf-settings-unit.mjs default:reorg-attach-unit.mjs
+UNFINISHED 12 default:wirein-tunnel-ramp.mjs default:world-folder-unit-dec24.mjs default:writing-r3.mjs default:zz-rhizome-rects.mjs default:walk-trust-flux-wide-dec25.mjs default:workshop-feedback-dec5.mjs default:workshop-gate-dec2.mjs default:wa-red-62.mjs default:walk-note-literal.mjs default:walk-title-dec23.mjs default:walk8-first-chart-dec26.mjs default:writing-r2.mjs

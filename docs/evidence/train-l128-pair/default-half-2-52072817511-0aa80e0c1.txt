@@ -1,0 +1,42 @@
+default 5: cancelled lines 82/90 | NO RESULT LINE
+     FAIL character-screen-dec24.mjs :: CHARACTER-SCREEN-DEC24 VERIFY: FAIL - 1/24 failed
+     FAIL nomad-land-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAND-DEC25 VERIFY: FAIL - 15 of 16
+     FAIL page-142.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; PAGE-142 VERIFY: FAIL - 9/75 failed ;; ROO
+     FAIL studio-dice-unit.mjs :: STUDIO-DICE-UNIT VERIFY: FAIL - 1/30 failed
+     unfinished 8 wa-red-61.mjs,walk-foot-dec25.mjs,walk-trust-arbor-wide-dec25.mjs,wirein-quiet.mjs,word-lists-unit-dec23.mjs,world-map-whole-dec24.mjs,zz-rhizome-rects-intake.mjs,zz-rhizome-rects.mjs
+default 1: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL flux-chrome.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-CHROME VERIFY: FAIL - 1/14 failed
+default 3: failure lines 91/91 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL fx2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FX2 VERIFY: FAIL — 1/34 failed
+     FAIL house-place-themes-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; HOUSE-PLACE-THEMES VERIFY: FAIL (1 of 6)
+     FAIL nomad-n2-mend.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-MEND VERIFY: FAIL (1 of 10, expected 10)
+     FAIL split-cards-grow-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SPLIT-CARDS-GROW VERIFY: FAIL (1 of 10)
+default 2: failure lines 91/91 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL page-138.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (48 renders checked, shadow == DOM on every one) ;; PAGE-138 VERIFY: FAIL - 48/169 failed ;; R
+default 10: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL nomad-n2-insides.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-INSIDES VERIFY: FAIL (1 of 13, expected 13)
+     FAIL nomad-walk.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-WALK VERIFY: FAIL (1 of 12)
+     FAIL reorg-flux-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (16 renders checked, shadow == DOM on every one) ;; REORG-FLUX-FRONT-LIVE VERIFY: FAIL - 2/25 failed
+     FAIL sweep-icons-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every 
+     FAIL visual-2-tiles.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; VISUAL 2 TILES VERIFY: FAIL - 2/60 failed: P1 W2 | P1 [successor, #142]: opening the picker {"before":"{\"x\":231.64358520507812,\"y\":108,\"w\"
+default 4: cancelled lines 87/90 | NO RESULT LINE
+     unfinished 3 wirein-tunnel-ramp.mjs,workshop-gate-dec2.mjs,world-room-unit.mjs
+default 7: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL continuity-screen-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; CONTINUITY-SCREEN-LIVE VERIFY: FAIL - 1/22 failed
+     FAIL item112a.mjs :: ROWS-SHADOW VERIFY: PASS (74 renders checked, shadow == DOM on every one) ;; ITEM112A VERIFY: FAIL — 6/60 failed
+     FAIL nomad-n2-cut.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-CUT VERIFY: FAIL (1 of 8, expected 8)
+default 6: failure lines 91/91 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL nomad-character-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-CHARACTER VERIFY: FAIL (2 of 8)
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+     FAIL world-low-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WORLD-LOW-LAPTOP-DEC26 VERIFY: FAIL - 11 of 13, 13 expected
+default 9: cancelled lines 84/90 | NO RESULT LINE
+     FAIL menus-move-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; MENUS-MOVE-DEC2 VERIFY: FAIL - 3/19 failed
+     FAIL page-144.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (27 renders checked, shadow == DOM on every one) ;; PAGE-144 VERIFY: FAIL - 36/90 failed ;; RO
+     FAIL phone-front-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PHONE-FRONT-DEC26 VERIFY: FAIL (10/11)
+     unfinished 6 under-a-note-dec25.mjs,unknown-mark-unit.mjs,visual-1b-press-unit.mjs,walk-open-select.mjs,walk6-first-ink-dec26.mjs,world-pack-pages-unit-dec24.mjs
+default 8: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL page-small-133.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; PAGE-SMALL-133 VERIFY: FAIL - 9/87 failed
+     FAIL polish10-linkdock.mjs :: ROWS-SHADOW VERIFY: PASS (69 renders checked, shadow == DOM on every one) ;; POLISH10-LINKDOCK VERIFY: FAIL - 9/32 failed
+     FAIL source-tab-stays-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (28 renders checked, shadow == DOM on every one) ;; SOURCE-TAB-STAYS VERIFY: FAIL - 8/9 failed [{"name":"a Source's Card [successor]: T","pass":false,"detail":"{\"tabs\":1,\"left\":false,\"inCard
+RED 27 default:character-screen-dec24.mjs default:nomad-land-dec25.mjs default:page-142.mjs default:studio-dice-unit.mjs default:flux-chrome.mjs default:fx2.mjs default:house-place-themes-dec24.mjs default:nomad-n2-mend.mjs default:split-cards-grow-dec23.mjs default:page-138.mjs default:nomad-n2-insides.mjs default:nomad-walk.mjs default:reorg-flux-front-live.mjs default:sweep-icons-dec5.mjs default:visual-2-tiles.mjs default:continuity-screen-live.mjs default:item112a.mjs default:nomad-n2-cut.mjs default:nomad-character-dec24.mjs default:reorg-backmenu.mjs default:world-low-laptop-dec26.mjs default:menus-move-dec2.mjs default:page-144.mjs default:phone-front-dec26.mjs default:page-small-133.mjs default:polish10-linkdock.mjs default:source-tab-stays-dec26.mjs
+UNFINISHED 17 default:wa-red-61.mjs default:walk-foot-dec25.mjs default:walk-trust-arbor-wide-dec25.mjs default:wirein-quiet.mjs default:word-lists-unit-dec23.mjs default:world-map-whole-dec24.mjs default:zz-rhizome-rects-intake.mjs default:zz-rhizome-rects.mjs default:wirein-tunnel-ramp.mjs default:workshop-gate-dec2.mjs default:world-room-unit.mjs default:under-a-note-dec25.mjs default:unknown-mark-unit.mjs default:visual-1b-press-unit.mjs default:walk-open-select.mjs default:walk6-first-ink-dec26.mjs default:world-pack-pages-unit-dec24.mjs

@@ -1,0 +1,20 @@
+parked 1: success lines 29/29 | CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+parked 3: failure lines 29/29 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL drawers-p1-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"L2 [arbor] (left): the tab's rect never changes while the drawer opens (only its glyph)\") - SUPERSEDED at 1600 and narr
+     FAIL polish10-scrollbar.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; POLISH10-SCROLLBAR PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; POLISH10-SCROLLBAR VERIFY: FAIL - 2/25 failed
+parked 9: failure lines 28/28 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL polish10-linkdock.mjs :: ROWS-SHADOW VERIFY: PASS (69 renders checked, shadow == DOM on every one) ;; PASS  PARKED (was "Arbor 1366x768 K5: one at a time - docking the source replaces the card: one reader, the source's words") - Fable's ruling (
+parked 5: failure lines 28/28 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FAIL  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase inpu
+parked 4: failure lines 29/29 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL drawer-mirror.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; DRAWER-MIRROR PARKED: PASS (2 comment records: the zoomed pair, ARBOR Nov 9 (tabs hidden in the zoom; successors zoomed 3b / 1b); the Flux zoome
+parked 7: success lines 27/27 | CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+parked 6: failure lines 27/27 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL reorg-arbor-rail-live.mjs :: PASS PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read false) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth
+parked 2: success lines 29/29 | CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+parked 10: failure lines 27/27 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL fx2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S1 @ 1280px: the grip rect and the text-colum
+     FAIL item112a.mjs :: ROWS-SHADOW VERIFY: PASS (74 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S1 CONTROL: Workshop STILL flashes coming-soon and does NOT switch — so the null above is Revise being live, not the fla
+parked 8: success lines 27/27 | CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+RED 8 parked:drawers-p1-live.mjs parked:polish10-scrollbar.mjs parked:polish10-linkdock.mjs parked:revspell.mjs parked:drawer-mirror.mjs parked:reorg-arbor-rail-live.mjs parked:fx2.mjs parked:item112a.mjs
+UNFINISHED 0 

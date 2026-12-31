@@ -1,0 +1,97 @@
+default 1: failure lines 19/19 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL item112a.mjs :: ROWS-SHADOW VERIFY: PASS (74 renders checked, shadow == DOM on every one) ;; ITEM112A VERIFY: FAIL — 3/60 failed
+     FAIL menus-move-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; MENUS-MOVE-DEC2 VERIFY: FAIL - 3/19 failed
+     FAIL nomad-house-place-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-HOUSE-PLACE VERIFY: FAIL (1 of 6)
+     FAIL nomad-walk-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-DEC25 VERIFY: FAIL - 13 of 16
+     FAIL reorg-b-parts.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-B-PARTS VERIFY: FAIL - 1/18 failed
+     FAIL reorg-supsub-live.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; REORG-SUPSUB-LIVE VERIFY: FAIL - 1/6 failed
+     FAIL walk-mends-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; WALK-MENDS-DEC25 VERIFY: FAIL - 1/12 failed
+default 3: failure lines 25/25 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL board-views-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-VIEWS VERIFY: FAIL (1 of 5)
+     NOVERDICT export-way-out-dec25.mjs :: (no verdict — see /home/runner/work/_temp/suite/export-way-out-dec25.mjs.default.txt)
+     FAIL flux-chrome.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-CHROME VERIFY: FAIL - 1/14 failed
+     FAIL nomad-desk-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-DESK-DEC25 VERIFY: FAIL - 27 of 28
+     FAIL nomad-n2-rings.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-RINGS VERIFY: FAIL (1 of 7, expected 7)
+     FAIL one-words-nov30.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; ONE-WORDS-NOV30 VERIFY: FAIL - 4/37 failed 
+     FAIL prose-docx-unit.mjs :: PROSE-DOCX-UNIT VERIFY: FAIL - 1/11 failed
+     FAIL prose-export-settings-unit.mjs :: PROSE-EXPORT-SETTINGS-UNIT VERIFY: FAIL - 4/8 failed
+     FAIL script-front-yield-dec4.mjs :: SCRIPT-FRONT-YIELD-DEC4 VERIFY: FAIL - 6/63 failed
+     FAIL vw1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; VW1 VERIFY: FAIL — 1/14 failed
+default 8: failure lines 25/25 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL export-text-menu-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (33 renders checked, shadow == DOM on every one) ;; EXPORT-TEXT-MENU-DEC25 VERIFY: FAIL - 2/29 failed
+     FAIL figures-out-unit-dec23.mjs :: FIGURES-OUT-UNIT VERIFY: FAIL - 1/8 failed
+     FAIL flux-live-successors.mjs :: ROWS-SHADOW VERIFY: PASS (72 renders checked, shadow == DOM on every one) ;; FLUX-LIVE-SUCCESSORS VERIFY: FAIL - 1/30 failed
+     FAIL front-setup-whole-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: machina:night plateau:night) ;; ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FRONT-SETUP-WHOLE-DEC4 VERIFY: FAIL - 3/50 
+     FAIL machina-doc-word.mjs :: MACHINA-DOC-WORD VERIFY: FAIL - 5/15 failed
+     FAIL marks-tip2-live-dec23.mjs :: MARKS-TIP2-LIVE-DEC23 VERIFY: FAIL - 1/9 failed
+     NOVERDICT nomad-n1c-circles.mjs :: (no verdict — see /home/runner/work/_temp/suite/nomad-n1c-circles.mjs.default.txt)
+     FAIL notes-nomad-dec16.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOTES-NOMAD-DEC16 VERIFY: FAIL - 2/10 failed
+     FAIL one-right-click-live-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ONE-RIGHT-CLICK-LIVE-DEC25 VERIFY: FAIL - 6/22 failed (of 22)
+     FAIL reorg-attach-unit.mjs :: REORG-ATTACH-UNIT VERIFY: FAIL - 4/13 failed
+     FAIL reorg-flux-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; REORG-FLUX-RAIL-LIVE VERIFY: FAIL - 1/29 failed
+     FAIL reorg-kinds-unit.mjs :: REORG-KINDS-UNIT VERIFY: FAIL - 1/20 failed
+     FAIL reorg-rails.mjs :: ROWS-SHADOW VERIFY: PASS (47 renders checked, shadow == DOM on every one) ;; REORG-RAILS VERIFY: FAIL - 4/41 failed
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REVSPELL VERIFY: FAIL — 2/12 failed
+     FAIL scrollbar-flush-flux-live.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; SCROLLBAR-FLUSH-FLUX-LIVE VERIFY: FAIL - 6/28 failed
+     FAIL sweep-icons-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every 
+     FAIL tablet-targets-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; TABLET-TARGETS-DEC26 VERIFY: FAIL (4/5)
+default 4: failure lines 21/21 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL arbor2-4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-4 VERIFY: FAIL - 12/42 failed
+     FAIL fix-page-mark-left-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; FIX-PAGE-MARK-LEFT VERIFY: FAIL — 32/88 failed
+     FAIL flux3-s3.mjs :: ROWS-SHADOW VERIFY: PASS (432 renders checked, shadow == DOM on every one) ;; FLUX3-S3 VERIFY: FAIL - 2/44 failed
+     FAIL foot-fold-stays-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FOOT-FOLD-STAYS-DEC26 VERIFY: FAIL - 1/6 failed (expected 6 checks)
+     FAIL machina-brass-chosen.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; MACHINA-BRASS-CHOSEN VERIFY: FAIL - 3/6 failed
+     FAIL nomad-l99-pins.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-L99-PINS VERIFY: FAIL (4 of 11, expected 11)
+     FAIL nomad-no-rail-boxes.mjs :: NOMAD-NO-RAIL-BOXES VERIFY: FAIL (1 of 4)
+     FAIL nomad-writer-dec25.mjs :: NOMAD-WRITER-DEC25 VERIFY: FAIL - 7 of 11
+     FAIL notes-arbor-dec16.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOTES-ARBOR-DEC16 VERIFY: FAIL - 2/12 failed
+     FAIL rail-grows-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; RAIL-GROWS VERIFY: FAIL (3 of 12, expected 12)
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+     FAIL reorg-flux-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; REORG-FLUX-TOP-LIVE VERIFY: FAIL - 1/26 failed
+     FAIL sc2.mjs :: SC2 VERIFY: FAIL — 4/72 failed
+     FAIL verse-switch-sections-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; VERSE-SWITCH-SECTIONS-DEC24 VERIFY: FAIL - 4/4
+default 6: failure lines 21/21 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+     FAIL back-three-dec3.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; BACK-THREE-DEC3 VERIFY: FAIL - 18/48 failed
+     FAIL export-running-heads-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; EXPORT-RUNNING-HEADS-LIVE-DEC26 VERIFY: FAIL - 5 of 7
+     FAIL fx2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FX2 VERIFY: FAIL — 1/34 failed
+     FAIL nomad-n2-insides.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-INSIDES VERIFY: FAIL (1 of 13, expected 13)
+     FAIL nomad-n2-mend.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-MEND VERIFY: FAIL (1 of 10, expected 10)
+     FAIL nomad-rooms-late-dec27.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; NOMAD-ROOMS-LATE-DEC27 VERIFY: FAIL - 19 of 24, 24 expected
+     FAIL page-small-133.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; PAGE-SMALL-133 VERIFY: FAIL - 9/87 failed
+     FAIL sc1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SC1 VERIFY: FAIL — 4/71 failed
+     FAIL size-s2b-dec19.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S2B-DEC19 VERIFY: FAIL - 12/149 failed
+default 2: failure lines 27/27 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL ask-words-dec22.mjs :: ASK-WORDS-DEC22 VERIFY: FAIL - 1/10 failed
+     FAIL drawers-p1-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; DRAWERS-P1-LIVE VERIFY: FAIL - 2/74
+     FAIL export-scene-breaks-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; EXPORT-SCENE-BREAKS-LIVE-DEC26 VERIFY: FAIL - 8 of 9
+     FAIL fix-middle-script-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FIX-MIDDLE-SCRIPT-DEC26 VERIFY: FAIL (53/55)
+     FAIL page-138.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (48 renders checked, shadow == DOM on every one) ;; PAGE-138 VERIFY: FAIL - 18/169 failed ;; R
+     FAIL page-types-unit-dec22.mjs :: PAGE-TYPES-UNIT-DEC22 VERIFY: FAIL - 3/109 failed
+     FAIL prose-pdf-settings-unit.mjs :: PROSE-PDF-SETTINGS-UNIT VERIFY: FAIL - 1/9 failed
+     FAIL reorg-arbor-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-FRONT-LIVE VERIFY: FAIL - 1/9 failed
+     FAIL reorg-flux-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-FLUX-FRONT-LIVE VERIFY: FAIL - 1/25 failed
+     FAIL reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: FAIL - 1/34 failed
+     FAIL reorg-quick-preset-unit.mjs :: REORG-QUICK-PRESET-UNIT VERIFY: FAIL - 2/16 failed
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 3/330
+default 7: failure lines 16/17 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL arbor2-23.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; ARBOR2-23 VERIFY: FAIL - 1/13 failed
+     FAIL export-right-yield-dec25.mjs :: EXPORT-RIGHT-YIELD-DEC25 VERIFY: FAIL - 4/98 failed
+     FAIL front-menu-dec3.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FRONT-MENU-DEC3 VERIFY: FAIL - 3/27 failed
+     FAIL fx18.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FX18 VERIFY: FAIL — 2/17 failed
+     FAIL lists-box-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; LISTS-BOX-LIVE-DEC23 VERIFY: FAIL - 1/32 failed
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (27 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+     FAIL reorg-flux-split-live.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-FLUX-SPLIT-LIVE VERIFY: FAIL - 1/6 failed
+     FAIL script-check-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SCRIPT-CHECK-DEC25 VERIFY: FAIL - 38 of 40
+default 5: failure lines 21/21 | NOT CLEAN — tree=a57b34d7f bundle=index-BOHDvQUT.js/2901902b
+     FAIL drawer-mirror.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; DRAWER-MIRROR VERIFY: FAIL - 14/83 failed
+     FAIL export-whole-document-dec25.mjs :: EXPORT-WHOLE-DOCUMENT-DEC25 VERIFY: FAIL - 1/44 failed
+     FAIL fix-middle-sizes-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FIX-MIDDLE-SIZES-DEC26 VERIFY: FAIL (194/195)
+     FAIL nomad-dusk-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-DUSK-DEC26 VERIFY: FAIL - 53 of 55, 55 expected
+     FAIL nomad-small-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-SMALL-LAPTOP-DEC26 VERIFY: FAIL - 14 of 19, 19 expected
+     FAIL polish10-scrollbar.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; POLISH10-SCROLLBAR VERIFY: FAIL - 4/25 failed
+     FAIL rail-fits-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; RAIL-FITS-LAPTOP-DEC26 VERIFY: FAIL - 2/10 failed (expected 10 checks)
+     FAIL reorg-arbor-split-live.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-SPLIT-LIVE VERIFY: FAIL - 1/7 failed
+RED 87 default:item112a.mjs default:menus-move-dec2.mjs default:nomad-house-place-dec24.mjs default:nomad-walk-dec25.mjs default:reorg-b-parts.mjs default:reorg-supsub-live.mjs default:walk-mends-dec25.mjs default:board-views-dec23.mjs default:export-way-out-dec25.mjs default:flux-chrome.mjs default:nomad-desk-dec25.mjs default:nomad-n2-rings.mjs default:one-words-nov30.mjs default:prose-docx-unit.mjs default:prose-export-settings-unit.mjs default:script-front-yield-dec4.mjs default:vw1.mjs default:export-text-menu-dec25.mjs default:figures-out-unit-dec23.mjs default:flux-live-successors.mjs default:front-setup-whole-dec4.mjs default:machina-doc-word.mjs default:marks-tip2-live-dec23.mjs default:nomad-n1c-circles.mjs default:notes-nomad-dec16.mjs default:one-right-click-live-dec25.mjs default:reorg-attach-unit.mjs default:reorg-flux-rail-live.mjs default:reorg-kinds-unit.mjs default:reorg-rails.mjs default:revspell.mjs default:scrollbar-flush-flux-live.mjs default:sweep-icons-dec5.mjs default:tablet-targets-dec26.mjs default:arbor2-4.mjs default:fix-page-mark-left-dec23.mjs default:flux3-s3.mjs default:foot-fold-stays-dec26.mjs default:machina-brass-chosen.mjs default:nomad-l99-pins.mjs default:nomad-no-rail-boxes.mjs default:nomad-writer-dec25.mjs default:notes-arbor-dec16.mjs default:rail-grows-dec25.mjs default:reorg-backmenu.mjs default:reorg-flux-top-live.mjs default:sc2.mjs default:verse-switch-sections-dec24.mjs default:arbor2-1.mjs default:back-three-dec3.mjs default:export-running-heads-live-dec26.mjs default:fx2.mjs default:nomad-n2-insides.mjs default:nomad-n2-mend.mjs default:nomad-rooms-late-dec27.mjs default:page-small-133.mjs default:sc1.mjs default:size-s2b-dec19.mjs default:ask-words-dec22.mjs default:drawers-p1-live.mjs default:export-scene-breaks-live-dec26.mjs default:fix-middle-script-dec26.mjs default:page-138.mjs default:page-types-unit-dec22.mjs default:prose-pdf-settings-unit.mjs default:reorg-arbor-front-live.mjs default:reorg-flux-front-live.mjs default:reorg-front-menu.mjs default:reorg-quick-preset-unit.mjs default:size-s4-dec20.mjs default:arbor2-23.mjs default:export-right-yield-dec25.mjs default:front-menu-dec3.mjs default:fx18.mjs default:lists-box-live-dec23.mjs default:reorg-arbor-rail-live.mjs default:reorg-arbor-top-live.mjs default:reorg-flux-split-live.mjs default:script-check-dec25.mjs default:drawer-mirror.mjs default:export-whole-document-dec25.mjs default:fix-middle-sizes-dec26.mjs default:nomad-dusk-dec26.mjs default:nomad-small-laptop-dec26.mjs default:polish10-scrollbar.mjs default:rail-fits-laptop-dec26.mjs default:reorg-arbor-split-live.mjs
+UNFINISHED 0 

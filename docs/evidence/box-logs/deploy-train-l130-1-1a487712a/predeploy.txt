@@ -1,0 +1,10 @@
+L130 pre-deploy, 2026-12-30 18:01 UTC
+cleared by Fable 10:57 am MT: caae7d37fa5db8ac37a57e53e385a7c276cbdad3 (trust/l130-top)
+train head 1a487712a8b410be29eedba3dc96422beb093ff6 = the cleared sha + main's docs/open-threads.md (ledger 454) only
+live L129 658f9289bba6c5e8685fb6830885c45c54c38879: is an ancestor; merge-tree with origin/main: no conflict
+live..cleared: no diff in apps/server, packages, pnpm-lock.yaml, package.json files, .github, railway.json; no new process.env name
+healthz before: index-DJTAWPeA; smoke before: PASS 6/6 (smoke-before.txt)
+phone way back: rehearsed on 122a8951b (phone-way-back-l130.txt); since then only src/mobile/PhoneNewBoard.tsx changed in the phone side
+build here: index-CsbgLZes.js 2890440 bytes (to be matched with the hosted build)
+hosted: browserless 52808060883 success; harness 52808074449 CLEAN 2/2, tree=1a487712a, bundle=index-CsbgLZes.js/2890440b = built here
+Fable 11:02 am: Nick is gaming on this PC (no browser of ours); the deploy goes on as planned. railway up started 11:07:50 AM MT
