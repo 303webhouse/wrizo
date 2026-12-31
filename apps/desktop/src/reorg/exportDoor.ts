@@ -16,8 +16,13 @@ import { useReorgPiece } from './themeGate';
 
 export const EXPORT_OPEN = 'wz-export-open';
 
-/** Ask for the Export window of this Page: the editor that holds it answers. */
-export const openExportWindow = (entryId: string): void => { window.dispatchEvent(new CustomEvent(EXPORT_OPEN, { detail: { entryId } })); };
+/** Ask for the Export window of this Page: the editor that holds it answers. No editor holds a Page she is not on (its row's own list, a Card on the Shelf): the app's one door answers then, below, and until Dec 31 nobody did (Fable). */
+export const openExportWindow = (entryId: string): void => {
+  const detail: { entryId: string; taken?: boolean } = { entryId };
+  window.dispatchEvent(new CustomEvent(EXPORT_OPEN, { detail }));
+  if (!detail.taken) window.dispatchEvent(new CustomEvent(EXPORT_ELSEWHERE, { detail: { entryId } }));
+};
+const EXPORT_ELSEWHERE = 'wz-export-elsewhere';
 
 /** Ctrl + Shift + E (Cmd on a Mac). A layout whose E key types another alphabet still counts its E key; a Latin layout counts only the letter it types. */
 export const isExportChord = (e: KeyboardEvent): boolean => {
@@ -46,7 +51,7 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
   useEffect(() => {
     if (!on) return undefined;
     const go = () => { if (!document.querySelector('[data-export-window]')) run.current(); };
-    const asked = (e: Event) => { if ((e as CustomEvent<{ entryId?: string }>).detail?.entryId === entryId) go(); };
+    const asked = (e: Event) => { const d = (e as CustomEvent<{ entryId?: string; taken?: boolean }>).detail; if (d?.entryId !== entryId) return; d.taken = true; go(); };
     // Ctrl + P (Fable, Dec 24): an open window's own printer, where it shows one; else her Page, saved first, its pages built and handed over (reorg/printPage.ts, fetched on the press). Where no pages
     // can be made the window opens: it says why
     const print = () => {
@@ -115,17 +120,17 @@ export function ExportWindowDoor(props: WindowProps) {
   return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, { ...props, entryId: id, fromProse: kind === 'script' && id !== props.entryId, openId: props.entryId });
 }
 
-/** A Project's ⋯, Export (Fable, Dec 26): the window on This Project, from whatever she is on; `entryId` is a Page of that Project. */
+/** A Project's ⋯, Export (Fable, Dec 26): the window on This Project, from whatever she is on; `entryId` is a Page of that Project. And Export on a Page she is not on: the same door, on that Page. */
 export const PROJECT_EXPORT = 'wz-export-project';
 export const exportProject = (entryId: string): void => { window.dispatchEvent(new CustomEvent(PROJECT_EXPORT, { detail: { entryId } })); };
 export function ProjectExportDoor() {
-  const [entryId, setEntryId] = useState<string | null>(null);
+  const [on, setOn] = useState<{ entryId: string; thisProject?: boolean } | null>(null);
   useEffect(() => {
-    const asked = (e: Event) => { const id = (e as CustomEvent<{ entryId?: string }>).detail?.entryId; if (!id || document.querySelector('[data-export-window]')) return; flushAll(); setEntryId(id); };
-    window.addEventListener(PROJECT_EXPORT, asked);
-    return () => window.removeEventListener(PROJECT_EXPORT, asked);
+    const asked = (e: Event) => { const id = (e as CustomEvent<{ entryId?: string }>).detail?.entryId; if (!id || document.querySelector('[data-export-window]')) return; flushAll(); setOn(e.type === PROJECT_EXPORT ? { entryId: id, thisProject: true } : { entryId: id }); };
+    window.addEventListener(PROJECT_EXPORT, asked); window.addEventListener(EXPORT_ELSEWHERE, asked);
+    return () => { window.removeEventListener(PROJECT_EXPORT, asked); window.removeEventListener(EXPORT_ELSEWHERE, asked); };
   }, []);
-  return entryId ? createElement(ExportWindowDoor, { entryId, thisProject: true, onClose: () => setEntryId(null) }) : null;
+  return on ? createElement(ExportWindowDoor, { ...on, onClose: () => setOn(null) }) : null;
 }
 
 /** A Board that holds Sheets, or keeps a Face, goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */

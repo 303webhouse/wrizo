@@ -2,11 +2,13 @@
 //   P1  Plan, "From a Preset": Esc shuts the list and leaves the menu; the next Esc is the menu's
 //   P2  a press on her Page shuts the list too, and the menu opened again has her Plan and no list over it
 //   P3  Feedback: a highlight pressed in the list is lit on her Page, also when it stood in sight already; in a moment the light is gone, and nothing was written
+//   P4  "Connect to a Page" on a Card's own list opens the picker of Pages beside the Card (it stood in the Walk alone), headed as that line, its Pages named as every list names them
+//   P5  Export on the list of a Page she is not on opens the window for that Page (only an open Page's editor answered)
 // Run: node scripts/harness/presses-answer-dec31.mjs (from apps/desktop; Actions or the box).
 const { hand, sleep } = await import('../nomad-hand.mjs');
 const LIST = "!!document.querySelector('.wz-back-plan-preset-list')", MENU = "(() => { const e = document.querySelector('.wz-tutor-panel'); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible'; })()";
 const LIT = "[...(CSS.highlights?.entries() ?? [])].filter(([k, h]) => /^wz-said-here/.test(k) && h.size).map(([, h]) => [...h].map((r) => r.toString()).join())";
-await hand('PRESSES-ANSWER-DEC31', 12, async (k) => {
+await hand('PRESSES-ANSWER-DEC31', 18, async (k) => {
   const { app, ev, ok } = k; await k.window(1536, 864); await k.fresh();
   for (const theme of ['machina', 'nomad']) {
     await k.go('zp', { theme }); await sleep(600); const tag = `[${theme}]`;
@@ -21,5 +23,17 @@ await hand('PRESSES-ANSWER-DEC31', 12, async (k) => {
     await ev("window.wrizoOpenMenuAt('feedback'); true"); await sleep(1200); const text = await ev("window.wrizoFlushNow(), JSON.stringify(localStorage).length"); await k.press('.wz-marks-go', 350); const lit = await ev(LIT);
     ok(`${tag} P3 a highlight pressed in Feedback is lit on her Page`, words.length > 8 && lit.length === 1 && lit[0] === words, { words, lit }); await sleep(2300); const gone = await ev(LIT);
     ok(`${tag} P3 and the light goes, with nothing written`, gone.length === 0 && Math.abs((await ev("window.wrizoFlushNow(), JSON.stringify(localStorage).length")) - text) < 40, { gone, text }); await ev("(() => { document.querySelector('[data-mark-bin], .wz-marks-bin')?.click(); return true; })()"); await sleep(400);
+  }
+  // a list opened with the right button, and a line of it pressed by its words
+  const line = async (words) => { const p = await ev(`(() => { const e = [...document.querySelectorAll('.wz-ctx button')].find((b) => b.innerText.trim() === ${JSON.stringify(words)}); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })()`); if (p) await k.press(p, 1200); return !!p; };
+  for (const theme of ['machina', 'nomad']) {
+    const tag = `[${theme}]`;
+    await ev("window.wrizoCreateJournalPage({ id: 'pa-b', text: 'Harbor', pageType: 'board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', boxes: [{ id: 'pa-c', kind: 'text', text: 'The ninth boat', x: 0.2, y: 0.12, w: 0.18, h: 0.1, z: 1, updatedAt: '2026-04-01T00:00:00.000Z' }] }); window.wrizoCreateJournalPage({ id: 'pa-h', text: '# Counting the Dead\\n\\nHarbor ledgers have been read as records of trade.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'pa-o', text: 'Another Page of hers, with words in it.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'manuscript' }); window.wrizoFlushNow(); true");
+    await k.go('pa-b', { theme }); await sleep(900); const offered = await k.press('.board-box[data-box-id="pa-c"]', 600, 'right') && await line('Connect to a Page'), near = await ev("(() => { const e = document.querySelector('.wz-graft-pop, .graft-picker, [data-graft-picker], .wz-graft-picker'), c = document.querySelector('.board-box[data-box-id=\"pa-c\"]').getBoundingClientRect(); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left - c.left), Math.round(r.top - c.top), Math.round(r.width)]; })()");
+    ok(`${tag} P4 Connect to a Page opens its picker, beside the Card`, offered && !!near && near[2] > 120 && Math.abs(near[0]) < 420 && Math.abs(near[1]) < 420, { offered, near }); const says = await ev("(() => { const e = document.querySelector('.wz-graft-picker'); return e && { head: e.querySelector('.wz-graft-picker-h')?.textContent, rows: [...e.querySelectorAll('[data-graft-pick] .wz-graft-title')].map((x) => x.textContent) }; })()");
+    ok(`${tag} P4 it is headed as the line she pressed, and names each Page as the lists do, without a heading's mark`, !!says && says.head === 'Connect to a Page' && says.rows.includes('Counting the Dead') && !says.rows.some((r) => /^#/.test(r)), says); await k.key('Escape', 'Escape', 27);
+    await k.go('zp', { theme }); await sleep(600); await k.press('.wz-strip-item[data-category="reorg-docs"]', 1000); const row = await ev("(() => { const e = [...document.querySelectorAll('.wz-cascade-panel[data-visible=\"true\"] .wz-reorg-list-row')].find((x) => /Another Page/.test(x.innerText)); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + 70), Math.round(r.top + r.height / 2)]; })()");
+    const asked = !!row && await k.press(row, 600, 'right') && await line('Export'); let win = null; for (let i = 0; i < 20 && !win; i += 1) { win = await ev("document.querySelector('[data-export-window] [data-export-doc]')?.textContent ?? null"); if (!win) await sleep(250); }
+    ok(`${tag} P5 Export on another Page's own list opens the window for that Page`, asked && /Another Page/.test(win || ''), { row, asked, win }); await k.key('Escape', 'Escape', 27); await sleep(400);
   }
 });

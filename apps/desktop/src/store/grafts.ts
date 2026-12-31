@@ -10,6 +10,7 @@ import { withoutFontMarks } from './markRuns';   // titles and search read the w
 import { deskTerm } from './deskLexicon';
 import { UNSORTED, placeOfEntry } from './place';
 import { isDeck } from './boardKind';
+import { headOf } from '../reorg/pageHead';
 
 /** What Grafts is about: a page or a board (an entry), or a card on a board (the entry is the board, `boxId` the card). */
 export interface GraftSubject { entryId: string; boxId?: string }
@@ -48,6 +49,8 @@ export function stepLabel(deck: string, card: string): string { return `${deck}$
 const CARD_KINDS = new Set<Box['kind']>(['text', 'ink']);
 const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? '').trim().split('\n')[0] ?? '').trim().slice(0, 60) || 'Untitled';
 const cardTitle = (b: Box): string => (b.kind === 'ink' ? 'A sketch' : titleOf(b.text));
+/** A Page by the name every list gives it (reorg/pageHead.ts: hers, else its first words without their marks). The picker and the connections said its first line as it is typed, "# Counting the Dead" (Fable, Dec 31). */
+const entryTitle = (e: JournalEntry): string => (e.pageType === 'board' ? titleOf(e.text) : headOf(e).trim().slice(0, 60) || titleOf(e.text));
 const isShell = (e: JournalEntry | null | undefined): boolean => !!(e as { purgedAt?: string } | null | undefined)?.purgedAt;
 
 /** The place an entry lives in, as its label: its set's Drawer name; "Unsorted" for a set with no live Drawer; the Journal for an entry with
@@ -108,7 +111,7 @@ export function searchGraftables(query: string, subject: GraftSubject, boxes?: r
       continue;
     }
     if (e.id === subject.entryId) continue;
-    const title = titleOf(e.text);
+    const title = entryTitle(e);
     if (!match(title, place)) continue;
     out.Pages.push({ key: `entry:${e.id}`, group: 'Pages', entryId: e.id, title, place, placeDiffers: place !== subjectPlace, checked: isGrafted(subject, { entryId: e.id }, boxes) });
   }
@@ -156,7 +159,7 @@ export function graftsOf(subject: GraftSubject, boxes?: readonly Box[]): Grafts 
     if (seen.has(key)) return;
     const e = getJournalEntryIncludingDeleted(end.entryId);
     if (!e || isShell(e) || getSystemKind(e)) return;
-    let title = titleOf(e.text);
+    let title = entryTitle(e);
     if (end.boxId) {
       const b = liveBoxes(e.boxes ?? []).find(x => x.id === end.boxId);
       if (!b) return;
@@ -193,7 +196,7 @@ export function graftsOf(subject: GraftSubject, boxes?: readonly Box[]): Grafts 
       const shared = tags.find(tg => (e.tags ?? []).includes(tg));
       if (!shared) continue;
       const place = placeLabelOf(e.id);
-      out.sharedTags.push({ key: `tag:${e.id}`, entryId: e.id, title: titleOf(e.text), tag: shared, place, placeDiffers: place !== subjectPlace });
+      out.sharedTags.push({ key: `tag:${e.id}`, entryId: e.id, title: entryTitle(e), tag: shared, place, placeDiffers: place !== subjectPlace });
     }
   }
   return out;
@@ -206,7 +209,7 @@ export function pairedPageRow(boardId: string): GraftRow | null {
   const e = pid ? getJournalEntry(pid) : null;
   if (!e || isShell(e)) return null;
   const place = placeLabelOf(e.id);
-  return { key: `paired:${e.id}`, group: 'Pages', entryId: e.id, title: titleOf(e.text), place, placeDiffers: place !== placeLabelOf(boardId) };
+  return { key: `paired:${e.id}`, group: 'Pages', entryId: e.id, title: entryTitle(e), place, placeDiffers: place !== placeLabelOf(boardId) };
 }
 
 const hiddenOf = (pageId: string): string[] => {

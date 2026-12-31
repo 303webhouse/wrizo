@@ -17,6 +17,7 @@ const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts
 const J = (v) => JSON.stringify(v);
 const THEMES = [{ id: 'plateau', name: 'Arbor' }, { id: 'flux', name: 'Flux' }];
 const SIZES = [[1366, 768], [1920, 1080]];
+const HOLD = 0.39;   // Nick, Dec 30: a line or two above the middle (store/pageScale.ts, ZOOM_ANCHOR)
 
 // the column, the first line and the caret's line (screen px), the line height (painted), and the mask's alpha at a column-relative y
 const PROBE = `(() => {
@@ -82,8 +83,11 @@ await withHarness(async (app) => {
       // ok(`${tag} A1: a FRESH page's first line starts at the middle of the column (its top at ${g1 && g1.first != null ? (g1.first * 100).toFixed(1) : '?'}%, want 50% within 3%)`,
       //   !!g1 && g1.zoom === 'true' && g1.first != null && Math.abs(g1.first - 0.5) <= 0.03, J(g1));
       if (th.id === 'plateau') {
-        ok(`${tag} A1 (successor, Arbor): a FRESH page's first line starts at the middle of the column (its top at ${g1 && g1.first != null ? (g1.first * 100).toFixed(1) : '?'}%, want 50% within 3%)`,
-          !!g1 && g1.zoom === 'true' && g1.first != null && Math.abs(g1.first - 0.5) <= 0.03, J(g1));
+        // SUPERSEDED (Nick, Dec 30, 10:48 pm: "it should probably start a line or two above center"; store/pageScale.ts ZOOM_ANCHOR 0.5 -> 0.39) | successor: the same read, at the new line
+        //> ok(`${tag} A1 (successor, Arbor): a FRESH page's first line starts at the middle of the column (its top at ${g1 && g1.first != null ? (g1.first * 100).toFixed(1) : '?'}%, want 50% within 3%)`,
+        //> !!g1 && g1.zoom === 'true' && g1.first != null && Math.abs(g1.first - 0.5) <= 0.03, J(g1));
+        ok(`${tag} A1 (successor, Arbor): a FRESH page's first line starts a line or two above the middle of the column (its top at ${g1 && g1.first != null ? (g1.first * 100).toFixed(1) : '?'}%, want ${HOLD * 100}% within 3%)`,
+          !!g1 && g1.zoom === 'true' && g1.first != null && Math.abs(g1.first - HOLD) <= 0.03 && 0.5 - g1.first >= 0.8 * g1.lh / g1.colH, J(g1));
       } else {
         ok(`${tag} A1F (successor, Flux): a Flux TEXT page runs NO Typewriter even with the page's stored Typewriter value 'on' - not zoomed (data-zoom ${g1 && g1.zoom}) and no band anchor ('${g1 && g1.anchor}')`,
           noTw(g1), J(g1));
@@ -103,8 +107,11 @@ await withHarness(async (app) => {
       // ok(`${tag} A2: writing on, the writing line is held at the middle (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want 50% within one line)`,
       //   !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - 0.5) <= g2.lh / g2.colH + 0.005, J(g2));
       if (th.id === 'plateau') {
-        ok(`${tag} A2 (successor, Arbor): writing on, the writing line is held at the middle (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want 50% within one line)`,
-          !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - 0.5) <= g2.lh / g2.colH + 0.005, J(g2));
+        // SUPERSEDED (as A1: the writing line's own place moved with its first) | successor
+        //> ok(`${tag} A2 (successor, Arbor): writing on, the writing line is held at the middle (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want 50% within one line)`,
+        //> !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - 0.5) <= g2.lh / g2.colH + 0.005, J(g2));
+        ok(`${tag} A2 (successor, Arbor): writing on, the writing line is held where the first one stood (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want ${HOLD * 100}% within one line)`,
+          !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - HOLD) <= g2.lh / g2.colH + 0.005, J(g2));
       } else {
         ok(`${tag} A2F (successor, Flux): writing on, a Flux TEXT page still runs NO Typewriter - not zoomed (data-zoom ${g2 && g2.zoom}), no band anchor ('${g2 && g2.anchor}'), the scroller settled`,
           noTw(g2) && g2.settle.settled, J(g2));

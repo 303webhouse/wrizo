@@ -2449,7 +2449,7 @@ export function BoardEditor({ id }: { id: string }) {
   const placeCameFrom: CameFrom | null = fromPage && fromPage.pageType !== 'board' ? { entryId: fromPage.id, title: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
   // the picker of Pages, over whichever view the door was pressed in: it stood in the Walk alone, and "Connect to a Page" on a Card's own list opened nothing (Fable, Dec 31)
   const placePicker = placeFor && (
-    <GraftPicker mode="pages" title={t('walkPlace')} subject={{ entryId: id, boxId: placeFor.box.id }} boxes={boxes} anchor={placeFor.el} cameFrom={placeCameFrom}
+    <GraftPicker mode="pages" title={t(boardMode === 'walk' ? 'walkPlace' : 'menuConnectPage')} subject={{ entryId: id, boxId: placeFor.box.id }} boxes={boxes} anchor={placeFor.el} cameFrom={placeCameFrom}
       onClose={() => setPlaceFor(null)} onPicked={() => setPlacedTick((n) => n + 1)}
       beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />
     );
