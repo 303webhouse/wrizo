@@ -66,7 +66,12 @@ export function signerFromEnv(on: boolean = SIGNER_ON): Signer | null {
 export function signJwt(signer: Signer, typ: string, claims: Record<string, unknown>): string {
   const part = (v: unknown): string => Buffer.from(JSON.stringify(v)).toString('base64url');
   const body = `${part({ alg: 'ES256', typ, kid: signer.kid })}.${part(claims)}`;
-  return `${body}.${sign('sha256', Buffer.from(body), { key: signer.key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+  return `${body}.${signText(signer, body)}`;
+}
+
+/** The signature alone (ES256, raw 64 bytes, base64url), as a token's last part and as the deletion event's `v1`. */
+export function signText(signer: Signer, text: string): string {
+  return sign('sha256', Buffer.from(text), { key: signer.key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
 }
 
 /** Her id in one client of Read: the same each time, unlike any other client's or writer's, and never her account's id. Nothing is stored. */

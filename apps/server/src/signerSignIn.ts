@@ -15,10 +15,10 @@ import { pairwiseSub, signerFromEnv, signJwt, SIGNER_ON, type Signer } from './s
 // Her page tone and Machina's cast are kept on each device only, not on her account, so they are not in the theme.
 //
 // SETTINGS, on top of the signer's (signer.ts): one line of JSON for each client of Read, SIGNER_CLIENT_1 to SIGNER_CLIENT_4:
-//   {"id":"<its own id>","secretHash":"<SHA-256 of its secret, base64url>","returnTo":["https://<its exact return address>"]}
+//   {"id":"<its own id>","secretHash":"<SHA-256 of its secret, base64url>","returnTo":["https://<its exact return address>"],"eventsTo":"https://<where it hears of a deleted account>"}
 // Wrizo keeps only the hash of a client's secret; the secret itself is typed into Read's settings.
 
-export interface ReadClient { id: string; secretHash: string; returnTo: string[] }
+export interface ReadClient { id: string; secretHash: string; returnTo: string[]; eventsTo: string }
 interface Db { query(sql: string, params?: any[]): Promise<{ rows: any[] }> }
 export interface SignInDeps { signer: Signer; clients: ReadClient[]; db: Db; now?: () => number }
 
@@ -32,7 +32,7 @@ const sha256 = (v: string): string => createHash('sha256').update(v).digest('bas
 const same = (a: string, b: string): boolean => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 const fresh = (): string => randomBytes(32).toString('base64url');
 
-/** A client from its setting, or null. Every return address must be https with no fragment. */
+/** A client from its setting, or null. Every address must be https with no fragment, and a client that could not be told of a deleted account is no client. */
 export function readClient(line: string | undefined): ReadClient | null {
   try {
     const c = JSON.parse((line ?? '').trim()) as Partial<ReadClient>;
@@ -40,17 +40,15 @@ export function readClient(line: string | undefined): ReadClient | null {
     if (typeof c.secretHash !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(c.secretHash)) return null;
     if (!Array.isArray(c.returnTo) || c.returnTo.length < 1 || c.returnTo.length > 4) return null;
     const usable = (u: unknown): boolean => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+(:\d+)?\/[^\s#]*$/.test(u);
-    if (!c.returnTo.every(usable)) return null;
-    return { id: c.id, secretHash: c.secretHash, returnTo: c.returnTo };
+    if (!c.returnTo.every(usable) || !usable(c.eventsTo)) return null;
+    return { id: c.id, secretHash: c.secretHash, returnTo: c.returnTo, eventsTo: c.eventsTo as string };
   } catch {
     return null;
   }
 }
 
-/** What the server mounts: nothing while the signer is off, or with no usable client. */
-export function signInFromEnv(db: Db, on: boolean = SIGNER_ON): SignInDeps | null {
-  const signer = signerFromEnv(on);
-  if (!signer) return null;
+/** The clients the settings name; one that cannot be used is left out and said by its setting's name. */
+export function clientsFromEnv(): ReadClient[] {
   const clients: ReadClient[] = [];
   for (let n = 1; n <= 4; n += 1) {
     const line = process.env[`SIGNER_CLIENT_${n}`];
@@ -59,6 +57,14 @@ export function signInFromEnv(db: Db, on: boolean = SIGNER_ON): SignInDeps | nul
     if (client) clients.push(client);
     else console.error(`signer: SIGNER_CLIENT_${n} is not usable and is left out`);
   }
+  return clients;
+}
+
+/** What the server mounts: nothing while the signer is off, or with no usable client. */
+export function signInFromEnv(db: Db, on: boolean = SIGNER_ON): SignInDeps | null {
+  const signer = signerFromEnv(on);
+  if (!signer) return null;
+  const clients = clientsFromEnv();
   if (!clients.length) { console.error('signer: no sign-in, no SIGNER_CLIENT_ setting is usable'); return null; }
   return { signer, clients, db };
 }

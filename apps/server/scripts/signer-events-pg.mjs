@@ -59,6 +59,8 @@ const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 try {
   const { pool } = s.load('db.ts'); pools.push(pool);
   await s.load('migrate.ts').runMigrations();
+  // express-session's table, which the running server makes at the first sign-in (session.ts) and the purge clears her rows from
+  await pool.query('create table if not exists session (sid varchar primary key, sess json not null, expire timestamp(6) not null)');
   const del = s.load('accountDelete.ts');
   const signerMod = s.load('signer.ts');
   const events = s.load('signerEvents.ts');

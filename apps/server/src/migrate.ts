@@ -471,6 +471,21 @@ async function applyMigrations(): Promise<void> {
   );
   await pool.query(`create index if not exists alpha_events_user_day on alpha_events (user_id, at)`);
 
+  // TRUST, the signer: the outbox of "account deleted" events for Read (identity draft 1 §3b; Nick approved it Nov 4; signerEvents.ts). One row until Read answers 200. It names no account: only the writer's id
+  // made for that client. Not in accountTables.ts, because nothing here is tied to a user and a row must outlive the account it speaks of. Empty until the signer's settings exist.
+  await pool.query(
+    `create table if not exists read_events (
+       id uuid primary key default gen_random_uuid(),
+       client_id text not null,
+       sub text not null,
+       deleted_at timestamptz not null,
+       created_at timestamptz not null default now(),
+       attempts int not null default 0,
+       next_try_at timestamptz not null default now(),
+       gave_up_at timestamptz
+     )`,
+  );
+
   // FLUX AT 1,500 (FIX; Nick, Dec 5; Fable's ruling, 6:10 pm): Flux opens at 1,500 words, was 1,000, and who has it keeps it. Once, at the first boot with the change, every account at 1,000 words or more, or whose
   // desk is saved on Flux (prefs.deskTheme, never written from a trial), gets themes_opened.flux, which reads as open for good. The run-once mark is the server's own fact: one row in a small table of its own,
   // no column on `users`. The mark and the update are ONE statement, so a boot that dies leaves neither.
