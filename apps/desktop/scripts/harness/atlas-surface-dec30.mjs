@@ -1,6 +1,6 @@
 // THE NEW MAP OVER A MAP BOARD (MAPS; Fable, Dec 30: part 2 (a)). Behind its gate, a Map Board wears the new surface: her hand makes land, a place, a river, a road and a name; each is saved in her own Board's terms
 // (a Place Card, marked lines, a name along a line, the finer land beside today's), one act one Undo, and all of it opens again. With the gate off she has today's map.
-//   A1  gate off: today's Map, no new surface          A2  gate on: the surface stands, today's tools aside
+//   A1  shut (a builder's 0): today's Map, no new surface   A2  as a writer has it: the surface stands, today's tools aside (the gate stands open since L132)
 //   A3  Randomize Terrain keeps a land, held and finer  A4  a place pressed down is her Place Card with its Size line
 //   A5  a river and a road drawn are her marked lines   A6  a name typed is a name of hers
 //   A7  Undo takes back the last act alone              A8  the brush paints her land
@@ -41,7 +41,7 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, 1366, 768);
     await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await app.goto('/');
-    await q(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme',${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} ${gate ? "localStorage.setItem('wrizo-atlas','1');" : ''} null`);
+    await q(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme',${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} ${gate ? '' : "localStorage.setItem('wrizo-atlas','0');"} null`);
     await go('#/');
     await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
     const meta = { id: 'as-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT };
@@ -69,7 +69,8 @@ await withHarness(async (app) => {
   await shot('arbor-2048-empty');
 
   await tap('[data-atlas-act=dice]');
-  const rolled = await after();
+  // (Fable, Dec 30: a land is rolled beside the window since the five came, and this machine may be slow at it: looked at until it is kept, twenty seconds at the most. It was one look after 2.6 seconds, and red on a slow runner)
+  let rolled = await after(1000); for (let i = 0; i < 38 && !rolled.land; i += 1) rolled = await after(500);
   ok('A3: Randomize Terrain keeps a land: today\'s, and the finer beside it', !!rolled.land && rolled.land.held > 100 && rolled.land.fine > 100, { held: rolled.land?.held, fine: rolled.land?.fine });
   await sleep(1500);
   await shot('arbor-2048-rolled');

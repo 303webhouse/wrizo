@@ -438,6 +438,7 @@ export default function Atlas(p: AtlasProps) {
       <div className="wz-atlas-top" data-atlas-ui="">
         {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
+        {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => stage.current?.step(by)}><Icon k={k} /></button>)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}
         {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}
       </div>

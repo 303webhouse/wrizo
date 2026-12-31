@@ -26,8 +26,8 @@
 .wz-atlas :is(button,input,textarea):focus-visible{ outline:2px solid var(--brass); outline-offset:2px }
 .wz-atlas-ic{ width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
 .wz-atlas-top, .wz-atlas-dock, .wz-atlas-tray, .wz-atlas-pad{ position:absolute; z-index:3; background:color-mix(in srgb,var(--bar),transparent 5%); border-radius:var(--r) }
-.wz-atlas-top{ top:10px; right:var(--clear,10px); display:flex; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - var(--clear,10px) - 10px); padding:3px; gap:2px } .wz-atlas-top button{ display:flex; align-items:center; gap:7px; min-height:38px; padding:0 11px } .wz-atlas-top button[aria-pressed=true]{ background:var(--on); color:var(--onink) }
-.wz-atlas-dock{ left:10px; top:62px; bottom:62px; display:flex; flex-direction:column; padding:4px; overflow-y:auto; scrollbar-width:none } .wz-atlas-dock button{ flex:1 1 54px; max-height:58px; min-height:36px; min-width:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--dim); font-size:13px } .wz-atlas-dock button[aria-pressed=true]{ background:var(--on); color:var(--onink) }
+.wz-atlas-top{ top:10px; right:var(--clear,10px); display:flex; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - var(--clear,10px) - 10px); padding:3px; gap:2px } .wz-atlas-top button{ display:flex; align-items:center; gap:7px; min-height:38px; padding:0 11px } .wz-atlas-top button[aria-pressed=true]{ background:var(--on); color:var(--onink) } .wz-atlas-top button.is-bare{ padding:0 9px }
+.wz-atlas-dock{ left:10px; top:62px; box-sizing:border-box; max-height:calc(100% - 124px); display:flex; flex-direction:column; padding:4px; overflow-y:auto; scrollbar-width:none } .wz-atlas-dock button{ flex:0 1 58px; min-height:36px; min-width:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--dim); font-size:13px } .wz-atlas-dock button[aria-pressed=true]{ background:var(--on); color:var(--onink) }
 .wz-atlas[data-look=nomad] .wz-atlas-dock .wz-atlas-ic{ display:none }   /* in Nomad a tool Nick has drawn no glyph for is a word */
 .wz-atlas-tray{ left:122px; bottom:58px; max-width:calc(100% - 134px); display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; padding:7px 14px; touch-action:pan-x } .wz-atlas-tray:empty{ display:none } .wz-atlas-tray[data-tray=site]{ flex-direction:column; align-items:flex-start } .wz-atlas-tray p{ margin:0; color:var(--dim); font-size:14px }
 .wz-atlas-chips, .wz-atlas-shelf{ display:flex; gap:6px; max-width:100%; overflow-x:auto; scrollbar-width:none; touch-action:pan-x }
@@ -81,6 +81,6 @@
 
 /* a narrow window: the tools along the foot */
 .wz-atlas[data-wide=false] .wz-atlas-top span{ display:none } .wz-atlas[data-wide=false] .wz-atlas-key{ width:150px; max-height:40% }
-.wz-atlas[data-wide=false] .wz-atlas-dock{ left:0; right:0; top:auto; bottom:0; flex-direction:row; overflow-x:auto } .wz-atlas[data-wide=false] .wz-atlas-dock button{ flex:0 0 68px; min-height:54px }
+.wz-atlas[data-wide=false] .wz-atlas-dock{ left:0; right:0; top:auto; bottom:0; max-height:none; flex-direction:row; overflow-x:auto } .wz-atlas[data-wide=false] .wz-atlas-dock button{ flex:0 0 68px; min-height:54px }
 .wz-atlas[data-wide=false] .wz-atlas-tray{ left:8px; right:8px; max-width:none; bottom:70px }
 @media (prefers-reduced-motion:reduce){ .wz-atlas *{ transition:none !important } }

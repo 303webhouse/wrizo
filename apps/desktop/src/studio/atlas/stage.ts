@@ -93,6 +93,8 @@ export class AtlasStage {
   tilt(v: number): void { this.view.cam.tilt = clamp(v, 0.2, 1.24); this.hold(); }
   sun(t: number): void { const a = Math.PI * (0.12 + t * 0.76); this.view.sun = [-Math.cos(a) * 0.9, 0.42 + 0.2 * Math.sin(a), 0.22 + 0.55 * Math.sin(a)]; this.view.stale = true; this.dirty = true; }
   nearer(k: number, x = this.canvas.getBoundingClientRect().left + this.canvas.clientWidth / 2, y = this.canvas.getBoundingClientRect().top + this.canvas.clientHeight / 2): void { const c = this.view.cam, a = this.ground(x, y); c.zoom = clamp(c.zoom * k, 0.3, 11); const b = this.ground(x, y); c.x += a[0] - b[0]; c.y += a[1] - b[1]; this.hold(); }
+  /** one step nearer or farther, by a button: over the middle of what she sees */
+  step(k: number): void { const c = this.view.cam, was = { ...c }; this.nearer(k); const to = { ...c }; Object.assign(c, was); this.touched = performance.now(); this.go(to, 280); }
   /** a land arrives: it rises out of the sea */
   arrive(ms = 1500): void { this.rise = this.calm.matches ? 1 : 0; this.risen = performance.now(); this.riseMs = ms; this.dirty = true; }
   pick(id: string | null): void { if (this.picked === id) return; const cls = (q: string | null, on: boolean) => { const t = this.things.find((v) => v.id === q); if (t) this.drawings.get(t)?.classList.toggle('sel', on); }; cls(this.picked, false); this.picked = id; cls(id, true); this.dirty = true; if (!id) this.asks.choose(null, null); }
