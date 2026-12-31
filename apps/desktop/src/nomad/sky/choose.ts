@@ -3,7 +3,30 @@
 import { BOOK } from './book';
 import type { Figure } from '../figures';
 
-export interface Drawn extends Figure { title: string }
+/** `stars`: every point of the drawing; `lit`: which of them a star stands at. */
+export interface Drawn extends Figure { title: string; lit: number[] }
+
+/** WHICH POINTS ARE STARS (Nick, Dec 30, 10:48 pm, of The Castle: "we should probably limit the total number of stars that can make up a constellation since we got a real cluster of stars to make this particular image, which seems more unnatural than the
+ *  rest of the starry night sky"). Nine at the most; at the other points a line only bends. The ends of lines, their meetings and the sharp corners weigh most, and each next one is the farthest from those already chosen, so they lie spread over the whole
+ *  drawing; two that would stand close together are one. Worked out from the drawing alone: the same everywhere, and nothing of it is kept. */
+export const MOST = 9;
+const LEAST = 5, CLOSE = 0.17;
+export function litOf(pts: readonly (readonly [number, number])[], edges: readonly (readonly [number, number])[], most = MOST): number[] {
+  const to: number[][] = pts.map(() => []), far = (a: number, b: number): number => Math.hypot(pts[a]![0] - pts[b]![0], pts[a]![1] - pts[b]![1]);
+  for (const [a, b] of edges) { to[a]!.push(b); to[b]!.push(a); }
+  const weight = pts.map(([x, y], i) => {
+    const n = to[i]!; if (n.length !== 2) return n.length === 0 ? 2 : n.length === 1 ? 1.2 : 1.1;   // (one alone has no line: without its star it would not be there)
+    const [a, b] = [pts[n[0]!]!, pts[n[1]!]!], u = Math.atan2(a[1] - y, a[0] - x), v = Math.atan2(b[1] - y, b[0] - x), open = Math.abs(((u - v + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);   // half a turn: the line runs straight on
+    return 0.5 + 0.6 * (1 - open / Math.PI);
+  });
+  const out: number[] = [], mid: [number, number] = [0, 1].map((k) => pts.reduce((s, q) => s + q[k]!, 0) / pts.length) as [number, number];
+  while (out.length < Math.min(most, pts.length)) {
+    let best = -1, top = 0;
+    for (let i = 0; i < pts.length; i += 1) { if (out.includes(i)) continue; const d = out.length ? Math.min(...out.map((j) => far(i, j))) : Math.hypot(pts[i]![0] - mid[0], pts[i]![1] - mid[1]); if (d * weight[i]! > top && (out.length < LEAST || d >= CLOSE)) { top = d * weight[i]!; best = i; } }
+    if (best < 0) break; out.push(best);
+  }
+  return out.sort((a, b) => a - b);
+}
 let drawn: Map<string, Drawn> | null = null, family = new Map<string, string>();
 const two = (s: string): number => Number(s) / 100;
 /** The stars and the lines of one row. */
@@ -19,7 +42,7 @@ export function readRow(row: string): Drawn & { words: string[] } {
       was = i;
     }
   }
-  return { name, title, words: words.split(' '), stars, edges };
+  return { name, title, words: words.split(' '), stars, edges, lit: litOf(stars, edges) };
 }
 function open(): Map<string, Drawn> {
   if (drawn) return drawn;

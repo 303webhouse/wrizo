@@ -1,6 +1,6 @@
 // NO WORD STANDS BESIDE A MARK (Nick, Dec 30, 6:53 am: "Let's have Nomad default to no floating words next to any of the menu icons anywhere unless the User hovers the mouse there for 2 seconds or more. Also, the text feels sort of
 // detached, too far away, for the Rail menu icons. (Users should be able to turn on "Floating Menu Text" in the Nomad settings"; Fable, i to l). The sign's tabs, the rail, the top row, a Board's and a Map's strip: one rule, here.
-//   A word comes when the pointer has rested on its mark for two seconds and goes as it leaves; while one is up the next mark's comes at once. By the keyboard it comes at once: a hand on the keys has no other way to ask.
+//   A word comes when the pointer has rested on its mark for a second (it was two; Nick, 10:52 pm: "only last 1 second instead of 2") and goes as it leaves; while one is up the next mark's comes at once. By the keyboard it comes at once: a hand on the keys has no other way to ask.
 //   It stands 8 px from the mark itself, not from the button round it, on the side it has: at the rail's right, under the top row, away from the sign.
 //   "Floating Menu Text" (Settings, in the place Rail Names has in the other looks; saved with the account, off until she turns it on) draws them all, at the same 8 px (styles/nomad-one-sign.css, <html data-nomad-words>).
 // A drawing only: every mark goes on saying its name to a screen reader. The browser's own tip (a title) is put away while the pointer is on a mark, or it would come after half a second. No key listener and nothing on the typing path.
@@ -8,7 +8,7 @@ import { subscribePrefs } from '../reorg/prefsSaved';
 import { NEW_LAND } from './newLand';
 import { ownWords, wordsOn } from './wordsFact';
 
-const REST = 2000, NEXT = 350, GAP = 8, EDGE = 6;
+const REST = 1000, NEXT = 350, GAP = 8, EDGE = 6;
 // (a pin says its own title, at once: nomad/PinCircles.tsx)
 const RAIL = '.wz-reorg-rail .wz-strip-item', TOP = '.desk-mode-strip > :is(.desk-mode-tab, .page-plan-door), .reorg-top-notes, .reorg-top-search, .wz-world-pages';
 const MARKS = `[data-mark-word], ${RAIL}, ${TOP}, .wz-edge-btn, .wz-map-tools > button`;
