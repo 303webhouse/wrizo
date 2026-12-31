@@ -81,6 +81,8 @@ const index = code(srv('index.ts'));
 const order = ['runMigrations()', 'buildWallAtBoot(pool)', 'app.listen(', 'startDashJob(pool)'].map((w) => index.lastIndexOf(w));
 ok('U6 the wall is built after the migrations and before the app listens, and the nightly job is started', order.every((n) => n > 0) && order.every((n, i) => i === 0 || n > order[i - 1]), J(order));
 ok('U7 the notice carries its new date', changed === '2026-12-30', J(changed));
+// Dec 30, 8:03 pm (Fable): L132, which mends what a sitting records, was not live by December 31, so January would be half wrong. The first month followed is February.
+ok('U8 the first month followed is February 2027: nothing of a half-mended January is counted by month', firstMonth === '2027-02-01', J(firstMonth));
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass || !c.detail ? '' : `  ${c.detail}`}`);
 const passed = checks.filter((c) => c.pass).length;
