@@ -1,8 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { splitGeometry } from './SplitHost';
 import { dragSplit, setSplitWidth, useSplitWidth } from './splitStore';
+import { circleOpen } from '../../circle/gate';
+
+const CircleSide = lazy(() => import('../../circle/CircleSide').then((m) => ({ default: m.CircleSide })));   // her readers (Fable, Dec 30): the builders' own until its server is there
 
 // WORKSHOP'S RIGHT SIDE (Nick, Nov 30, 2:15 pm; claude/nov30-review-plan.md sections 1.1 and 14): her Page on the left, the readers' interface on the right.
 // Until Read's joins are built the right side is a plain "Readers open here soon" panel (WEAVE designs the real one). Its X closes this side only: she stays in
@@ -18,7 +21,7 @@ const PAPER = '.mode-page, .script-sheet';
 
 interface Geo { left: number; top: number; height: number; width: number; min: number; max: number; roomLeft: number; roomW: number }
 
-export function WorkshopSide({ onClose }: { onClose: () => void }) {
+export function WorkshopSide({ onClose, title = '', text = '' }: { onClose: () => void; title?: string; text?: string }) {
   const { t } = useDeskLexicon();
   const frac = useSplitWidth();
   const [geo, setGeo] = useState<Geo | null>(null);
@@ -87,6 +90,7 @@ export function WorkshopSide({ onClose }: { onClose: () => void }) {
       <div className="wz-split-grip" role="separator" aria-orientation="vertical" aria-label={t('reorgSplitGrip')} tabIndex={0}
         aria-valuemin={Math.round(geo.min)} aria-valuemax={Math.round(Math.max(geo.min, geo.max))} aria-valuenow={Math.round(geo.left)}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onKeyDown={onKeyDown} />
+      {circleOpen() ? <Suspense fallback={null}><CircleSide title={title} text={text} onClose={onClose} /></Suspense> : (
       <div className="wz-split-reader">
         <div className="wz-split-head">
           <span className="wz-link-dock-kind">{t('modeWorkshop')}</span>
@@ -94,6 +98,7 @@ export function WorkshopSide({ onClose }: { onClose: () => void }) {
         </div>
         <p className="wz-workshop-soon" data-workshop-soon="">{t('workshopSoon')}</p>
       </div>
+      )}
     </aside>,
     document.body,
   );
