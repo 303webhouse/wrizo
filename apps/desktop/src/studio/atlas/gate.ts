@@ -7,7 +7,12 @@ import type { AtlasStage } from './stage';
 export type AtlasLook = AtlasStage['shown']['look'];
 /** the looks the new drawing has; Ink and Wash, Sea Chart and Hex keep today's way whole until they have theirs */
 const NEW: Partial<Record<LookName, AtlasLook>> = { arbor: 'arbor', sand: 'nomad', machina: 'machina', flux: 'flux' };
-export const atlasLook = (look: LookName): AtlasLook | null => NEW[look] ?? null;
+/** (Fable, Dec 31: "frames before you wire them") Ink and Wash, Sea Chart and Hex are drawn in the new engine, and until she is given them only a builder sees them: localStorage 'wrizo-atlas-three' = '1' */
+const PAPERS: Partial<Record<LookName, AtlasLook>> = { ink: 'ink', chart: 'chart', hex: 'hex' };
+const three = (): boolean => { try { return localStorage.getItem('wrizo-atlas-three') === '1'; } catch { return false; } };
+export const atlasLook = (look: LookName): AtlasLook | null => NEW[look] ?? (three() ? PAPERS[look] ?? null : null);
+/** the looks whose paper is light by day and by night */
+export const onPaper = (look: AtlasLook): boolean => look === 'nomad' || look === 'ink' || look === 'chart' || look === 'hex';
 
 const on = (): boolean => { try { return localStorage.getItem('wrizo-atlas') !== '0'; } catch { return true; } };
 let able: boolean | null = null;
