@@ -142,8 +142,12 @@ await withHarness(async (app) => {
   //> ok('T1 [successor 2]: switch on in Machina - the tab row reads Plan, Notes, Feedback in that order, named by the lexicon, and the drawer opens on NOTES',
   //> !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
   //> && tabs.label === 'Plan, Notes and Feedback', JSON.stringify(tabs));
-  ok('T1 [successor 3]: switch on in Machina - the icons read Plan, Notes, Feedback in that order, named by the lexicon, and the right side starts on PLAN (Fable, Dec 25, 2:59 am)',
-    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1].trim())) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['true', 'false', 'false']), JSON.stringify(tabs));
+  // SUCCESSOR (FIX; Dec 30; Nick, 5:26 pm: the tab last used stays at rest, so it leads the row and the others follow in their own order; Fable's shape, notes-s3 T1). The old lines, verbatim:
+  //> ok('T1 [successor 3]: switch on in Machina - the icons read Plan, Notes, Feedback in that order, named by the lexicon, and the right side starts on PLAN (Fable, Dec 25, 2:59 am)',
+  //>   !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1].trim())) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['true', 'false', 'false']), JSON.stringify(tabs));
+  const rest = tabs?.tabs?.[0]?.[0], WORD = { plan: 'Plan', links: 'Notes', tutor: 'Feedback' };
+  ok('T1 [successor 4]: switch on in Machina - the icons read Plan, Notes and Feedback, named by the lexicon; one leads and is the one the right side starts on, the others stand after it in their order (which one leads is edge-tabs-dec30\'s to hold)',
+    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[0])) === JSON.stringify([rest, ...['plan', 'links', 'tutor'].filter((x) => x !== rest)]) && tabs.tabs.every((x, i) => x[1].trim() === WORD[x[0]] && x[2] === (i === 0 ? 'true' : 'false')), JSON.stringify(tabs));
   await tab(app, 'tutor');
   const onBody = await app.evalJs(BODY);
   // SUPERSEDED (the FEEDBACK lens frame, Fable, Nov 20, 11:15 pm; Nick's F2: in BUILD the Back menu's FEEDBACK is Structure / Tone / Consistency 'replacing the asks', plus Ask Your Own: the tab is no longer today's Tutor moved whole). The original, verbatim:
@@ -318,8 +322,13 @@ await withHarness(async (app) => {
   const after = await app.evalJs(STORE);
   const keysOf = (j) => Object.fromEntries(JSON.parse(j).flat().map(([k, v]) => [k, v]));
   const diffKeys = (x, y) => { const a = keysOf(x), b = keysOf(y); return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]); };
-  ok('S1: opening the drawer and switching through the three tabs changes nothing stored beyond what the same wait with no act changes (the control is the baseline)',
-    JSON.stringify(diffKeys(control, after).filter((k) => !diffKeys(before, control).includes(k))) === '[]', JSON.stringify({ control: diffKeys(before, control), act: diffKeys(control, after) })); 
+  // SUCCESSOR (FIX; Dec 30: a tab switch now keeps the tab she used last (Nick, 5:26 pm; this window's own memory) and when Feedback was last seen (L132)). The old lines, verbatim:
+  //> ok('S1: opening the drawer and switching through the three tabs changes nothing stored beyond what the same wait with no act changes (the control is the baseline)',
+  //>   JSON.stringify(diffKeys(control, after).filter((k) => !diffKeys(before, control).includes(k))) === '[]', JSON.stringify({ control: diffKeys(before, control), act: diffKeys(control, after) })); 
+  const butSeen = (j) => { const o = JSON.parse(j ?? '{}'); delete o.feedbackSeen; return JSON.stringify(o); };
+  const more = diffKeys(control, after).filter((k) => !diffKeys(before, control).includes(k) && k !== 'wz-last-menus' && !(k === 'wrizo-reorg-prefs' && butSeen(keysOf(control)[k]) === butSeen(keysOf(after)[k])));
+  ok('S1 [successor]: opening the drawer and switching through the three tabs changes nothing stored beyond the tab she used last and when Feedback was last seen (the control is the baseline)',
+    more.length === 0, JSON.stringify({ control: diffKeys(before, control), act: diffKeys(control, after), more }));
 
   // ---- SPEED --------------------------------------------------------------------------------------------------------------------------
   await tab(app, 'plan');
