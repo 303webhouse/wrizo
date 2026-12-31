@@ -214,7 +214,7 @@ try {
     const jwk = (await (await fetch(`${base}/.well-known/jwks.json`)).json()).keys[0];
     const signedBy = sig ? verify('sha256', Buffer.from(`${h}.${p}`), { key: createPublicKey({ key: jwk, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url')) : false;
     const c = sig ? claimsOf(first.id_token) : {};
-    const theme = { id: 'machina', room: 'dark', switches: { machina: { grid: false, flourish: false }, plateau: { leaves: false } } };
+    const theme = { id: 'machina', room: 'dark', switches: { plateau: { leaves: false }, machina: { grid: false, flourish: false } } };
     ok('G8 the token answer: an ID token that verifies with the published key, exactly its claims; no email, no name, no account id anywhere',
       t.status === 200 && J(Object.keys(first).sort()) === J(['access_token', 'expires_in', 'id_token', 'scope', 'token_type']) && first.token_type === 'Bearer' && first.expires_in === 3600 && first.scope === 'openid wrizo.theme' && signedBy
       && J(Object.keys(c).sort()) === J(['adult', 'aud', 'exp', 'iat', 'iss', 'nonce', 'sub', 'theme']) && c.iss === ISSUER && c.aud === CLIENT.id && c.nonce === a.q.nonce && c.adult === true && c.exp - c.iat === 3600 && Math.abs(c.iat - clock / 1000) < 60

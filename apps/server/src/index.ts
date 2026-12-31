@@ -21,6 +21,8 @@ import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
 import { signerFromEnv, signerPublicRouter } from './signer';
+import { signInFromEnv, signerSignInRouter } from './signerSignIn';
+import { pool } from './db';
 import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { makeStudioRouter, STUDIO_ON } from './studio';
@@ -123,6 +125,8 @@ app.use('/api', firstStepsRouter());
 app.use(signerPublicRouter(signerFromEnv()));
 
 app.use(sessionMiddleware);
+// TRUST, the signer's sign-in (signerSignIn.ts): Read's way in, /oauth/*. After the session (it asks who is signed in); nothing while SIGNER_ON is false.
+app.use(signerSignInRouter(signInFromEnv(pool)));
 
 app.use('/auth', authRouter);
 // TRUST T5: POST /auth/forgot and /auth/reset (password reset by email), public, each with its own limit.
