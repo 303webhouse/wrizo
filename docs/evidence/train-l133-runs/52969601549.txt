@@ -1,0 +1,6 @@
+default 1: success lines 9/9 | CLEAN — tree=8a75ea622 bundle=index-ujq6lk49.js/2933893b
+default 2: failure lines 7/7 | NOT CLEAN — tree=8a75ea622 bundle=index-ujq6lk49.js/2933893b
+     FAIL atlas-close-dec30.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; ATLAS-CLOSE-DEC30 VERIFY: FAIL - 20 of 22, 22 expected
+default 3: success lines 13/13 | CLEAN — tree=8a75ea622 bundle=index-ujq6lk49.js/2933893b
+RED 1 default:atlas-close-dec30.mjs
+UNFINISHED 0 
