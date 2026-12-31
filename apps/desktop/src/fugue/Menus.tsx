@@ -54,7 +54,7 @@ export default function FugueMenus() {
   useEffect(() => {
     const inRoom = (e: Event): boolean => e.target instanceof Element && e.target.matches(ROOM) && !document.querySelector('[aria-modal="true"]');
     const menu = (e: MouseEvent): void => {
-      if (!inRoom(e) || menusAway()) return;
+      if (!inRoom(e) || menusAway() || document.querySelector(".desk-frame-stage[data-split='true']")) return;   // beside a second page her own two menus are put away, in every look
       const page = seen('.mode-page'), side: Side = e.clientX < (page ? (page.left + page.right) / 2 : window.innerWidth / 2) ? 'left' : 'right', row = rowsRef.current.find((r) => r.side === side && !r.board);
       if (!row) return;
       e.preventDefault(); e.stopPropagation();

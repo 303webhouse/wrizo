@@ -60,7 +60,10 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cast-pic, .wz-tl-face){ background:var(--fg-stock); }   /* a drawn person keeps a light ground, or her dark coat would go into the night */
 /* nothing here is bold or in capitals but the front door's two words; no rounded corner, no line */
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-marks-title, .guide-ans-word, .guide-q, .guide-top-name, .wz-ctx-head, .wz-set-head){ font-weight:400; }
-:root:not(#_):not(#_):not(#_)[data-fugue] :is(.guide-makes-label, .guide-top-count, .guide-top-name, .wz-one-new, .desk-mode-tab, .page-plan-door){ text-transform:none; letter-spacing:.03em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.guide-makes-label, .guide-top-count, .guide-top-name, .desk-mode-tab, .page-plan-door){ text-transform:none; letter-spacing:.03em; }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-find, .wz-one-open, .wz-reorg-list-open){ border-radius:0; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-folds, .wz-one-fold, .wz-set-foot){ border:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-doors-more{ border:0; background:var(--fg-tone); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-assets-add span{ font-family:var(--font-ui); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .mode-seg{ border:0; background:none; border-radius:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .mode-seg :is(button, .on){ border:0; border-radius:0; box-shadow:none; background:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .mode-seg .on{ background:var(--fg-tone); color:var(--fg-ink); }
+/* two pages side by side: her Page's own two menus are put away, their circles too */
+:root[data-fugue]:has(.desk-frame-stage[data-split='true']) :is(.fugue-tabs, .fugue-how){ display:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.reorg-pub-title, .reorg-pub-head){ font-family:var(--font-prose); font-weight:500; letter-spacing:0; }
