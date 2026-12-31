@@ -30,6 +30,8 @@
 
 /* the mark: on the Map's head, and on a person's own screen */
 .wz-follow-door{ display:inline-flex; flex:0 0 auto; gap:6px; }
+/* with Play beside it the mark stands further in: the Map's near-and-far row in the head moves over, or the mark lies on its + */
+.wz-world:not([data-tier='narrow']) .wz-world-map:has([data-follow-play]) .wz-split-board-bar{ right:80px !important; }
 .wz-follow-door > button:not(.wz-who-tool){ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:0; border-bottom:2px solid transparent; border-radius:6px; background:transparent; color:var(--text-mid); cursor:pointer; }
 .wz-follow-door > button:not(.wz-who-tool):hover{ color:var(--text-hi); }
 .wz-follow-door > button:not(.wz-who-tool)[aria-pressed='true']{ border-radius:6px 6px 0 0; border-bottom-color:var(--choice, var(--brass)); color:var(--text-hi); }
