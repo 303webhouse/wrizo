@@ -27,7 +27,7 @@ import { scriptFormOf } from '../store/scriptMetrics';
 import type { JournalEntry, PageSettings, PageTemplate, Scene, ScriptDoc } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import {
-  createBinder, createBinderPage, flushNow, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, peekJournalEntries, saveJournalEntry,
+  createBinder, createBinderPage, flushNow, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, peekJournalEntries, peekJournalEntry, saveJournalEntry,
   saveScriptDoc, softDeleteEntry,
 } from '../store/persistence';
 import { getJournalEntryIncludingDeleted, restoreEntry } from '../store/persistence/restore';
@@ -40,6 +40,8 @@ import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPa
 import { joinTrack, readTrack, splitTrack, type Track } from '../store/track';
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
 import { carryExport, carryStyleGuide, carryType } from './docSettings';
+import { isOwn } from '../store/ownKeys';
+import { PAGE_SIZE_DEFAULT } from '../store/fontSize';
 
 // ---------------------------------------------------------------- the saved keys
 
@@ -426,6 +428,23 @@ export interface NewPartOptions {
   seed?: { script: ScriptDoc; text: string };
 }
 
+/**
+ * WHAT A SECTION ADDED TO A PAGE WEARS (Fable, Dec 31): what the last Section of words before it wears, so a Page in 14 points, or an APA paper two lines apart, goes on so. (It was born in the app's own dress: 11 points, 1.6 apart.)
+ * A row that Section holds as its own (Section Settings) is passed over for the last one that does not. Never its name, type, color, marks or another fact about it. null where the Page has no Section of words yet, and in a set
+ * the app made, whose pages are each a Page of their own.
+ */
+export function dressForNext(docId: string): Partial<PageSettings> | null {
+  const set = getProject(docId);
+  if (!set || isAutoSet(set)) return null;
+  const rows = partIdsOfDoc(docId).map((id) => peekJournalEntry(id)).filter((e) => !!e && e.pageType !== 'script' && !e.pageSettings?.template).reverse();
+  if (!rows.length) return null;
+  const out: Record<string, unknown> = { size: rows[0]!.pageSettings?.size ?? PAGE_SIZE_DEFAULT };
+  for (const k of ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers'] as const) out[k] = (rows.find((e) => !isOwn(e!.pageSettings, k)) ?? rows[0])!.pageSettings?.[k] ?? PAGE_SETTINGS_FALLBACK[k];
+  if (rows[0]!.pageSettings?.face) out.face = rows[0]!.pageSettings.face;
+  return JSON.parse(JSON.stringify(out)) as Partial<PageSettings>;
+}
+const OF_THE_PAGE: readonly unknown[] = [undefined, null, 'title', 'outline', 'bibliography'];   // (a newspaper or a telegram in her story has a face of its own)
+
 /** A blank Part in a Doc: at the end, or right after `afterId`. It starts at the level of the Part it follows (or the one asked), under the Doc's own name rules. Returns its id, or null when the Doc is unknown. */
 export function newPart(docIdIn: string | null, opts: NewPartOptions = {}): string | null {
   // growing from a page the app (or nobody) filed makes that page's own Doc first, so the new Part is its second Part and not a sibling Doc; an app-made set with no page to grow from is refused
@@ -440,7 +459,9 @@ export function newPart(docIdIn: string | null, opts: NewPartOptions = {}): stri
   const after = opts.afterId === undefined || opts.afterId === null ? (opts.afterId === null ? null : (parts[parts.length - 1] ?? null)) : (parts.find(p => p.id === opts.afterId) ?? null);
   // a new act or scene Section of a stage play is a play's page too
   const play = !!opts.seed && parts.some((p) => scriptFormOf(getJournalEntry(p.id)) === 'stage');
+  const dress = opts.seed || !OF_THE_PAGE.includes(opts.template) ? null : dressForNext(docId);
   const born = createBinderPage(docId, opts.seed ? 'script' : 'manuscript');
+  if (dress) saveJournalEntry({ ...(getJournalEntry(born.id) as JournalEntry), pageSettings: { ...born.pageSettings, ...dress } as PageSettings });
   if (opts.seed) saveJournalEntry({ ...(getJournalEntry(born.id) as JournalEntry), script: opts.seed.script, text: opts.seed.text });
   const lvl = opts.level !== undefined ? opts.level : after ? after.level : 0;
   const cap = after ? Math.min(MAX_PART_LEVEL, after.level + 1) : 0;

@@ -1,6 +1,6 @@
 import { generateId, getJournalEntry, peekJournalEntry, saveJournalEntry, setUnbornEntry, pinPageToBoard, pairBoardWithPage } from './persistence';
 import { graftTo } from './grafts';
-import { placeAtEnd } from '../reorg/parts';
+import { dressForNext, placeAtEnd } from '../reorg/parts';
 import { addDocAsset } from '../reorg/docSettings';
 import { liveBoxes } from './boxTombstones';
 import type { Box, JournalEntry, PageTemplate } from '../types';
@@ -163,6 +163,8 @@ export function unbornEntry(id: string, d: UnbornDescriptor, createdAt: string):
   if (d.template) base.pageSettings = { ...(getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK), size: getUserPageDefaults()?.size ?? newPageSize(), template: d.template };
   // a page is born at 11 pt: the unborn slot already carries it, so the page draws at 11 before the first word and birth() writes it with that word; a board has no page size [unbornPage §3]
   else if (d.kind === 'prose') base.pageSettings = bornPageSettings();
+  // a Section added to a Page wears what the Page wears, from its first moment (Fable, Dec 31)
+  if (d.kind === 'prose' && d.binderId && base.pageSettings && !isStoryKind(d.template)) base.pageSettings = { ...base.pageSettings, ...dressForNext(d.binderId) };
   if (d.menu && d.kind === 'prose' && base.pageSettings) base.pageSettings = Object.assign({}, base.pageSettings, { menuType: d.menu });
   // a Part born from a Plan row carries the row's name (the `name` key a Part already has; it travels with the page like the rest of its settings)
   if (d.partName && d.kind === 'prose' && base.pageSettings) base.pageSettings = { ...base.pageSettings, name: d.partName };
