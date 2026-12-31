@@ -8,9 +8,10 @@
 //   S6  half an hour without a key ends a sitting: the next key begins another row, and neither holds the pause
 //   S7  opened and read, no key: no words and no first key, as before; a Page passed through leaves nothing
 //   S8  a screenplay's sitting is kept the same way
+//   S9  words she says aloud (Dictate) are hers too: one event may carry a sentence, and all of it counts
 const { hand, sleep, J } = await import('../nomad-hand.mjs');
 const LONG = Array.from({ length: 30 }, (_, i) => `Line ${i + 1} of the tide table was copied out by hand`).join('.\n') + '.';
-await hand('SITTING-RECORD-DEC30', 11, async (k) => { const { app, ev, ok } = k; await k.window(1366, 768); await k.fresh();
+await hand('SITTING-RECORD-DEC30', 12, async (k) => { const { app, ev, ok } = k; await k.window(1366, 768); await k.fresh();
   const make = (id, text, more = '') => ev(`(() => { window.wrizoCreateJournalPage({ id: '${id}', text: ${J(text)}, createdAt: '2026-04-03T10:00:00.000Z', source: 'page', origin: 'loose'${more} }); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow(); return null; })()`);
   const rows = (since) => ev(`(window.wrizoSittings?.() ?? []).filter((r) => r.startedAt >= ${J(since)}).map((r) => ({ id: r.id, words: r.words, sec: r.durationSec, first: r.firstKeystrokeAt, at: r.startedAt, end: r.endedAt, surface: r.surface }))`);
   const now = () => ev('new Date().toISOString()'), end = () => ev("(() => { const e = document.querySelector('.mode-page .forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return null; })()");
@@ -47,6 +48,12 @@ await hand('SITTING-RECORD-DEC30', 11, async (k) => { const { app, ev, ok } = k;
   t = await now(); await leave('sr-3'); await sleep(2500); await leave('sr-1'); await sleep(11000); await leave(); r = await rows(t); ok('S7 passed through: nothing. Read for ten seconds: a row with no words and no first key', r.length === 1 && r[0].words === 0 && r[0].first === null && r[0].sec >= 10, r);
 
   t = await now(); await leave('sr-s'); await sleep(2200); await ev("(() => { const e = [...document.querySelectorAll('[contenteditable=\"plaintext-only\"]')].filter((x) => x.offsetHeight > 4).pop(); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return null; })()"); await type(' and on the stairs'); await sleep(300); await leave(); r = with_(await rows(t)); ok('S8 a screenplay: its words too', r.length === 1 && r[0].words === 4 && r[0].surface === 'script' && r[0].sec <= 3, r);
+
+  // the engine's stand-in, as dictate-live has it
+  await ev("(() => { window.SpeechRecognition = class { constructor() { window.__rec = this; } static available() { return Promise.resolve('available'); } static install() { return Promise.resolve(true); } start() { this.live = true; } stop() { this.live = false; this.onend?.(); } abort() { this.live = false; this.onend?.(); } say(text) { this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] }); } }; return null; })()");
+  await make('sr-d', LONG); await ev("localStorage.setItem('wrizo-mode-page-sr-d', 'journal'); null");   // (Dictate stands in Free Write)
+  t = await now(); await leave('sr-d'); await sleep(1500); await end(); await type(' so'); await ev("document.querySelector('[data-dictate-button]')?.click(); null"); await sleep(900); const heard = await ev("(() => { if (!window.__rec) return false; window.__rec.say('the tide came in at noon'); return true; })()"); await sleep(700); await ev('window.__rec?.stop(); null'); await sleep(300); await leave(); r = with_(await rows(t));
+  ok('S9 one word typed and six said aloud: seven', heard && r.length === 1 && r[0].words === 7, { heard, r });
 
   // last: the clock is moved on
   t = await now(); await leave('sr-3'); await sleep(700); await end(); await type(' early words'); await ev("(() => { const was = Date.now.bind(Date); window.__was = was; Date.now = () => was() + 31 * 60000; return null; })()"); await type(' later and other words'); await leave(); await ev('Date.now = window.__was; null'); r = with_(await rows(t));

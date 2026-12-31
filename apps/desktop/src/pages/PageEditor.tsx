@@ -164,7 +164,7 @@ import { countLineEquivalents } from '../store/lineEquivalents';
 
 import { registerFlush } from '../store/flushRegistry';
 import { celebrateReturnChip } from '../store/deckRewards';
-import { wordCount } from '../store/wordCount';
+import { wordCount, wordsIn } from '../store/wordCount';
 import { useFirstRunGate, FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { usePageTypewriter } from './pageEditor/usePageTypewriter';
 import { useHerPlace } from './pageEditor/useHerPlace';
@@ -565,7 +565,7 @@ function PageEditorView({ id }: { id: string }) {
   const insertMarkerRef = useRef<((text: string) => void) | null>(null);
   // DICTATE (TUTOR-B): a finished phrase goes in as typed words do, once, with one space between it and what is there
   const speakRef = useRef<((text: string) => void) | null>(null);
-  const say = (phrase: string) => { const now = textRef.current; noteSpoken(phrase); speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
+  const say = (phrase: string) => { const now = textRef.current; noteSpoken(wordsIn(phrase)); speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 

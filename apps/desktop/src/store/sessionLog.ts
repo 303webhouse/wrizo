@@ -31,8 +31,7 @@ export function consumeDeskOpened(): string | null {
 
 /** Words she spoke into the page (components/DictateButton.tsx): one key's worth of an event may carry a sentence. */
 let spoken = 0;
-export function noteSpoken(text: string): void { spoken += countLoose(text); }
-export const countLoose = (text: string): number => { const t = text.trim(); return t ? t.split(/\s+/).length : 0; };
+export function noteSpoken(words: number): void { spoken += words; }
 
 export interface Sitting {
   id: string;
