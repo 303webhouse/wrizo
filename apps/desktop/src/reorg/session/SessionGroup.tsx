@@ -14,12 +14,12 @@ import { AppSwitch } from '../../components/settings/Seg';
 // nothing stored). Its rows follow the stage table below; each writes today's own saved setting (store/writingGoal.ts; the timer, Progress tracking and
 // themeTracker in store/writingSettings.ts): nothing new is stored. A Board has no session (the host decides).
 
-// The stage table (accepted as drawn, Nick's walk Nov 20), with the plain Progress Tracker's switch ('tracker', components/PlainTracker.tsx) FIRST: the Arbor spec
-// section 7, shared across themes (Fable, Nov 22, 1:40 am): "Use theme progress tracker · the goal · the timer · progress".
+// The stage table (Nick's walk Nov 20, accepted as drawn). Its order since Dec 31 (Fable, sitting down as a new writer: she wants a goal, and it stood under a switch, in a fold named for the sitting, under seven others at the foot of
+// Settings): the goal first, what it counts, the timer, then how it is shown. The fold is called Goal and Timer and is the first row of Settings; it holds the same rows in every mode, for a goal is set for the next sitting, not for this mode.
 export const SESSION_ROWS: Record<PageStage, ('goal' | 'counts' | 'timer' | 'progress' | 'tracker')[]> = {
-  sprint: ['tracker', 'goal', 'counts', 'timer', 'progress'],
-  build: ['tracker', 'goal', 'counts', 'timer', 'progress'],   // #149: 'what it counts' stood only in SPRINT, which has no menus now
-  edit: ['tracker', 'progress'],
+  sprint: ['goal', 'counts', 'timer', 'tracker', 'progress'],
+  build: ['goal', 'counts', 'timer', 'tracker', 'progress'],   // #149: 'what it counts' stood only in SPRINT, which has no menus now
+  edit: ['goal', 'counts', 'timer', 'tracker', 'progress'],
 };
 
 function SessionToggle({ row, label, on, onPick, off }: { row: string; label: string; on: boolean; onPick: (on: boolean) => void; t: (k: DeskTermId) => string; off?: boolean }) {

@@ -18,7 +18,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 //> const GROUPS = [['turnSound', 'fade', 'offerNames', 'railNames'], ['askDelete', 'noAi'], ['defaults', 'session'], ['fullScreen', 'download'], ['privacy', 'terms'], ['signOut'], ['delete']];
 // SUCCESSOR (Dec 26, Fable l124-fable-1: Writing gained one switch, the Section Questions). As it stood, verbatim:
 //> const GROUPS = [['fade', 'railNames', 'turnSound', 'offerNames', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'session', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
-const GROUPS = [['fade', 'railNames', 'turnSound', 'offerNames', 'sectionQuestions', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'session', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
+// SUPERSEDED (Fable, Dec 31: Goal and Timer is the first row of Settings). The line as it stood, verbatim:
+//> const GROUPS = [['fade', 'railNames', 'turnSound', 'offerNames', 'sectionQuestions', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'session', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
+const GROUPS = [['session', 'fade', 'railNames', 'turnSound', 'offerNames', 'sectionQuestions', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
 
 const READ = `(() => {
   const nums = (c) => { const m = (c.match(/-?[\\d.]+(e-?\\d+)?/g) || []).map(Number); return /^color\\(srgb/.test(c) ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0] || 0, m[1] || 0, m[2] || 0, m[3] ?? 1]; };
