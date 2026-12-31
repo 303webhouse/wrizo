@@ -26,7 +26,7 @@ export interface FindTool {
   elsewhere?: Pick<FindTool, 'press' | 'light'>;
   /** Gone with No AI on. */
   ai?: true;
-  /** A row of Themes stands only in the looks that have it; `old` only with Nomad as it was. */
+  /** A row of Themes, or a switch of Settings, stands only in the looks that have it; `old` only with Nomad as it was. */
   looks?: readonly string[];
   land?: 'old';
   /** Offered only where the button here says this tool's own word (a Board's canvas is "Cards", and "Map" where it holds a land). */
@@ -124,6 +124,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('scenebreak', 'reorgSceneBreak', '[data-scene-break]', ['scene break', 'asterisks', 'divider']),
   onText('bullets', 'draftListBullets', '[data-lists-kind="bullets"]', ['bullets', 'bullet list', 'bullet points', 'list']),
   onText('numbered', 'draftListNumbers', '[data-lists-kind="numbers"]', ['numbered list', 'numbered', 'numbers']),
+  onText('clearformat', 'reorgClearFormat', '[data-clear-format]', ['clear formatting', 'remove formatting', 'plain text', 'no formatting', 'unformat']),
   onText('strike', 'stylingStrike', '.wz-sliver-panel [data-tip="Strikethrough"]', ['strikethrough', 'cross out']),
   onText('endnote', 'reorgNoteEndnote', '[data-note-pick="endnote"]', ['endnote']),
   onText('cite', 'citeDo', '[data-text-cite]', ['cite', 'citation', 'quote a source']),
@@ -209,7 +210,8 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('signout', 'cascadeSettingsSignOut', ['stripSettings'], 'gear', ['sign out', 'log out', 'account', 'email', 'password', 'delete account'], { press: [rail('settings'), '[data-account-fold]'] }),
   // EVERY SWITCH IN SETTINGS (Fable, Dec 25, 9:09 am: "type 'names on icons' and nothing comes")
   flip('fademenus', 'settingsFadeMenus', ['fade the menus', 'fade menus', 'menus fade'], '[data-fade-menus]'),
-  flip('iconnames', 'settingsRailNames', ['names on icons', 'icon names', 'rail names', 'labels'], '[data-rail-names-switch]'),
+  flip('iconnames', 'settingsRailNames', ['names on icons', 'icon names', 'rail names', 'labels'], '[data-rail-names-switch]', { looks: ['machina', 'plateau', 'flux'] }),
+  flip('floatingtext', 'settingsFloatingText', ['names on icons', 'icon names', 'rail names', 'labels', 'menu text', 'words beside the marks'], '[data-nomad-words-switch]', { looks: ['nomad'] }),   // Nomad's, in the same place of Settings (Nick, Dec 30)
   flip('turnsound', 'findTurnSound', ['page turn sound', 'page-turn', 'turning sound'], '.wz-cascade-turnsound'),
   flip('offernames', 'settingsOfferNames', ['offer to connect', 'name i type', 'connect a name'], '[data-offer-names]'),
   flip('sectionquestions', 'sectionQuestions', ['questions', 'gray question', 'hint', 'hints'], '[data-section-questions]'),

@@ -39,8 +39,12 @@ const BAR = '.wz-sliver-panel .wz-sliver-body';
 // what stands in the tab, top to bottom, and what may not
 const ORDER = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null;
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-  const name = (e) => e.hasAttribute('data-text-first') ? 'first' : e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
-  const all = [...b.querySelectorAll('[data-text-first], [data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> const name = (e) => e.hasAttribute('data-text-first') ? 'first' : e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
+  const name = (e) => e.hasAttribute('data-text-first') ? 'first' : e.hasAttribute('data-row') ? e.getAttribute('data-row') : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> const all = [...b.querySelectorAll('[data-text-first], [data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
+  const all = [...b.querySelectorAll('[data-text-first], [data-row], [data-font-line], [data-tm-headings] > [data-text-fold], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
   const panel = b.closest('.wz-sliver-panel');
   return { menu: b.hasAttribute('data-text-menu'), order: all.map(name), tops: all.map((e) => Math.round(e.getBoundingClientRect().top)),
     heads: [...b.querySelectorAll('.wz-sliver-h')].filter(vis).map((h) => h.textContent.trim()), kind: !!b.querySelector('.wz-sliver-page-kind'),
@@ -66,13 +70,22 @@ const FIT = `(() => { const b = document.querySelector('${BAR}'); if (!b) return
   const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const br = b.getBoundingClientRect(), one = (x) => Math.round(x * 10) / 10;
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--sz-press-min)'; document.body.appendChild(probe); const press = probe.getBoundingClientRect().width; probe.remove();
-  const got = [...b.querySelectorAll('[data-aa-row] button, [data-eight] button, [data-font-line] .wz-type-step')].filter(vis).map((e) => { const r = e.getBoundingClientRect();
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> const got = [...b.querySelectorAll('[data-aa-row] button, [data-eight] button, [data-font-line] .wz-type-step')].filter(vis).map((e) => { const r = e.getBoundingClientRect();
+  const got = [...b.querySelectorAll('[data-row] button, [data-font-line] .wz-type-step')].filter(vis).map((e) => { const r = e.getBoundingClientRect();
     return { n: (e.getAttribute('aria-label') || e.title || e.textContent).split(' (')[0], l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, spill: e.scrollWidth > e.clientWidth + 1 }; });
   const overlap = []; for (let i = 0; i < got.length; i += 1) for (let j = i + 1; j < got.length; j += 1) { const A = got[i], B = got[j]; if (A.l < B.r - 0.5 && B.l < A.r - 0.5 && A.t < B.b - 0.5 && B.t < A.b - 0.5) overlap.push([A.n, B.n]); }
   const face = b.querySelector('[data-font-line] .wz-type-face');
   return { col: one(br.width), press: one(press), n: got.length, overlap, past: got.filter((x) => x.l < br.left - 0.5 || x.r > br.right + 0.5).map((x) => x.n), spill: got.filter((x) => x.spill).map((x) => x.n),
     small: got.filter((x) => x.w < press - 0.5 || x.h < press - 0.5).map((x) => [x.n, one(x.w), one(x.h)]), face: face ? one(face.getBoundingClientRect().width) : 0, sideways: b.scrollWidth > b.clientWidth + 1 }; })()`;
-const fits = (f) => !!f && f.n >= 14 && f.press >= 23.5 && !f.overlap.length && !f.past.length && !f.spill.length && !f.small.length && f.face >= 90 && !f.sideways;
+// SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+//> const fits = (f) => !!f && f.n >= 14 && f.press >= 23.5 && !f.overlap.length && !f.past.length && !f.spill.length && !f.small.length && f.face >= 90 && !f.sideways;
+const fits = (f) => !!f && f.n >= 20 && f.press >= 23.5 && !f.overlap.length && !f.past.length && !f.spill.length && !f.small.length && f.face >= 90 && !f.sideways;
+// the three rows, each on one line: what each holds, by its names, and no button boxed
+const ROW3 = `(() => ['style', 'lines', 'page'].map((k) => { const row = document.querySelector('${BAR} [data-row="' + k + '"]'); if (!row) return null; const b = [...row.querySelectorAll('button')].filter((e) => e.getClientRects().length);
+  const mids = b.map((x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; });
+  return { k, names: b.map((x) => (x.getAttribute('aria-label') || '').split(' (')[0]), one: mids.length > 0 && Math.max(...mids) - Math.min(...mids) <= 4, boxed: b.filter((x) => { const bg = getComputedStyle(x).backgroundColor; return x.getAttribute('data-on') !== 'true' && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'; }).length }; }))()`;
+const rowsFine = (r) => !!r && r.length === 3 && r.every((x) => !!x && x.one && !x.boxed);
 const RECT = "(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
 
 try {
@@ -108,22 +121,38 @@ try {
     const untilStored = async (id, test) => { let t = ''; for (let i = 0; i < 25; i += 1) { t = await storedOf(id); if (test(t)) return t; await sleep(200); } return t; };
     const caretToEndOfFirstLine = async () => { await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n;
       while ((n = walk.nextNode())) { const at = n.textContent.indexOf('street.'); if (at >= 0) { const r = document.createRange(); r.setStart(n, at + 7); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } } return false; })()`); await sleep(500); };
-    const lit = async () => (await ev(AAS))?.aas.filter((a) => a.on).map((a) => a.key) ?? null;
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). The Aa's stand under Headings, shut as the menu comes; the quote has its own sign in the third row, and it too stands lit on a quoted line. As it stood, verbatim:
+    //> const lit = async () => (await ev(AAS))?.aas.filter((a) => a.on).map((a) => a.key) ?? null;
+    const headings = async () => { await ev(`(() => { const b = document.querySelector('${BAR} [data-text-fold="headings"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); return true; })()`); await sleep(400); };
+    const settings = async () => { await ev(`(() => { const b = document.querySelector('${BAR} [data-text-fold="settings"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); return true; })()`); await sleep(500); };
+    const QUOTE = `${BAR} [data-row="page"] button[aria-label="Quote"]`;
+    const lit = async () => { const aa = (await ev(AAS))?.aas.filter((a) => a.on).map((a) => a.key) ?? []; const q = await ev(`document.querySelector('${QUOTE}')?.getAttribute('data-on') === 'true'`); return q ? [...aa, 'quote'] : aa; };
 
     // ---------------------------------------------------------------- B1
     await open('tx-1');
     const o = await ev(ORDER);
-    ok('B1 the order: the Aa\'s, the row of eight, her font, then More Tools, Page Settings, Section Settings at the foot; no heading, no Page Kind, no Find, no icons; nothing past the menu\'s edge',
-      !!o && o.menu && J(o.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && !o.heads.length && !o.kind && !o.find && !o.icons && !o.over, o);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('B1 the order: the Aa\'s, the row of eight, her font, then More Tools, Page Settings, Section Settings at the foot; no heading, no Page Kind, no Find, no icons; nothing past the menu\'s edge',
+    //>   !!o && o.menu && J(o.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && !o.heads.length && !o.kind && !o.find && !o.icons && !o.over, o);
+    ok('B1 [successor] the order: her font, the three rows, Headings shut, then More Tools and Settings; one head (Headings), no Page Kind, no Find, no icons; nothing past the menu\'s edge',
+      !!o && o.menu && J(o.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && J(o.heads) === J(['Headings']) && !o.kind && !o.find && !o.icons && !o.over, o);
     await frame('B-machina-2560-story');
 
     // ---------------------------------------------------------------- B2
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> const a = await ev(AAS);
+    await headings();
     const a = await ev(AAS);
     const by = Object.fromEntries((a?.aas || []).map((x) => [x.key, x]));
-    ok('B2 the five Aa\'s and the break, in her face, at 36/28/22 bold, 18 and 18 italic; Paragraph wears its line',
-      !!a && J(a.aas.map((x) => x.key)) === J(['h1', 'h2', 'h3', 'para', 'quote', 'break']) && ['h1', 'h2', 'h3', 'para', 'quote'].every((k) => by[k].fam === a.page)
-      && Math.abs(by.h1.size - 36) <= 1 && Math.abs(by.h2.size - 28) <= 1 && Math.abs(by.h3.size - 22) <= 1 && Math.abs(by.para.size - 18) <= 1 && Math.abs(by.quote.size - 18) <= 1
-      && by.h1.weight >= 600 && by.para.weight < 600 && by.quote.italic && by.para.on && by.para.line && J(a.aas.map((x) => x.title)) === J(['Heading 1', 'Heading 2', 'Heading 3', 'Paragraph', 'Quote', 'Scene Break']), a);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('B2 the five Aa\'s and the break, in her face, at 36/28/22 bold, 18 and 18 italic; Paragraph wears its line',
+    //>   !!a && J(a.aas.map((x) => x.key)) === J(['h1', 'h2', 'h3', 'para', 'quote', 'break']) && ['h1', 'h2', 'h3', 'para', 'quote'].every((k) => by[k].fam === a.page)
+    //>   && Math.abs(by.h1.size - 36) <= 1 && Math.abs(by.h2.size - 28) <= 1 && Math.abs(by.h3.size - 22) <= 1 && Math.abs(by.para.size - 18) <= 1 && Math.abs(by.quote.size - 18) <= 1
+    //>   && by.h1.weight >= 600 && by.para.weight < 600 && by.quote.italic && by.para.on && by.para.line && J(a.aas.map((x) => x.title)) === J(['Heading 1', 'Heading 2', 'Heading 3', 'Paragraph', 'Quote', 'Scene Break']), a);
+    ok('B2 [successor] Headings, opened, shows the three headings and Paragraph in her face, at 36/28/22 bold and 18; Paragraph wears its line',
+      !!a && J(a.aas.map((x) => x.key)) === J(['h1', 'h2', 'h3', 'para']) && ['h1', 'h2', 'h3', 'para'].every((k) => by[k].fam === a.page)
+      && Math.abs(by.h1.size - 36) <= 1 && Math.abs(by.h2.size - 28) <= 1 && Math.abs(by.h3.size - 22) <= 1 && Math.abs(by.para.size - 18) <= 1
+      && by.h1.weight >= 600 && by.para.weight < 600 && by.para.on && by.para.line && J(a.aas.map((x) => x.title)) === J(['Heading 1', 'Heading 2', 'Heading 3', 'Paragraph']), a);
 
     // ---------------------------------------------------------------- B3
     await caretToEndOfFirstLine();
@@ -132,13 +161,19 @@ try {
     const litH1 = await lit();
     await click('[data-aa-row] [data-para-pick="para"]');
     const back = await untilStored('tx-1', (t) => t.startsWith(FIRST.slice(0, 10)));
-    await click('[data-aa-row] [data-format-glyph="quote"]');
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the quote has its own sign in the third row). As it stood, verbatim:
+    //> await click('[data-aa-row] [data-format-glyph="quote"]');
+    await click(QUOTE);
     const quoted = await untilStored('tx-1', (t) => t.startsWith('> '));
     const litQ = await lit();
-    await click('[data-aa-row] [data-format-glyph="quote"]');
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the quote has its own sign in the third row). As it stood, verbatim:
+    //> await click('[data-aa-row] [data-format-glyph="quote"]');
+    await click(QUOTE);
     const unquoted = await untilStored('tx-1', (t) => !t.startsWith('> '));
     await caretToEndOfFirstLine();
-    await click('[data-aa-row] [data-scene-break]', 800);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> await click('[data-aa-row] [data-scene-break]', 800);
+    await click(`${BAR} [data-row="page"] [data-scene-break]`, 800);
     const broken = await untilStored('tx-1', (t) => t.includes('* * *'));
     const caretLine = await ev("(() => { const s = getSelection(), ed = document.querySelector('.forward-only-editor'); if (!s.rangeCount || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return r.toString().length > 0 ? r.cloneContents().textContent.slice(-12) : ''; })()");
     ok('B3 Heading 1, Paragraph and Quote change her line and the lit one follows; the break goes in centred after her line, with her caret on the line after it',
@@ -150,9 +185,14 @@ try {
     await open('tx-1');
 
     // ---------------------------------------------------------------- B4
-    const e8 = await ev(EIGHT);
-    ok('B4 B I U, left, centre, right, outdent and indent in one row of eight, margin to margin, no boxes',
-      !!e8 && J(e8.titles) === J(['Bold', 'Italic', 'Underline', 'Align left', 'Align center', 'Align right', 'Outdent', 'Indent']) && e8.tops === 1 && !e8.boxed && e8.spread[0] <= 4 && e8.spread[1] <= 4, e8);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> const e8 = await ev(EIGHT);
+    //> ok('B4 B I U, left, centre, right, outdent and indent in one row of eight, margin to margin, no boxes',
+    //>   !!e8 && J(e8.titles) === J(['Bold', 'Italic', 'Underline', 'Align left', 'Align center', 'Align right', 'Outdent', 'Indent']) && e8.tops === 1 && !e8.boxed && e8.spread[0] <= 4 && e8.spread[1] <= 4, e8);
+    const r3 = await ev(ROW3);
+    ok('B4 [successor] the marks and the highlighter in one row, align, lists and indents in the next, the page\'s in the third: each one line, no boxes',
+      rowsFine(r3) && J(r3[0].names) === J(['Bold', 'Italic', 'Underline', 'Strikethrough', 'Highlight: Blue', 'Highlight: Rose', 'Highlight: Stone'])
+      && ['Align left', 'Align center', 'Align right', 'Outdent', 'Indent'].every((n) => r3[1].names.includes(n)) && ['Line Spacing 1', 'Line Spacing 1.15', 'Line Spacing 1.5', 'Line Spacing 2', 'Quote', 'Scene Break', 'Clear Formatting'].every((n) => r3[2].names.includes(n)), r3);
 
     // ---------------------------------------------------------------- B5
     const f = await ev(FONT);
@@ -179,14 +219,23 @@ try {
     ok('B15 inside More Tools: Insert Symbol and Tags are the one row (no lines, "›", no capitals) and no tool wears a box',
       J(dress.rows) === J([{ k: 'symbols', lines: false, mark: '›', caps: 'none' }, { k: 'tags', lines: false, mark: '›', caps: 'none' }]) && !dress.boxed.length, dress);
     await click(`${BAR} [data-text-fold="more"]`, 500);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> await click(`${BAR} [data-text-fold="pagesetup"]`, 900);
+    await settings();
+    const inner = await ev(`[...document.querySelectorAll('${BAR} [data-text-fold-body="settings"] [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-foot-word') || x).textContent.trim(), (x.querySelector('.reorg-foot-quiet') || {}).textContent || ''])`);
     await click(`${BAR} [data-text-fold="pagesetup"]`, 900);
     const ps = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="pagesetup"]'); return { shown: body.getBoundingClientRect().height > 0, type: !!body.querySelector('[data-page-type]'), headers: /Headers/.test(body.textContent), footers: /Footers/.test(body.textContent), about: !!body.closest('[data-text-fold-wrap]').querySelector('[aria-label="About export and print"]') }; })()`);
     await frame('B-machina-2560-page-settings');
     await click(`${BAR} [data-text-fold="pagesetup"]`, 500);
     const after = await ev(RECT);
-    ok('B6 each foot row says what is in it; More Tools opens above its row; Page Settings holds the type and headers and footers, with no "?"; the Page does not move',
-      J(rows.map((r) => [r[0], r[1]])) === J([['more', 'More Tools'], ['pagesetup', 'Page Settings'], ['sectionsetup', 'Section Settings']]) && /more/i.test(rows[0][2]) && rows[1][2] === 'Letter, 1.6' && rows[2][2] === 'Same as the Page'
-      && above.shown && above.above && above.strike && above.tags && above.spacing && above.symbols && ps.shown && ps.type && ps.headers && ps.footers && !ps.about && J(before) === J(after), { rows, above, ps, before, after });
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('B6 each foot row says what is in it; More Tools opens above its row; Page Settings holds the type and headers and footers, with no "?"; the Page does not move',
+    //>   J(rows.map((r) => [r[0], r[1]])) === J([['more', 'More Tools'], ['pagesetup', 'Page Settings'], ['sectionsetup', 'Section Settings']]) && /more/i.test(rows[0][2]) && rows[1][2] === 'Letter, 1.6' && rows[2][2] === 'Same as the Page'
+    //>   && above.shown && above.above && above.strike && above.tags && above.spacing && above.symbols && ps.shown && ps.type && ps.headers && ps.footers && !ps.about && J(before) === J(after), { rows, above, ps, before, after });
+    ok('B6 [successor] More Tools and Settings at the foot; More Tools opens above its row and holds no Strikethrough (it stands with B, I and U); under Settings stand Page Settings, Section Settings and Saved Copies; Page Settings holds the type and headers and footers, with no "?"; the Page does not move',
+      J(rows.map((r) => [r[0], r[1]])) === J([['more', 'More Tools'], ['settings', 'Settings']]) && /more/i.test(rows[0][2])
+      && J(inner.slice(0, 3).map((x) => x[1])) === J(['Page Settings', 'Section Settings', 'Saved Copies']) && inner[0][2] === 'Letter, 1.6' && inner[1][2] === 'Same as the Page'
+      && above.shown && above.above && !above.strike && above.tags && above.spacing && above.symbols && ps.shown && ps.type && ps.headers && ps.footers && !ps.about && J(before) === J(after), { rows, inner, above, ps, before, after });
 
     // ---------------------------------------------------------------- B10 (the story's eye)
     const eye0 = await ev(`(document.querySelector('${BAR} [data-text-foot] [data-eye]') || {}).textContent || null`);
@@ -201,7 +250,9 @@ try {
     await open('tx-1', 'revise');
     const rv = await ev(ORDER);
     await frame('B-machina-2560-revise');
-    ok('B7 Draft has no Track Changes; in Revise it is the first row at the foot', !draftTrack && !!rv && J(rv.order) === J(['font', 'track', 'pagesetup', 'sectionsetup']), { draftTrack, rv });
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('B7 Draft has no Track Changes; in Revise it is the first row at the foot', !draftTrack && !!rv && J(rv.order) === J(['font', 'track', 'pagesetup', 'sectionsetup']), { draftTrack, rv });
+    ok('B7 [successor] Draft has no Track Changes; in Revise it is the first row at the foot', !draftTrack && !!rv && J(rv.order) === J(['font', 'track', 'settings']), { draftTrack, rv });
 
     // ---------------------------------------------------------------- B8
     await open('tx-paper');
@@ -285,8 +336,11 @@ try {
     for (const [w, h] of [[1920, 970], [1366, 768]]) {
       await size(w, h);
       await open('tx-1');
-      const s = await ev(ORDER), sf = await ev(FONT), se = await ev(EIGHT);
-      ok(`B1 at ${w}: the same order, the font on one line, the eight on one line, nothing past the menu's edge`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && sf.oneLine && se.tops === 1, { s, sf, se });
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> const s = await ev(ORDER), sf = await ev(FONT), se = await ev(EIGHT);
+      //> ok(`B1 at ${w}: the same order, the font on one line, the eight on one line, nothing past the menu's edge`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && sf.oneLine && se.tops === 1, { s, sf, se });
+      const s = await ev(ORDER), sf = await ev(FONT), se = await ev(ROW3);
+      ok(`B1 [successor] at ${w}: the same order, the font on one line, each of the three rows on one line, nothing past the menu's edge`, !!s && J(s.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && !s.over && sf.oneLine && rowsFine(se), { s, sf, se });
       await frame(`B-machina-${w}-story`);
       await click(`${BAR} [data-text-fold="more"]`, 700);
       await frame(`B-machina-${w}-more`);
@@ -298,19 +352,32 @@ try {
       await size(2560, 1250);
       await ev(`window.wrizoTheme.set('${theme}'); null`);
       await open('tx-1');
-      const s = await ev(ORDER), t = await ev(AAS);
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> const s = await ev(ORDER), t = await ev(AAS);
+      const s = await ev(ORDER); await headings(); const t = await ev(AAS);
       const tb = Object.fromEntries((t?.aas || []).map((x) => [x.key, x]));
-      const sizes = theme === 'plateau' ? [40, 30, 24, 19, 19] : [36, 28, 22, 18, 18];
-      ok(`B2 ${theme}: the same order, the Aa's in her face at ${sizes.join('/')}`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && !!t && ['h1', 'h2', 'h3', 'para', 'quote'].every((k, i) => Math.abs(tb[k].size - sizes[i]) <= 1 && tb[k].fam === t.page), { s, t });
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> const sizes = theme === 'plateau' ? [40, 30, 24, 19, 19] : [36, 28, 22, 18, 18];
+      //> ok(`B2 ${theme}: the same order, the Aa's in her face at ${sizes.join('/')}`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && !!t && ['h1', 'h2', 'h3', 'para', 'quote'].every((k, i) => Math.abs(tb[k].size - sizes[i]) <= 1 && tb[k].fam === t.page), { s, t });
+      const sizes = theme === 'plateau' ? [40, 30, 24, 19] : [36, 28, 22, 18];
+      ok(`B2 [successor] ${theme}: the same order, Headings' four in her face at ${sizes.join('/')}`, !!s && J(s.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && !s.over && !!t && ['h1', 'h2', 'h3', 'para'].every((k, i) => Math.abs(tb[k].size - sizes[i]) <= 1 && tb[k].fam === t.page), { s, t });
       await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-2560-story`);
       const words = (await ev(ROWS)).map((r) => r[1]);
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> const inner = await ev(`[...document.querySelectorAll('${BAR} [data-text-fold-body="more"] [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-text-fold-word') || x).textContent.trim()])`);
+      //> ok(`B12 ${theme}: the same words as Machina: More Tools, Page Settings, Section Settings; Insert Symbol and Tags`,
+      //>   J(words) === J(['More Tools', 'Page Settings', 'Section Settings']) && J(inner) === J([['symbols', 'Insert Symbol'], ['tags', 'Tags']]), { words, inner });
       const inner = await ev(`[...document.querySelectorAll('${BAR} [data-text-fold-body="more"] [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-text-fold-word') || x).textContent.trim()])`);
-      ok(`B12 ${theme}: the same words as Machina: More Tools, Page Settings, Section Settings; Insert Symbol and Tags`,
-        J(words) === J(['More Tools', 'Page Settings', 'Section Settings']) && J(inner) === J([['symbols', 'Insert Symbol'], ['tags', 'Tags']]), { words, inner });
+      await settings();
+      const under = await ev(`[...document.querySelectorAll('${BAR} [data-text-fold-body="settings"] [data-text-fold]')].slice(0, 3).map((x) => (x.querySelector('.reorg-foot-word') || x).textContent.trim())`);
+      ok(`B12 [successor] ${theme}: the same words as Machina: More Tools, Settings; under it Page Settings, Section Settings, Saved Copies; Insert Symbol and Tags`,
+        J(words) === J(['More Tools', 'Settings']) && J(under) === J(['Page Settings', 'Section Settings', 'Saved Copies']) && J(inner) === J([['symbols', 'Insert Symbol'], ['tags', 'Tags']]), { words, under, inner });
       await size(1366, 768);
       await open('tx-1');
       const s2 = await ev(ORDER);
-      ok(`B1 ${theme} at 1366: the same order, nothing past the menu's edge`, !!s2 && J(s2.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s2.over, s2);
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> ok(`B1 ${theme} at 1366: the same order, nothing past the menu's edge`, !!s2 && J(s2.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s2.over, s2);
+      ok(`B1 [successor] ${theme} at 1366: the same order, nothing past the menu's edge`, !!s2 && J(s2.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && !s2.over, s2);
       await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-1366-story`);
     }
 
@@ -342,7 +409,10 @@ try {
     await size(2560, 1250);
     await ev("window.wrizoTheme.set('machina'); null");
     await open('tx-1');
-    const named = await ev(`[...document.querySelectorAll('${BAR} [data-aa-row] button, ${BAR} [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label') || '', tip: b.getAttribute('data-tip') || '', title: b.getAttribute('title') }))`);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> const named = await ev(`[...document.querySelectorAll('${BAR} [data-aa-row] button, ${BAR} [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label') || '', tip: b.getAttribute('data-tip') || '', title: b.getAttribute('title') }))`);
+    await headings();
+    const named = await ev(`[...document.querySelectorAll('${BAR} [data-row] button, ${BAR} [data-aa-row] button')].map((b) => ({ label: b.getAttribute('aria-label') || '', tip: b.getAttribute('data-tip') || '', title: b.getAttribute('title') }))`);
     const on = await ev(`(() => { const r = document.querySelector('${BAR} [data-eight] button').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     await app.mouseMove(on.x, on.y); await sleep(450);
     const over = await ev("(document.querySelector('[data-ink-pop]') || {}).textContent || null");
@@ -352,7 +422,9 @@ try {
     await sleep(450);
     const keyed = await ev("({ focus: document.activeElement?.getAttribute('aria-label') || null, tip: (document.querySelector('[data-ink-pop]') || {}).textContent || null })");
     ok('B17 every picture in the menu names itself: to a screen reader, and in the small pop-up under a pointer and under the keyboard\'s focus; no browser tooltip',
-      named.length === 14 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[6].label && !!keyed.focus && keyed.tip === keyed.focus, { named, over, keyed });
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> named.length === 14 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[6].label && !!keyed.focus && keyed.tip === keyed.focus, { named, over, keyed });
+        named.length >= 23 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[0].label && !!keyed.focus && keyed.tip === keyed.focus, { n: named.length, named: named.filter((x) => !(x.label && x.tip === x.label && x.title === null)), over, first: named[0], keyed });
 
     // ---------------------------------------------------------------- B11
     await size(2560, 1250);
@@ -361,7 +433,9 @@ try {
     const n = await ev(`(() => { const b = document.querySelector('${BAR}'); return b ? { menu: b.hasAttribute('data-text-menu'), heads: [...b.querySelectorAll('.wz-sliver-h')].map((h) => h.textContent.trim()).filter(Boolean).slice(0, 3) } : null; })()`);
     // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors and menus; its old look is ?land=0). It stood as
     //> ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Font'), n);
-    ok('B11b [successor] Nomad has the same menu, with no heading in it', !!n && n.menu && n.heads.length === 0, n);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('B11b [successor] Nomad has the same menu, with no heading in it', !!n && n.menu && n.heads.length === 0, n);
+    ok('B11b [successor 2] Nomad has the same menu, its one head Headings', !!n && n.menu && J(n.heads) === J(['Headings']), n);
     await frame('B-nomad-2560-story');
   });
 } catch (e) {

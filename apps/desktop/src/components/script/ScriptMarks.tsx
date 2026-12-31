@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, ty
 import { MarksBar } from '../MarksBar';
 import { MarkBox } from '../MarkBox';
 import { MARK_EVENT, type MarkAsk } from '../../store/markEvents';
-import { markBin, markBox, markCloseBox, markEye, markFlush, markMarkAt, markOffset, markEnd, markOpenBox, markPaint, markRecolour, markRefresh, markReviveLast, markScriptChanged, markScriptLoad, markSetEye, markSetSelected, markSubscribe, markForget, markSpans } from '../../store/markState';
+import { markBin, markBox, markCloseBox, markEye, markFlush, markMarkAt, markOffset, markEnd, markOpenBox, markPaint, markRecolour, markUncomment, markRefresh, markReviveLast, markScriptChanged, markScriptLoad, markSetEye, markSetSelected, markSubscribe, markForget, markSpans } from '../../store/markState';
 import { onLines, scriptText, type Line } from '../../store/scriptMarks';
 import { placeOf, pointOf, lineOf } from './passage';
 import type { MarkAct } from '../../store/markActs';
@@ -123,6 +123,7 @@ export function ScriptMarks({ entryId, lines, root, stepped, onAct }: {
       if (d.op === 'unbox') { const back = held; closeBox(); if (back?.startContainer.isConnected) { const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(back); } return; }
       if (d.op === 'recolour') { const p = markRecolour(entryId, d.mark, d.c); if (p.act && markBox(entryId)?.mark !== d.mark) act.current(p.act); return; }
       if (d.op === 'bin') { const p = markBin(entryId, d.mark); if (p.act) act.current(p.act); return; }
+      if (d.op === 'uncomment') { if (markBox(entryId)?.mark === d.mark) closeBox(); const gone = markUncomment(entryId, d.mark); if (gone) act.current(gone); return; }
       if (d.op === 'eye') { markSetEye(entryId, !markEye(entryId)); return; }
       if (d.op === 'jump') {
         const from = markOffset(entryId, d.mark);

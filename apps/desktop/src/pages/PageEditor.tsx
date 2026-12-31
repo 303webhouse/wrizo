@@ -97,6 +97,8 @@ import { SHOW_SECTIONS } from '../reorg/worldDoor';
 import { BackBox } from '../reorg/BackBox';
 import { backPath } from '../reorg/world/worldTrip';
 import { notePlace } from '../store/lastPlaces';
+import { markCommentAt } from '../store/markState';
+import { noteHere } from '../store/newNote';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
 import type { Stroke } from '../types';
@@ -347,6 +349,8 @@ function PageEditorView({ id }: { id: string }) {
   // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx): 'side' = she is in it with the right side up, 'in' = she closed the side and stayed. Session state only, like publishing: saved nowhere.
   const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
   useEffect(() => { setWorkshop('off'); }, [entry.id]);
+  // WHERE SHE LAYS OUT (Fable, Dec 30, on Nick's word): Revise and Publish mark a page's end and a Section's. The Workshop opened from Revise does not: she is there for her readers
+  const layingOut = (mode === 'revise' && workshop === 'off') || publishing;
   // E1 S2 — Publish's own quiet confirmation line (the existing ActionToast
   // pattern, reused per the brief's own "don't invent a new one" instruction).
   const publishToast = useActionToast();
@@ -1481,7 +1485,7 @@ function PageEditorView({ id }: { id: string }) {
       {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
         <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
       )}
-      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} onNew={mode === 'drafting' ? newSection : null} story={menuTypeOf(id) === 'story'} />}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} onNew={mode === 'drafting' ? newSection : null} story={menuTypeOf(id) === 'story'} whole={layingOut} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -1757,13 +1761,33 @@ function PageEditorView({ id }: { id: string }) {
       openContextMenu(x, y, [
         ...(mode === 'drafting' ? [{ label: dt('menuPaste'), group_: 'make' as const, icon: 'paste' as const, onSelect: () => { void readClipboardText().then((words) => { if (!words) return; if (!shadowAllows(words)) { notePasteBlocked(); return; } stand(); document.execCommand('insertText', false, words); }); } }] : []),
         { label: dt('actionCopy'), group_: 'make' as const, icon: 'copy' as const, onSelect: () => { void doCopy('words'); } },
+        { label: dt('notesNew'), group_: 'make' as const, icon: 'add' as const, onSelect: () => noteHere(id) },
       ]);
+      return true;
+    }
+    // Delete Comment stands beside the row that opens it (Fable, Dec 30): the words go, the highlight stays
+    const commented = (noted: string): ContextMenuItem[] => [
+      { label: dt('marksComment'), group_: 'change', icon: 'comment', onSelect: () => askMarks(id, { op: 'box', mark: noted }) },
+      { label: dt('marksCommentDelete'), group_: 'change', icon: 'trash', onSelect: () => askMarks(id, { op: 'uncomment', mark: noted }) },
+    ];
+    // on words with a Comment and nothing chosen, those two (elsewhere the browser keeps its own menu, with its spellings)
+    if (!r && x !== null && y !== null && (window.getSelection()?.isCollapsed ?? true)) {
+      const point = (document as unknown as { caretRangeFromPoint?: (x: number, y: number) => Range | null }).caretRangeFromPoint?.(x, y) ?? null;
+      if (point && el.contains(point.startContainer)) { const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(point); }
+      const here = getSelectionOffsets(el), noted = here && markCommentAt(id, here.start, here.end);
+      if (!noted) return false;
+      openContextMenu(x, y, [...commented(noted), { label: dt('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id) }]);
       return true;
     }
     if (!r || (x !== null && y !== null && !pointOnRange(r, x, y))) return false;
     const at = r.getBoundingClientRect();
-    const changes = trackMenu(id, getSelectionOffsets(el), dt);
-    if (mode === 'revise') { if (!changes.length) return false; openContextMenu(x ?? at.left, y ?? at.bottom, changes); return true; }
+    const offsets = getSelectionOffsets(el), noted = offsets && markCommentAt(id, offsets.start, offsets.end);
+    const changes = trackMenu(id, offsets, dt);
+    if (mode === 'revise') {
+      const chosen = r.toString(), held = r.cloneRange();
+      openContextMenu(x ?? at.left, y ?? at.bottom, [{ label: dt('menuCopy'), group_: 'make', icon: 'copy', onSelect: () => { el.focus({ preventScroll: true }); const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(held); document.execCommand('copy'); } }, { label: dt('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id, chosen) }, ...(noted ? commented(noted) : []), ...changes]);
+      return true;
+    }
     // ONE RIGHT-CLICK (TRUST; piece G): the small bar of chosen words gains Cut, Copy and Paste; a name gains Open and Every Line That Names Them; a Section can begin here
     const keep = r.cloneRange();
     const again = () => { el.focus({ preventScroll: true }); const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(keep); };
@@ -1788,7 +1812,9 @@ function PageEditorView({ id }: { id: string }) {
       ] },
       null,
       // the marks of her words (store/markEvents.ts), as the small bar over them has them
+      { label: dt('notesNew'), icon: 'add', onSelect: () => noteHere(id, keep.toString()) },
       { label: dt('marksComment'), icon: 'comment', onSelect: () => { again(); askMarks(id, { op: 'comment' }); } },
+      ...(noted ? [{ label: dt('marksCommentDelete'), icon: 'trash' as const, onSelect: () => { again(); askMarks(id, { op: 'uncomment', mark: noted }); } }] : []),
       { group: dt('menuHighlight'), word: dt('menuHighlight'), icon: 'highlight', picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },
       ...(naming.length ? [null, ...naming] : []),
       ...(section.length ? [null, ...section] : []),
@@ -2168,7 +2194,7 @@ function PageEditorView({ id }: { id: string }) {
             ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose'), getting: dt('dictateGetting'), failed: dt('dictateFailed') }} /> : undefined}
           dissolved={receded}
         >
-          <ModeStage
+          <ModeStage publishing={publishing} pageEnds={layingOut}
             mode={mode}
             words={wordCount(text)}
             pageId={id}
@@ -2268,7 +2294,7 @@ function PageEditorView({ id }: { id: string }) {
         ? <p className="wz-ink-away chrome-fade">{dt('pageInkAway')}</p>
         : <div style={{ height: 16 }} />}
 
-      <ModeStage
+      <ModeStage publishing={publishing} pageEnds={layingOut}
         mode={mode}
         words={wordCount(text)}
         pageId={id}

@@ -93,6 +93,9 @@ try {
         if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
         // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
         await click('#wz-sliver-tab-text:not([aria-selected="true"])', 600);
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings stands under Settings and the Aa's under Headings, both shut as the menu comes: both are opened first, as she would. As it stood, verbatim:
+        //> await ev(`(() => { const body = document.querySelector('[data-text-fold-body="pagesetup"]'); if (!body || !body.getClientRects().length) { const f = document.querySelector('[data-text-fold-wrap="pagesetup"] .reorg-text-fold-btn'); if (f) f.click(); } return true; })()`);
+        await ev(`(() => { for (const k of ['settings', 'headings']) { const b = document.querySelector('[data-text-fold="' + k + '"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); } return true; })()`); await sleep(400);
         await ev(`(() => { const body = document.querySelector('[data-text-fold-body="pagesetup"]'); if (!body || !body.getClientRects().length) { const f = document.querySelector('[data-text-fold-wrap="pagesetup"] .reorg-text-fold-btn'); if (f) f.click(); } return true; })()`);
         await sleep(500);
         await ev(`(() => { const c = document.querySelector('[data-text-fold-body="pagesetup"] [data-switch="headers"][aria-checked="false"]'); if (c) c.click(); return !!c; })()`);
@@ -100,7 +103,9 @@ try {
         await click('.wz-tutor-grip', 900);
         // PARKED (EXPORT, Dec 25: the fields in the menus are gone (piece J); Search is the one box, and the old panel opens by its "Find and Replace"). As it stood, verbatim:
         //   await click('.reorg-search-door input', 700);
-        await click('.reorg-top [data-top-search]', 700);
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+        //> await click('.reorg-top [data-top-search]', 700);
+        await click('.wz-reorg-rail [data-rail-search]', 700);
         await ev("(() => { const i = document.querySelector('[data-find-q]'); if (i) i.focus(); return !!i; })()");
         await app.cdp('Input.insertText', { text: 'replace' }); await sleep(500);
         await click('[data-find-or-do] [data-find-row="replace"]', 900);
@@ -112,7 +117,9 @@ try {
         await click('.wz-type-face', 400);
         const page = { ...page0, ...addBox };
         // [EXPORT, Dec 25] the Text menu's own small presses: the two rows of glyphs and the size's - and +
-        const glyphs = await ev(`[...document.querySelectorAll('[data-text-menu] [data-aa-row] button, [data-text-menu] [data-eight] button, [data-text-menu] [data-font-line] .wz-type-step')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => { const r = b.getBoundingClientRect(); return [(b.getAttribute('aria-label') || b.title || b.textContent).split(' (')[0], Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; })`);
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+        //> const glyphs = await ev(`[...document.querySelectorAll('[data-text-menu] [data-aa-row] button, [data-text-menu] [data-eight] button, [data-text-menu] [data-font-line] .wz-type-step')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => { const r = b.getBoundingClientRect(); return [(b.getAttribute('aria-label') || b.title || b.textContent).split(' (')[0], Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; })`);
+        const glyphs = await ev(`[...document.querySelectorAll('[data-text-menu] [data-aa-row] button, [data-text-menu] [data-row] button, [data-text-menu] [data-font-line] .wz-type-step')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => { const r = b.getBoundingClientRect(); return [(b.getAttribute('aria-label') || b.title || b.textContent).split(' (')[0], Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; })`);
         // the small presses she meets on these screens: the first of each that is drawn
         const readSmalls = () => ev(`(() => { const out = {}; for (const [k, sel, w0] of ${JSON.stringify(SMALLS)}) { const pressable = (x) => { const r0 = x.getBoundingClientRect(); if (!(r0.width > 0)) return false; const e = document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2); return !!e && (e === x || x.contains(e)); };
           const all = [...document.querySelectorAll(sel)].filter((x) => x.getBoundingClientRect().width > 0); const b = all.find(pressable) || all[0]; if (!b) { out[k] = null; continue; }   /* a control under the page (at 1366 the Front menu's edge is) is read by its pseudo-element instead */
@@ -124,10 +131,18 @@ try {
         // at 1366 both menus cannot stand beside the page (the page yields to one): a control under the page is not one she can reach, so the Back menu is shut and they are read again
         await click('.wz-tutor-grip', 700);
         { const again = await readSmalls(); for (const k of Object.keys(again)) if (!smalls[k] && again[k]) smalls[k] = again[k]; }
-        const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+        //> const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
+        // the drawn mark: the svg, or, where a look draws its own sign in place of it (Nomad), that sign
+        // SUCCESSOR (FIX; Fable, Dec 30, 12:53: vw1 takes a whole-set read written [...all].filter / .map; the same items are read). The old line, verbatim:
+        //> const topIcon = await ev(`(() => { const mark = (item) => { const s = item.querySelector('.wz-strip-glyph svg'), r = s ? s.getBoundingClientRect().width : 0; if (r) return Math.round(r * 10) / 10; const g = item.querySelector('.wz-strip-glyph'), b = g && getComputedStyle(g, '::before'); return b && b.content !== 'none' ? Math.round(parseFloat(b.width) * (parseFloat(b.scale) || 1) * 10) / 10 : 0; }; const s = document.querySelector('.wz-reorg-rail [data-rail-search]'), o = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-category]')].find((e) => e.getBoundingClientRect().width > 0); if (!s || !o) return null; return { search: mark(s), rail: mark(o) }; })()`);
+        const topIcon = await ev(`(() => { const mark = (item) => { const s = item.querySelector('.wz-strip-glyph svg'), r = s ? s.getBoundingClientRect().width : 0; if (r) return Math.round(r * 10) / 10; const g = item.querySelector('.wz-strip-glyph'), b = g && getComputedStyle(g, '::before'); return b && b.content !== 'none' ? Math.round(parseFloat(b.width) * (parseFloat(b.scale) || 1) * 10) / 10 : 0; }; const s = document.querySelector('.wz-reorg-rail [data-rail-search]'), o = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item')].filter((e) => e.dataset.category !== undefined && e.getBoundingClientRect().width > 0)[0]; if (!s || !o) return null; return { search: mark(s), rail: mark(o) }; })()`);
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item[data-category="reorg-projects"]'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
-        const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
+        // SUCCESSOR (FIX; Fable, Dec 30, 12:15; Nick, 6:53 am: Nomad draws no word beside a mark until the pointer has rested on it for two seconds (.nomad-word, nomad-one-sign.css: 13, and 14 from 1900 wide)). The old line, verbatim:
+        //> const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
+        if (theme.id === 'nomad') await sleep(2000);
+        const tipFs = await ev("(() => { const t = document.querySelector('" + (theme.id === 'nomad' ? '.nomad-word[data-nomad-tip]' : '.wz-rail-tip') + "'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
         await censusOf(`${tag} page`, W);
         // the Notes home with two notes picked
         await ev(`location.hash = '#/page/w-notes'; null`);
@@ -157,7 +172,9 @@ try {
         { const f = got['font-box'], n = got['type-size'];   // [EXPORT, Dec 25] her face and its size: together they fill one line, or, in the narrow menu, the face fills its own
           if (f && n) ok(`[${theme.name}, ${W}] F her face and its size fill their line (${f.col})`, f.col === n.col && (Math.abs(f.w + 8 + n.w - f.col) <= 1.5 || Math.abs(f.w - f.col) <= 1), [f.w, n.w, f.col]); }
         if (got['home-view-btn']) { const want = Math.max(16, icon(W)); ok(`[${theme.name}, ${W}] I the icon in the Notes home's view button is max(16, the table's ${icon(W)}) = ${want}`, got['home-view-btn'].svg === want, got['home-view-btn'].svg); }
-        { const want = Math.max(14, icon(W)); ok(`[${theme.name}, ${W}] I the top bar's search icon is max(14, the table's ${icon(W)}) = ${want}`, topIcon === want, topIcon); }
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+        //> { const want = Math.max(14, icon(W)); ok(`[${theme.name}, ${W}] I the top bar's search icon is max(14, the table's ${icon(W)}) = ${want}`, topIcon === want, topIcon); }
+        ok(`[${theme.name}, ${W}] I Search's icon in the rail is the size of the rail's other icons`, !!topIcon && topIcon.search > 0 && Math.abs(topIcon.search - topIcon.rail) <= 0.5, topIcon);
         // T: the hover words (a rail name: 13 today; the table 12 -> 13.5; Arbor's wooden ones 11 today)
         ok(`[${theme.name}, ${W}] T a rail name is drawn on hover`, tipFs !== null && tipSeen === true, tipFs);
         if (tipFs !== null) { const today = arbor ? 11 : 13; const want = Math.max(today, tip(W)); ok(`[${theme.name}, ${W}] T the hover words are max(${today}, the table's ${tip(W)}) = ${want}`, tipFs === want, tipFs); }
@@ -165,7 +182,9 @@ try {
         const drawn = Object.entries(smalls).filter(([, v]) => v);
         // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): the "?" beside Page Setup went with the old fold (its foot rows carry none), so no small control may be left on this screen). As the lines stood, verbatim:
         //   ok(`[${theme.name}, ${W}] P at least one small control is drawn (${drawn.map(([k]) => k).join(', ')})`, drawn.length >= 1, Object.keys(smalls));
-        ok(`[${theme.name}, ${W}] P the Text menu's own glyphs are each at least the table's ${press(W)} square (${glyphs.length})`, glyphs.length >= 14 && glyphs.every(([, w, h]) => w >= press(W) - 0.5 && h >= press(W) - 0.5), glyphs.filter(([, w, h]) => w < press(W) - 0.5 || h < press(W) - 0.5));
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+        //> ok(`[${theme.name}, ${W}] P the Text menu's own glyphs are each at least the table's ${press(W)} square (${glyphs.length})`, glyphs.length >= 14 && glyphs.every(([, w, h]) => w >= press(W) - 0.5 && h >= press(W) - 0.5), glyphs.filter(([, w, h]) => w < press(W) - 0.5 || h < press(W) - 0.5));
+        ok(`[${theme.name}, ${W}] P the Text menu's own glyphs are each at least the table's ${press(W)} square (${glyphs.length})`, glyphs.length >= 20 && glyphs.every(([, w, h]) => w >= press(W) - 0.5 && h >= press(W) - 0.5), glyphs.filter(([, w, h]) => w < press(W) - 0.5 || h < press(W) - 0.5));
         for (const [k, v] of drawn) {
           if (v.reachable) ok(`[${theme.name}, ${W}] P ${k}: a press ${press(W) / 2 - 1} px from its middle, on each side, lands on it (the smallest press is ${press(W)})`, v.reach.every(Boolean) || Math.min(v.w, v.h) >= press(W), v);
           ok(`[${theme.name}, ${W}] P ${k}: its ${v.reachable ? '' : '(covered by the page on this screen) '}hit area is at least the table's ${press(W)} square (the control ${v.w} x ${v.h}, its ::before ${v.pre[0]} x ${v.pre[1]})`, Math.max(v.w, v.pre[0]) >= press(W) && Math.max(v.h, v.pre[1]) >= press(W), v);
@@ -189,10 +208,14 @@ try {
       ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : key === 'bar-btn' ? ', its words 13 and 14.5 [08a successor]' : drawnWords ? ', its words Nomad\'s table (13, 15.5)' : ' and so are its words'}`, (key === 'style-btn' || (key === 'bar-btn' ? ownWords : drawnWords ? a.fs === 13 && b.fs === 15.5 : a.fs === b.fs)) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
     }
     { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) {
-      ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]);
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+      //> ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]);
+      ok(`[nomad] N Search's icon is the size of the rail's other icons at 1366 and at 2560`, [a, b].every((x) => !!x.topIcon && x.topIcon.search > 0 && Math.abs(x.topIcon.search - x.topIcon.rail) <= 0.5), [a.topIcon, b.topIcon]);
       // PARKED (Fable, Dec 21, 9:23 pm; out of date since L99's Nomad expression in nomad-v1.css scales a rail name 13 -> 15.5 by Nomad's own rule):
       // ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]);
-      ok('[nomad] N a rail name\'s words are Nomad\'s own, 13 at 1366 and 15.5 at 2560 (nomad-v1.css, live since L99; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 15.5, [a.tipFs, b.tipFs]);
+      // SUCCESSOR (FIX; Fable, Dec 30, 12:15; Nick, 6:53 am: Nomad draws no word beside a mark until the pointer has rested on it for two seconds (.nomad-word, nomad-one-sign.css: 13, and 14 from 1900 wide)). The old line, verbatim:
+      //> ok('[nomad] N a rail name\'s words are Nomad\'s own, 13 at 1366 and 15.5 at 2560 (nomad-v1.css, live since L99; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 15.5, [a.tipFs, b.tipFs]);
+      ok('[nomad] N a rail name\'s words are Nomad\'s own, after a rest of two seconds, 13 at 1366 and 14 at 2560 (nomad-one-sign.css; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 14, [a.tipFs, b.tipFs]);
     } }
     // C: the census
     for (const [k, v] of Object.entries(census).sort()) console.log(`ROW  C  ${k}  x${v}`);

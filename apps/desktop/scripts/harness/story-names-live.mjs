@@ -147,7 +147,9 @@ await withHarness(async (app) => {
   // M: Middle Tab
   at = await open({ width: 1366, height: 768 });
   await tab('#wz-sliver-tab-text');
-  const fold = async () => { if (await ev("!document.querySelector('[data-middle-tab]')?.getClientRects().length")) await press('[data-text-fold="pagesetup"]', 900); };
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: in the Text menu Page Settings, Section Settings and Saved Copies stand under Settings, shut as the menu comes; it is opened first, as she would). The old line, verbatim:
+  //> const fold = async () => { if (await ev("!document.querySelector('[data-middle-tab]')?.getClientRects().length")) await press('[data-text-fold="pagesetup"]', 900); };
+  const fold = async () => { await ev("(() => { const b = document.querySelector('[data-text-fold=\"settings\"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); return null; })()"); await new Promise((r) => setTimeout(r, 300)); if (await ev("!document.querySelector('[data-middle-tab]')?.getClientRects().length")) await press('[data-text-fold="pagesetup"]', 900); };
   await fold();
   await press('.wz-sliver-panel [data-middle-tab="ink"]', 900);
   const inked = await ev(TABS);

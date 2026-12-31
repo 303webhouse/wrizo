@@ -41,6 +41,23 @@
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-eight .mode-tbtn[data-on='true']{ color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-eight .wz-format-mark{ width:round(nearest, calc(16px + 4px * var(--wz-t, 0)), 1px); height:round(nearest, calc(16px + 4px * var(--wz-t, 0)), 1px); }
 
+/* THE MENU ANEW (Nick, Dec 30): three rows under her face, each one row; a lists' box keeps its own buttons; the highlighter's dots wear the page's own mark colors */
+[data-text-menu] .reorg-tm-rows{ display:flex; flex-direction:column; gap:round(nearest, calc(8px + 6px * var(--wz-t, 0)), 1px); }
+[data-text-menu] .reorg-tm-rows .reorg-tm-eight{ flex-wrap:wrap; }
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-rows .reorg-tm-eight .mode-tbtn{ padding-left:round(nearest, calc(2px + 3px * var(--wz-t, 0)), 1px); padding-right:round(nearest, calc(2px + 3px * var(--wz-t, 0)), 1px); }
+[data-text-menu] .reorg-tm-rows .reorg-tm-run{ gap:round(nearest, calc(1px + 4px * var(--wz-t, 0)), 1px); }
+[data-text-menu] .reorg-tm-dot{ display:block; width:14px; height:14px; border-radius:50%; background:var(--wz-mk-fill-1, #A3C8F1); border:1px solid var(--wz-mk-line-1, #2B5FA8); }
+[data-text-menu] [data-hl='2'] .reorg-tm-dot{ background:var(--wz-mk-fill-2, #F3B8C6); border-color:var(--wz-mk-line-2, #A8405F); }
+[data-text-menu] [data-hl='3'] .reorg-tm-dot{ background:var(--wz-mk-fill-3, #CFC9BD); border-color:var(--wz-mk-line-3, #6E675B); }
+[data-theme='nomad'] [data-text-menu] .reorg-tm-dot{ border:0; }   /* a fill makes its own edge there (Nick) */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-rows .reorg-tm-eight .mode-tbtn.reorg-tm-space{ font-variant-numeric:tabular-nums; font-size:round(nearest, calc(13px + 3px * var(--wz-t, 0)), .5px); }
+/* the lists' buttons stand as glyphs in their row, as the row's others do */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-lists .wz-lists > .mode-tbtn{ background:none; border:0; box-shadow:none; margin:0; min-width:var(--sz-press-min); min-height:var(--drawn-h); color:var(--drawn-ink); }
+/* the lists' two arrows are pressed like every sign in the row: never under the table's smallest press (they were half of it, behind More Tools; here they stand on the face of the menu) */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-lists .wz-lists > .wz-bullet-toggle{ min-width:var(--sz-press-min); padding:0; color:var(--drawn-quiet); }
+[data-text-menu] .reorg-tm-lists .wz-lists{ display:flex; align-items:center; }
+[data-text-menu] .reorg-tm-heads [data-aa-row]{ padding:8px 0 2px; }
+
 /* HER FACE AND ITS SIZE on one line (the drawer's own font control); pressed, every face under it in the first line of her own Page */
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font > .wz-type{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; }
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font > .wz-type > :is(.reorg-v2-fontbox, .wz-type-face){ order:0; flex:1 1 8em; width:auto; min-width:0; margin:0; }
@@ -97,3 +114,6 @@
 @container (max-width: 240px){ :root[data-theme] .board-popup-dock[data-text-lines] .reorg-tm-aas{ display:grid; grid-template-columns:repeat(3, 1fr); justify-items:center; } }
 :root[data-theme] .board-popup--fields{ --wz-card-half:min(calc(450px + 110px * var(--wz-t, 0)), 46vw); }
 :root[data-theme] .board-popup-backdrop.wz-pc-beside .board-popup > .board-popup-dock[data-text-lines]{ max-width:none; }
+/* a drop-down's rows stand under it, a step in; the spacing's sign is a sign and not a button (Fable, Dec 30) */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-foot-under{ padding-left:14px; }
+[data-text-menu] .reorg-tm-lead{ flex:none; opacity:.66; margin-right:round(nearest, calc(2px + 3px * var(--wz-t, 0)), 1px); }

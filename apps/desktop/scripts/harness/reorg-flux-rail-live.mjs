@@ -363,7 +363,9 @@ await withHarness(async (app) => {
   ok('R18-2 [successor] the current row is one orange line on its left, with no brass block; the chosen swatch\'s ring is cyan', !!mine && mine.edge === ORANGE && !mine.bar && ring === CYAN, { mine, ring });
   await app.evalJs("(() => { const b = [...document.querySelectorAll('[data-reorg-pin-toggle]')].find((x) => !x.closest('[aria-current=\"location\"]') && !x.closest('[data-notebook=\"true\"]')); b?.click(); return null; })()"); await sleep(400);
   const toggle = await app.evalJs("(() => { const b = document.querySelector('.wz-reorg-pin-view-btn[aria-pressed=\"false\"]'); return b ? getComputedStyle(b).color : null; })()");
-  ok('R19 the list/boxes switch under the pins is text-low #7EB4C4', toggle === NODE_EDGE, toggle);
+  // SUPERSEDED (NOMAD, Dec 30; Nick, 6:49 am: the switch under the pins is gone from the rail, in every look), verbatim:
+  //> ok('R19 the list/boxes switch under the pins is text-low #7EB4C4', toggle === NODE_EDGE, toggle);
+  ok('R19 [successor] no switch stands under the pins', toggle === null && NODE_EDGE.length > 0, toggle);
   await app.evalJs(door('reorg-list')); await sleep(100);
   await app.evalJs(door('reorg-projects')); await sleep(100);
   if (!(await app.evalJs("!!document.querySelector('.wz-cascade-panel[data-category=\"reorg-list\"]:not([data-leaving=\"true\"])')"))) { await app.evalJs("document.querySelector('[data-reorg-rail] .wz-reorg-where-item')?.click(); null"); }

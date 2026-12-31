@@ -208,7 +208,9 @@ await withHarness(async (app) => {
     await sleep(1000);
     await press(app, q('.wz-sheet-pop .board-popup-done'));
     await sleep(2500);
-    await press(app, "document.querySelector('[aria-label^=\"Download\"]')");
+    // SUCCESSOR (Fable, Dec 30; Nick, 7:14 am: the top row is the views' alone): a Board that goes out has Export under More. As it stood, verbatim:
+    //> await press(app, "document.querySelector('[aria-label^=\"Download\"]')");
+    await press(app, q('[data-board-more]')); await sleep(500); await press(app, q('[data-board-export-door]'));
     await app.waitFor("!!document.querySelector('[data-export-doc]')", { label: 'the Export window', timeout: 15000 });
     const name = await js(app, "document.querySelector('[data-export-doc]').textContent");
     ok('W8: the Board she was sent to from a Page leaves under that Page\'s name, not as Untitled', /Low water at the third step/.test(name) && !/Untitled/.test(name), { name });

@@ -3,7 +3,7 @@
    and Machina's Project and Page names cut short at 1366 and 1536. Dress only: nothing moves the page (the rail and the top row are fixed tracks of their own). */
 
 /* every door stays at least a 44 px target (the Trash, which carries no count, came out 43 in Flux) */
-:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-section > .wz-strip-item[data-category],
+:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-section > .wz-strip-item:is([data-category], [data-rail-search]),
 :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-foot > .wz-strip-section > .wz-strip-item[data-category]{ min-height:44px; justify-content:center; }
 
 /* a short window: the rail's boxes close up, so the foot stays on the screen */
@@ -26,14 +26,16 @@
 
 /* A REAL LAPTOP'S WINDOW (Fable, Dec 26). A 1366 x 768 screen leaves the app about 610 to 657 px once the browser and the taskbar have theirs, and a 1920 x 1080 one at 150% about 590. The rail stopped closing up at 700, so
    the three dots, then Settings, then Themes stood under the screen's foot, out of reach, in every look but Arbor. Below 700 px its squares give way together, from 44 px down to 24, and only as far as they must: a new
-   writer's shorter rail keeps its size. (Her pins scroll in their own run, as ever.) */
-@media (max-height:700px){
+   writer's shorter rail keeps its size. (Her pins scroll in their own run, as ever.)
+   FROM 860 SINCE L131 (Fable, Dec 30; found by FIX): Search is a door of the rail now, one more than there was, and at 1366 x 768 the Desk menu stood under the foot again in Flux and, with the names on, in Machina. They give way
+   only by what is missing: 41 px in Flux there, 44 in Machina. */
+@media (max-height:860px){
   :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > :is(.wz-reorg-doors, .wz-strip-foot), :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section{ flex:0 1 auto; min-height:0; }
   :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot{ display:flex; flex-direction:column; }
   :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-sep{ flex:none; }
-  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-reorg-doors > .wz-strip-item[data-category], :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section > .wz-strip-item[data-category]{ flex:0 1 44px; min-height:24px; height:auto; padding-top:0; padding-bottom:0; }
-  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-reorg-doors > .wz-strip-item[data-world-door], :root:root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ flex:0 1 30px; min-height:22px; height:auto; padding-top:0; padding-bottom:0; }
-  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) > .wz-reorg-doors > .wz-strip-item[data-world-door]{ flex-basis:44px; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item:is([data-category], [data-rail-search]), :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section > .wz-strip-item[data-category]{ flex:0 1 44px; min-height:24px; height:auto; padding-top:0; padding-bottom:0; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item[data-world-door], :root:root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ flex:0 1 30px; min-height:22px; height:auto; padding-top:0; padding-bottom:0; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) > :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item[data-world-door]{ flex-basis:44px; }
   :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) .wz-reorg-where-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(76px, 100%); }
   :root:not(#_):not(#_)[data-nomad][data-theme='nomad'] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-reorg-pins{ min-height:62px; }
   :root:not(#_):not(#_)[data-nomad][data-theme='nomad'] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) .wz-strip-item .wz-strip-label{ font-size:12px; line-height:13px; }

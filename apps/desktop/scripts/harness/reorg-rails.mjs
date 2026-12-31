@@ -419,6 +419,7 @@ await withHarness(async (app) => {
   // ---- PROJECTS ------------------------------------------------------------------------------------------------------------------------
   const PROJECTS = `(() => { const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-projects'); if (!p) return null;
     return { title: document.querySelector('.desk-frame-cascade-anchor .wz-cascade-panel-title')?.textContent, count: document.querySelector('[data-reorg-count]')?.textContent,
+      pins: [...document.querySelectorAll('[data-pinned-group] [data-pin-kind="project"]')].map((r) => r.dataset.pinnedRow),
       groups: [...p.querySelectorAll('[data-reorg-group]')].map((g) => [g.dataset.reorgGroup, [...g.querySelectorAll('[data-reorg-project]')].map((r) => r.dataset.reorgProject)]),
       rows: [...p.querySelectorAll('[data-reorg-project]')].map((r) => ({ id: r.dataset.reorgProject, name: r.querySelector('.wz-reorg-row-name').textContent, docs: Number(r.querySelector('[data-reorg-docs]').dataset.reorgDocs), meta: r.querySelector('.wz-reorg-row-meta').textContent, notebook: r.dataset.notebook === 'true', current: r.getAttribute('aria-current') })) }; })()`;
   // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins). The original, verbatim:
@@ -486,11 +487,15 @@ await withHarness(async (app) => {
   //>   && !!rail3 && JSON.stringify(rail3.pins) === JSON.stringify([ids.grants, 'notebook']) && rail3.view === 'boxes' && rail3.named === 0
   //>   && !!railList && railList.view === 'list' && railList.named === 2 && !!railBoxes && railBoxes.view === 'boxes' && railBoxes.named === 0,
   //>   JSON.stringify({ groups: pinned3 && pinned3.groups, rail3, railList, railBoxes }));
-  ok('P2 [successor]: pinned Grants, then Top Drawer - the pinned group lists them in that order; the rail draws Grants (Top Drawer, where she is, shows once, at the top); the switch draws it as a list, then as boxes',
-    !!pinned3 && JSON.stringify(pinned3.groups) === JSON.stringify([['pinned', [ids.grants, ids.topDrawer]], ['rest', [ids.essays]]])
+  // SUPERSEDED (NOMAD, Dec 30; Nick, 6:49 am: nothing is edited in the rail, so its switch of List and Boxes is gone; the pins stand in a group of their own over the list, where a pinned Project keeps its row). Verbatim:
+  //> ok('P2 [successor]: pinned Grants, then Top Drawer - the pinned group lists them in that order; the rail draws Grants (Top Drawer, where she is, shows once, at the top); the switch draws it as a list, then as boxes',
+  //>   !!pinned3 && JSON.stringify(pinned3.groups) === JSON.stringify([['pinned', [ids.grants, ids.topDrawer]], ['rest', [ids.essays]]])
+  //>   && !!railList && railList.view === 'list' && railList.named === 1 && !!railBoxes && railBoxes.view === 'boxes' && railBoxes.named === 0,
+  ok('P2 [successor 2]: pinned Grants, then Top Drawer - the Pinned group lists them in that order, over all three Projects; the rail draws Grants as a box (Top Drawer, where she is, shows once, at the top) and has no switch',
+    !!pinned3 && JSON.stringify(pinned3.pins) === JSON.stringify([ids.grants, ids.topDrawer]) && pinned3.groups.length === 1 && [...pinned3.groups[0][1]].sort().join() === [ids.grants, ids.topDrawer, ids.essays].sort().join()
     && !!rail3 && JSON.stringify(rail3.pins) === JSON.stringify([ids.grants]) && rail3.view === 'boxes' && rail3.named === 0
-    && !!railList && railList.view === 'list' && railList.named === 1 && !!railBoxes && railBoxes.view === 'boxes' && railBoxes.named === 0,
-    JSON.stringify({ groups: pinned3 && pinned3.groups, rail3, railList, railBoxes }));
+    && JSON.stringify(railList) === JSON.stringify(rail3) && JSON.stringify(railBoxes) === JSON.stringify(rail3),
+    JSON.stringify({ groups: pinned3 && pinned3.groups, pins: pinned3 && pinned3.pins, rail3, railList, railBoxes }));
   await click(`[data-reorg-pin-toggle="${ids.grants}"]`); await sleep(150);
   const unpinned = await app.evalJs(RAILPINS);
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
@@ -515,8 +520,9 @@ await withHarness(async (app) => {
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('N1 [successor]: four pins, an unpin and both views change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds the Notebook then Top Drawer pinned and the boxes view (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
   //>   JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify(['notebook', ids.topDrawer]) && !!copyN1 && copyN1.rail.view === 'boxes',
-  ok('N1 [successor 2]: pins, an unpin and both views change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds Top Drawer pinned and the boxes view (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
-    JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify([ids.topDrawer]) && !!copyN1 && copyN1.rail.view === 'boxes',
+  //> (NOMAD, Dec 30: the view is no longer changed in the rail) && !!copyN1 && copyN1.rail.view === 'boxes',
+  ok('N1 [successor 3]: pins and an unpin change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds Top Drawer pinned (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
+    JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify([ids.topDrawer]) && !!copyN1,
     JSON.stringify({ acted, control, pins: pinnedIn(copyN1), view: copyN1 && copyN1.rail && copyN1.rail.view }));
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('N1b: the rail\'s memory held them while she worked (Grants, the Notebook and Top Drawer pinned, in that order; the boxes view)', memory === JSON.stringify({ pins: [ids.grants, 'notebook', ids.topDrawer], pinView: 'boxes' }), memory);

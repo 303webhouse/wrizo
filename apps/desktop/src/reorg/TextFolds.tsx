@@ -27,7 +27,7 @@ export function TextFold({ k, on, label, children, onToggle, aside, after }: { k
 
 /** A ROW AT THE FOOT OF THE TEXT MENU (EXPORT; Fable, Dec 25, 1:58 am; visual-rules: "› opens, and turns down when open"; "folds in the foot open upward"). Its word at the left, what it holds quiet at
  *  the right; its inside opens ABOVE the row, so the rows under it keep their places. The menu's own body scrolls to show it, and nothing else moves. */
-export function FootFold({ k, label, quiet, children, onToggle }: { k: string; label: string; quiet?: string; children: ReactNode; onToggle?: (open: boolean) => void }) {
+export function FootFold({ k, label, quiet, children, onToggle, down }: { k: string; label: string; quiet?: string; children: ReactNode; onToggle?: (open: boolean) => void; /** a drop-down: what it holds stands under it, a step in (the Text menu's Settings; Nick, Dec 30: "all under a Settings drop down") */ down?: boolean }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null), row = useRef<HTMLButtonElement>(null), stood = useRef<number | null>(null);
   // where the menu is taller than its room (a laptop) the row went down by all that opened above it: the menu scrolls by as much, so the row stays under her pointer, and never so far that what opened leaves at the top (Fable, Dec 26)
@@ -40,11 +40,12 @@ export function FootFold({ k, label, quiet, children, onToggle }: { k: string; l
   }, [open]);
   return (
     <div className="reorg-text-fold reorg-foot-fold" data-text-fold-wrap={k} ref={wrap}>
-      <div className="reorg-text-fold-body reorg-foot-inside" data-text-fold-body={k} hidden={!open}>{children}</div>
+      {!down && <div className="reorg-text-fold-body reorg-foot-inside" data-text-fold-body={k} hidden={!open}>{children}</div>}
       <button ref={row} type="button" className="reorg-text-fold-btn reorg-foot-row" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
         onMouseDown={(e) => e.preventDefault()} onClick={() => { stood.current = row.current?.getBoundingClientRect().top ?? null; onToggle?.(!open); setOpen((o) => !o); }}>
         <span className="reorg-text-fold-word reorg-foot-word">{label}</span>{quiet ? <span className="reorg-foot-quiet">{quiet}</span> : null}<span className="reorg-text-fold-mark reorg-foot-mark" aria-hidden="true">›</span>
       </button>
+      {down && <div className="reorg-text-fold-body reorg-foot-inside reorg-foot-under" data-text-fold-body={k} hidden={!open}>{children}</div>}
     </div>
   );
 }

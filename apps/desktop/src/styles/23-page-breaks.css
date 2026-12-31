@@ -4,6 +4,10 @@
    motion, flash or glow; it appears with a cut (no transition at all, so reduced motion is the same). [page-breaks §1] */
 .wz-pb-marks{ position:absolute; left:0; top:0; width:0; height:0; overflow:visible; pointer-events:none; z-index:1; color:#6B5F4E; }
 .wz-pb-marks i{ position:absolute; display:block; background:currentColor; transition:none; animation:none; }
+/* WHERE A PAGE ENDS IS MARKED ONLY WHERE SHE LAYS OUT (Fable, Dec 30, on Nick's word): Revise and Publish. The pages are still counted, and still ring, in every mode. */
+.mode-stage:not([data-page-ends]) .wz-pb-marks{ display:none; }
+/* and the foot of a Section elsewhere is the next one's name alone, with no line over it */
+:root:root[data-theme] .reorg-part-foot.is-quiet{ justify-content:flex-end; border-top:0; padding-top:0; }
 :root[data-theme='plateau'][data-page='dark'] .wz-pb-marks{ color:#B9AA8C; }
 :root[data-theme='flux'] .wz-pb-marks{ color:#7EB4C4; }
 :root[data-theme='machina'] .wz-pb-marks{ color:#5E666E; }

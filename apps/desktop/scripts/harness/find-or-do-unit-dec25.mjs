@@ -22,7 +22,8 @@ const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console
 let ROWS = [];
 const stubs = { name: 'stubs', setup(b) {
   b.onResolve({ filter: /store\/persistence$/ }, () => ({ path: 'p', namespace: 's' }));
-  b.onLoad({ filter: /.*/, namespace: 's' }, () => ({ contents: 'export const getJournalEntries = () => globalThis.__rows; export const getProject = (id) => (id === "T" ? { id: "T", title: "The Ninth Boat" } : null); export const getSystemKind = (e) => e.system ?? null; export const isAutoSet = () => false; export const peekJournalEntries = () => globalThis.__rows; export const getJournalEntry = (id) => (globalThis.__rows || []).find((r) => r.id === id); export const peekJournalEntry = getJournalEntry; export const peekProject = getProject; export const saveJournalEntry = () => {}; export const saveProject = () => {};', loader: 'js' }));
+  // it answers any name (a CommonJS stand-in): what the finds read reaches further into the store with each piece, and only these are called (Fable, Dec 30)
+  b.onLoad({ filter: /.*/, namespace: 's' }, () => ({ contents: 'const rows = () => globalThis.__rows, one = (id) => (rows() || []).find((r) => r.id === id), project = (id) => (id === "T" ? { id: "T", title: "The Ninth Boat" } : null), none = () => null; module.exports = { getJournalEntries: rows, peekJournalEntries: rows, getJournalEntry: one, peekJournalEntry: one, getProject: project, peekProject: project, getSystemKind: (e) => e.system ?? null, isAutoSet: () => false, isPairedPlanBoard: () => false, getDrawers: () => [], generateId: () => "n", createDrawer: none, setProjectDrawer: none, saveJournalEntry: none, saveProject: none };', loader: 'js' }));
 } };
 const load = async (entry) => {
   const r = await build({ plugins: [stubs], stdin: { contents: entry, resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' } });
@@ -124,12 +125,17 @@ try {
     return [...body.matchAll(/<(?:Switch|CustomRow) id="(\w+)"|data-tc-row="(\w+)"/g)].map((m) => `[data-tc-row="${m[1] ?? m[2]}"]`).concat([...body.matchAll(/<ColourRow theme="\w+" k="(\w+)"/g)].map((m) => `[data-tc-colour="${m[1]}"]`)); };
   const rows = [['ArborRows', 'plateau'], ['FluxRows', 'flux'], ['MachinaRows', 'machina'], ['NomadRows', 'nomad']].flatMap(([fn, theme]) => rowsOf(fn).map((sel) => [theme, sel]));
   const unrowed = rows.filter(([theme, sel]) => !tools.some((x) => x.light === sel && (x.looks ?? []).includes(theme))).map(([theme, sel]) => `${theme} ${sel}`);
-  const stray = tools.filter((x) => x.looks).flatMap((x) => x.looks.filter((theme) => !rows.some(([t2, sel]) => t2 === theme && sel === x.light)).map((theme) => `${x.id}:${theme}`));
+  // SUPERSEDED (Fable, Dec 30; Nick, 6:53 am: "Users should be able to turn on 'Floating Menu Text' in the Nomad settings"): a switch of Settings may stand in some looks only as well; a row of Themes is still held to Themes. Verbatim:
+  //> const stray = tools.filter((x) => x.looks).flatMap((x) => x.looks.filter((theme) => !rows.some(([t2, sel]) => t2 === theme && sel === x.light)).map((theme) => `${x.id}:${theme}`));
+  const stray = tools.filter((x) => x.looks && x.home[0] === 'stripChangeTheme').flatMap((x) => x.looks.filter((theme) => !rows.some(([t2, sel]) => t2 === theme && sel === x.light)).map((theme) => `${x.id}:${theme}`));
   ok(`F11 every row in Themes is a tool, offered in the look that has it (${rows.length})`, rows.length > 25 && unrowed.length === 0 && stray.length === 0, { unrowed, stray });
   const switched = ['components/cascade/SettingsPanel.tsx', 'reorg/panels/SettingsMore.tsx', 'components/FreePromptsSwitch.tsx'].flatMap((p) => [...read(p).matchAll(/role="switch"[\s\S]{0,800}?<span>\{t\('(\w+)'\)\}/g)].map((m) => m[1])).concat(['reorgProgressBars', 'findTurnSound']);
   const unswitched = switched.filter((term) => !tools.some((x) => x.word === term));
   const byName = tools.filter((x) => (words[x.word] ?? '').toLowerCase().includes('names on icons') || x.everyday.some((w) => w.includes('names on icons'))).map((x) => x.id);
-  ok(`F12 every switch in Settings is a tool, and "names on icons" finds one (${switched.length})`, switched.length >= 10 && unswitched.length === 0 && byName.length === 1, { unswitched, byName });
+  const inLook = ['machina', 'plateau', 'flux', 'nomad'].map((look) => tools.filter((x) => byName.includes(x.id) && (!x.looks || x.looks.includes(look))).map((x) => x.id).join());
+  // SUPERSEDED (as above): Nomad's own switch stands in that place, so there are two by that name and one in each look. Verbatim:
+  //> ok(`F12 every switch in Settings is a tool, and "names on icons" finds one (${switched.length})`, switched.length >= 10 && unswitched.length === 0 && byName.length === 1, { unswitched, byName });
+  ok(`F12 every switch in Settings is a tool, and "names on icons" finds the one of that look (${switched.length})`, switched.length >= 10 && unswitched.length === 0 && inLook.join('|') === 'iconnames|iconnames|iconnames|floatingtext', { unswitched, inLook });
   // a menu is called by its name (Feedback, Plan, Notes), never by its side (Fable)
   const sided = tools.filter((x) => x.home.some((h) => /\b(right|left) menu\b/i.test(words[h] ?? ''))).map((x) => x.id);
   ok('F13 no tool says it lives in a "Right menu" or a "Left menu"', sided.length === 0, sided);

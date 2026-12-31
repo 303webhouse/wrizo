@@ -27,11 +27,15 @@ const RAIL = `(() => { const strip = document.querySelector('.desk-frame-strip')
 //> const FOOT = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-foot [data-category]')].map((b) => ({ name: (b.innerText || '').trim().replace(/\\s+/g, ' '), hint: b.getAttribute('title'),
 const FOOT = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-foot [data-category]:not([data-category=trash])')].map((b) => ({ name: (b.innerText || '').trim().replace(/\\s+/g, ' '), hint: b.getAttribute('title'),
   read: (() => { const r = b.querySelector('.wz-strip-readout'); return r ? { shown: r.getClientRects().length > 0 && getComputedStyle(r).visibility !== 'hidden', text: r.textContent } : null; })() }))`;
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). One line of the reading below changed; as it stood, verbatim:
+//> if (!names || !modes.length || !search) return null;
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). One line of the reading below changed; as it stood, verbatim:
+//> return { namesEnd: r(last).right, modesStart: Math.min(...modes.map((m) => r(m).left)), modesEnd: Math.max(...modes.map((m) => r(m).right)), search: r(search), beam: r(t),
 const ROW = `(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; const r = (e) => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right }; };
   const names = t.querySelector('.reorg-top-names'), modes = [...t.querySelectorAll('.desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut])')], search = t.querySelector('.reorg-top-search');
-  if (!names || !modes.length || !search) return null;
+  if (!names || !modes.length ) return null;
   const last = [...names.children].filter((c) => c.getBoundingClientRect().width > 0).pop();
-  return { namesEnd: r(last).right, modesStart: Math.min(...modes.map((m) => r(m).left)), modesEnd: Math.max(...modes.map((m) => r(m).right)), search: r(search), beam: r(t),
+  return { namesEnd: r(last).right, modesStart: Math.min(...modes.map((m) => r(m).left)), modesEnd: Math.max(...modes.map((m) => r(m).right)), search: search ? r(search) : null, beam: r(t),
     count: (t.querySelector('[data-top-part-count]') || {}).textContent || '', bar: t.closest('.chrome-top').getBoundingClientRect().height, w: innerWidth }; })()`;
 const PAGE = "(() => ['.mode-pagecol', '.mode-page'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }).join('|'))()";
 

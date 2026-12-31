@@ -149,7 +149,9 @@ await withHarness(async (app) => {
         quote: qw ? { word: qw.textContent.trim(), italic: getComputedStyle(qw).fontStyle } : null }; })()`;
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
     const menu = await ev(MENU);
-    ok(`M6 [successor 3] [${name}]: the foot's rows stand at the bottom with nothing blank below, and no Find in the menu`, !!menu && menu.find === 0 && menu.keys.includes('more') && menu.keys.includes('pagesetup') && menu.below >= 0 && menu.below <= 40, menu);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok(`M6 [successor 3] [${name}]: the foot's rows stand at the bottom with nothing blank below, and no Find in the menu`, !!menu && menu.find === 0 && menu.keys.includes('more') && menu.keys.includes('pagesetup') && menu.below >= 0 && menu.below <= 40, menu);
+    ok(`M6 [successor 4] [${name}]: the foot's rows (More Tools, Settings) stand at the bottom with nothing blank below, and no Find in the menu`, !!menu && menu.find === 0 && menu.keys.includes('more') && menu.keys.includes('settings') && menu.below >= 0 && menu.below <= 40, menu);
     ok(`M7 [successor 3] [${name}]: the foot's rows stand on one left edge, inside the menu and whole`, !!menu && menu.keys.length >= 2 && menu.left.every((x) => x >= 4 && x <= 32 && Math.abs(x - menu.left[0]) <= 1) && menu.over === 0, menu);
     // NOMAD's own lines for piece J (the magnifier gone) stand beside these two:
     const foot = await ev(FOOT);
@@ -157,24 +159,41 @@ await withHarness(async (app) => {
     //  ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
     // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
     //> ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
-    const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    // SUCCESSOR (FIX; Fable, Dec 30, 11:21: the open Front menu lies over the rail and the rail goes out of sight under it (Nick, Nov 25), so Search's door is looked for with the menu shut). The old line, verbatim:
+    //> const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    const inMenu = await ev("!!document.querySelector('.wz-sliver-panel [data-front-find]')");
+    await click(app, '#wz-sliver-tab-text'); await sleep(700);
+    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    await menuAt(app, 'left', 'text');
     ok(`M6 [successor 2] [${name}]: no Find at the menu's foot`, foot.find === false && !topFind.foot, { foot, topFind });
     // SUPERSEDED (same reason). As it stood, verbatim:
     //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
     // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
     //> ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
-    ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
+    ok(`M7 [successor 2] [${name}]: its one door stands in the rail, whole`, topFind.door, topFind);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
-    ok(`M2 [successor 2] [${name}]: no headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 0 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok(`M2 [successor 2] [${name}]: no headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 0 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);
+    ok(`M2 [successor 3] [${name}]: one head, Headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 1 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);
     await click(app, `${PANEL} [data-text-fold="more"]`); await sleep(500);
     const ss = await ev(SUPSUB);
     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
     const plain = await ev(STEPS);
     await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToStart(); return true; })()");
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). The Aa's stand under Headings, shut as the menu comes: it is opened first, as she would. As it stood, verbatim:
+    //> await click(app, `${PANEL} [data-aa-row] [data-para-pick="h2"]`); await sleep(700);
+    await click(app, `${PANEL} [data-text-fold="headings"]`); await sleep(400);
     await click(app, `${PANEL} [data-aa-row] [data-para-pick="h2"]`); await sleep(700);
     const headed = await ev(STEPS);
     ok(`M3 [successor 2] [${name}]: no "H" button; the + and - show only on a heading line, among More Tools`, !!plain && !!headed && plain.loneH === 0 && plain.steps === 0 && headed.loneH === 0 && headed.steps === 2, { plain, headed });
-    ok(`M4 [successor] [${name}]: the block quote is the quoted "Aa" in italic among the Aa's, not a bare mark`, !!plain && !!plain.quote && plain.quote.word.includes('Aa') && plain.quote.italic === 'italic', plain);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Marks alone: the quote is its own named sign in the third row. As it stood, verbatim:
+    //> ok(`M4 [successor] [${name}]: the block quote is the quoted "Aa" in italic among the Aa's, not a bare mark`, !!plain && !!plain.quote && plain.quote.word.includes('Aa') && plain.quote.italic === 'italic', plain);
+    const sign = await ev(`(() => { const b = document.querySelector('${PANEL} [data-row="page"] button[aria-label="Quote"]'); return b ? { drawn: !!b.querySelector('svg'), words: (b.textContent || '').trim(), tip: b.getAttribute('data-tip') } : null; })()`);
+    ok(`M4 [successor 2] [${name}]: the block quote is a sign in the third row, named "Quote"`, !!sign && sign.drawn && sign.words === '' && sign.tip === 'Quote', sign);
     await click(app, `${PANEL} [data-aa-row] [data-para-pick="para"]`); await sleep(500);
 
     ok(`M5 [successor 3] [${name}]: the Text menu draws no command icons`, !!menu && menu.icons === 0, menu);

@@ -28,7 +28,11 @@ const MEASURE = `(() => {
   const strip = rect('.desk-frame-strip'); const glyph = rect('.wz-reorg-rail .wz-strip-glyph svg'); const fold = rect('.reorg-text-fold-btn'); const btn = rect('.reorg-top-search');
   return { tab: tabs[0], backTab: tabs[tabs.length - 1], style: fs('.reorg-v2-style-btn'), head: fs('.wz-sliver-h'), word: fs('.wz-template-word'), chip: fs('.wz-page-setup-chip'), mark: fs('.reorg-text-fold-mark'),
     // [EXPORT, Dec 25] the Text menu's own rows, and the drawn look's two sizes as this menu resolves them
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> textMenu: !!first('[data-text-menu]'), footWord: fs('.reorg-foot-word'), footMark: fs('.reorg-foot-mark'), footH: rect('.reorg-foot-row')?.height ?? null,
     textMenu: !!first('[data-text-menu]'), footWord: fs('.reorg-foot-word'), footMark: fs('.reorg-foot-mark'), footH: rect('.reorg-foot-row')?.height ?? null,
+    heads: [...document.querySelectorAll('[data-text-menu] .wz-sliver-h')].filter((e) => e.getClientRects().length).map((e) => (e.textContent || '').trim()).join('|'),
+    railSearch: (() => { const s = rect('.wz-reorg-rail [data-rail-search]'), g = rect('.wz-reorg-rail [data-rail-search] svg'), o = [...document.querySelectorAll('.wz-reorg-rail [data-category] .wz-strip-glyph svg')].find((e) => e.getClientRects().length); return s && g && o ? { h: s.height, glyph: g.width, other: o.getBoundingClientRect().width } : null; })(),
     dw: (() => { const m = first('[data-text-menu]'); if (!m) return null; const d = document.createElement('div'); d.style.cssText = 'font-size:var(--drawn-words);height:var(--drawn-h)'; m.appendChild(d); const cs = getComputedStyle(d), out = [parseFloat(cs.fontSize), parseFloat(cs.height)]; d.remove(); return out; })(),
     foldH: fold && fold.height, stripW: strip && strip.width, glyphW: glyph && glyph.width, barTab: fs('.desk-mode-tab'), btnW: btn && btn.width, rail: fs('.wz-reorg-rail .wz-strip-label'),
     paper: getComputedStyle(document.documentElement).getPropertyValue('--paper-scale').trim() };
@@ -65,7 +69,9 @@ try {
           // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
           if (await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await click('.wz-sliver-grip', 1300);
           await click('#wz-sliver-tab-text:not([aria-selected="true"])', 600);
-          for (const f of ['[data-text-fold="pagesetup"]', '[data-text-fold="sectionsetup"]']) await click(f, 400);
+          // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings and Section Settings stand under Settings: it is opened first, as she would. As it stood, verbatim:
+          //> for (const f of ['[data-text-fold="pagesetup"]', '[data-text-fold="sectionsetup"]']) await click(f, 400);
+          for (const f of ['[data-text-fold="settings"]', '[data-text-fold="pagesetup"]', '[data-text-fold="sectionsetup"]']) await click(f, 400);
           await click('.wz-tutor-grip', 1300);
           const m = await ev(MEASURE);
           const wide = W > 1366;
@@ -78,7 +84,9 @@ try {
           ok(`[${at}] the Back menu's names on the Edge are 13`, near(m.backTab, 13), m.backTab);
           // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
           //   ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
-          ok(`[${at}] the Text menu draws no heads`, m.textMenu === true && m.head === null, m.head);
+          // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+          //> ok(`[${at}] the Text menu draws no heads`, m.textMenu === true && m.head === null, m.head);
+          ok(`[${at}] the Text menu draws one head, Headings, at the foot rows' size`, m.textMenu === true && !!m.dw && m.head !== null && near(m.head, m.dw[0], 0.5) && m.heads === 'Headings', [m.head, m.heads, m.dw]);
           // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
           //   ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
           ok(`[${at}] the foot rows' words take the drawn look's size`, !!m.dw && near(m.footWord, m.dw[0], 0.5) && m.footWord >= 12, [m.footWord, m.dw]);
@@ -96,9 +104,13 @@ try {
           //   ok(`[${at}] a fold's row is at least the table's row height${wide ? ` (${V(W, 28, 36, 1)})` : ''}`, wide ? m.foldH >= V(W, 28, 36, 1) - 0.5 : m.foldH < 28, m.foldH);
           ok(`[${at}] a foot row is at least the drawn row height (${V(W, 28, 36, 1)})`, !!m.dw && m.footH >= V(W, 28, 36, 1) - 0.5 && m.footH >= m.dw[1] - 0.5, [m.footH, m.dw]);
           ok(`[${at}] the rail's track follows the table`, near(m.stripW, wide ? Math.max(84, V(W, 84, 104, 1)) : 84, 1), m.stripW);
-          if (!arbor) ok(`[${at}] the rail's icons follow the table`, near(m.glyphW, wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6, 0.1), m.glyphW);
+          // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). The rail's marks are a fifth larger (Nick, Dec 30, 6:49 am; 77-marks-larger.css): the drawn size is the table's times 1.2. As it stood, verbatim:
+          //> if (!arbor) ok(`[${at}] the rail's icons follow the table`, near(m.glyphW, wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6, 0.1), m.glyphW);
+          if (!arbor) ok(`[${at}] the rail's icons follow the table, a fifth larger`, near(m.glyphW, 1.2 * (wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6), 0.15), m.glyphW);
           ok(`[${at}] the top bar's words follow the table`, near(m.barTab, wide ? Math.max(arbor ? 12 : 11, arbor ? V(W, 11, 14, 0.5) : V(W, 11, 13, 0.5)) : (arbor ? 12 : 11)), m.barTab);
-          ok(`[${at}] the top bar's search button follows the table`, near(m.btnW, wide ? Math.max(28, V(W, 28, 36, 1)) : 28, 0.5), m.btnW);
+          // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+          //> ok(`[${at}] the top bar's search button follows the table`, near(m.btnW, wide ? Math.max(28, V(W, 28, 36, 1)) : 28, 0.5), m.btnW);
+          ok(`[${at}] Search stands in the rail, its icon the size of the rail's other icons, its press at least 28 high`, !!m.railSearch && Math.abs(m.railSearch.glyph - m.railSearch.other) <= 0.5 && m.railSearch.h >= 27.5, m.railSearch);
           ok(`[${at}] --paper-scale is 1: no step multiplies the page a second time`, m.paper === '1', m.paper);
           if (theme.id === 'flux') ok(`[${at}] Flux's rail words follow the table (${V(W, 10, 11, 0.5)})`, near(m.rail, V(W, 10, 11, 0.5)), m.rail);
           const s = await app.cdp('Page.captureScreenshot', { format: 'png' });

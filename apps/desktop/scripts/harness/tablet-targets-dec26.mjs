@@ -24,9 +24,15 @@ try {
     const whole = (got) => got.length > 0 && got.every((g) => g.miss.length === 0);
     const coarse = await ev("matchMedia('(pointer: coarse)').matches");
     await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'page', timeout: 30000 }); await sleep(1800);
-    const top = [...await reach('.reorg-top-name-btn'), ...await reach('.reorg-top-notes'), ...await reach('.reorg-top-search')];
-    ok('T1 the top row on a touch screen: her Page\'s name, New Note, Export and Search each take a finger 44 px across and down', coarse && top.length >= 4 && whole(top), { coarse, top });
-    await ev("document.querySelector('[data-top-export]')?.click(); null"); await app.waitFor("!!document.querySelector('[data-export-close]')", { label: 'export', timeout: 15000 }); await sleep(1200);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
+    //> const top = [...await reach('.reorg-top-name-btn'), ...await reach('.reorg-top-notes'), ...await reach('.reorg-top-search')];
+    const top = [...await reach('.reorg-top-name-btn'), ...await reach('.wz-reorg-rail [data-rail-search]')];
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
+    //> ok('T1 the top row on a touch screen: her Page\'s name, New Note, Export and Search each take a finger 44 px across and down', coarse && top.length >= 4 && whole(top), { coarse, top });
+    ok('T1 [successor] on a touch screen: her Page\'s name in the top row and the rail\'s Search each take a finger 44 px across and down', coarse && top.length >= 2 && whole(top), { coarse, top });
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
+    //> await ev("document.querySelector('[data-top-export]')?.click(); null"); await app.waitFor("!!document.querySelector('[data-export-close]')", { label: 'export', timeout: 15000 }); await sleep(1200);
+    await ev("document.querySelector('[data-mode-key=\"publish\"]')?.click(); null"); await sleep(1800); await ev("[...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') || e.title || e.textContent).replace(/\\s+/g, ' ').trim().startsWith('Opens the Export'))?.click(); null"); await app.waitFor("!!document.querySelector('[data-export-close]')", { label: 'export', timeout: 15000 }); await sleep(1200);
     const ex = [...await reach('[data-export-close]'), ...await reach('[data-export-back]'), ...await reach('.wz-export-quick')];
     ok('T2 the Export window: back, close and each way\'s download take 44 px', ex.length >= 3 && whole(ex), ex);
     await ev("document.querySelector('[data-export-close]')?.click(); null"); await sleep(900);
@@ -43,9 +49,15 @@ try {
     ok('T4 the Themes menu\'s Light, Dark and the clock take 44 px', tones.length >= 2 && tones.every((g) => !g.miss.includes('0,-21') && !g.miss.includes('0,21') && g.size[0] >= 44), tones);
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
     await app.emulateDpr(1, 1366, 768);
-    await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.reorg-top-search')", { label: 'page', timeout: 20000 }); await sleep(1500);
-    const desk = await ev("(() => { const e = document.querySelector('.reorg-top-search'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height) }; })()");
-    ok('D1 with a mouse nothing changes: no added reach, the same drawing', (desk.after === 'none' || desk.after === 'normal') && desk.h <= 30, desk);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
+    //> await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.reorg-top-search')", { label: 'page', timeout: 20000 }); await sleep(1500);
+    await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.wz-reorg-rail [data-rail-search]')", { label: 'page', timeout: 20000 }); await sleep(1500);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
+    //> const desk = await ev("(() => { const e = document.querySelector('.reorg-top-search'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height) }; })()");
+    const desk = await ev("(() => { const e = document.querySelector('.wz-reorg-rail [data-rail-search]'), n = document.querySelector('.wz-reorg-rail [data-category=reorg-docs]'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height), next: n ? Math.round(n.getBoundingClientRect().height) : 0 }; })()");
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
+    //> ok('D1 with a mouse nothing changes: no added reach, the same drawing', (desk.after === 'none' || desk.after === 'normal') && desk.h <= 30, desk);
+    ok('D1 with a mouse nothing changes: no added reach, the same drawing', (desk.after === 'none' || desk.after === 'normal') && desk.h <= desk.next + 2, desk);
   });
 } catch (e) { console.log('ERROR ' + (e?.stack || e)); fails += 1; }
 console.log(`\nTABLET-TARGETS-DEC26 VERIFY: ${fails === 0 && count === EXPECTED ? 'PASS' : 'FAIL'} (${count - fails}/${EXPECTED})`);

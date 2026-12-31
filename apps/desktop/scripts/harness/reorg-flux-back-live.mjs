@@ -116,7 +116,9 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: Search has one place, the top row (and Ctrl + F), since the menu build; its field's dress is flux-dec2-search's):
   //> ok('FB2-S [successor] the search door is a fill with no line round it; opened, the field she is in has the one orange line under it, and no bar at its left',
   //> !!door && !!drawn && fieldFocused === true && door['background-color'] === drawn.want && /, 0\)$/.test(door['border-top-color']) && drawn.fill === drawn.want && /, 0\)$/.test(drawn.line) && /inset/.test(drawn.under) && /-2px/.test(drawn.under) && (drawn.bar === 'none' || drawn.bar === 'normal'), { door, drawn, fieldFocused });
-  const top2 = await app.evalJs("[...document.querySelectorAll('.reorg-top-search')].some((e) => e.getBoundingClientRect().width > 0)");
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+  //> const top2 = await app.evalJs("[...document.querySelectorAll('.reorg-top-search')].some((e) => e.getBoundingClientRect().width > 0)");
+  const top2 = await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail [data-rail-search]')].some((e) => e.getBoundingClientRect().width > 0)");
   ok('FB2-T [successor 2] no search door heads the Back menu; Search stands in the top row', !door && top2 === true, { door, top2 });
   await app.evalJs(press('[data-search-back]')); await sleep(400);
 

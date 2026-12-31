@@ -71,14 +71,18 @@ try {
         const read = async (screen) => { const got = await ev(CENSUS(floor)); for (const [k, v] of Object.entries(got || {})) rows.push([theme, W, screen, k, v.n, v.text]);
           const m = await ev(`(() => { const one = (s) => [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().width > 0); const fs = (s) => { const e = one(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
             const chip = one('.wz-ink-chips .wz-ink-chip'); const foot = one('.reorg-part-foot'); let painted = null, k = null; if (foot) { k = parseFloat(getComputedStyle(foot).getPropertyValue('--wz-k')) || 1; painted = Math.round(parseFloat(getComputedStyle(foot).fontSize) * k * 10) / 10; }
-            const fe = foot && foot.querySelector('.reorg-part-foot-end'); const end = fe ? Math.round(parseFloat(getComputedStyle(fe).fontSize) * k * 10) / 10 : null;
+            // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+            //> const fe = foot && foot.querySelector('.reorg-part-foot-end'); const end = fe ? Math.round(parseFloat(getComputedStyle(fe).fontSize) * k * 10) / 10 : null;
+            const fe = foot && (foot.querySelector('.reorg-part-foot-end') || foot.querySelector('.reorg-part-foot-go')); const end = fe ? Math.round(parseFloat(getComputedStyle(fe).fontSize) * k * 10) / 10 : null;
             return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted, end, k }; })()`);
           extra.push({ theme, W, screen, ...m });
           fable.push({ theme, W, screen, ...(await ev(FABLE)) });
           if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
-        await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings stands under Settings: it is opened first, as she would. As it stood, verbatim:
+        //> await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="settings"]', 500); await click('[data-text-fold="pagesetup"]', 700);
         await read('text+pagesetup');
         await click('.wz-type-face', 600); await click('.wz-type-add', 600);
         await read('text+fontlist');

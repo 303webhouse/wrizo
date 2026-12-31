@@ -126,7 +126,9 @@ try { await withHarness(async (app) => {
       if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-C`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
       continue;
     }
-    await menuAt(app, 'left', 'text', 700); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings stands under Settings: it is opened first, as she would. As it stood, verbatim:
+    //> await menuAt(app, 'left', 'text', 700); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
+    await menuAt(app, 'left', 'text', 700); await press("document.querySelector('[data-text-fold=\"settings\"]')", 'Settings'); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
     await sleep(900);
     const m = await ev(MEASURE);
     if (!m.setup) {

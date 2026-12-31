@@ -67,6 +67,9 @@ for (const theme of ['machina', 'plateau', 'flux']) {
       // PARKED (EXPORT, Dec 25: the Text tab is the Text menu; "Page Kind's Normal and Research go (Type in Page Settings is the one place)" (menu-review brief, piece B)). As the lines stood, verbatim:
       //   const kind = await said('#wz-page-kind-label');
       //   ok(`N3 [${theme}] the kinds are headed "Page Kind"`, J(kind) === J(['Page Kind']), { kind });
+      // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings stands under Settings: it is opened first, as she would. As it stood, verbatim:
+      //> await press('.wz-sliver [data-text-fold="pagesetup"][aria-expanded="false"]');
+      await press('.wz-sliver [data-text-fold="settings"][aria-expanded="false"]');
       await press('.wz-sliver [data-text-fold="pagesetup"][aria-expanded="false"]');
       const type = await said('label[for="wz-page-type"]');
       const old = await ev("[...document.querySelectorAll('.wz-sliver-panel *')].filter((e) => !e.children.length && /^pages? kind$/i.test((e.textContent || '').trim())).length");

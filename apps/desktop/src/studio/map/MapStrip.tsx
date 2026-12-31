@@ -6,6 +6,7 @@ import { nextTab } from '../../components/DrawerTabs';
 import { InkTip } from '../../components/ink/InkTip';
 import { setInkTool, useInkTool } from '../../components/ink/inkTool';
 import { useRailNames } from '../../reorg/railNames';
+import { useNomadNamed } from '../../nomad/wordsFact';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { Brush } from './BrushPicture';
 import './mapStrip.css';
@@ -80,7 +81,7 @@ export default function MapStrip({ area, noGround, noInk, board }: {
     board.takeTool(down ? null : tool === 'ruler' ? 'ruler' : 'draw');
     if (!down && board.tool) board.penWas.current = kept;   // from one tool to another: the pen she had before the first still waits for her
   };
-  const named = useRailNames();
+  const railNamed = useRailNames(), nomadNamed = useNomadNamed(), named = railNamed || nomadNamed;
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ host: HTMLElement; top: number; left: number; room: number } | null>(null);
   const [late, setLate] = useState(0);

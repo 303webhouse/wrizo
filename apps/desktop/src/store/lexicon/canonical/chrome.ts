@@ -1789,6 +1789,7 @@ export const CANONICAL_CHROME = {
   olBoardMany: '{n} Boards',
   olProjects: 'Projects',
   olShelf: 'Shelf',
+  olPinned: 'Pinned',
   olTrash: 'Trash',
   olNewFolder: 'New Folder',
   olFolderName: 'Folder name',
@@ -2337,6 +2338,7 @@ export const CANONICAL_CHROME = {
   howWrittenOwnAsk: 'A line of your own (optional)',
   howWrittenClose: 'Close',
   settingsRailNames: 'Rail names',
+  settingsFloatingText: 'Floating Menu Text',   // Nomad's, in the place of the one above (Nick, Dec 30)
   backBoxTo: 'Back to {name}',
   backBoxLast: 'Last places',
   backBoxBoard: 'the board',
@@ -2761,6 +2763,7 @@ export const CANONICAL_CHROME = {
   marksRose: "Rose",
   marksStone: "Stone",
   marksComment: "Comment",
+  marksCommentDelete: "Delete Comment",
   marksChip: "Aa",
   marksShow: "Show Marks",
   marksHide: "Hide Marks",
@@ -4549,5 +4552,7 @@ export const CANONICAL_CHROME = {
   reorgMoreCount: '{n} more',
   reorgPageLetter: 'Letter',
   reorgSceneBreak: 'Scene Break',
+  reorgClearFormat: 'Clear Formatting',
+  reorgHeadings: 'Headings',
   reorgAaQuote: 'Quote',
 } satisfies Partial<Record<DeskTermId, string>>;

@@ -74,7 +74,9 @@ const TOP = `(() => { const t = document.querySelector('.reorg-top'); if (!t) re
     return { text: (e.textContent || '').trim(), color: s.color, btnBg: bs.backgroundColor, btnBorder: bs.borderTopWidth, box: box(e) }; });
   const tag = t.querySelector('.reorg-top-tag'); const name = t.querySelector('.reorg-top-part .reorg-top-name');
   return { kind: t.getAttribute('data-reorg-top'), text: (t.textContent || '').replace(/\\s+/g, ' ').trim(), bg: bar ? getComputedStyle(bar).backgroundColor : null, bar: br && { t: br.top, b: br.bottom, h: br.height },
-    names, search: box(t.querySelector('.reorg-top-search')), namesBox: box(t.querySelector('.reorg-top-names')),
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home; the row is read on the names and the modes' own group, which stands where Search stood at the right end). The old line, verbatim:
+    //> names, search: box(t.querySelector('.reorg-top-search')), namesBox: box(t.querySelector('.reorg-top-names')),
+    names, search: box(t.querySelector('.reorg-top-right')), namesBox: box(t.querySelector('.reorg-top-names')),
     tag: tag ? { slot: tag.getAttribute('data-top-tag'), num: getComputedStyle(tag, '::after').content, beforeName: !!name && !!(tag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING) } : null,
     stages: [...document.querySelectorAll('.sprint-nav [data-mode-key]')].map((e) => (e.textContent || '').trim().toUpperCase()),
     connect: (t.querySelector('[data-top-connect]') || {}).textContent || null, views: t.querySelectorAll('.reorg-top-right button').length }; })()`;
@@ -118,6 +120,14 @@ const footDetail = (f) => f && f.found ? { paper: f.paper, inks: f.inks, ratios:
 const oneRow = (r) => !!r && !!r.bar && !!r.search && !!r.namesBox && Math.abs((r.search.t + r.search.h / 2) - (r.namesBox.t + r.namesBox.h / 2)) <= 6 && r.search.b <= r.bar.b + 1 && r.namesBox.t >= r.bar.t - 1;
 const t2 = (r) => !!r && r.names.length >= 3 && r.names.every((n) => n.btnBg === 'rgba(0, 0, 0, 0)' && n.btnBorder === '0px') && oneRow(r);
 
+// SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish): the foot's words are read in Revise, and she goes back to Draft.
+async function laidOutFoot(app) {
+  await app.evalJs("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await new Promise((r) => setTimeout(r, 1200));
+  const foot = await drawnFoot(app);
+  await app.evalJs("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await new Promise((r) => setTimeout(r, 900));
+  return foot;
+}
+
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
@@ -147,7 +157,7 @@ await withHarness(async (app) => {
   const day = await app.evalJs(TOP);
   const pageReorg = await app.evalJs(PAGE);
   await app.mouseMove(700, 400); await sleep(400);
-  const footDay = await drawnFoot(app);
+  const footDay = await laidOutFoot(app);
   // SUPERSEDED (the Wrizors' pass 6 passed Arbor's last pieces; Fable, Nov 22 3:20 pm: all six Arbor cells flip for train K, ARBOR flips plateau.top: the top bar now stands under ?reorg=1 WITHOUT the preview door). The original, verbatim:
   // ok('T0 the reorg\'s top bar stands in Arbor with the preview door, and not without it, nor in the classic Plateau, nor without the switch', !!day && !live && !noDoor && !classic, { door: !!day, live, noDoor, classic });
   const t0b = (x) => !!x.day && !x.live && x.noDoor === true && !x.classic;
@@ -165,10 +175,10 @@ await withHarness(async (app) => {
   await visit(app, `/?reorg=1${DOOR}&arbor2room=night`);
   const night = await app.evalJs(TOP);
   await app.mouseMove(700, 400); await sleep(400);
-  const footNight = await drawnFoot(app);
+  const footNight = await laidOutFoot(app);
   ok('T9 by day and by night the Part foot\'s words read 4.5:1 or better on the paper as drawn', footReads(footDay) && footReads(footNight), { day: footDetail(footDay), night: footDetail(footNight) });
   await app.evalJs("window.wrizoThemePrefs.set({ page: 'dark' }); null"); await sleep(700); await app.mouseMove(700, 400); await sleep(400);
-  const footDark = await drawnFoot(app);
+  const footDark = await laidOutFoot(app);
   const darkPage = await app.evalJs("document.documentElement.getAttribute('data-page')");
   await app.evalJs("window.wrizoThemePrefs.set({ page: 'light' }); null"); await sleep(500);
   ok('T10 by night on a dark page the Part foot\'s words read 4.5:1 or better on the paper as drawn', darkPage === 'dark' && footReads(footDark), { darkPage, foot: footDetail(footDark) });

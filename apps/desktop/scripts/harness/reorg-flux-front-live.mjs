@@ -121,7 +121,9 @@ await withHarness(async (app) => {
 // ok('FF2 [successor] MARKUP holds Typeface, B, I, U and the folds More and Tags; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
   // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): one typeface line, B I U in the row of eight, Tags inside More Tools, no command icons). The line as it stood, verbatim:
   // ok('FF2 [successor 2] MARKUP holds Typeface, B, I, U and the folds More, Page Setup, Section Setup and Tags; Presets and the kind row are not on it (Frame is the fold)', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
-  ok('FF2 [successor 3] MARKUP holds Typeface, B, I, U, then More Tools (Tags in it), Page Settings and Section Settings; Presets and the kind row are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('sectionsetup') && markup.tagsInMore && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> ok('FF2 [successor 3] MARKUP holds Typeface, B, I, U, then More Tools (Tags in it), Page Settings and Section Settings; Presets and the kind row are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('sectionsetup') && markup.tagsInMore && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
+  ok('FF2 [successor 4] MARKUP holds Typeface, B, I, U and Strikethrough, Headings, then More Tools (Tags in it) and Settings, with Page Settings and Section Settings under it; Presets and the kind row are not on it', !!markup && markup.type && markup.marks === 4 && markup.folds.includes('headings') && markup.folds.includes('more') && markup.folds.includes('settings') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('headings') < markup.folds.indexOf('more') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('sectionsetup') && markup.tagsInMore && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
 
   const barTab = await app.evalJs(CS('#wz-sliver-tab-text', ['width', 'height', 'background-color'], '::before'));
   const edgeTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-top-color', 'text-transform']));
@@ -264,6 +266,8 @@ await withHarness(async (app) => {
 
   // FF23: read from the pixels of each piece: the commonest pixel is the paper, and the pixel farthest from it is the ink's core
   await open(app, 'ff-2');
+  // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish): the foot is read in Revise.
+  await app.evalJs("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1200);
   const tone0 = await app.evalJs("document.documentElement.getAttribute('data-page')");
   const toneRows = [];
   for (const tone of ['dark', 'light']) {
@@ -288,6 +292,7 @@ await withHarness(async (app) => {
   }
   await app.evalJs(`window.wrizoThemePrefs.set({ page: '${tone0 === 'light' ? 'light' : 'dark'}' }); null`);
   ok('FF23 the end-of-Track line and its links are drawn at 4.5:1 or better on the paper, in both page tones', toneRows.length === 6 && toneRows.every((x) => x.page === x.tone && x.ratio >= 4.5), toneRows);
+  await app.evalJs("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
   // on ff-2: a page keeps the mode it was left in, so Wire In pressed on ff-1 would leave every later check on a page with no drawer (run 45112891211: FF11, FF13)
   await open(app, 'ff-2');
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the stage's tab reads "Free Write", so it is found by its mode key, not its word): the line, verbatim:

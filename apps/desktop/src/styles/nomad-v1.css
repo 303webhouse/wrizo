@@ -338,8 +338,8 @@
 }
 /* PARKED, NOT DELETED (L99, Fable, Dec 20, 1:46 pm: "Every place's box centred on one vertical line"; the successor is ONE AXIS at the end of this sheet), verbatim:
    "a little scattered, as if by wind"
-:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(odd){ translate:5px 0; }
-:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(even){ translate:-3px 0; } */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item:nth-child(odd){ translate:5px 0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item:nth-child(even){ translate:-3px 0; } */
 /* THE RAIL'S BREAK (Fable, Dec 4: each theme draws its own): open space, no line. The element is POLISH's .wz-rail-break (30-rail-pins.css), before Journal. */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-rail-break{ height:18px; margin:0; background:transparent; }
 /* PARKED, NOT DELETED (L99, Fable, Dec 20, 9:46 pm: the sign stood 6 px left of the places' line; picture 03a draws it on that line). The rule as it stood began:
@@ -536,7 +536,7 @@
 /* ---------- L99: ONE AXIS (Fable, Dec 20, 1:46 pm: "Every place's box centred on one vertical line, the pinned circle on it too; the toggle goes under it or to its right, off the axis"). The places
    stand straight (the wind's scatter is parked, above); her pins stand in one centred column in both views (two 34 px columns put a lone pin 20 px left of the line); the list / grid toggle stays under
    them. nomad-l99-pins L8 ---------- */
-:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item{ translate:none; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail :is(.wz-reorg-doors, .wz-rail-find) > .wz-strip-item{ translate:none; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-grid, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins[data-pin-view='list'] .wz-reorg-pin-grid{ grid-template-columns:34px; justify-content:center; }
 /* ---------- N2: THE MENU FLOATS FROM ITS POINT (Nick's B; pictures 04a, 04b; nomad/keys.ts sets the box). Below a high point, its top on the point's line; above a low one, its bottom on it.
    Its own width, as tall as it needs up to its room, then it scrolls inside itself. Square corners (Nick, Dec 19). Every placement rule of the drawer is overruled here, hence the weight. nomad-n2-float ---------- */
