@@ -904,6 +904,8 @@ function makeApp(base, cdp, waitEvent, tap) {
       }
       await injectHelpers();
     },
+    /** the browser's own door, for what a page cannot be asked (which font drew a word) */
+    cdp: (method, params) => cdp(method, params),
   };
   return app;
 }

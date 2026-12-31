@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { AtlasStage, curve, type AtlasThing, type Holding, type Take } from './stage';
 import { actOn, freeOnLand, offLand, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
-import type { AtlasLook } from './gate';
+import { onPaper, type AtlasLook } from './gate';
 import { blank, dice, reshape, rivers, type AtlasLand, type AtlasLine, type Pt, type RollShape } from './roll';
 import { endRolling, keepIn, keepRivers, rollAside, stays } from './lands';
 import { FLAT, SITE, SITES } from './signs';
@@ -181,7 +181,7 @@ export default function Atlas(p: AtlasProps) {
         const [x, y] = toBoard(clamp(at[0], 0, A), clamp(at[1], 0, 1)); s.pick(thing ? id : null); props.current.menu?.(thing ? id : null, { x, y }, on);
       },
       outline: (poly) => { setKeptPart(poly); setMarking(false); },
-    }, { look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
+    }, { look: props.current.look, night: props.current.night && !onPaper(props.current.look), view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
     stage.current = s;
     given.current = { land: '', lines: '', things: '' };
     s.arrive(1400);
@@ -205,7 +205,7 @@ export default function Atlas(p: AtlasProps) {
     if (made.current) { const had = made.current, got = thingsRef.current.find((v) => !had.has(v.id)); if (got) { made.current = null; s.pick(got.id); } }
   }, [read]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { stage.current?.set({ look: p.look, night: p.night && p.look !== 'nomad' }); }, [p.look, p.night]);
+  useEffect(() => { stage.current?.set({ look: p.look, night: p.night && !onPaper(p.look) }); }, [p.look, p.night]);
   const view = p.flat ? '2d' : p.view;
   const [laid, setLaid] = useState(() => document.documentElement.getAttribute('data-nomad-laid'));
   useEffect(() => {
@@ -215,7 +215,7 @@ export default function Atlas(p: AtlasProps) {
     return () => watch.disconnect();
   }, []);
   // Nomad's map is light sand at every hour, but its tools stand on her desk and take the desk's night. The stage writes its own land's night on the same element (a picture made off the screen needs it there), so this is said after it
-  const dusk = p.look === 'nomad' ? !!p.own && laid === 'night' : p.night;
+  const dusk = p.look === 'nomad' ? !!p.own && laid === 'night' : !onPaper(p.look) && p.night;
   useEffect(() => { host.current!.dataset.night = String(dusk); });
   const shadow = useRef<SVGSVGElement>(null);
   /** its shadow on her desk: the tray's foot (in 2D the sheet), thrown away from the sun, drawn behind the canvas and blurred */
@@ -277,7 +277,7 @@ export default function Atlas(p: AtlasProps) {
   useEffect(() => {
     props.current.onPicture(async (bare) => {
       const { atlasPicture } = await import('./picture');
-      return atlasPicture({ look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current }, bare);
+      return atlasPicture({ look: props.current.look, night: props.current.night && !onPaper(props.current.look), view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current }, bare);
     });
     return () => props.current.onPicture(null);
   }, []);

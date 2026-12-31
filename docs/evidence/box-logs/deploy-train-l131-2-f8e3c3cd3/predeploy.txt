@@ -1,0 +1,5 @@
+train-l131-2 f8e3c3cd391ab0048c7fbf69ab5c80f950fe0881: main b4d761c4c with railway.json removed and docs/deploy.md's Build & start told anew.
+Guards Dec 30 22:55 MST: way back b96a634f7 is an ancestor; merges clean with origin/main; only railway.json differs from live outside docs; browserless 52868740688 success on this head.
+No pair (Fable's 5:13 pm order: not one product line). No local build: apps/desktop/dist-web is the L131 build (index-xjIdXWjM.js, 2901911 bytes).
+healthz before: {"ok":true,"build":"index-xjIdXWjM"}
+live before: a35c856e (the same L131 upload, rebuilt by the settings change)

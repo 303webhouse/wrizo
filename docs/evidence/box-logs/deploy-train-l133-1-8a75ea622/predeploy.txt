@@ -1,0 +1,7 @@
+train-l133-1 8a75ea62215f6b28c1362d087388a0efa4126702: ce345241ef98bb1c6497839c50cf80bd948ae7f0 (fix/l133-2, Fable's 6:02 am clearance) + main's ledger and deploy.md, railway.json removed.
+Guards Dec 31 06:03 MST: merges clean with origin/main; L132's product (9017a1237) is an ancestor; no server, package, lock, workflow or config file differs from L132 but the lane's own railway.json, taken out; 0 database statements; 0 new env names.
+Built here: index-ujq6lk49.js, 2933893 bytes.
+healthz before: {"ok":true,"build":"index-fu8Rayz8"}
+live before: train-l132-1 782ffb7e5 (Railway 37c15e88)
+Hosted: browserless 52969598076 success; harness 52969601549 default leg, 29 files: 28 CLEAN, atlas-close-dec30 20 of 22 (bundle index-ujq6lk49.js/2933893b = built here).
+The one red: the check asks Nomad for 'night', which is no value the app knows ('light' or 'dark'), so the map follows the runner's clock (America/Denver; day from 05:30). L132's run passed at 02:39, this one ran at 06:03. With 'dark' the same file passes 22 of 22 on this train (52973563676, checks-only branch chat1/l133-close-night 4211356f3).

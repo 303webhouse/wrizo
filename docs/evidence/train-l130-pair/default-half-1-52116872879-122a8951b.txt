@@ -1,0 +1,54 @@
+default 9: success lines 93/93 | CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+default 3: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL fix-film-runs-dec27.mjs :: FIX-FILM-RUNS-DEC27 VERIFY: FAIL (7/8)
+     FAIL fix-save-a-copy-old-app-pg-ci.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; FIX-SAVE-A-COPY-OLD-APP-PG-CI VERIFY: FAIL - 1/4 failed (of 4)
+default 5: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL ask-for-it-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ASK-FOR-IT-DEC26 LIVE VERIFY: FAIL - 1/5 failed
+     FAIL fix-draft-chunks-figures-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; FIX-DRAFT-CHUNKS-FIGURES VERIFY: FAIL — 1/6 failed
+     FAIL front-setup-whole-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: machina:night plateau:night) ;; ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FRONT-SETUP-WHOLE-DEC4 VERIFY: FAIL - 3/50 
+     FAIL fx18.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FX18 VERIFY: FAIL — 2/17 failed
+     FAIL polish10-scrollbar.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; POLISH10-SCROLLBAR VERIFY: FAIL - 4/25 failed
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+     FAIL reorg-flux-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; REORG-FLUX-RAIL-LIVE VERIFY: FAIL - 1/29 failed
+default 4: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL drawers-p1-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; DRAWERS-P1-LIVE VERIFY: FAIL - 2/74
+     FAIL figures-out-unit-dec23.mjs :: FIGURES-OUT-UNIT VERIFY: FAIL - 1/8 failed
+     FAIL nomad-answers-dec27.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-ANSWERS-DEC27 VERIFY: FAIL - 19 of 21, 21 expected
+     FAIL prose-export-settings-unit.mjs :: PROSE-EXPORT-SETTINGS-UNIT VERIFY: FAIL - 4/8 failed
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     FAIL reorg-kinds-unit.mjs :: REORG-KINDS-UNIT VERIFY: FAIL - 1/20 failed
+default 7: cancelled lines 88/93 | NO RESULT LINE
+     unfinished 5 wa-red-74.mjs,walk-read-dec23.mjs,walk-trust-flux-dec25.mjs,wirein-df-blocks.mjs,zz-rhizome-rects-pages.mjs
+default 8: failure lines 92/92 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL arbor2-4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-4 VERIFY: FAIL - 12/42 failed
+     FAIL drawer-mirror.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; DRAWER-MIRROR VERIFY: FAIL - 14/83 failed
+     FAIL export-scene-breaks-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; EXPORT-SCENE-BREAKS-LIVE-DEC26 VERIFY: FAIL - 8 of 9
+     FAIL page-types-unit-dec22.mjs :: PAGE-TYPES-UNIT-DEC22 VERIFY: FAIL - 2/109 failed
+     FAIL script-front-yield-dec4.mjs :: SCRIPT-FRONT-YIELD-DEC4 VERIFY: FAIL - 6/63 failed
+default 1: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL arbor2-23.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; ARBOR2-23 VERIFY: FAIL - 1/13 failed
+     FAIL nomad-note-box.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; NOMAD-NOTE-BOX VERIFY: FAIL - 1 of 19 failed (19 expected)
+     FAIL reorg-arbor-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-FRONT-LIVE VERIFY: FAIL - 1/9 failed
+     FAIL sc2.mjs :: SC2 VERIFY: FAIL — 4/72 failed
+default 2: failure lines 94/94 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+     FAIL export-right-yield-dec25.mjs :: EXPORT-RIGHT-YIELD-DEC25 VERIFY: FAIL - 4/98 failed
+     FAIL faces-own-card-dec27.mjs :: FACES-OWN-CARD VERIFY: FAIL - 1/4 failed
+     FAIL fix-save-a-copy-two-devices-pg-ci.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FIX-SAVE-A-COPY-TWO-DEVICES-PG-CI VERIFY: FAIL - 1/6 failed (of 6)
+     FAIL nomad-small-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-SMALL-LAPTOP-DEC26 VERIFY: FAIL - 14 of 19, 19 expected
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REVSPELL VERIFY: FAIL — 2/12 failed
+default 6: failure lines 93/93 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL ask-words-dec22.mjs :: ASK-WORDS-DEC22 VERIFY: FAIL - 1/10 failed
+     FAIL export-whole-document-dec25.mjs :: EXPORT-WHOLE-DOCUMENT-DEC25 VERIFY: FAIL - 1/44 failed
+     FAIL find-or-do-unit-dec25.mjs :: FIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - 1/4 failed (of 15)
+     FAIL reorg-b-parts.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-B-PARTS VERIFY: FAIL - 1/18 failed
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 3/348
+default 10: failure lines 92/92 | NOT CLEAN — tree=122a8951b bundle=index-DbOhvEVB.js/2890440b
+     FAIL contents-gap-unit-dec24.mjs :: CONTENTS-GAP-UNIT VERIFY: FAIL - 1/3 failed
+     FAIL continuity-screen-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; CONTINUITY-SCREEN-LIVE VERIFY: FAIL - 1/22 failed
+     FAIL export-running-heads-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; EXPORT-RUNNING-HEADS-LIVE-DEC26 VERIFY: FAIL - 5 of 7
+     NOVERDICT page-templates-r2.mjs :: (no verdict — see /home/runner/work/_temp/suite/page-templates-r2.mjs.default.txt)
+     FAIL reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: FAIL - 1/34 failed
+     FAIL sc1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SC1 VERIFY: FAIL — 4/71 failed
+RED 41 default:fix-film-runs-dec27.mjs default:fix-save-a-copy-old-app-pg-ci.mjs default:ask-for-it-dec26.mjs default:fix-draft-chunks-figures-dec23.mjs default:front-setup-whole-dec4.mjs default:fx18.mjs default:polish10-scrollbar.mjs default:reorg-arbor-top-live.mjs default:reorg-flux-rail-live.mjs default:drawers-p1-live.mjs default:figures-out-unit-dec23.mjs default:nomad-answers-dec27.mjs default:prose-export-settings-unit.mjs default:reorg-arbor-rail-live.mjs default:reorg-kinds-unit.mjs default:arbor2-4.mjs default:drawer-mirror.mjs default:export-scene-breaks-live-dec26.mjs default:page-types-unit-dec22.mjs default:script-front-yield-dec4.mjs default:arbor2-23.mjs default:nomad-note-box.mjs default:reorg-arbor-front-live.mjs default:sc2.mjs default:arbor2-1.mjs default:export-right-yield-dec25.mjs default:faces-own-card-dec27.mjs default:fix-save-a-copy-two-devices-pg-ci.mjs default:nomad-small-laptop-dec26.mjs default:revspell.mjs default:ask-words-dec22.mjs default:export-whole-document-dec25.mjs default:find-or-do-unit-dec25.mjs default:reorg-b-parts.mjs default:size-s4-dec20.mjs default:contents-gap-unit-dec24.mjs default:continuity-screen-live.mjs default:export-running-heads-live-dec26.mjs default:page-templates-r2.mjs default:reorg-front-menu.mjs default:sc1.mjs
+UNFINISHED 5 default:wa-red-74.mjs default:walk-read-dec23.mjs default:walk-trust-flux-dec25.mjs default:wirein-df-blocks.mjs default:zz-rhizome-rects-pages.mjs

@@ -1,0 +1,8 @@
+default 1: failure lines 1/1 | NOT CLEAN — tree=2d864c744 bundle=index-BkRsbSd6.js/2901902b
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 3/330
+parked 1: failure lines 1/1 | NOT CLEAN — tree=2d864c744 bundle=index-BkRsbSd6.js/2901902b
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 3/330
+parked 2: success lines 2/2 | CLEAN — tree=2d864c744 bundle=index-BkRsbSd6.js/2901902b
+default 2: success lines 2/2 | CLEAN — tree=2d864c744 bundle=index-BkRsbSd6.js/2901902b
+RED 2 default:size-s4-dec20.mjs parked:size-s4-dec20.mjs
+UNFINISHED 0 

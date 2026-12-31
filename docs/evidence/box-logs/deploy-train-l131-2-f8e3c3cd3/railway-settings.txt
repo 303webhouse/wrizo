@@ -1,0 +1,17 @@
+Railway settings put on the service itself, Dec 30 (Nick's typed yes, Fable's 5:13 pm order).
+22:52:24 form with --service-config flags (input piped, empty): exit 0, read-back unchanged.
+22:53:11 JSON patch on stdin: committed, Railway redeployed the same L131 upload (a35c856e, SUCCESS).
+Read-back after that redeploy (fingerprint of all other settings the same before and after: 5a1d42546d5d; 4 variables, unchanged):
+now | fingerprint of everything else 5a1d42546d5d | variables on the service: 4
+  build.builder                  "NIXPACKS"
+  build.buildCommand             "pnpm install --prod=false && pnpm --filter @writer-studio/desktop build:web && pnpm --filter @writer-studio/server build"
+  deploy.startCommand            "node apps/server/dist/index.js"
+  deploy.healthcheckPath         "/healthz"
+  deploy.restartPolicyType       undefined
+  deploy.restartPolicyMaxRetries 3
+READ-BACK NOT THERE
+restartPolicyType is not listed: Railway's docs give 'On Failure with a maximum of 10 restarts' as the default, so the default value is not stored; 3 retries is.
+Deployment 656e4564 (no config file), Railway's own record of what it used:
+  status SUCCESS | configFile null
+  build  {"builder":"NIXPACKS","buildCommand":"pnpm install --prod=false && pnpm --filter @writer-studio/desktop build:web && pnpm --filter @writer-studio/server build"}
+  deploy {"startCommand":"node apps/server/dist/index.js","healthcheckPath":"/healthz","restartPolicyType":"ON_FAILURE","restartPolicyMaxRetries":3}
