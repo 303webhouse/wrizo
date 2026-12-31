@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Box, JournalEntry, StoredFace, Stroke } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, patchJournalEntry, saveBoardBoxes, saveJournalEntry, stashDeletedBoxes } from '../../store/persistence';
@@ -133,6 +133,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const [tryLook, setTryLook] = useState<string | null>(null);   // a look she points at in the strip: shown, never saved
   const mapRef = useRef<HTMLDivElement>(null);
   const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
+  const mapBoxes = useMemo(() => liveBoxes(cur.boxes), [cur.boxes]), mapStrokes = useMemo(() => cur.strokes ?? [], [cur.strokes]);   // the same lists until the Board changes: the map is worked out again only then
   const mapRecord = landRecord(liveBoxes(cur.boxes).find((b) => b.kind === 'board-meta')?.land);
   const [cam, setCam] = useState(was?.cam ?? { s: 1, x: 0, y: 0 });
   const camRef = useRef(cam);
@@ -201,9 +202,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   };
   const keepMap = (done: Done) => {
     flushText();
-    pushUndo({ before: storedLive(), ids: [], did: [], map: { undo: done.undo, gone: done.boxes.filter((b) => b.deletedAt).map((b) => b.id) } });
-    gonesRef.current = done.boxes.filter((b) => b.deletedAt).concat(gonesRef.current);
-    putMap(done.boxes, done.strokes, []);
+    const acted = done.boxes, gone = acted.filter((b) => b.deletedAt);
+    pushUndo({ before: storedLive(), ids: [], did: [], map: { undo: done.undo, gone: gone.map((b) => b.id) } });
+    gonesRef.current = gone.concat(gonesRef.current);
+    putMap(acted, done.strokes, []);
   };
 
   // the card editor's three doors, read through a ref: the pop-up keeps the callbacks it was mounted with
@@ -615,7 +617,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       </div>
       {atlas ? (
         <div ref={mapRef} className="wz-split-board-wrap wz-split-atlas" data-split-atlas="">
-          <Suspense fallback={null}><Atlas key={id} scoped quiet={quiet} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={cur.boxes ?? []} strokes={cur.strokes ?? []} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
+          <Suspense fallback={null}><Atlas key={id} scoped quiet={quiet} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
             night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => makeCard(0.42, 0.2)} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
             title={boardName(cur.text ?? '', '')} flat={false} onSheet={noop} onPicture={(make) => { atlasShot.current = make; }}
             rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) { patchJournalEntry(id, name, {}); bump(); } }} /></Suspense>
