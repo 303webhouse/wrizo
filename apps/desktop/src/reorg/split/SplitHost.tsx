@@ -3,6 +3,7 @@ import { planName } from '../../components/PlanFlag';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
+import { namedKindOf } from '../../store/boardKind';
 import { flushNow, getJournalEntry, subscribe } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { keepLook, restoreTripPage, startBoardTrip, startTagTrip, takeTripBack, type SplitLook } from './fullTrip';
@@ -26,6 +27,8 @@ const worldOfRef = (ref: SplitRef): string | null => (ref.entryId.startsWith('wo
 // one person in a column (VISUAL-B; reorg/character/, the Character screen's brief, "Split Screen"): fetched when it is asked for
 const CharacterBeside = lazy(() => import('../character/CharacterRoom').then((m) => ({ default: m.CharacterBeside })));
 
+// A MAP BESIDE HER PAGE KEEPS BUILD 129's WIDTH (Fable, Dec 30; N4): the wider half of a small laptop drew the old Map just past half size, where a long place name broke in two. When
+// the new Map takes the old one's place its names never break, and the wider half can come back then. The whole World counts as a Map, so her Page stays put as its tabs change.
 // THE SPLIT SCREEN (the reorg, phase 4.2, behind ?reorg=1 in Machina). An asset opens on the RIGHT at half the room right of the rail, with a grip between the
 // two sides. THE PAGE MOVES - Nick's one exception to "the page never moves" (Nov 10) - and only by a shift: its size and its top never change, it sits in the
 // middle of its own side (Cursor 112), and closing the split takes the shift away, so the page is exactly where it was. Both menus are off in a split (Nick,
@@ -89,6 +92,8 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
   const [full, setFull] = useState(false);
   const fullBtn = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { setFull(false); }, [asset.entryId, asset.boxId]);
+  const besideEntry = getJournalEntry(asset.entryId);
+  const mapBeside = !!worldOfRef(asset) || (!!besideEntry && namedKindOf(besideEntry) === 'map');
   const onFull = (btn: HTMLButtonElement) => {
     fullBtn.current = btn;
     const world = worldOfRef(asset);
@@ -139,7 +144,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     const unshiftedLeft = pr.left - shiftRef.current;
     // her words' column ends one right margin short of the paper's edge (the margin is painted at the paper's own scale)
     const k = paper.offsetWidth ? pr.width / paper.offsetWidth : 1;
-    const span = winW <= MIDDLE_W ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width;
+    const span = winW <= MIDDLE_W && !mapBeside ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width;
     const g = splitGeometry(railRight, winW, frac, pr.width, span);
     const sideLeft = railRight + SIDE_GAP;
     const sideRight = g.assetLeft - PAGE_GAP;
@@ -174,7 +179,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       shiftRef.current = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frac]);
+  }, [frac, mapBeside]);
 
   const fracAt = (clientX: number): number => (geo ? (clientX - geo.roomLeft) / geo.roomW : frac);
   const clampLeft = (left: number): number => (geo ? (geo.max < geo.min ? geo.min : Math.min(geo.max, Math.max(geo.min, left))) : left);

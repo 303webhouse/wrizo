@@ -124,8 +124,13 @@ try {
   const list = '# Head\n\n- one\n- two\n\nplain and *plain*';
   const body = (r) => r.ps.filter((p) => p.text);
   const at2 = ls(2, list), at16 = ls(1.6, list), at1 = ls(1, list);
-  ok('S2: line spacing is Word\'s multiple, her number as it stands; spacing 1 writes nothing',
-    body(at2).length >= 4 && body(at2).every((p) => p.line === '480' && p.rule === 'auto') && body(at16).every((p) => p.line === '384' && p.rule === 'auto') && body(at1).every((p) => p.line === undefined),
+  // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head is single and has its own room, whatever her line spacing). The old line, verbatim:
+  //> ok('S2: line spacing is Word\'s multiple, her number as it stands; spacing 1 writes nothing',
+  const headed = (r) => body(r).filter((p) => p.text === 'Head'), rest = (r) => body(r).filter((p) => p.text !== 'Head');
+  ok('S2: line spacing is Word\'s multiple, her number as it stands; spacing 1 writes nothing; a head is single always',
+    // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head is single and has its own room, whatever her line spacing). The old line, verbatim:
+    //> body(at2).length >= 4 && body(at2).every((p) => p.line === '480' && p.rule === 'auto') && body(at16).every((p) => p.line === '384' && p.rule === 'auto') && body(at1).every((p) => p.line === undefined),
+    body(at2).length >= 4 && [at2, at16, at1].every((r) => headed(r).length === 1 && headed(r)[0].line === '240') && rest(at2).every((p) => p.line === '480' && p.rule === 'auto') && rest(at16).every((p) => p.line === '384' && p.rule === 'auto') && rest(at1).every((p) => p.line === undefined),
     { two: body(at2).map((p) => [p.text, p.line]), sixteen: body(at16).map((p) => [p.text, p.line]), one: body(at1).map((p) => [p.text, p.line]) });
 
   // S3
@@ -167,7 +172,9 @@ try {
   ok('S5: Sections that differ start a new page with their own setup; Sections that agree flow on; the title and Plan are the first\'s, the notes and attachments the last\'s',
     diff.sects.length === 2 && brk.length === 1 && brk[0] === idx('Same setup as Morning.') && diff.ps[idx('The Long Day')] && idx('The Long Day') < brk[0] && idx('The Plan') < brk[0]
       && idx('Last words.') > brk[0] && idx('Assets') > brk[0]
-      && mar(diff.sects[0]) === '985/985/985/985' && mar(diff.sects[1]) === '2197/2197/2197/2197' && diff.ps[idx('Morning')].line === '480' && diff.ps[idx('Evening')].line === '288' && diff.ps[idx('Assets')].line === '288'
+      // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head is single and has its own room, whatever her line spacing). The old line, verbatim:
+      //> && mar(diff.sects[0]) === '985/985/985/985' && mar(diff.sects[1]) === '2197/2197/2197/2197' && diff.ps[idx('Morning')].line === '480' && diff.ps[idx('Evening')].line === '288' && diff.ps[idx('Assets')].line === '288'
+      && mar(diff.sects[0]) === '985/985/985/985' && mar(diff.sects[1]) === '2197/2197/2197/2197' && diff.ps[idx('First words.')].line === '480' && diff.ps[idx('Last words.')].line === '288' && ['Morning', 'Evening', 'Assets'].every((t) => diff.ps[idx(t)].line === '240')
       && agree.sects.length === 1 && different.sects.length === 2,
     { brk, sects: diff.sects.map(mar), agree: agree.sects.length, different: different.sects.length, at: ['The Long Day', 'The Plan', 'Same setup as Morning.', 'Assets'].map(idx) });
 
@@ -193,7 +200,10 @@ try {
   // Word parts, put back here before the sum. The line as it stood:
   //> ok('S7 (control): a Page set the way the file used to be is written exactly as it was, but for the hidden marks of its Sections', unmarked === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42' && sum !== unmarked, { sum, unmarked, names: Object.keys(bare?.z?.files ?? {}) });
   const LIST = '<w:pPr><w:contextualSpacing/></w:pPr></w:style>', styled = bare.z.files['word/styles.xml'] ?? '';
-  const asWas = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${(n === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : bare.z.files[n]).replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
+  // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head is single and has its own room, whatever her line spacing). The old line, verbatim:
+  //> const asWas = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${(n === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : bare.z.files[n]).replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
+  const HEADROOM = /(<w:pStyle w:val="Heading\d"\/>(?:<w:[a-zA-Z]+\/>)*)<w:spacing w:before="\d+" w:after="\d+" w:line="240" w:lineRule="auto"\/>/g;
+  const asWas = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${(n === 'word/styles.xml' ? styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') : bare.z.files[n]).replace(HEADROOM, '$1').replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
   ok('S7 (control): a Page set the way the file used to be is written exactly as it was, but for the hidden marks of its Sections and the list style\'s own line', asWas === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42' && styled.split(LIST).length === 2 && sum !== unmarked, { sum, unmarked, asWas, names: Object.keys(bare?.z?.files ?? {}) });
 
   // S8
@@ -203,7 +213,9 @@ try {
   const fallback = src.replace(/\s+/g, ' ').trim();
   const mine = M.PAGE_DEFAULT ? `margins: '${M.PAGE_DEFAULT.margins}', lineSpacing: ${M.PAGE_DEFAULT.lineSpacing}, pageNumbers: { on: ${M.PAGE_DEFAULT.pageNumbers.on}, placement: '${M.PAGE_DEFAULT.pageNumbers.placement}' }, headers: { on: ${M.PAGE_DEFAULT.headers.on}, text: '${M.PAGE_DEFAULT.headers.text}' }, footers: { on: ${M.PAGE_DEFAULT.footers.on}, text: '${M.PAGE_DEFAULT.footers.text}' },` : '';
   ok('S8: a Section whose setup she never wrote takes the app\'s default (spacing 1.6, no number), the one types/page.ts holds',
-    !!mine && fallback === mine && body(untouched).every((p) => p.line === '384') && !/PAGE/.test(untouched.doc) && !Object.keys(untouched.z.files).some((n) => /header|footer/.test(n)) && mar(untouched.sects[0]) === '1440/1440/1440/1440',
+    // SUCCESSOR (FIX; EXPORT's ruling of L130 (Fable, Dec 27): a head is single and has its own room, whatever her line spacing). The old line, verbatim:
+    //> !!mine && fallback === mine && body(untouched).every((p) => p.line === '384') && !/PAGE/.test(untouched.doc) && !Object.keys(untouched.z.files).some((n) => /header|footer/.test(n)) && mar(untouched.sects[0]) === '1440/1440/1440/1440',
+    !!mine && fallback === mine && body(untouched).every((p) => p.line === (p.text === 'Morning' ? '240' : '384')) && !/PAGE/.test(untouched.doc) && !Object.keys(untouched.z.files).some((n) => /header|footer/.test(n)) && mar(untouched.sects[0]) === '1440/1440/1440/1440',
     { fallback, mine, files: Object.keys(untouched?.z?.files ?? {}), lines: body(untouched).map((p) => p.line) });
 } catch (e) {
   for (const name of NAMES) if (!checks.some((c) => c.name.startsWith(name + ':') || c.name.startsWith(name + ' '))) ok(`${name}: it ran`, false, String((e && e.stack) || e).slice(0, 600));

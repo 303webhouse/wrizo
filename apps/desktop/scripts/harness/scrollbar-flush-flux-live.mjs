@@ -86,6 +86,9 @@ await withHarness(async (app) => {
 //       const i = MARGINS.indexOf(margin);
 //       const radioSel = `[data-doc-sub=setup] .wz-page-setup-seg[role=radiogroup] > [role=radio]:nth-of-type(${i + 1})`;
       await menuAt(app, 'left', 'text', 700);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: Page Settings, Section Settings and Saved Copies stand under one drop-down, Settings): that drop-down is opened first, by a real press
+      await soft("!!document.querySelector('[data-text-fold=settings]')", 4000);
+      if ((await ev("document.querySelector('[data-text-fold=settings]')?.getAttribute('aria-expanded')")) !== 'true') await press('[data-text-fold=settings]');
       await soft("!!document.querySelector('[data-text-fold=pagesetup]')", 4000);
       if ((await ev("document.querySelector('[data-text-fold=pagesetup]')?.getAttribute('aria-expanded')")) !== 'true') await press('[data-text-fold=pagesetup]');
       const menu = await soft("!!document.querySelector('[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup]')", 4000);

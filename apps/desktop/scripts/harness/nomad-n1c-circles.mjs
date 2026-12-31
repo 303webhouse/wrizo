@@ -31,7 +31,9 @@ const ED = '.forward-only-editor';
 const MODE = ".desk-mode-strip > .desk-mode-tab[aria-selected='true']";
 const SEARCH = '.reorg-top-search';
 const HERE = '.nomad-here';
-const EXPECTED = 17;
+// SUCCESSOR (FIX; K2 and K3 are retired below: Search left the top row, Nick, Dec 30). The old line, verbatim:
+//> const EXPECTED = 17;
+const EXPECTED = 15;
 
 // a host's circle, read off its ::after: shown, paint (solid colour or a dashed conic), size, centre; and the host's own colour and box
 const RING = (sel) => `(() => { const el = document.querySelector(${J(sel)}); if (!el) return null; const a = getComputedStyle(el, '::after'), s = getComputedStyle(el), b = el.getBoundingClientRect();
@@ -65,25 +67,33 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
-  await app.waitFor(`!!document.querySelector(${J(HERE)}) && !!document.querySelector(${J(MODE)}) && !!document.querySelector(${J(SEARCH)})`, { label: 'the corner sign, the mode and Search', timeout: 12000 });
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search is in the rail, whose glyphs' circles K6 holds). The old line, verbatim:
+  //> await app.waitFor(`!!document.querySelector(${J(HERE)}) && !!document.querySelector(${J(MODE)}) && !!document.querySelector(${J(SEARCH)})`, { label: 'the corner sign, the mode and Search', timeout: 12000 });
+  await app.waitFor(`!!document.querySelector(${J(HERE)}) && !!document.querySelector(${J(MODE)})`, { label: 'the corner sign and the mode', timeout: 12000 });
   await ev("document.documentElement.setAttribute('data-room', 'dark')");
   await sleep(1400);
   await away();
 
   const theme = await ev("document.documentElement.getAttribute('data-theme')"), room = await ev("document.documentElement.getAttribute('data-nomad-room')");
   const act = await ev(token('--nomad-act')), ink = await ev(token('--nomad-ink'));
-  const mode0 = await ring(MODE), search0 = await ring(SEARCH);
-  ok('K1 at rest, by night: the mode she is in is an orange glyph in a lit circle; Search, not current, shows no circle', theme === 'nomad' && room === 'dark' && solid(mode0, act) && mode0.host === act && !!search0 && !search0.shown, J({ theme, room, act, mode0, search0 }));
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search is in the rail, whose glyphs' circles K6 holds). The old line, verbatim:
+  //> const mode0 = await ring(MODE), search0 = await ring(SEARCH);
+  const mode0 = await ring(MODE);
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search is in the rail, whose glyphs' circles K6 holds). The old line, verbatim:
+  //> ok('K1 at rest, by night: the mode she is in is an orange glyph in a lit circle; Search, not current, shows no circle', theme === 'nomad' && room === 'dark' && solid(mode0, act) && mode0.host === act && !!search0 && !search0.shown, J({ theme, room, act, mode0, search0 }));
+  ok('K1 at rest, by night: the mode she is in is an orange glyph in a lit circle', theme === 'nomad' && room === 'dark' && solid(mode0, act) && mode0.host === act, J({ theme, room, act, mode0 }));
 
-  const search1 = await over(SEARCH);
-  ok('K2 the pointer over Search: an orange circle comes in round it; the glyph stays her ink; Search neither moves nor grows', solid(search1, act) && search1.host !== act && Math.abs(search1.box.x - search0.box.x) < 0.5 && Math.abs(search1.box.w - search0.box.w) < 0.5 && Math.abs(search1.cx - (search1.box.x + search1.box.w / 2)) <= 1.5, J({ search1, ink }));
-
-  await away();
-  const search2 = await ring(SEARCH);
-  ok('K3 the pointer leaves: the circle goes', !!search2 && !search2.shown, J(search2));
+  // RETIRED (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search is in the rail, whose glyphs' circles K6 holds): Search stands at the top no more. K2 and K3 as they stood, verbatim:
+  //> const search1 = await over(SEARCH);
+  //> ok('K2 the pointer over Search: an orange circle comes in round it; the glyph stays her ink; Search neither moves nor grows', solid(search1, act) && search1.host !== act && Math.abs(search1.box.x - search0.box.x) < 0.5 && Math.abs(search1.box.w - search0.box.w) < 0.5 && Math.abs(search1.cx - (search1.box.x + search1.box.w / 2)) <= 1.5, J({ search1, ink }));
+  //> await away();
+  //> const search2 = await ring(SEARCH);
+  //> ok('K3 the pointer leaves: the circle goes', !!search2 && !search2.shown, J(search2));
 
   // real Tab presses until a glyph host holds the focus
-  const HOSTS = ".reorg-top-search, .reorg-top-notes, .desk-mode-strip > .desk-mode-tab, .desk-mode-strip > .page-plan-door, .nomad-here, .wz-drawer-tab";
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search is in the rail, whose glyphs' circles K6 holds). The old line, verbatim:
+  //> const HOSTS = ".reorg-top-search, .reorg-top-notes, .desk-mode-strip > .desk-mode-tab, .desk-mode-strip > .page-plan-door, .nomad-here, .wz-drawer-tab";
+  const HOSTS = ".desk-mode-strip > .desk-mode-tab, .desk-mode-strip > .page-plan-door, .nomad-here, .wz-drawer-tab";
   await ev('document.activeElement && document.activeElement.blur()');
   let focused = null;
   for (let i = 0; i < 40 && !focused; i++) {
@@ -162,7 +172,9 @@ await withHarness(async (app) => {
   await ev("document.documentElement.setAttribute('data-room', 'light')"); await sleep(900); await away();
   const dayRoom = await ev("document.documentElement.getAttribute('data-nomad-room')"), dayAct = await ev(token('--nomad-act')), ground = await ev(token('--nomad-ground'));
   const dMode = await ring(MODE), dSearch = await over(SEARCH);
-  ok('K7 by day the same, in the day\'s act colour (3:1 or more on the sand): the mode she is in lit, Search circled under the pointer', dayRoom === 'light' && dayAct !== act && ratio(dayAct, ground) >= 3 && solid(dMode, dayAct) && dMode.host === dayAct && solid(dSearch, dayAct), J({ dayRoom, dayAct, ground, ratio: ratio(dayAct, ground).toFixed(2), dMode, dSearch }));
+  // SUCCESSOR (FIX; Search left the top row (Nick, Dec 30, 7:14 am), as at K2 and K3 above). The old line, verbatim:
+  //> ok('K7 by day the same, in the day\'s act colour (3:1 or more on the sand): the mode she is in lit, Search circled under the pointer', dayRoom === 'light' && dayAct !== act && ratio(dayAct, ground) >= 3 && solid(dMode, dayAct) && dMode.host === dayAct && solid(dSearch, dayAct), J({ dayRoom, dayAct, ground, ratio: ratio(dayAct, ground).toFixed(2), dMode, dSearch }));
+  ok('K7 by day the same, in the day\'s act colour (3:1 or more on the sand): the mode she is in lit', dayRoom === 'light' && dayAct !== act && ratio(dayAct, ground) >= 3 && solid(dMode, dayAct) && dMode.host === dayAct, J({ dayRoom, dayAct, ground, ratio: ratio(dayAct, ground).toFixed(2), dMode, dSearch }));
   await away();
 
   // K9 another theme

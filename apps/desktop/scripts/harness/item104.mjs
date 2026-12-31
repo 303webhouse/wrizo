@@ -330,7 +330,9 @@ await withHarness(async (app) => {
     `JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]').find(e => e.id === ${JSON.stringify(doomedId)})`);
   await app.evalJs(
     "fetch('/api/_sync_mode', { method: 'POST', body: JSON.stringify({ pull: { journalEntries: ["
-    + JSON.stringify({ ...(doomedRow || {}), deletedAt: '2026-12-31T00:00:00.000Z', updatedAt: '2026-12-31T00:00:00.000Z' })
+    // SUCCESSOR (FIX; Dec 30: that stamp passed at 5 pm Mountain, so it stopped being the newer one; it is a day ahead of the clock now). The old line, verbatim:
+    //> + JSON.stringify({ ...(doomedRow || {}), deletedAt: '2026-12-31T00:00:00.000Z', updatedAt: '2026-12-31T00:00:00.000Z' })
+    + JSON.stringify({ ...(doomedRow || {}), deletedAt: new Date(Date.now() + 86400000).toISOString(), updatedAt: new Date(Date.now() + 86400000).toISOString() })
     + "] } }) }).then(r => r.json()).then(() => true)");
   await app.evalJs("window.dispatchEvent(new Event('online'))");
   await sleep(2500);
@@ -341,6 +343,9 @@ await withHarness(async (app) => {
     errs: (window.__hookErrs || []).slice(0, 3),
     arrival: !!document.querySelector('.wz-arrival'),
   }))()`);
+  ok('S6 control — the delete from the other device landed (without it (a) and (b) prove nothing)',
+    !!(await app.evalJs(`(JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]').find(e => e.id === ${JSON.stringify(doomedId)}) || {}).deletedAt || null`)),
+    `doomed=${doomedId}`);
   ok('S6 (a) — the page vanishing under the writer does NOT throw a hooks-order error [ITEM 104 REOPEN]',
     Array.isArray(after.errs) && after.errs.length === 0,
     `errs=${JSON.stringify(after.errs)}`);

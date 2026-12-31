@@ -86,8 +86,13 @@ try {
       const many = Object.keys(open).length;
       const narrower = Object.fromEntries(Object.entries(open).filter(([, s]) => !rest || Math.abs(s.sheet[2] - rest.sheet[2]) > 1).map(([n, s]) => [n, s.sheet]));
       ok(`${at} S2 with each menu and list open the sheet keeps its width (${many} opened)`, many === 3 && Object.keys(narrower).length === 0, { rest: rest?.sheet, narrower, many });
-      const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
-      ok(`${at} S3 no menu and no icon covers a letter`, Object.keys(covered).length === 0, covered);
+      // SUCCESSOR (FIX; Nick, Dec 30: in Nomad a menu may lie over her words; nothing else may, and no other look's menu). The old line, verbatim:
+      //> const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
+      const mayCover = /nomad/i.test(at) ? (x) => !/^\.wz-(sliver|tutor)-panel/.test(x) : () => true;
+      const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.filter(mayCover).length).map(([n, s]) => [n, s.over.filter(mayCover)]));
+      // SUCCESSOR (FIX; Nick, Dec 30: in Nomad a menu may lie over her words; nothing else may, and no other look's menu). The old line, verbatim:
+      //> ok(`${at} S3 no menu and no icon covers a letter`, Object.keys(covered).length === 0, covered);
+      ok(`${at} S3 no menu and no icon covers a letter (Nomad's menus may)`, Object.keys(covered).length === 0, covered);
       const back = await ev(LOOK);
       ok(`${at} S4 shut again, the sheet stands where it stood`, !!back && !!rest && J(back.sheet) === J(rest.sheet), { rest: rest?.sheet, back: back?.sheet });
     }
