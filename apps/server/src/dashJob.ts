@@ -16,7 +16,7 @@ import type { TotalRow } from './dashRows';
 export const DASH_JOB_ON = true;
 /** The first Monday the dashboard counts from, and the first month whose joiners it follows. Both are set when the job is turned on. */
 export const DASH_FIRST_DAY = '2027-01-11';   // the first Monday at least seven days after the notice of Dec 30, so every writer has a week to find the switch first
-export const DASH_FIRST_MONTH = '2027-01-01';
+export const DASH_FIRST_MONTH = '2027-02-01';   // not January: the app's mend to what a sitting records (L132) was not live by December 31, and a month half wrong costs trust (Fable, Dec 30)
 
 // S5 First Steps' visit totals are counted on the server itself, so they are due the day after the week with the account numbers: no phone is off the network for them
 const VISITS_LAG = 'accounts' as const;
