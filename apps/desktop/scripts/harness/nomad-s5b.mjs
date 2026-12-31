@@ -432,8 +432,12 @@ const statics = walk(SRC).filter((f) => /(?:^|\n)\s*import\s+(?!type\b)[^;\n]*?[
 ok('L1 only a gated device wearing Nomad fetches the drawing, and a failed fetch ends the floor',
   !!braidSrc && statics.length === 0 && /import\(\s*'\.\.\/nomad\/SplashBraid'\s*\)[\s\S]{0,160}\.catch\(\s*\(\)\s*=>\s*(?:\{\s*)?\w*\.?onFloorReached\(\)/.test(mark) && /if \(theme === 'nomad'\) return <NomadSplash /.test(mark), J(statics));
 const splashHost = strip(read('components/Splash.tsx')), arrival = strip(read('components/Arrival.tsx'));
+// SUCCESSOR (FIX, Dec 31; Fugue's front door hands over as Nomad's does, so both lines name it too; Nomad's stays behind its gate). The old lines, verbatim:
+//> ok('L2 the front door\'s drawing and the hand-over are behind the gate and Nomad\'s theme, and a lost fetch gives back the plain front door',
+//>   /const nomadFront = isNomad\(\) && theme === 'nomad';/.test(splashHost) && /const nomadFront = isNomad\(\) && theme === 'nomad' && !nomadLost;/.test(arrival)
+//>     && /onFail=\{\(\) => setNomadLost\(true\)\}/.test(arrival));
 ok('L2 the front door\'s drawing and the hand-over are behind the gate and Nomad\'s theme, and a lost fetch gives back the plain front door',
-  /const nomadFront = isNomad\(\) && theme === 'nomad';/.test(splashHost) && /const nomadFront = isNomad\(\) && theme === 'nomad' && !nomadLost;/.test(arrival)
+  /const nomadFront = \(isNomad\(\) && theme === 'nomad'\) \|\| theme === 'volant';/.test(splashHost) && /const nomadFront = \(\(isNomad\(\) && theme === 'nomad'\) \|\| theme === 'volant'\) && !nomadLost;/.test(arrival)
     && /onFail=\{\(\) => setNomadLost\(true\)\}/.test(arrival));
 
 // W1 (Fable, Dec 5 4:05 pm: "keep each splash's door words in the one words table. Nick is weighing new door words; a change must be one line")
