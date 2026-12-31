@@ -11,7 +11,7 @@ type Side = 'left' | 'right';
 const KNOWS = 'wrizo-fugue-knows';
 const knows = (): boolean => { try { return localStorage.getItem(KNOWS) === '1'; } catch { return true; } };
 /** The empty room: the layers that hold everything and are themselves nothing. A press on anything else is that thing's own. */
-const ROOM = 'html, body, #root, .app-main, .desk-frame-host, .desk-frame, .desk-frame-grid, .desk-frame-stagecol, .desk-frame-stage, .desk-frame-scroll-cap, .mode-stage, .mode-row, .mode-pagecol, .chrome-top, .reorg-top, .wz-strip, .desk-frame-strip, .wz-strip-section, .wz-reorg-doors';
+const ROOM = 'html, body, #root, .app-main, .desk-frame-host, .desk-frame, .desk-frame-grid, .desk-frame-stagecol, .desk-frame-stage, .desk-frame-scroll-cap, .mode-stage, .mode-row, .mode-pagecol, .chrome-top, .reorg-top, .wz-strip, .desk-frame-strip, .wz-strip-section, .wz-reorg-doors, .wz-sliver, .desk-frame-sliver-anchor, .desk-frame-tutor-anchor, .desk-frame-tutor-panel-anchor';
 const PANE: Record<Side, string> = { left: '.wz-sliver-panel[data-open="true"]', right: '.wz-tutor-panel[data-open="true"]' };
 const root = document.documentElement;
 const seen = (q: string): DOMRect | null => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && r.width > 1 && r.height > 1 ? r : null; };
