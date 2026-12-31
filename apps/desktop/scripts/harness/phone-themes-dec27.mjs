@@ -152,7 +152,9 @@ try {
     await fresh('plateau'); await menu(); await tap('[data-menu-row="settings"]', 900);
     const set = await js("({ rows: [...document.querySelectorAll('[data-phone-settings] [data-ph-row]')].map((e) => e.dataset.phRow).join(), account: document.querySelector('[data-ph-row=\"account\"] i')?.textContent })");
     await frame('plateau-settings');
-    ok('S1 Settings has Account, Photos and Log Out, and no row for what is not there', set.rows === 'account,photos,logout' && set.account === 'Mara Quay', set);
+    // SUCCESSOR (FIX, Dec 31; Settings has a Letter Size row now, d6c95f34c). The old line, verbatim:
+//>     ok('S1 Settings has Account, Photos and Log Out, and no row for what is not there', set.rows === 'account,photos,logout' && set.account === 'Mara Quay', set);
+    ok('S1 Settings has Account, Letter Size, Photos and Log Out, and no row for what is not there', set.rows === 'account,letters,photos,logout' && set.account === 'Mara Quay', set);
 
     down = true;
     await openAt('/m/?anew#/note'); await until("document.querySelector('[data-note-text]')"); await sleep(500);
