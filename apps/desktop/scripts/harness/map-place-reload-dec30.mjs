@@ -14,7 +14,7 @@ await withHarness(async (app) => {
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, w: r.width, h: r.height } : null; })()`);
   const press = async (sel, wait = 600) => { const r = await rect(sel); if (!r) return false; const x = Math.round(r.l + r.w / 2), y = Math.round(r.t + r.h / 2); await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(wait); return true; };
   const places = () => ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'md-b')?.boxes.filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => b.text) ?? []");
-  const loaded = async () => { await ev('window.__was = 1; null'); await app.reload(); await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !document.querySelector('.wz-splash')", 'a new document', 45000); };
+  const loaded = async () => { await ev('window.__was = 1; null'); await app.reload(); await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner') && !document.querySelector('.wz-splash')", 'a new document, signed in', 45000); };
 
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
