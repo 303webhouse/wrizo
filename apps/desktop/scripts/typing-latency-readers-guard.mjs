@@ -72,6 +72,7 @@ const CLASSIFIED = [
   ['studio/atlas/picture.ts', "const says = text.textContent ?? '', halo", "a name in the map's own SVG (no rows of her Page)",
     'atlasPicture: the letters of one SVG <text> the map drew, painted onto the picture she asked for; never her Page, a save, a count or the AI'],
   // NOMAD tab names (Dec 4): a glyph tab's name pop-up reads the button's own label
+  ['fugue/Menus.tsx', "document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim()", 'a menu tab, its own word (no rows of her Page)', 'the name of a ring over an open menu: read when the rings are drawn, as a menu opens or turns, never on a letter of hers'],
   ['nomad/OneSign.tsx', "document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim()", 'a menu tab, its own word (no rows of her Page)', 'the name beside a sign round the floating one: read when the signs are drawn, never on a letter; it is shown there and goes nowhere'],
   ['nomad/markWords.ts', ".map((n) => n.textContent ?? '').join('').trim() || el.getAttribute('aria-label')", 'a mark of the rail, the top row or the sign, its own word (no rows of her Page)', 'the word that comes out beside a mark after two seconds: read when the pointer or the keys rest on that mark, never on a letter'],
   ['nomad/markWords.ts', "!el.getAttribute('aria-label') && !el.textContent?.trim()", 'the same mark, whether it says its name at all', 'a mark named by its title alone keeps its name for a screen reader while the title is put away: read as the pointer comes on it, never on a letter'],

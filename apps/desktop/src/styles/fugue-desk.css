@@ -99,7 +99,7 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who-trail{ display:inline-flex; align-items:baseline; gap:calc(28 * var(--u)); }
 /* a box she ticks: a square, and a smaller one in it */
 :root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']{ appearance:none; -webkit-appearance:none; box-sizing:border-box; position:relative; flex:none; width:max(16px, calc(17 * var(--u))); height:max(16px, calc(17 * var(--u))); margin:0; border:1.4px solid var(--fg-mark); border-radius:0; background:none; cursor:pointer; } :root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:checked::after{ content:''; position:absolute; inset:2.6px; background:var(--fg-ink); }
-:root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:is(:hover, :focus-visible){ border-color:var(--fg-act); outline:none; } :root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:disabled{ opacity:.45; }
+:root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:is(:hover, :focus-visible){ border-color:var(--fg-act); outline:none; } :root:not(#_):not(#_):not(#_)[data-fugue] input[type='checkbox']:disabled{ opacity:var(--off-mark); }
 /* on a laptop the open Front menu lies over the rail, as in the other looks */
 :root:not(#_):not(#_):not(#_)[data-fugue]:has(.wz-sliver-panel[data-open='true']) aside.desk-frame-strip{ z-index:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-strip-item .wz-strip-glyph{ font-size:0; line-height:0; }   /* the marks alone: the dots a button wrote as letters are Fugue's three short strokes */

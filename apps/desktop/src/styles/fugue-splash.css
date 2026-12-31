@@ -3,7 +3,7 @@
 :root[data-fugue-room='night'] .wz-fugue-splash{ --fs-ink:#E8E9E6; --fs-soft:#A6ABB1; --fs-line:#6E747A; --fs-act:#FF9800; }
 .wz-fugue-splash text{ font-family:'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; text-anchor:middle; dominant-baseline:central; text-transform:uppercase; fill:var(--fs-ink); } .wz-fugue-splash text.fg-soft{ fill:var(--fs-soft); }
 .wz-fugue-splash line{ stroke:var(--fs-ink); } .wz-fugue-splash line.fg-soft{ stroke:var(--fs-line); }
-.wz-fugue-splash .fg-door[role='button']{ cursor:pointer; outline:0; } .wz-fugue-splash .fg-door[role='button']:is(:hover, :focus-visible):not([aria-disabled]) .fg-s{ stroke:var(--fs-act); } .wz-fugue-splash .fg-door[aria-disabled]{ cursor:default; opacity:.6; }
+.wz-fugue-splash .fg-door[role='button']{ cursor:pointer; outline:0; } .wz-fugue-splash .fg-door[role='button']:is(:hover, :focus-visible):not([aria-disabled]) .fg-s{ stroke:var(--fs-act); } .wz-fugue-splash .fg-door[aria-disabled]{ cursor:default; opacity:var(--off-word); }
 .wz-splash[data-splash-theme='volant'] .wz-splash-veil, .fugue-half{ background:#DFDFDC; } :root[data-fugue-room='night'] .wz-splash[data-splash-theme='volant'] .wz-splash-veil, :root[data-fugue-room='night'] .fugue-half{ background:#0A0B0D; }
 .fugue-half{ position:fixed; inset:0; z-index:2147482990; pointer-events:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .nomad-front{ position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; background:#DFDFDC; } :root:not(#_):not(#_):not(#_)[data-fugue][data-fugue-room='night'] .nomad-front{ background:#0A0B0D; }
