@@ -4,7 +4,7 @@
 //   K3  the arrows move it (Shift: farther), each step one Undo, and she stands on it still
 //   K4  F2 names it, and she stands on it again
 //   K5  Enter opens its Card; shut, she stands on it again
-//   K6  the menu key opens its own list
+//   K6  the menu key opens its own list; shut, she stands on it again
 //   K7  Delete takes it and she stands on its neighbor; Undo brings it back
 //   K8  near to, a place out of her sight comes into it
 // RED before Atlas.tsx `stops`. Run (from apps/desktop; dist-web built): WS_WEBGL=1 node scripts/harness/atlas-keys-dec31.mjs.
@@ -38,7 +38,7 @@ await withHarness(async (app) => {
 
   const KEYS = { Tab: 9, Enter: 13, Escape: 27, Delete: 46, F2: 113, F10: 121, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, z: 90 };
   const press = async (key, mods = 0, wait = 350) => { const at = { key, code: key.length === 1 ? `Key${key.toUpperCase()}` : key, windowsVirtualKeyCode: KEYS[key], modifiers: mods }; await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...at }); if (key === 'Enter') await app.cdp('Input.dispatchKeyEvent', { type: 'char', text: '\r', ...at }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...at }); await sleep(wait); };
-  const who = () => q("(() => { const e = document.activeElement; return { stop: e.getAttribute('data-atlas-stop'), says: e.getAttribute('aria-label'), tag: e.tagName, picked: window.wrizoAtlas.stage.picked, bar: !!document.querySelector('.wz-atlas-bar')?.getClientRects().length }; })()");
+  const who = () => q("(() => { const e = document.activeElement; return { stop: e.getAttribute('data-atlas-stop'), says: e.getAttribute('aria-label'), tag: e.tagName, picked: window.wrizoAtlas.stage.picked, on: e.className?.slice?.(0, 40), lists: [...document.querySelectorAll('.wz-ctx, [role=menu]')].filter((m) => m.getClientRects().length).length, bar: !!document.querySelector('.wz-atlas-picked')?.getClientRects().length }; })()");
   const at = (id) => q(`(() => { const v = window.wrizoAtlas.things().find((t) => t.id === ${J(id)}); return v ? { x: v.x, y: v.y, name: v.name } : null; })()`);
   const stand = async (id) => { await q(`(() => { const e = document.querySelector('[data-atlas-stop=${J(id)}]'); if (e) e.focus(); return !!e; })()`); await sleep(300); };
 
@@ -58,7 +58,8 @@ await withHarness(async (app) => {
   ok('K5: Enter opens its Card, and she stands on it again when it is shut', open && shut && again.stop === 'rc-ford', { open, shut, again });
 
   await stand('rc-ford'); await press('F10', 8, 800); const list = await q("[...document.querySelectorAll('.wz-ctx, [role=menu]')].filter((m) => m.getClientRects().length).flatMap((m) => [...m.querySelectorAll('button')]).map((b) => b.textContent.trim()).filter(Boolean)"); await press('Escape', 0, 500);
-  ok('K6: the menu key opens its own list', list.includes('Open') && list.includes('Trash'), list);
+  const left = await who();
+  ok('K6: the menu key opens its own list; shut, she stands on it again', list.includes('Open') && list.includes('Trash') && left.stop === 'rc-ford' && left.lists === 0, { list, left });
 
   await stand('rc-varn'); await press('Delete', 0, 700); const gone = await at('rc-varn'), next = await who(); await press('z', 2, 700); const there = await at('rc-varn');
   ok('K7: Delete takes it and she stands on its neighbor; Undo brings it back', !gone && next.stop === 'rc-ford' && !!there, { gone, next, there });
