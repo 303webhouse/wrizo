@@ -107,8 +107,12 @@ await withHarness(async (app) => {
   const mid = spot(.46, .51), dry = await q(`(() => { const s = window.wrizoAtlas.stage, g = s.ground(${mid.x}, ${mid.y}); return s.height(g[0], g[1]) > 0; })()`);
   await tap(`[data-atlas-tool=${dry ? 'water' : 'land'}]`);
   const was = (await kept()).land;
+  // a slow machine keeps the land a good while after the stroke: waited for, not guessed at
+  const D = "(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); return e?.boxes?.find((b) => b.kind === 'board-meta')?.land?.fine?.d ?? ''; })()";
+  await q(`window.__land = ${D}; null`);
   await drag(spot(.3, .5), spot(.62, .52), 24);
-  const painted = await after();
+  await until(`${D} !== window.__land`, 'the painted land kept', 30000);
+  const painted = await after(300);
   ok('A8: the brush paints her land', !!painted.land && painted.land.d !== was.d && painted.places.length === 1, { changed: painted.land?.d !== was.d });
 
   await tap('[data-atlas-tool=rub]');
