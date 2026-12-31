@@ -58,7 +58,7 @@ import { feedbackOpenOn, newestAnswer } from '../store/feedbackSeen';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
-import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
+import { analyzeOn, useAnalyzeKept } from '../reorg/backMenu/analyzeKept';
 import { MarksList } from '../reorg/backMenu/MarksList';
 import { CcSwitch, SaidSwitch, WhereSaidDoor } from '../reorg/SaidDoors';
 import { ReadAloudMark } from '../reorg/ReadAloudMark';
@@ -95,6 +95,7 @@ import { liveQuery, registerLiveSite } from '../store/liveDom';
 // (only a press shows it: it waits in a file of its own, fetched by itself once the app is quiet; late-parts-dec26.mjs)
 const BackPlan = later(5, () => import('../reorg/backMenu/BackPlan').then((m) => m.BackPlan));
 const StudioFeedback = later(19, () => import('../reorg/backMenu/StudioFeedback').then((m) => m.StudioFeedback));
+const AnalyzeProject = later(20, () => import('../reorg/backMenu/AnalyzeProject').then((m) => m.AnalyzeProject));
 
 const ScriptCheck = lazy(() => import('../reorg/ScriptCheck'));   // a script's own check: loaded where a script is open
 

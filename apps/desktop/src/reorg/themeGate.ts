@@ -31,6 +31,7 @@ export const REORG_THEME_GATE: Record<ThemeId, Record<ReorgPiece, boolean>> = {
   flux: { ...ALL_ON },
   // NOMAD (Dec 1 2026; Fable's build brief): every piece is on, for the one device that asked for Nomad (store/nomadGate.ts); the theme id is not registered anywhere else, so no other device reaches this cell
   nomad: { ...ALL_ON },
+  volant: { ...ALL_ON },   // FUGUE (Dec 31): behind store/fugueGate.ts, as Nomad began
 };
 
 // THE PREVIEW DOOR (Flux piece 2, Nov 21): a piece the table has not switched on for a theme can still be SEEN, by frames and by the Wrizors' review, with ?reorg=1&reorglift=flux.back (comma-separated theme.piece). Read once at load,

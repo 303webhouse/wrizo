@@ -1,0 +1,134 @@
+/* FUGUE, WHAT OPENS (fugue/cut.ts, fugue/Menus.tsx): a pane is one tone, square, no edge; it stands where she asked. */
+@keyframes fugue-cut{ from, to{ clip-path:polygon(0 0, 0 0, 0 0) } }
+.fugue-slash{ position:fixed; z-index:2147483000; width:1.8px; margin-left:-.9px; pointer-events:none; transform-origin:50% 50%; }
+@media (prefers-reduced-motion:no-preference){ :root[data-fugue]:not([data-distraction-free]) :is(.wz-sliver-panel[data-open='true'] .wz-drawer-slide, .wz-tutor-panel[data-open='true'] .wz-drawer-slide, .wz-cascade-panel, .fugue-cuts){ animation:fugue-cut 60ms linear; } }
+/* ---------- the Front and Back menus: panes in her margins ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel){ position:fixed; inset:auto; width:var(--fg-left-w) !important; min-width:0; max-width:none; height:auto; z-index:58; background:none; overflow:visible; transform:none; border:0; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel{ left:var(--fg-left-x); top:var(--fg-left-y); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel{ left:var(--fg-right-x); top:var(--fg-right-y); width:var(--fg-right-w) !important; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel) .wz-drawer-slide{ position:static; width:100%; height:auto; max-height:calc(100vh - 86 * var(--u)); transform:none; transition:none; overflow:auto; background:var(--fg-pane); padding:calc(58 * var(--u)) 0 calc(18 * var(--u)); box-sizing:border-box; border:0; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel):not([data-open='true']){ display:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head{ position:static; height:auto; min-height:0; background:none; padding:0 calc(22 * var(--u)) calc(8 * var(--u)); border:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-word{ font:400 max(16px, calc(17 * var(--u)))/1.3 var(--font-ui); letter-spacing:.04em; margin:0; padding:0; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel) .wz-drawer-slide{ display:block; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel) .wz-drawer-slide > .wz-drawer-body{ display:block; flex:none; height:auto; min-height:0; max-height:none; overflow:visible; background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] [data-edge]{ --pe-face:var(--font-ui); --pe-ground:transparent; --pe-line:transparent; --pe-ink:var(--fg-word); --pe-on:transparent; --pe-on-ink:var(--fg-act-word); --pe-menu:var(--fg-pane); --pe-ring:0px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --drawn-ground:var(--fg-pane); --drawn-ink:var(--fg-ink); --drawn-quiet:var(--fg-word); --drawn-fill:var(--fg-tone); --drawn-tint:var(--fg-tone); --drawn-line:transparent; --drawn-chosen-ink:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-drawer-slide, .wz-cascade-panel){ --wz-sb-thumb:var(--fg-faint); --wz-sb-track:transparent; }
+/* their tabs: one circle, two, three */
+.fugue-tabs{ position:fixed; z-index:59; display:flex; justify-content:space-between; box-sizing:border-box; padding:calc(14 * var(--u)) calc(46 * var(--u)) 0; pointer-events:none; }
+.fugue-tabs button{ position:relative; pointer-events:auto; display:flex; gap:calc(4 * var(--u)); align-items:center; justify-content:center; min-width:calc(56 * var(--u)); height:calc(38 * var(--u)); padding:0 6px; border:0; background:none; color:var(--fg-mark); cursor:pointer; }
+.fugue-tabs button i{ box-sizing:border-box; width:max(8px, calc(9 * var(--u))); height:max(8px, calc(9 * var(--u))); border:1.4px solid currentColor; border-radius:50%; }
+.fugue-tabs button[aria-selected='true']{ color:var(--fg-ink); } .fugue-tabs button[aria-selected='true']::after{ content:''; position:absolute; left:50%; bottom:1px; translate:-50% 0; width:max(4px, calc(5 * var(--u))); height:max(4px, calc(5 * var(--u))); background:var(--fg-ink); }
+.fugue-tabs button:is(:hover, :focus-visible){ color:var(--fg-act); }
+.fugue-how{ position:fixed; z-index:20; margin:0; text-align:center; font:300 max(14px, calc(15 * var(--u)))/1.4 var(--font-ui); letter-spacing:.06em; text-wrap:balance; color:var(--fg-word); pointer-events:none; animation:fugue-how .9s both; }
+@keyframes fugue-how{ from{ opacity:0 } }
+/* ---------- the rail's places ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel{ position:fixed; left:calc(104 * var(--u)); top:calc(72 * var(--u)); right:auto; bottom:auto; width:max(300px, calc(372 * var(--u))); height:auto; max-height:calc(100vh - 96 * var(--u)); overflow:auto; background:var(--fg-pane); border:0; box-shadow:none; border-radius:0; box-sizing:border-box; padding:calc(16 * var(--u)) calc(8 * var(--u)) calc(18 * var(--u)); }
+/* what she presses keeps its pair: two small slashes, orange when pointed at */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-new, .wz-win-go, .btn-primary, .wz-export-go, .reorg-pub-btn:not(.is-quiet), .wz-you-do:not(.is-quiet), .fugue-press){ position:relative; display:inline-flex; align-items:center; justify-content:center; width:auto; height:auto; min-height:max(34px, calc(38 * var(--u))); padding:0 max(20px, calc(24 * var(--u))); background:none; border:0; box-shadow:none; color:var(--fg-ink); font:400 max(13px, calc(13.5 * var(--u)))/1.2 var(--font-ui); letter-spacing:.12em; text-transform:uppercase; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-new, .wz-win-go, .btn-primary, .wz-export-go, .reorg-pub-btn:not(.is-quiet), .wz-you-do:not(.is-quiet), .fugue-press)::before, :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-new, .wz-win-go, .btn-primary, .wz-export-go, .reorg-pub-btn:not(.is-quiet), .wz-you-do:not(.is-quiet), .fugue-press)::after{ content:''; position:absolute; top:24%; bottom:24%; left:calc(6 * var(--u)); right:auto; width:0; height:auto; border:0; border-left:1.5px solid currentColor; background:none; transform:skewX(-26.57deg); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-new, .wz-win-go, .btn-primary, .wz-export-go, .reorg-pub-btn:not(.is-quiet), .wz-you-do:not(.is-quiet), .fugue-press)::after{ left:auto; right:calc(6 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-new, .wz-win-go, .btn-primary, .wz-export-go, .reorg-pub-btn:not(.is-quiet), .wz-you-do:not(.is-quiet), .fugue-press):is(:hover, :focus-visible):not(:disabled)::before, :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-new, .wz-win-go, .btn-primary, .wz-export-go, .reorg-pub-btn:not(.is-quiet), .wz-you-do:not(.is-quiet), .fugue-press):is(:hover, :focus-visible):not(:disabled)::after{ border-color:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-new > span{ display:none; }
+/* the lists: her titles in her own face, what is said about them small at the row's end; the five doors at a list's head are words */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel-head{ background:none; border:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel-title{ font:400 max(16px, calc(17 * var(--u)))/1.3 var(--font-ui); letter-spacing:.04em; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-top{ align-items:center; gap:calc(8 * var(--u)); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-top + .wz-one-tabs, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs{ display:flex; flex-wrap:nowrap; justify-content:space-between; gap:0; margin:calc(12 * var(--u)) 0 calc(14 * var(--u)); padding:0; background:none; border:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button{ position:relative; width:auto; height:max(32px, calc(36 * var(--u))); padding:0 2px calc(6 * var(--u)); background:none; border:0; color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button span{ font:300 max(14px, calc(15 * var(--u)))/1.2 var(--font-ui); letter-spacing:.03em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button:has(span) svg{ display:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button:not(:has(span)) svg{ display:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button:not(:has(span))::before{ content:''; width:max(16px, calc(19 * var(--u))); height:max(16px, calc(19 * var(--u))); background:currentColor; -webkit-mask:var(--fgm-trash) center / contain no-repeat; mask:var(--fgm-trash) center / contain no-repeat; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button:is([aria-selected='true'], [aria-pressed='true'], [aria-current='true'], [data-on]){ color:var(--fg-ink); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button:is([aria-selected='true'], [aria-pressed='true'], [aria-current='true'], [data-on])::after{ content:''; position:absolute; left:50%; bottom:0; translate:-50% 0; width:max(4px, calc(5 * var(--u))); height:max(4px, calc(5 * var(--u))); background:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-one-tabs button:is(:hover, :focus-visible){ color:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-name, .wz-reorg-row-name, .wz-reorg-list-name, .wz-reorg-list-title){ font:400 max(15px, calc(17 * var(--u)))/1.35 var(--font-prose); letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-reorg-row-text{ flex:1; flex-direction:row; align-items:baseline; justify-content:space-between; gap:12px; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-reorg-row-meta, .wz-reorg-list-meta){ font:300 max(13px, calc(13.5 * var(--u)))/1.3 var(--font-ui); color:var(--fg-word); white-space:nowrap; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-reorg-row, .wz-reorg-list-row, .wz-one-row){ background:none; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-reorg-row, .wz-reorg-list-row, .wz-one-row):hover :is(.wz-one-name, .wz-reorg-row-name, .wz-reorg-list-name){ color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .fugue-pin{ display:inline-grid; place-items:center; flex:none; width:max(20px, calc(24 * var(--u))); height:max(20px, calc(24 * var(--u))); font:400 max(14px, calc(15 * var(--u)))/1 var(--font-ui); letter-spacing:0; color:var(--pin, var(--fg-word)); background-size:cover; background-position:center; }
+:root[data-fugue][data-fugue-room='day'] .fugue-pin[data-own]{ color:color-mix(in oklab, var(--pin) 72%, #000); } :root[data-fugue][data-fugue-room='night'] .fugue-pin[data-own]{ color:color-mix(in oklab, var(--pin) 62%, #fff); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-reorg-pin-grid{ grid-template-columns:1fr; gap:calc(2 * var(--u)); padding:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-reorg-pin{ display:grid; place-items:center; width:calc(48 * var(--u)); height:calc(38 * var(--u)); margin:0 auto; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-reorg-where, .wz-reorg-pins){ padding:0; margin:0; }
+/* no line between groups: a gap */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.reorg-tm-foot, .wz-set-sep, .wz-cascade-panel hr, .wz-one-held > section){ border:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-pub-btn > svg{ display:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-pub-foot{ background:var(--fg-paper); border:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-pub-btn.is-quiet{ background:none; border:0; color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-pub-btn.is-quiet:hover{ color:var(--fg-act); }
+/* no word under 13 */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.guide-ans-hint, .guide-ans-num, .guide-makes-item, .guide-makes-label, .guide-top-count, .guide-top-name, .mode-seg button, .mode-seg .on, .reorg-part-foot-end, .reorg-parts-num, .reorg-parts-structure-fold, .reorg-parts-structure-btn span, .reorg-parts-words, .reorg-parts-words-w, .reorg-pub-btn.is-quiet, .reorg-pub-count, .reorg-pub-label span, .wz-ai-mark, .wz-cast-lines, .wz-fb-foot-sub, .wz-mode-notice, .wz-mode-notice :is(span, button), .wz-notes-search-hint, .wz-notes-tags-count, .wz-one-chev, .wz-sections-newset, .wz-set-count, .wz-set-head, .board-zoom button, .wz-cast-places h4, .wz-cast-rest h4, .reorg-dockind-btn span){ font-size:max(13px, calc(13.5 * var(--u))); }
+/* what is hers is in her face: a name, a Section, a Page */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cast-name, .wz-set-name, .wz-place-page-title, .reorg-parts-title, .reorg-parts-name, .wz-note-row-text, .wz-plan-row-text){ font:400 max(15px, calc(17 * var(--u)))/1.35 var(--font-prose); letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-strip-label{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-mode-notice{ background:var(--fg-pane); color:var(--fg-word); border:0; box-shadow:none; border-radius:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-mode-notice button{ background:none; border:0; color:var(--fg-act-word); }
+/* who is on this Page: her own names, on the pane itself */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cast-here{ background:none; color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] [data-edge]:has(.wz-cast-here) .wz-pgedge-head[data-bare]::before{ background:none; }
+:root[data-fugue]{ --fg-stock:#FFFFFF; } :root[data-fugue][data-fugue-room='night']{ --fg-stock:#E6E6E2; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cast-pic, .wz-tl-face){ background:var(--fg-stock); }   /* a drawn person keeps a light ground, or her dark coat would go into the night */
+/* nothing here is bold or in capitals but the front door's two words; no rounded corner, no line */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-marks-title, .guide-ans-word, .guide-q, .guide-top-name, .wz-ctx-head, .wz-set-head){ font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.guide-makes-label, .guide-top-count, .guide-top-name, .desk-mode-tab, .page-plan-door){ text-transform:none; letter-spacing:.03em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-find, .wz-one-open, .wz-reorg-list-open){ border-radius:0; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-one-folds, .wz-one-fold, .wz-set-foot){ border:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-doors-more{ border:0; background:var(--fg-tone); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-assets-add span{ font-family:var(--font-ui); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .mode-seg{ border:0; background:none; border-radius:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .mode-seg :is(button, .on){ border:0; border-radius:0; box-shadow:none; background:none; } :root:not(#_):not(#_):not(#_)[data-fugue] .mode-seg .on{ background:var(--fg-tone); color:var(--fg-ink); }
+/* two pages side by side: her Page's own two menus are put away, their circles too */
+:root[data-fugue]:has(.desk-frame-stage[data-split='true']) :is(.fugue-tabs, .fugue-how){ display:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.reorg-pub-title, .reorg-pub-head){ font-family:var(--font-prose); font-weight:500; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-rail-tip{ padding:5px 12px; background:var(--fg-tone); color:var(--fg-ink); border:0; border-radius:0; box-shadow:none; font:400 max(13px, calc(13.5 * var(--u)))/1.3 var(--font-ui); letter-spacing:.03em; }
+/* a switch: a line with a ring at one end, a full circle at the other (three of them in the app are written three ways) */
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cascade-switch-track, .wz-tc-switch, .wz-lists-switch){ width:34px; height:14px; border:0; border-radius:0; background:linear-gradient(var(--fg-mark), var(--fg-mark)) 0 50% / 100% 1.4px no-repeat; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cascade-switch-track i, .wz-tc-switch i, .wz-lists-switch span){ box-sizing:border-box; top:1.5px; left:0; width:11px; height:11px; border:1.4px solid var(--fg-mark); border-radius:50%; background:var(--fg-pane); }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track i, .wz-tc-switch[aria-checked='true'] i, .wz-lists-switch[data-on='true'] span){ left:23px; border-color:var(--fg-ink); background:var(--fg-ink); } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-cascade-switch:is(:hover, :focus-visible) .wz-cascade-switch-track i, .wz-tc-switch:is(:hover, :focus-visible) i, .wz-lists-switch:is(:hover, :focus-visible) span){ border-color:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-theme-card[aria-pressed='true']{ border-color:var(--fg-ink); }
+/* her notes in a menu and in the rail: a row is words on the pane, and when it was made is small at its end */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-notes-here-row{ border:0; background:var(--fg-tone); padding:10px 12px; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-notes-here-row:is(:hover, :focus-visible){ color:var(--fg-act-word); } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-notes-here-when, .wz-notes-row-when, .wz-cascade-link){ font:300 max(13px, calc(13.5 * var(--u)))/1.4 var(--font-ui); letter-spacing:.02em; text-transform:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-pgedge-head{ padding:calc(6 * var(--u)) calc(17 * var(--u)) calc(8 * var(--u)); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-pgedge-head{ padding-top:calc(6 * var(--u)); }   /* the pane's name stands on the same line as its rows */
+/* ---------- ONE MARGIN IN EVERY MENU (Fable, Dec 31): what stands in a menu begins twenty from its left edge and ends twenty from its right, whichever menu and whichever tab; a mark with no ground of its own is set by its strokes, not by the square it is pressed in ---------- */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-pgedge-head, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-pgedge-head{ padding-left:calc(20 * var(--u)); padding-right:calc(20 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-sliver-body, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-tutor-body, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-links-pane, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-back-plan{ padding-left:calc(20 * var(--u)); padding-right:calc(20 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-links-pane :is(.wz-notes-here, .wz-sources){ padding-left:0; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-links-pane .wz-graft-gh{ margin-left:0; margin-right:0; padding-left:0; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-links-pane .wz-world-besiderow > .wz-graft-dock{ justify-content:center; width:44px; padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-notes-here-blank{ background:var(--fg-tone); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty{ padding:calc(14 * var(--u)) 0 0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty-line{ text-align:left; margin-left:0; margin-right:0; max-width:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty .wz-back-plan-add{ padding:0 12px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-plan-empty-btn{ justify-content:flex-start; padding:0 12px; text-align:left; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools :is(.reorg-dockind-btn, .wz-back-plan-part) > span{ font-size:0; line-height:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools :is(.reorg-dockind-btn, .wz-back-plan-part) > span::before{ content:''; display:block; width:7px; height:7px; border:solid currentColor; border-width:0 1.3px 1.3px 0; rotate:45deg; translate:0 -2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools .reorg-dockind-btn, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-tools .wz-back-plan-part{ justify-content:flex-end; width:28px; min-width:0; padding:0 2px 0 0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight[data-row="style"] > .reorg-tm-run:first-child{ margin-left:-8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight[data-row="lines"] > .reorg-tm-run:first-child{ margin-left:-4px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight > .reorg-tm-run:last-child{ margin-right:-4px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-eight > .reorg-tm-run[data-highlighter]{ margin-right:-6px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row .reorg-foot-mark{ flex:0 0 14px; width:14px; min-width:0; margin:0; padding:0; text-align:right; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row .reorg-foot-word + .reorg-foot-mark{ margin-left:auto; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row{ gap:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-row .reorg-foot-quiet{ margin-left:auto; margin-right:calc(10 * var(--u)); padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-pgedge-head:not([data-bare]), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel .wz-pgedge-head:not([data-bare]){ box-sizing:border-box; height:50px; min-height:50px; padding-top:0; padding-bottom:0; align-items:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head .wz-pgedge-word, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head .wz-pgedge-tools{ margin-top:0; margin-bottom:0; align-self:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head .wz-pgedge-tools{ align-items:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-tm-foot{ margin-top:calc(-20 * var(--u)); padding-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .reorg-foot-tail .reorg-eye{ padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .reorg-parts-more{ margin-right:-6px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-head{ justify-content:space-between; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-colours{ width:calc(100% + 8px); margin-left:-8px; margin-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-colour:not(.wz-marks-comment){ background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-comment{ margin-left:auto; margin-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-page .wz-marks-head .wz-marks-eye{ padding:0; background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-convo-send{ justify-content:flex-end; width:34px; min-width:0; padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-fb-foot-head .wz-fb-chev{ width:14px; text-align:right; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here{ display:flex; flex-direction:column; margin-left:0; margin-right:0; padding:0 0 calc(24 * var(--u)); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here > ul{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(20 * var(--u)) calc(12 * var(--u)); padding:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-add{ position:static; order:2; align-self:flex-end; width:44px; height:44px; margin:calc(14 * var(--u)) 0 0; background:var(--fg-tone); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel :is(.wz-cast-rest, .wz-cast-places){ padding-left:0; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here .wz-cast-pic{ width:100%; height:auto; aspect-ratio:3 / 4; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel .wz-cast-here :is(.wz-cast-one, .wz-cast-face){ width:100%; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-type-step, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-assets-add, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-cast-add, :root:not(#_):not(#_):not(#_)[data-fugue] .reorg-parts-tool > span:first-child, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-back-plan-plus{ font-weight:300; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel[data-category]{ min-width:max(300px, calc(372 * var(--u))); max-width:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel > .wz-cascade-panel-body{ padding-left:12px; padding-right:12px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel-head .wz-cascade-dock-btn{ margin-right:-9px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head{ top:calc(10px + 22 * var(--u)); right:9px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head .wz-cascade-dock-btn{ margin:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-one-tabs{ margin-left:-2px; margin-right:-2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist :is(.wz-one-open, .wz-reorg-row-open){ gap:12px; padding-left:8px; padding-right:8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-one-row[data-deep] .wz-one-open{ padding-left:44px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist :is(.wz-one-icon, .fugue-pin){ display:grid; place-items:center; flex:0 0 24px; width:24px; margin:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-one-project{ gap:12px; padding:2px 0 2px 8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-row-more{ flex:0 0 28px; width:28px; min-width:0; margin:0 -9px 0 0; padding:0; justify-content:center; text-align:center; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-set-head{ padding-left:8px; padding-right:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-onelist .wz-set-head .wz-one-chev{ flex:0 0 14px; width:14px; text-align:right; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel .wz-set-head:is(h4){ padding-left:0; padding-right:0; }
+/* ---------- the margin ends ---------- */

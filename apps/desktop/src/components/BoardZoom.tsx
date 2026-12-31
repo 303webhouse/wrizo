@@ -25,7 +25,7 @@ interface Props {
 
 export function BoardZoom(props: Props) {
   const theme = useTheme();
-  const on = theme === 'plateau' || theme === 'machina' || theme === 'nomad';
+  const on = theme === 'plateau' || theme === 'machina' || theme === 'nomad' || theme === 'volant';
   return on ? <Camera {...props} machina={theme === 'machina'} nomad={theme === 'nomad'} /> : null;
 }
 

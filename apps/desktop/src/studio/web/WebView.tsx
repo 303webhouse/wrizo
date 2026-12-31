@@ -38,6 +38,7 @@ function Face({ id, file, kept, of, name, x, y, quiet, square, scale }: { id: st
 function isNight(): boolean {
   const root = document.documentElement;
   if (root.getAttribute('data-theme') === 'nomad') return root.getAttribute('data-nomad-room') === 'dark';
+  if (root.getAttribute('data-theme') === 'volant') return root.getAttribute('data-fugue-room') === 'night';
   return root.getAttribute('data-page') === 'dark' || root.getAttribute('data-arbor2-room') === 'night';
 }
 
@@ -59,7 +60,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     const again = () => setNight(isNight());
     again();
     const watch = new MutationObserver(again);
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-arbor2-room', 'data-nomad-room', 'data-theme'] });
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-arbor2-room', 'data-nomad-room', 'data-fugue-room', 'data-theme'] });
     return () => watch.disconnect();
   }, []);
 

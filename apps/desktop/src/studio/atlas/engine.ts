@@ -6,7 +6,7 @@ import { Forest, WOODS } from './forest';
 import { NOISE } from './noise';
 import { UNIT, type Packed } from './kit';
 
-export const STYLES = ['arbor', 'nomad', 'machina', 'flux'] as const;
+export const STYLES = ['arbor', 'nomad', 'machina', 'flux', 'fugue'] as const;
 export interface Camera { x: number; y: number; zoom: number; tilt: number; turn: number }
 export interface Pad { l: number; r: number; t: number; b: number }
 type Give = Record<string, WebGLTexture | number | readonly number[] | Float32Array>;
@@ -112,8 +112,17 @@ vec3 flux(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot
   if(h>0.){ float e=clamp(h,0.,1.); c=mix(hex(0x0C1F2E),hex(0x123A52),smoothstep(.0,.5,e)); c*=.40+1.15*lam*mix(.45,1.,L.r); c=mix(c,hex(0x12415A),smoothstep(.35,.8,1.-n.z)*.7); float q=max(soft(uv,2.8),0.)*22.; float w=max(fwidth(q),1e-5), up1=smoothstep(.1,.45,q); float f=abs(fract(q-.5)-.5); float a=up1*(1.-smoothstep(.4,1.4,f/w))*(1.-smoothstep(.30,.9,w)), gl=up1*exp(-f/w*.55)*(1.-smoothstep(.2,.7,w)); vec3 lc=mix(cy,vi,smoothstep(.25,.70,e)); lc=mix(lc,hi,smoothstep(.65,.95,e)); c+=lc*(a*.95+gl*.24); c+=lc*pow(1.-n.z,1.2)*.20; vec4 tr=wood(p,smoothstep(.12,.75,S.g+fbm(p*8.,3)*.35)*.62,110.,0.); if(tr.z>.62) c+=hex(0x7FF0CB)*.62; }
   else { c=mix(hex(0x0B1B2A),hex(0x08131D),smoothstep(0.,.5,-h)); vec2 g=p*24.; float gl=max(line(fract(g.x-.5)-.5,.8),line(fract(g.y-.5)-.5,.8)); c+=cy*gl*.13; float r=-d; c+=cy*exp(-r*46.)*.34; for(int k=1;k<5;k++) c+=cy*line(r-float(k)*.0105-sin(time*.6+float(k))*.0006,1.)*(.42-.09*float(k)); }
   c+=hi*shore(h,1.7)*1.1+cy*exp(-abs(d)*260.)*.45; c+=hex(0x7FD8F5)*smoothstep(.35,.65,ln.r)*step(0.,h)*1.1; c+=hex(0xFFB65C)*smoothstep(.25,.55,ln.g)*step(0.,h)*.9; c+=hex(0xFF5C8A)*smoothstep(.45,.75,ln.b)*step(0.,h)*.8; float sc=fract(time*.07)*1.3-.15; c+=cy*exp(-abs(uv.x-sc)*90.)*.22; return c; }`;
+const FUGUE = `
+// one white land under one light: no colour, no line of ink, no frame. A road is a thin line, a border a broken one, water is the room's own tone
+vec3 fugue(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot(n,sun),0.); bool dk=night>.5; float s=lam/max(sun.z,.30)*mix(.34,1.,L.r)*mix(.66,1.,L.g); vec3 sea=dk?hex(0x090A0C):hex(0xCBCDCA), mark=dk?hex(0x8B9299):hex(0x5E656B), c;
+  if(h>0.){ float b0=clamp(.5+.5*dot(n,normalize(vec3(.62,-.50,.60))),0.,1.); b0*=b0; c=dk?mix(mix(mix(hex(0x0A0C0F),hex(0x2A3037),b0),hex(0x2C3138),smoothstep(.0,1.,s)),hex(0xE2E4E2),smoothstep(1.02,1.62,s)):mix(mix(hex(0x737A81),hex(0xC3C7C9),b0),hex(0xFFFFFF),smoothstep(.02,.98,s));
+    float cover=smoothstep(.12,.75,S.g+fbm(p*8.,3)*.35)*(1.-smoothstep(.15,.34,1.-n.z)); vec4 tr=wood(p,cover*.9,120.,0.), t2=wood(p,cover*.9,120.,.62); if(tr.z>0.){ vec3 tn=normalize(vec3(tr.xy*.9+n.xy*.5,.75)); float tl=max(dot(tn,sun),0.)/max(sun.z,.30)*mix(.4,1.,L.r); c=dk?mix(hex(0x14171B),hex(0x7E858C),smoothstep(.2,1.5,tl)):mix(hex(0x8F959A),hex(0xF4F4F1),smoothstep(.1,1.25,tl)); } else if(t2.z>0.) c*=dk?.62:.80;
+    if(S.a>.15) c=mix(c,sea,step(.62,sin(p.y*620.)*.5+.5)*step(.0,sin(p.x*160.+floor(p.y*98.7)*2.1))*.85);
+    c=mix(c,sea*(dk?.9:.93),smoothstep(.35,.65,ln.r)); c=mix(c,mark,smoothstep(.30,.60,ln.g)*.95); c=mix(c,mark,smoothstep(.45,.75,ln.b)*step(.42,fract((p.x+p.y*.5)*46.))); }
+  else { float t=smoothstep(0.,.45,-h), q=dot(p-vec2(A*.5,.5),vec2(.894,.447)), band=smoothstep(-.26,-.12,q)*(1.-smoothstep(.10,.24,q)); c=mix(sea,dk?hex(0x050607):hex(0xBFC2C0),t); c=mix(c,dk?hex(0x14171B):hex(0xDCDDDA),band*.55); c*=1.-(dk?.55:.20)*exp(d*150.); }
+  c=mix(c,dk?hex(0x9AA0A6):hex(0xFFFFFF),shore(h,dk?1.2:1.)*(dk?.55:.0)); return c; }`;
 const MAIN = `
-vec3 wall(){ float t=clamp((wp.z-(-.085))/.085,0.,1.); vec3 c; if(style<.5){ c=mix(hex(0x5A3A1E),hex(0x9A6C3A),t)*(1.+gn(vec2((uv.x+uv.y)*90.,wp.z*260.))*.25); c=mix(c,hex(0xC9A46B),smoothstep(.86,.9,t)*(1.-smoothstep(.94,.98,t))*.8);} else if(style<1.5){ c=mix(hex(0xB98F5E),hex(0xE3C795),t)*(1.+gn(vec2((uv.x+uv.y)*140.,wp.z*900.))*.10+sin(wp.z*700.+gn(uv*30.)*3.)*.06);} else if(style<2.5){ float k=step(.5,fract(wp.z*120.)); c=night>.5?mix(hex(0x2A2E32),hex(0x383D42),k):mix(hex(0xC9CAC6),hex(0xE9E9E5),k);} else { c=hex(0x0C2233)+hex(0x2AA7E0)*(line(fract(wp.z*90.)-.5,1.)*.5+smoothstep(.93,1.,t)); } float l=side<2.5?.0:1.; return c*mix(.62,.95,abs(uv.x-.5)>.499?0.4:1.); }
+vec3 wall(){ float t=clamp((wp.z-(-.085))/.085,0.,1.); vec3 c; if(style<.5){ c=mix(hex(0x5A3A1E),hex(0x9A6C3A),t)*(1.+gn(vec2((uv.x+uv.y)*90.,wp.z*260.))*.25); c=mix(c,hex(0xC9A46B),smoothstep(.86,.9,t)*(1.-smoothstep(.94,.98,t))*.8);} else if(style<1.5){ c=mix(hex(0xB98F5E),hex(0xE3C795),t)*(1.+gn(vec2((uv.x+uv.y)*140.,wp.z*900.))*.10+sin(wp.z*700.+gn(uv*30.)*3.)*.06);} else if(style<2.5){ float k=step(.5,fract(wp.z*120.)); c=night>.5?mix(hex(0x2A2E32),hex(0x383D42),k):mix(hex(0xC9CAC6),hex(0xE9E9E5),k);} else if(style<3.5){ c=hex(0x0C2233)+hex(0x2AA7E0)*(line(fract(wp.z*90.)-.5,1.)*.5+smoothstep(.93,1.,t)); } else c=night>.5?mix(hex(0x0C0E11),hex(0x23272D),t):mix(hex(0xA9ADAE),hex(0xD3D5D2),t); float l=side<2.5?.0:1.; return c*mix(style>3.5?.86:.62,style>3.5?1.:.95,abs(uv.x-.5)>.499?0.4:1.); }
 void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
   vec2 p=uv*K, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); if(style<2.5) ln.g=0.; float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
   vec3 bare=n;
@@ -121,16 +130,16 @@ void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
   pix=length(vec2(length(dFdx(p)),length(dFdy(p)))); float near=(1.-smoothstep(.0006,.0016,pix))*step(0.,h); if(near>.01){ float steep=smoothstep(.06,.40,1.-n.z); vec2 g=vec2(gn(p*240.),gn(p*240.+31.))*.5+vec2(gn(p*530.),gn(p*530.+7.))*.34+vec2(gn(p*1150.),gn(p*1150.+3.))*.22; n=normalize(vec3(n.xy+g*near*mix(.10,.42,steep)*n.z,n.z)); }
   vec3 c=LOOKS_LIKE(p,h,L,n,S,ln);
   // the trees that stand here now (forest.ts) lay their shade on the ground, and it is darker under them
-  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01) c*=1.-grown*(style<1.5?.44:style<2.5?.30:.0)*fallen(p,dn,WOOD_F); }
+  if(grown>.01&&h>0.&&S.g>.05){ float dn=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-bare.z))*WOOD_D; if(dn>.01) c*=1.-grown*(style<1.5?.44:style<2.5?.30:style<3.5?.0:.26)*fallen(p,dn,WOOD_F); }
   if(alive>.01&&style<1.5){ vec2 w=p*1.7+vec2(time*.020,time*.009); float cl=smoothstep(.04,.24,fbm(w+fbm(w*1.6+4.,2)*.5,4)); c*=1.-(style<.5?.36:.20)*cl*alive; if(style<.5) c+=vec3(.010,.014,.024)*cl*alive; }
   if(frame>.5){ vec2 q=min(uv,1.-uv)*K; float b=min(q.x,q.y); 
     if(style<.5){ float w=.030; if(b<w){ vec3 pa=hex(0xD9BC84)*(1.+fbm(p*20.,4)*.22); float t=b/w; float along=(q.x<q.y?p.y:p.x)*20.; float bar=step(.5,fract(along*.5)); if(t>.62&&t<.84) pa=mix(pa,bar>.5?hex(0x241A10):hex(0xEFE4CB),.92); pa=mix(pa,hex(0x241A10),max(max(line(b-w*.62,1.3),line(b-w*.84,1.3)),line(b-w*.97,1.8))*.95); pa=mix(pa,hex(0x8A5F2C),line(b-w*.36,1.2)*.8); pa*=.62+.42*smoothstep(0.,.25,t); c=pa; } else c*=1.-.40*exp(-(b-w)*85.); }
     else if(style<1.5){ float w=.020; if(b<w){ float t=b/w; c=mix(hex(0x7A5A3C),hex(0xA98256),smoothstep(0.,.5,t)-smoothstep(.6,1.,t)*.5)*(1.+gn((q.x<q.y?p.yx:p)*vec2(30.,420.))*.22); } else c*=1.-.45*exp(-(b-w)*62.); }
     else if(style<2.5){ float w=.022; vec3 ink=night>.5?hex(0xB9C2C8):hex(0x2B2F33); if(b<w){ c=night>.5?hex(0x191C1F):hex(0xFBFBF9); float along=(q.x<q.y?p.y:p.x)*40.; if(b>w*.62) c=mix(c,ink,line(fract(along)-.5,1.)*.9); } c=mix(c,ink,line(b-w,1.6)); }
-    else { float w=.012; c=mix(c,hex(0x07111A),1.-step(w,b)); c+=hex(0x2AA7E0)*(line(b-w,1.6)+exp(-abs(b-w)*210.)*.6); } }
+    else if(style<3.5){ float w=.012; c=mix(c,hex(0x07111A),1.-step(w,b)); c+=hex(0x2AA7E0)*(line(b-w,1.6)+exp(-abs(b-w)*210.)*.6); } }
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
-const LOOK = [ARBOR, NOMAD, MACHINA, FLUX], FOV = 28 * Math.PI / 180;
+const LOOK = [ARBOR, NOMAD, MACHINA, FLUX, FUGUE], FOV = 28 * Math.PI / 180;
 export class MapView {
   gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; tw: number; th: number; jw: number; jh: number; count = 0; vao: WebGLVertexArrayObject; empty: WebGLVertexArrayObject;
   P: Record<string, { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }> = {}; T: Record<string, WebGLTexture>; F: Record<string, WebGLFramebuffer>;

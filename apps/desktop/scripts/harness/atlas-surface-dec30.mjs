@@ -53,6 +53,8 @@ await withHarness(async (app) => {
   const stood = () => until("!!document.querySelector('[data-atlas][data-stands]')", 'the new map stands', 60000);
   const kept = () => q("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'as-map'); const boxes = e?.boxes || [], live = boxes.filter((b) => !b.deletedAt && !b.purgedAt); const meta = live.find((b) => b.kind === 'board-meta'); return { land: meta?.land ? { held: meta.land.held.length, fine: meta.land.fine?.d?.length ?? 0, at: meta.land.at, d: meta.land.fine?.d ?? '' } : null, places: live.filter((b) => b.cardKind === 'studio-place').map((b) => ({ id: b.id, text: b.text, size: b.fields?.size })), gone: boxes.filter((b) => b.deletedAt).length, lines: (e?.strokes || []).filter((s) => s.line).map((s) => s.line), names: (e?.strokes || []).filter((s) => s.letter).map((s) => s.letter.text) }; })()");
   const after = async (ms = 2600) => { await sleep(ms); return kept(); };   // the Board's own save is a moment behind
+  // a machine with no graphics chip draws the map in three seconds or more, and what she did is kept only then: looked at until it is there, not once (Fable, Dec 31: red now and then, and the app was right each time)
+  const soon = async (right, ms = 24000) => { let k = await after(1000); for (const t0 = Date.now(); !right(k) && Date.now() - t0 < ms;) k = await after(500); return k; };
   const centre = (sel) => q(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: r.width, h: r.height, left: r.left, top: r.top }; })()`);
   const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(500); };
   const tap = async (sel) => { const p = await centre(sel); if (!p) return false; await press(p.x, p.y); return true; };
@@ -80,16 +82,16 @@ await withHarness(async (app) => {
   await tap('[data-atlas-tool=site]');
   map = await centre('[data-atlas] canvas');
   await press(spot(.5, .45).x, spot(.5, .45).y);
-  const placed = await after();
+  const placed = await soon((k) => k.places.length === 1);
   ok('A4: a place pressed down is her Place Card, its sign on its Size line', placed.places.length === 1 && placed.places[0].size === 'Village', placed.places);
   await shot('arbor-2048-place');
 
   await tap('[data-atlas-tool=river]');
   await drag(spot(.34, .35), spot(.5, .62));
   await tap('[data-atlas-tool=road]');
-  const had = (await after()).lines.length;
+  const had = (await soon((k) => k.lines.length > placed.lines.length)).lines.length;
   await drag(spot(.36, .6), spot(.66, .5));
-  const lined = await after();
+  const lined = await soon((k) => k.lines.length > had);
   ok('A5: a river and a road drawn are her marked lines', lined.lines.includes('river') && lined.lines.includes('road') && lined.lines.length === had + 1, { had, lines: lined.lines.length });
 
   await tap('[data-atlas-tool=words]');
@@ -123,9 +125,9 @@ await withHarness(async (app) => {
   const stands = () => q("(() => { const g = document.querySelector('[data-atlas] g.atlas-place'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
   const village = await stands();
   if (village) await drag({ x: village.x - 40, y: village.y }, { x: village.x + 40, y: village.y }, 10);
-  const rubbed = await after();
+  const rubbed = await soon((k) => k.places.length === 0);
   await q("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Undo' && !b.closest('[data-atlas]'))?.click(); null");
-  const back = await after();
+  const back = await soon((k) => k.places.length === 1);
   ok('A9: the Eraser takes a place to the Trash, and Undo gives it back', !!takePlaces && !!village && rubbed.places.length === 0 && rubbed.gone >= 1 && back.places.length === 1, { village, rubbed: rubbed.places.length, gone: rubbed.gone, back: back.places.length });
 
   await go('#/');

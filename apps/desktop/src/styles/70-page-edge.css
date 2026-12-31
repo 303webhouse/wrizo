@@ -167,7 +167,7 @@
 /* THE SOURCE WINDOW ("+ Source" of a Page and of a Board, a Board's Connect Page) in the menus' own dress: their letters at their size, no line round the field, a head written as it is said (Fable, Dec 25:
    it still had bold typewriter rows, capitals and a black line round its field) */
 :root:not(#_):not(#_) .wz-graft-picker{ --src-face:var(--font-contentLabel); width:clamp(300px, 16vw, 340px); border:0; background:var(--chrome-surface); box-shadow:0 8px 30px rgba(0,0,0,.28); font-family:var(--src-face); }
-:root:not(#_):not(#_):is([data-theme='plateau'], [data-theme='nomad']) .wz-graft-picker{ --src-face:var(--arbor2-chrome-face, var(--font-ui)); }
+:root:not(#_):not(#_):is([data-theme='plateau'], [data-theme='nomad'], [data-theme='volant']) .wz-graft-picker{ --src-face:var(--arbor2-chrome-face, var(--font-ui)); }
 :root:not(#_):not(#_) .wz-graft-picker .wz-graft-picker-h{ padding:16px 18px 10px; font-size:17px; font-weight:500; line-height:1.2; letter-spacing:0; }
 :root:not(#_):not(#_) .wz-graft-picker .wz-graft-search{ flex:0 0 auto; margin:0 18px 10px; height:38px; padding:0 12px; border:0; border-radius:0; background:color-mix(in srgb, var(--text-hi) 7%, var(--chrome-surface)); font-size:14px; }
 :root:not(#_):not(#_) .wz-graft-picker .wz-graft-search:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--text-hi); }

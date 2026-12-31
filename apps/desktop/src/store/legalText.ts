@@ -50,6 +50,8 @@ export const PRIVACY: LegalDoc = {
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
         // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
         'A running total of the words you have written, and which themes you have opened.',
+        // HER GOALS AND HER PROFILE (Nick's yes to keeping them, Dec 30, 5:30 pm, and to these words, Dec 31, 12:31 pm; profile/goals.ts, look.ts): profile-record-unit-dec30 N1 fails when either keeps something new
+        'Your goals and your profile page. For a goal: the words or days you set, when you set it, its date, its Project, and the day you reached it. For the page: the line about you, your two letters, its color, picture and order, the Pages you put on it, and what you let others see.',
         'Notes the Tutor keeps for you, but only when you say yes.',
         // TRUST S7d (Nick's yes, Dec 15, 2:03 pm: sentence 7): support_copies, legal-pages-unit L12 and L19
         'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.',

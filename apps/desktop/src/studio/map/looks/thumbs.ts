@@ -7,7 +7,7 @@ import { printedOn } from './cardSheet';
 import type { Painter } from './door';
 import { coloursFor } from './MapPicture';
 import type { LookName } from './names';
-import { PLAIN } from './plain';
+import { PLAIN, plainLand } from './plain';
 
 export const SMALL_W = 300, SMALL_H = 228;
 export interface SmallWish { held: string; cover?: string; look: LookName; view?: '3d'; night: boolean; theme: string; /** by day whatever the room is: the new map's sand is light in the dark too (Nick, Dec 30, 5:27 am), and its small picture was still today's dark one */ day?: boolean }
@@ -24,7 +24,11 @@ export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HT
   small.width = SMALL_W; small.height = SMALL_H;
   const ctx = small.getContext('2d')!;
   const full = Math.round(SMALL_H * 1.6);
-  if (look === 'machina' && view !== '3d') {
+  if (look === 'fugue') {
+    const plain = plainLand(held, SMALL_W, SMALL_H, look, night);
+    if (!plain) return null;
+    ctx.drawImage(plain, 0, 0);
+  } else if (look === 'machina' && view !== '3d') {
     const land = read(held);
     if (!land) return null;
     ctx.translate((SMALL_W - full) / 2, 0);   // the middle of the sheet, as the other pictures are cut

@@ -39,7 +39,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, unclash, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
 import { joinTrack, readTrack, splitTrack, type Track } from '../store/track';
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
-import { carryExport, carryStyleGuide } from './docSettings';
+import { carryExport, carryStyleGuide, carryType } from './docSettings';
 
 // ---------------------------------------------------------------- the saved keys
 
@@ -413,6 +413,7 @@ export function ensureDoc(partId: string): EnsureDocResult {
   const again = getJournalEntry(partId);
   if (again) saveJournalEntry({ ...again, projectId: doc.id });
   carryStyleGuide(partId);
+  carryType(partId);
   carryExport(partId);
   return { ok: true, docId: doc.id, created: true };
 }

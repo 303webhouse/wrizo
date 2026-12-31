@@ -31,3 +31,11 @@ registerThemeFonts('flux', () => Promise.all([
   import('@fontsource/titillium-web/700.css'),
   import('@fontsource/titillium-web/700-italic.css'),
 ]));
+
+// Fugue's two faces: Jost for everything the app says, Crimson Pro for her words. Jost is declared under a name of its own and at 300 to 400 alone: Fugue has no heavier letter, so a sheet that asks for 600 gets 400 (and none is thickened by the
+// browser: font-synthesis-weight in styles/fugue-desk.css). A letter outside Latin comes from the next face in the stack.
+registerThemeFonts('volant', () => Promise.all([
+  import('@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url').then((m) => { const f = new FontFace('Fugue Jost', `url(${m.default}) format('woff2')`, { weight: '300 400', display: 'swap' }); document.fonts.add(f); return f.load(); }),
+  import('@fontsource-variable/crimson-pro/wght.css'),
+  import('@fontsource-variable/crimson-pro/wght-italic.css'),
+]));

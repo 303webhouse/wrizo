@@ -111,6 +111,9 @@
 :root[data-theme='flux'] .wz-world[data-arriving='go'][data-waited]{ --scan:.06s; }
 :root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-split-board-canvas > [data-map-land]{ opacity:1 !important; }
 :root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-split-board-canvas > [data-map-look]{ opacity:1 !important; animation:flux-lit .46s linear var(--scan) both; }
+/* the new map (studio/atlas): the same line of light, from the top of its window to the foot */
+:root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-atlas > :is(canvas, .wz-atlas-over){ animation:flux-lit .46s linear var(--scan) both; }
+:root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-atlas::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(rgba(143,227,255,0) calc(100% - 150px), rgba(143,227,255,.17) calc(100% - 8px), rgba(143,227,255,.55) calc(100% - 3px), #E9FBFF calc(100% - 2px)); animation:flux-scan .46s linear var(--scan) both; }
 :root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-split-board-canvas:has(> [data-map-land])::after{ content:''; position:absolute; z-index:0; left:0; top:0; width:100%; aspect-ratio:1.6; pointer-events:none; background:linear-gradient(rgba(143,227,255,0) calc(100% - 150px), rgba(143,227,255,.17) calc(100% - 8px), rgba(143,227,255,.55) calc(100% - 3px), #E9FBFF calc(100% - 2px)); animation:flux-scan .46s linear var(--scan) both; }
 :root[data-theme='flux'] .wz-world[data-arriving='go']:not([data-waited]) .wz-split-board-canvas > .board-box{ animation:flux-name .22s ease-out .68s both; }
 @keyframes flux-rise{ from{ transform:perspective(2600px) rotateX(62deg) scale(.9); opacity:.35; } 60%{ opacity:1; } to{ transform:perspective(2600px) rotateX(0deg) scale(1); opacity:1; } }

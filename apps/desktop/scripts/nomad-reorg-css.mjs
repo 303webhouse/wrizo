@@ -23,8 +23,8 @@ const SCOPE = ":root[data-nomad][data-theme='nomad']";
 const FROM = [":root[data-theme='machina']", "[data-theme='machina']"];
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
-function splitTop(s, sep) { const out = []; let depth = 0, q = null, cur = ''; for (const ch of s) { if (q) { if (ch === q) q = null; cur += ch; continue; } if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; } if (ch === '(' || ch === '[') depth++; if (ch === ')' || ch === ']') depth--; if (ch === sep && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }
-function parse(css) {
+export function splitTop(s, sep) { const out = []; let depth = 0, q = null, cur = ''; for (const ch of s) { if (q) { if (ch === q) q = null; cur += ch; continue; } if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; } if (ch === '(' || ch === '[') depth++; if (ch === ')' || ch === ']') depth--; if (ch === sep && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }
+export function parse(css) {
   const out = [];
   const walk = (text, media) => {
     let i = 0;
@@ -45,7 +45,7 @@ function parse(css) {
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 const PLEX = /'IBM Plex [^']*'(\s*,\s*[a-z-]+)*/g;
 /** Keep a declaration only if it is layout or type; null drops it. */
-function keep(prop, val) {
+export function keep(prop, val) {
   const p = prop.trim().toLowerCase(), v = val.trim();
   if (/^(border(?!-radius)|box-shadow|outline)/.test(p)) {
     if (/^(0|none)\b/.test(v)) return `${p}: ${v}`;
