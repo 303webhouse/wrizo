@@ -27,7 +27,7 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
   // IT SHUTS BY ITSELF (Fable, Dec 31): on Esc before the menu it stands in, and at a press anywhere else. Esc shut the whole menu, and the list stood open over her Plan when she came back. A "?" open in it has its own Esc first
   useEffect(() => {
     if (!open || comparing) return undefined;
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented || box.current?.querySelector('[data-preset-note]')) return; e.preventDefault(); e.stopPropagation(); setOpen(false); box.current?.querySelector<HTMLButtonElement>('[data-plan-presets]')?.focus({ preventScroll: true }); };
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented || box.current?.querySelector('[data-preset-note] [aria-expanded="true"]')) return; e.preventDefault(); e.stopPropagation(); setOpen(false); box.current?.querySelector<HTMLButtonElement>('[data-plan-presets]')?.focus({ preventScroll: true }); };
     const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener('keydown', key, true); document.addEventListener('pointerdown', away, true);
     return () => { window.removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', away, true); };
