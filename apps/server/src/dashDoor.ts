@@ -80,7 +80,8 @@ export interface DoorOptions { pool: Pool; on?: boolean; ownerId?: string; secre
 
 export function dashDoorRouter(opts: DoorOptions): Router {
   const router = Router();
-  const ownerId = opts.ownerId ?? process.env.OWNER_ACCOUNT_ID ?? '';
+  // trimmed: a value handed in from a file or a clipboard ends in a line break, and the account is compared letter for letter
+  const ownerId = (opts.ownerId ?? process.env.OWNER_ACCOUNT_ID ?? '').trim();
   const secret = opts.secret ?? process.env.OWNER_CODE_SECRET ?? '';
   if (!(opts.on ?? DASH_DOOR_ON) || !ownerId || (fromBase32(secret)?.length ?? 0) < 16) return router;
   const now = opts.now ?? Date.now;
