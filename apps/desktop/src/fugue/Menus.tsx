@@ -26,6 +26,12 @@ function place(side: Side, x: number, y: number, h: number): { x: number; y: num
   return { x: Math.max(8, Math.min(left, W - w - 8)), y: between(y - h * 0.3, 62 * u, H - h - 24), w };
 }
 
+/** The empty room beside her Page, from the rail to its edge or from its edge to the window's: where the line that says how stands, never over her words. */
+function margin(side: Side): { x: number; w: number } {
+  const page = seen('.mode-page'), rail = seen('.desk-frame-strip')?.right ?? 0, a = side === 'left' ? rail : page?.right ?? 0, z = side === 'left' ? page?.left ?? 0 : window.innerWidth;
+  return { x: a + 10, w: z - a - 20 };
+}
+
 export default function FugueMenus() {
   const { t } = useDeskLexicon(), rows = useEdgeRows();
   const [spots, setSpots] = useState<Partial<Record<Side, { x: number; y: number; w: number }>>>({});
@@ -88,6 +94,6 @@ export default function FugueMenus() {
   };
   return <>
     {open.map(circles)}
-    {hint && !told && !open.length && (['left', 'right'] as const).map((s) => { const p = spots[s]; return p ? <p key={s} className="fugue-how chrome-fade desk-dissolve" aria-hidden="true" style={{ left: p.x, top: window.innerHeight * 0.36, width: p.w }}>{t('fugueHow')}</p> : null; })}
+    {hint && !told && !open.length && (['left', 'right'] as const).map((s) => { const m = margin(s); return m.w >= 90 ? <p key={s} className="fugue-how chrome-fade desk-dissolve" aria-hidden="true" style={{ left: m.x, top: window.innerHeight * 0.36, width: m.w }}>{t('fugueHow')}</p> : null; })}
   </>;
 }
