@@ -291,8 +291,12 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 25, VISUAL 1a.3: BUILD and EDIT have an INK tab, the stage table's short set; VISUAL's kit §3, Nick's ruling B), the original, verbatim:
   // ok("AF9 ON [successor]: without the door Arbor's Front menu stands (Format | Sections, the SECTIONS tab included: the cell is the table's); with ?arbor2=0 even the door gives no Front menu",
   //   Array.isArray(off) && off.map((x) => x.id).join(',') === 'text,parts' && !!classic && !(classic.tabs || []).includes('parts') && classic.reorg === false, { off, classic });
-  ok("AF9 ON [VISUAL 1a.3 successor]: without the door Arbor's Front menu stands (Format | Ink | Sections: the cell is the table's); with ?arbor2=0 even the door gives no Front menu",
-    Array.isArray(off) && off.map((x) => x.id).join(',') === 'text,ink,parts' && !!classic && !(classic.tabs || []).includes('parts') && classic.reorg === false, { off, classic });
+  // SUCCESSOR (FIX; Dec 30; Nick, 5:26 pm: the tab last used stays at rest, so it leads the row and the others follow in their own order; Fable's shape, notes-s3 T1). The old lines, verbatim:
+  //> ok("AF9 ON [VISUAL 1a.3 successor]: without the door Arbor's Front menu stands (Format | Ink | Sections: the cell is the table's); with ?arbor2=0 even the door gives no Front menu",
+  //>   Array.isArray(off) && off.map((x) => x.id).join(',') === 'text,ink,parts' && !!classic && !(classic.tabs || []).includes('parts') && classic.reorg === false, { off, classic });
+  const led = (ids, own) => ids.length === own.length && ids.join(',') === [ids[0], ...own.filter((x) => x !== ids[0])].join(',');
+  ok("AF9 ON [successor 3]: without the door Arbor's Front menu stands (Format, Ink and Sections, one leading: the cell is the table's); with ?arbor2=0 even the door gives no Front menu",
+    Array.isArray(off) && led(off.map((x) => x.id), ['text', 'ink', 'parts']) && !!classic && !(classic.tabs || []).includes('parts') && classic.reorg === false, { off, classic });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1800)}`);

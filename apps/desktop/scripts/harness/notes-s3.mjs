@@ -81,8 +81,12 @@ await withHarness(async (app) => {
       await open(app, theme, 'ns-a');
       const tabs = await app.evalJs(TABS);
       const words = tabs.map((t) => t[1].toLowerCase());
-      ok(`T1 [${name}]: the tab row reads Plan · Notes · Feedback, and no tab is called Assets, Inputs, Sources or Grafts`,
-        same(tabs.map((t) => t[0]), ['plan', 'links', 'tutor']) && words[1] === 'notes' && !words.some((w) => /assets|inputs|sources|grafts/.test(w)), tabs);
+      // PARKED (Fable, Dec 30; Nick, 5:26 pm: the tab last used stays as the opening tab, so it leads the row and the others follow it in their order). As it stood:
+      //> ok(`T1 [${name}]: the tab row reads Plan · Notes · Feedback, and no tab is called Assets, Inputs, Sources or Grafts`,
+      //>   same(tabs.map((t) => t[0]), ['plan', 'links', 'tutor']) && words[1] === 'notes' && !words.some((w) => /assets|inputs|sources|grafts/.test(w)), tabs);
+      const rest = tabs[0]?.[0];   // whichever leads (edge-tabs-dec30 holds that it is the one last used), the others stand in their own order
+      ok(`T1 [${name}] [successor]: the tab row holds Plan, Notes and Feedback, one leading and the others in their order, and no tab is called Assets, Inputs, Sources or Grafts`,
+        tabs.length === 3 && same(tabs.map((t) => t[0]), [rest, ...['plan', 'links', 'tutor'].filter((x) => x !== rest)]) && words[tabs.findIndex((t) => t[0] === 'links')] === 'notes' && !words.some((w) => /assets|inputs|sources|grafts/.test(w)), { rest, tabs });
     });
     await one(`N1 [${name}]`, async () => {
       await notesTab(app);

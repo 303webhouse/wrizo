@@ -1,6 +1,7 @@
 // THE EDGE'S SIZES (piece A of the menu build brief; Fable, Dec 25, 1:58 am). Three icons a side stand on the Page's edges, and an open menu stands beyond them, away from the Page. The lane between the Page and an open
 // menu is therefore the icons' own width; it was the old handle's 16. Everything that gives a menu its room asks here: components/DeskFrame.tsx (a Page), store/scriptYield.ts (a script), components/Tutor.tsx (the Back menu).
-// Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 64 by 54 below 1600 ("Sections" and "Feedback" are 57 wide at 13 px). Nomad has it too since it was drawn again (nomad/newLand.ts).
+// ONE SIZE, SHUT AND OPEN (Nick, Dec 30, 5:26 pm: "the two other menu tabs should expand down the side of the page but without changing the size of the opening tab"): the tab at rest, the ones that unfold under it and the row beside an open
+// menu are the same 30 by 60, 44 wide for a finger; with names on the icons 72 by 66, 64 by 54 below 1600 ("Sections" and "Feedback" are 57 wide at 13 px). (They were squares of 46, 36 on a laptop.) Nomad has it too since it was drawn again (nomad/newLand.ts).
 import { useSyncExternalStore } from 'react';
 import { oldNomad } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
@@ -12,19 +13,33 @@ const finger = (): boolean => typeof matchMedia === 'function' && matchMedia('(p
 
 /** One square, from the window's width, the names switch and the pointer. */
 export function edgeSquare(winW: number, named: boolean, coarse: boolean): { w: number; h: number } {
+  if (named) return winW > 0 && winW < 1600 ? { w: 64, h: 54 } : { w: 72, h: 66 };
+  return { w: coarse ? 44 : 30, h: 60 };
+}
+const now = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 30, h: 60 } : edgeSquare(window.innerWidth, railNamesOn(), finger()));
+/** A BOARD'S OWN TWO SQUARES on its right keep the size they had (styles/69-board-edge.css), and its right menu stands at their inner edge: it asks for theirs, not for a Page's tab, or it lies over half of them (Fable, Dec 30). */
+export function boardSquare(winW: number, named: boolean, coarse: boolean): { w: number; h: number } {
   const small = winW > 0 && winW < 1600;
-  if (named) return small ? { w: 64, h: 54 } : { w: 72, h: 66 };
-  const side = small ? (coarse ? 44 : 36) : 46;
+  if (named) return small ? { w: 56, h: 50 } : { w: 72, h: 66 };
+  const side = coarse ? 44 : small ? 36 : 46;
   return { w: side, h: side };
 }
-const now = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 46, h: 46 } : edgeSquare(window.innerWidth, railNamesOn(), finger()));
+const nowBoard = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 46, h: 46 } : boardSquare(window.innerWidth, railNamesOn(), finger()));
 /** The lane between the Page and an open menu, in this theme. */
 export const menuLane = (theme: string | null | undefined): number => (edgeHere(theme) ? now().w : HANDLE_LANE);
 
-/** The menu last used on each side, for this sitting only (nothing is saved): a press on the marked tab opens it, on this Page or the next. The right side starts on Plan, as its mark says (Fable, Dec 25, 2:59 am); the left on Text. */
-const last: { left: string; right: string } = { left: 'text', right: 'plan' };
+/** The menu last used on each side, for this sitting only (this window's own memory: it outlives a reload and goes with the window). IT IS THE TAB THAT STANDS AT REST (Nick, Dec 30, 5:26 pm: "whatever the last tab clicked on was should stay as the
+ *  opening tab once the Front/Back menu is closed"), and a press on that tab opens it, on this Page or the next. The right side starts on Plan (Fable, Dec 25, 2:59 am), the left on Text. */
+const FIRST = { left: 'text', right: 'plan' } as const, SITTING = 'wz-last-menus';
+const last: { left: string; right: string } = { ...FIRST };
+try { const was = JSON.parse(sessionStorage.getItem(SITTING) ?? 'null') as { left?: unknown; right?: unknown } | null; if (typeof was?.left === 'string') last.left = was.left; if (typeof was?.right === 'string') last.right = was.right; } catch { /* the two it starts on */ }
 export const lastMenu = (side: 'left' | 'right'): string => last[side];
-export function noteLastMenu(side: 'left' | 'right', id: string): void { last[side] = id; }
+export function noteLastMenu(side: 'left' | 'right', id: string): void { if (last[side] === id) return; last[side] = id; try { sessionStorage.setItem(SITTING, JSON.stringify(last)); } catch { /* in memory, then */ } }
+/** The tab at rest on this Page: the one last used on that side where this Page has it, else the side's own first, else the first there is. */
+export function restTab(side: 'left' | 'right', items: readonly { id: string; disabled?: boolean; locked?: boolean }[]): string {
+  const here = (id: string): boolean => items.some((i) => i.id === id && !i.disabled && !i.locked);
+  return [last[side], FIRST[side]].find(here) ?? items.find((i) => here(i.id))?.id ?? FIRST[side];
+}
 
 /** WHAT STANDS OPEN, AND WHAT A SIDE HAS (Fable, Dec 25, 4:00 am: a Board's own squares are its menus' tabs). Each menu says here which of its tabs is open (none while it is shut) and which it has on this surface; a Board's strip
  *  (components/board/BoardEdge.tsx) lights the open one and draws no square that would open nothing. In memory only. */
@@ -57,11 +72,13 @@ export function menuOverRail(stage: Element, frame: Element | null, on: boolean)
 }
 
 const watch = (fn: () => void): (() => void) => { const off = watchRailNames(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
-export function useEdgeSquare(): { w: number; h: number } {
-  const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w}x${s.h}`; });
+const useSquare = (read: () => { w: number; h: number }): { w: number; h: number } => {
+  const key = useSyncExternalStore(watch, () => { const s = read(); return `${s.w}x${s.h}`; });
   const [w, h] = key.split('x').map(Number);
   return { w, h };
-}
+};
+/** the tabs' size on the Page's edge; `board`: a Board's own two squares */
+export const useEdgeSquare = (board = false): { w: number; h: number } => useSquare(board ? nowBoard : now);
 
 /** Beside something (a Board, the Workshop) a Page's two menus are out of sight (styles/23-reorg-back.css): their keys do nothing there, or they would open one nobody sees (Fable, Dec 25). */
 export const menusAway = (): boolean => !!document.querySelector('.desk-frame-stage[data-split]');

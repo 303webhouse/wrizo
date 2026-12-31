@@ -6,6 +6,8 @@ import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import type { PdfPage } from '../store/prosePdf';
 import { scriptPdf } from '../store/scriptPdf';
 import { attachedOf, includePlanOf } from './docSettings';
+import { authorOf } from './bookCover';
+import { formatted, headName, withByline, withHeads } from './docFormat';
 import { exportMemoryOf, keptOf } from './exportMemory';
 import { printSheets } from './printPages';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff } from './publishPick';
@@ -21,12 +23,15 @@ async function scriptPages(entryId: string): Promise<PdfPage[] | null> {
 }
 
 async function prosePages(entryId: string): Promise<PdfPage[] | null> {
-  const doc = readPublication(entryId);
-  if (!doc) return null;
+  const read = readPublication(entryId);
+  if (!read) return null;
   const mine = !picking(entryId);
   if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId), homeOf(entryId));
   try {
     const off = pickOff(entryId);
+    // her Whole Document picks, kept with the Page, as the window lays them over it as it opens (To Read Aloud among them)
+    const kept = keptOf(entryId), author = kept.author ?? authorOf(read.parts.filter((p) => !off.has(p.id)), '');
+    const doc = formatted(read, withByline(withHeads(kept.picks, author, headName(read)), author));
     const ids = doc.parts.length > 1 ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null;
     const plan = includePlanNow(entryId) ? publicationPlan(entryId, deskTerm('reorgBackPlan'), deskTerm('reorgUntitled')) : null;
     const r = await publicationPrint(doc, ids, plan, publicationAttach(entryId, deskTerm('drawerLinks'), deskTerm('reorgUntitled'), attachedNow(entryId)));

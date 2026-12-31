@@ -50,12 +50,14 @@ export function KeptWordsAsk({ user }: { user: string | null }) {
 
   return (
     <div className="wz-logout-sheet wz-kept-sheet" role="dialog" aria-modal="true" aria-labelledby="wz-kept-line" data-kept-words>
-      <div className="wz-logout-sheet-panel" ref={panelRef} tabIndex={-1}>
+      <div className="wz-logout-sheet-panel wz-win" ref={panelRef} tabIndex={-1}>
         <p id="wz-kept-line" className="wz-logout-sheet-body">{line}</p>
         <p className="wz-logout-sheet-rejected">{t('keptWordsStays')}</p>
         {failed && <p className="wz-logout-sheet-rejected" role="alert">{t('keptWordsNoRoom')}</p>}
-        <button type="button" className="wz-btn" data-kept-add onClick={() => answer(true)}>{t('keptWordsAdd')}</button>
-        <button type="button" className="wz-btn" data-kept-notmine onClick={() => answer(false)}>{t('keptWordsNotMine')}</button>
+        <div className="wz-win-foot">
+          <button type="button" className="wz-btn wz-win-cancel" data-kept-notmine onClick={() => answer(false)}>{t('keptWordsNotMine')}</button>
+          <button type="button" className="wz-btn wz-win-go" data-kept-add onClick={() => answer(true)}>{t('keptWordsAdd')}</button>
+        </div>
       </div>
     </div>
   );

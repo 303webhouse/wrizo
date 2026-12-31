@@ -50,7 +50,7 @@ const NOTE_SIZE = 10, NOTE_LEAD = 12, NOTE_RULE = 12, NOTE_SEP = 144;
 
 // ---- one setup's page: the margin (the screen's own 0.684 and 1.526 inch), the line pitch, and the head and foot, which take room only when they need more than the margin has
 const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.248, wide: 109.872 };
-interface Geo { left: number; right: number; pitch: number; top: number; foot: number; /** how far above the foot a line's baseline stops: its own single line stands whole, as in Word */ low?: number; head: Line[]; /** a printed book's left-hand pages' head, where they have one of their own */ facing?: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
+interface Geo { /** (the number's own size, where it stands large) */ numberSize?: number; left: number; right: number; pitch: number; top: number; foot: number; /** how far above the foot a line's baseline stops: its own single line stands whole, as in Word */ low?: number; head: Line[]; /** a printed book's left-hand pages' head, where they have one of their own */ facing?: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** the room a justified line adds after it */ pad?: number; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
@@ -271,7 +271,8 @@ function geometry(s: PageSetup, face?: string): Geo {
   const where = s.pageNumbers.placement, middle = b ? (left + right) / 2 : W / 2;   // a number in the middle stands in the middle of her words
   return {
     left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, across: W, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}), ...(facing ? { facing } : {}),
-    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * lines : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
+    ...(s.loud ? { numberSize: 24 } : {}),
+    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * lines - (s.loud ? 8 : 0) : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
   };
 }
 
@@ -373,21 +374,22 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (blocks[i].third && !page().runs.length && !page().images) y = Math.min(y, (geo.tall * 2) / 3);   // her name a third down the page it begins
     if (blocks[i].blank && y < geo.top) y -= one;
     if (blocks[i].sheetMid !== undefined) y = Math.min(y, geo.tall * 0.6 - 9);   // her Title Page's title, 40% down the paper (the baseline of its first line)
-    if (s.heading || lead) {
+    if (s.heading || lead || blocks[i].whole) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       // (headings one under another go on together, as Word keeps them: what stands under the last is looked at for the first)
       let to = i + 1, more = 0;
       if (widows && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * stepOf(to, geos[at]!.pitch, pitchOf(blocks[to]!, how.tall ?? 1, how.mono)) + gapIn(to);
-      const after = lead === 'self' ? undefined : sets[to];
+      const after = lead === 'self' || (blocks[i].whole && !s.heading && !lead) ? undefined : sets[to];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
-      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : after && blocks[to]!.steps && s.lines.length * step + gapIn(to) + more + after.lines.length * geos[at]!.pitch <= geo.top - geo.foot ? after.lines.length : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
+      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : after && (blocks[to]!.steps || blocks[to]!.whole) && s.lines.length * step + gapIn(to) + more + after.lines.length * geos[at]!.pitch <= geo.top - geo.foot ? after.lines.length : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
       const theirs = widows && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = widows && after ? { ...geo, low: lowOf(theirs) } : geo;
       const held = after?.table || after?.face || after?.cap || (widows && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
       const next = () => (after ? y - s.lines.length * step - gapIn(to) - more - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       // (a stanza taller than a page cannot be kept whole: it runs on from where it stands, as the count has it)
-      const tall = !!blocks[i].steps && geo.top - (s.lines.length - 1) * step < geo.foot + (geo.low ?? 0);
+      // (nor a paragraph to read aloud that is taller than a page)
+      const tall = !!(blocks[i].steps || blocks[i].whole) && geo.top - (s.lines.length - 1) * step < geo.foot + (geo.low ?? 0);
       while (!tall && (y < geo.top || page().notes.length) && next() < floor(under, count(bringing(soon, under)))) turn();
     }
     let began: { page: number; top: number } | null = null;   // where her paragraph's first line stands: her marks by it are laid from there
@@ -536,7 +538,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const line = (l: Line, y0: number) => { const w = l.pieces.reduce((n, q) => n + wide(q), 0); let x = geo.left + (geo.right - geo.left - w) / 2; for (const q of l.pieces) { const last = p.runs[p.runs.length - 1]; if (last && last.y === y0 && last.size === EDGE_SIZE && last.fonts?.[0] === q.fonts[0] && Math.abs(last.x + ([...last.text].length * CHAR_PT * EDGE_SIZE) / 12 - x) < 0.01) last.text += q.text; else p.runs.push({ x, y: y0, text: q.text, fonts: q.fonts, size: EDGE_SIZE }); x += wide(q); } };
     if (!(book && (i === 0 || p.opener))) (verso && geo.facing ? geo.facing : geo.head).forEach((l, j) => line(l, geo.tall - geo.edge - 9 - EDGE_LEAD * j));
     geo.tail.forEach((l, j) => line(l, geo.edge + EDGE_LEAD * (geo.tail.length - 1 - j + (geo.number && geo.number.y === geo.edge ? 1 : 0))));
-    if (geo.number) { const text = `${geo.number.lead ? `${geo.number.lead} ` : ''}${i + 1}`; const fonts = faceOf({ text, ...(how.face ? { font: how.face } : {}) }, false); p.runs.push({ x: verso && geo.number.corner ? geo.left : geo.number.x(measured ? measured(text, body, fonts) : (text.length * CHAR_PT * body) / 12), y: geo.number.y, text, fonts, ...(body !== 12 ? { size: body } : {}) }); }
+    if (geo.number) { const size = geo.numberSize ?? body, text = `${geo.number.lead ? `${geo.number.lead} ` : ''}${i + 1}`; const fonts = faceOf({ text, ...(how.face ? { font: how.face } : {}) }, false); p.runs.push({ x: verso && geo.number.corner ? geo.left : geo.number.x(measured ? measured(text, size, fonts) : (text.length * CHAR_PT * size) / 12), y: geo.number.y, text, fonts, ...(size !== 12 ? { size } : {}) }); }
     // a left-hand page: its wide edge is on the right
     if (verso) { const by = geo.shift!; p.runs.forEach((r) => { r.x += by; }); p.rules.forEach((r) => { r.x1 += by; r.x2 += by; }); p.images?.forEach((m) => { m.x += by; if (m.over) m.x = Math.max(18, Math.min(m.x, geo.across - 18 - m.w)); }); }
   });

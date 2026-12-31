@@ -8,6 +8,8 @@ import { readFor } from '../../store/plainQuotes';
 import type { Box, JournalEntry } from '../../types';
 import { docCalled } from '../../store/docName';
 import { isAutoSet } from '../../store/persistence';
+import { isPersonKind } from '../../store/keptNew';
+import { deskTerm } from '../../store/deskLexicon';
 
 export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number; /** a loose Page with no name of its own: the day it was begun, which tells three mornings with a heron apart where its first words, said twice, did not */ begun?: string; /** the last Page shown, where others hold it too */ more?: true }
 
@@ -50,7 +52,7 @@ export function findInWork(raw: string, headed?: ReadonlySet<string>): Found[] {
         if (box.kind !== 'text') continue;
         const text = box.text ?? '', at = read(text).indexOf(q);
         if (at < 0) continue;
-        if (box.cardKind === 'person') {
+        if (isPersonKind(liveBoxes(e.boxes) as Box[], box.cardKind, deskTerm)) {
           const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
           const who = lines[0] ?? '', i = read(who).indexOf(q);
           if (i >= 0 && people.length < EACH) people.push({ key: `${e.id}|${box.id}`, kind: 'person', text: who, at: i, len: q.length, where: lines[1] ?? firstLine(e.text ?? '').trim(), entryId: e.id, boxId: box.id });

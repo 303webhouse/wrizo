@@ -9,7 +9,7 @@ import { lowestEdge } from '../../store/cardShape';
 import { NEW_CARD_H } from '../../components/board/geometry';
 import { freeSpot } from '../../studio/dice/freeSpot';
 import type { DiceCard, DiceHost, DiceKeep, DiceUndo } from '../../studio/dice/host';
-import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
+import { namesAPerson, keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
 import { faceOf } from '../../store/keptPerson';
 import { boardBoxes, makeBoard, personDraft, writeBoard } from './worldData';
 import type { Box } from '../../types';
@@ -30,7 +30,7 @@ export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote,
   show: (board: string, card: string) => void;
 }): DiceHost {
   // on a Person Card, Role, Manner and Want are only to read, as on a Board (Fable, Dec 22, 8:18 pm)
-  const person = !!open?.box.cardKind && (open.box.cardKind === 'person' || kindsOn(boardBoxes(open.board)).some((k) => k.id === open.box.cardKind && k.name.trim().toLowerCase() === 'person'));
+  const person = !!open?.box.cardKind && (open.box.cardKind === 'person' || kindsOn(boardBoxes(open.board)).some((k) => k.id === open.box.cardKind && namesAPerson(k.name)));
   const card: DiceCard | null = open ? {
     id: open.box.id,
     empty: !(open.box.text ?? '').trim(),

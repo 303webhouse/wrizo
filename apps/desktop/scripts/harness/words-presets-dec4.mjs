@@ -132,7 +132,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const third = await press(`[...document.querySelectorAll('.wz-beginning-label')].filter((b) => b.getClientRects().length)[2]?.closest('button')`);
     const sheet = await ev("(() => { const d = document.querySelector('.board-sheet'); return d ? [d.getAttribute('aria-label'), d.querySelector('.board-sheet-title')?.textContent.trim()] : null; })()");
     await shot('place-sheet');
-    ok(`W13 [${T}] the sheet "Place Pages" opens is headed "Place Pages"`, third && J(sheet) === J(['Place Pages', 'Place Pages']), { third, sheet });
+    // SUCCESSOR (Fable, Dec 30: the small windows are one family since Dec 27, and this one is headed by what it does), verbatim:
+    //> ok(`W13 [${T}] the sheet "Place Pages" opens is headed "Place Pages"`, third && J(sheet) === J(['Place Pages', 'Place Pages']), { third, sheet });
+    ok(`W13 [${T}] [successor] the sheet "Place Pages" opens is headed "Add a Page", for the eye and for a reader`, third && J(sheet) === J(['Add a Page', 'Add a Page']), { third, sheet });
 
     // ---- the Plan pop-out ----
     await visit('/page/wp-b', '.board-canvas');

@@ -1103,6 +1103,9 @@ export async function withHarness(scenario, opts = {}) {
       await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source });
       await conn.cdp('Runtime.evaluate', { expression: source }).catch(() => {});
     }
+    // THE TAB PIN (Fable, Dec 30; Nick, 5:26 pm: the tab last used stays at rest, for the sitting). The checks were written for a menu that opens on Text or on Plan, and a press on the tab that is open shuts it: so every document here begins a sitting
+    // of its own. A file that holds the memory itself says WS_LAST_TAB=1 (edge-tabs-dec30.mjs).
+    if (process.env.WS_LAST_TAB !== '1') await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { sessionStorage.removeItem('wz-last-menus'); } catch { /* no storage in this document */ }" });
     { const got = await conn.cdp('Runtime.evaluate', { expression: 'typeof Storage === "undefined" || !!window.__wzMirror', returnByValue: true }).catch(() => null);
       if (got && got.result && got.result.value === false) throw new Error('withHarness: the storage shim did not install (STORE_SHIM did not run): every read of what reached the device would be empty'); }
     const app = makeApp(base, conn.cdp, conn.waitEvent, conn.tap);

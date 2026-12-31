@@ -8,6 +8,7 @@ import { getJournalEntry, patchJournalEntry } from './entries';
 import { createDrawer, getDrawer, renameDrawer, setProjectDrawer } from './drawers';
 import { applyRemoteRecords } from './syncApply';
 import { purgeEntry } from './purge';
+import { getSessions } from './drafts';
 import { restoreEntry } from './restore';
 import { setSyncBase } from './syncBase';
 import { breakPart, type Part } from '../faultSwitch';
@@ -40,6 +41,7 @@ if (typeof window !== 'undefined') {
   seams.wrizoFlushNow = () => flushNow();
   seams.wrizoRestoreEntry = (id: string) => durable(restoreEntry(id));   // back from the Trash
   seams.wrizoPurgeEntry = (id: string) => durable(purgeEntry(id));   // delete for good, as the Trash does
+  seams.wrizoSittings = () => getSessions();   // her sittings' rows (store/sessionLog.ts)
   seams.wrizoBreak = (part: Part | null) => breakPart(part);   // tests only: one part throws while it draws (components/Boundary.tsx)
 
   // BOARD CONTEXT MENU - the tombstone acts and their reads, for a fixture that must stash / restore / purge a card or read what is stored, through the product's own functions (never raw storage).

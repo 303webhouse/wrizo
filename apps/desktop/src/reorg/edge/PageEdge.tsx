@@ -1,14 +1,15 @@
 // THE EDGE (piece A of the menu build brief; pictures round-2, "Handle at Rest", "Handle Under the Pointer", "Text Menu"; Fable, Dec 25, 1:58 am). At rest one marked tab stands on each side of the Page: the menu's own
-// handle (.wz-sliver-grip, .wz-tutor-grip), 30 by 60. The pointer on it for a tenth of a second brings out that side's icons, one for each tab of its menu; they go a third of a second after the pointer leaves. By keyboard the
+// handle (.wz-sliver-grip, .wz-tutor-grip), 30 by 60, and it is the tab last used there. The pointer on it for a tenth of a second unfolds the side's other tabs under it, down the Page's side; it stays as it is, in its place and its size
+// (Nick, Dec 30, 5:26 pm). They go a third of a second after the pointer leaves. While they stand, or a menu is open, nothing changes places: the tab she used last comes to the top when they have gone. By keyboard the
 // focus brings them out, by finger a tap. While the menu is open they stay, and that is how she changes tab: the menu's tab row, moved out to the Page's edge, the same ids, roles and words (components/DrawerTabs.tsx).
 // A press on a closed tab opens the last menu used on that side; a press on the open one's icon, its × or Esc shuts it. The handle is the ×, too: one button, in the menu's head while the menu is open (styles/70-page-edge.css).
 // Drawn in Machina, Arbor and Flux, on a Page and a script. A Board has its own strip (VISUAL-B), Nomad its own ways in. No key listener of its own, and nothing here runs while she writes.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { DrawerTabs, type DrawerTabItem } from '../../components/DrawerTabs';
 import type { DrawerSide } from '../../store/drawerShell';
-import { noteEdge } from '../../store/pageEdge';
+import { noteEdge, restTab } from '../../store/pageEdge';
 import { useTheme } from '../../store/theme';
 
 /** ONE RULE, ONE PLACE (Nick has still to say how the Edge rests): 'tab' is one marked tab a side; 'icons' would leave the three out. */
@@ -30,8 +31,8 @@ const MARKS: Record<string, ReactNode> = {
 };
 const draw = (id: string): ReactNode => (id === 'text' ? Aa : <svg viewBox="0 0 20 20" width="19" height="19">{MARKS[id] ?? null}</svg>);
 
-/** What the handle wears: its side's mark at rest, the × while its menu is open. */
-export function EdgeHandleMark({ side, open, word, mark }: { side: DrawerSide; open: boolean; word?: string; /** another mark than its side's own */ mark?: string }) {
+/** What the handle wears: the mark of the tab at rest (restTab), the × while its menu is open. */
+export function EdgeHandleMark({ side, open, word, mark }: { side: DrawerSide; open: boolean; word?: ReactNode; mark?: string }) {
   if (open) return <svg className="wz-pgedge-x" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg>;
   return <span className="wz-pgedge-mark" aria-hidden="true">{draw(mark ?? (side === 'left' ? 'text' : 'plan'))}{word ? <span className="wz-pgedge-rest-word">{word}</span> : null}</span>;
 }
@@ -55,6 +56,10 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
   const host = useRef<HTMLDivElement>(null);
   const [out, setOut] = useState(false);
   const standing = out || open || EDGE_AT_REST === 'icons';
+  // the tab at rest leads, and the others follow it in their own order; the order holds as long as the column stands
+  const rest = restTab(side, items), lead = useRef(rest);
+  if (!standing || !items.some((i) => i.id === lead.current)) lead.current = rest;
+  const first = lead.current, column = useMemo(() => [...items.filter((i) => i.id === first), ...items.filter((i) => i.id !== first)], [items, first]);
   // Nomad's one floating sign is told what stands here and what a press does (store/pageEdge.ts noteEdge)
   const pressNow = useRef(onPress), row = items.map((i) => `${i.id}${i.disabled ? '-' : ''}`).join(' ');
   pressNow.current = onPress;
@@ -100,12 +105,13 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
   useLayoutEffect(() => {
     const zone = host.current?.parentElement;
     zone?.toggleAttribute('data-edge-out', standing);
-    return () => { zone?.removeAttribute('data-edge-out'); };
-  }, [standing]);
+    zone?.setAttribute('data-edge-rest', rest);   // Arbor's tabs have a cloth each: the one at rest wears its own
+    return () => { zone?.removeAttribute('data-edge-out'); zone?.removeAttribute('data-edge-rest'); };
+  }, [standing, rest]);
 
   return (
     <div ref={host} className={`wz-pgedge wz-pgedge--${side} chrome-fade desk-dissolve`} data-out={standing ? 'true' : 'false'} data-open={open ? 'true' : 'false'} data-named={named ? '' : undefined}>
-      <DrawerTabs items={items} value={value} onChange={onChange} onPress={onPress} passing={!open} marks={draw} label={label} idPrefix={idPrefix} />
+      <DrawerTabs items={column} value={value} onChange={onChange} onPress={onPress} passing={!open} marks={draw} label={label} idPrefix={idPrefix} />
     </div>
   );
 }

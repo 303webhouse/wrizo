@@ -79,7 +79,9 @@ await withHarness(async (app) => {
   const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-nomad-room')]");
   const day = await app.evalJs(PINS);
   const toggleDay = await app.evalJs(TOGGLE);
-  ok('L0 premise: Nomad by day, the open rail, at least one pin and the list / grid toggle shown', worn[0] === 'nomad' && worn[1] === 'light' && day.length >= 1 && toggleDay.length === 2 && toggleDay.every((b) => b.w > 0), J({ worn, pins: day.length, toggle: toggleDay }));
+  // SUCCESSOR (FIX; Nick, Dec 30: the rail only opens; List or Boxes is chosen under Projects, not in the rail). The old line, verbatim:
+  //> ok('L0 premise: Nomad by day, the open rail, at least one pin and the list / grid toggle shown', worn[0] === 'nomad' && worn[1] === 'light' && day.length >= 1 && toggleDay.length === 2 && toggleDay.every((b) => b.w > 0), J({ worn, pins: day.length, toggle: toggleDay }));
+  ok('L0 premise: Nomad by day, the open rail, at least one pin, and no list / grid toggle in the rail', worn[0] === 'nomad' && worn[1] === 'light' && day.length >= 1 && toggleDay.length === 0, J({ worn, pins: day.length, toggle: toggleDay }));
   ok('L1 each pin is her colour as a filled circle a glyph\'s size (20 px, round), with no glyph or letters on it', day.length >= 1 && day.every(circle), J(day.map((p) => ({ w: p.w, h: p.h, radius: p.radius, fill: p.fill, inline: p.inline, drawn: p.drawn, letters: p.letters }))));
   ok('L2 no box round a pin: the pin, its button and its cell draw no border, edge, shadow, outline or fill', day.length >= 1 && day.every(boxless), J(day.map((p) => ({ edge: p.edge, button: p.button, cell: p.cell }))));
 
@@ -97,7 +99,9 @@ await withHarness(async (app) => {
   const hovered = [];
   for (const b of toggleDay) { if (!b.x) continue; await app.mouseMove(b.x, b.y); await sleep(350); hovered.push((await app.evalJs(TOGGLE)).find((x) => x.view === b.view)); }
   await app.mouseMove(40, Math.round(H / 2)); await sleep(300);
-  ok('L4 the toggle draws no box, at rest or under the pointer, and the grid toggle draws no squares', plainToggle(toggleDay) && hovered.length === 2 && hovered.every((b) => !!b && b.border === 0 && !b.bg && !b.shadow), J({ rest: toggleDay, hover: hovered }));
+  // SUCCESSOR (FIX; Nick, Dec 30: the rail only opens; List or Boxes is chosen under Projects, not in the rail). The old line, verbatim:
+  //> ok('L4 the toggle draws no box, at rest or under the pointer, and the grid toggle draws no squares', plainToggle(toggleDay) && hovered.length === 2 && hovered.every((b) => !!b && b.border === 0 && !b.bg && !b.shadow), J({ rest: toggleDay, hover: hovered }));
+  ok('L4 the rail draws no list / grid toggle, at rest or under the pointer', toggleDay.length === 0 && hovered.length === 0, J({ rest: toggleDay, hover: hovered }));
 
   // L6, L7: the word beside a glyph, by day: a place in the rail, then a mode in the corner column
   const LABEL = (sel) => `(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const s = getComputedStyle(e); const clear = (c) => !c || c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
@@ -122,7 +126,9 @@ await withHarness(async (app) => {
   const night = await app.evalJs(PINS);
   const toggleNight = await app.evalJs(TOGGLE);
   const room = await app.evalJs("document.documentElement.getAttribute('data-nomad-room')");
-  ok('L5 by night: each pin a filled circle with no box round it, and the toggle draws no box', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && plainToggle(toggleNight), J({ room, night, toggle: toggleNight }));
+  // SUCCESSOR (FIX; Nick, Dec 30: the rail only opens; List or Boxes is chosen under Projects, not in the rail). The old line, verbatim:
+  //> ok('L5 by night: each pin a filled circle with no box round it, and the toggle draws no box', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && plainToggle(toggleNight), J({ room, night, toggle: toggleNight }));
+  ok('L5 by night: each pin a filled circle with no box round it, and no toggle in the rail', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && toggleNight.length === 0, J({ room, night, toggle: toggleNight }));
 
   // L8: one axis. A glyph drawn as a box's ::before is read from where the box puts it (its content box, the 20 px glyph placed by the box's justify-content); a pin is its 20 px circle
   const AXIS = `(() => { const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
@@ -151,7 +157,9 @@ await withHarness(async (app) => {
   const tgl = axis && axis.toggle;
   const offAxis = !!tgl && !!pinG && (tgl.top >= pinG.bottom - 1 || tgl.left >= pinG.right - 1) && !(tgl.left < pinG.right && tgl.right > pinG.left && tgl.top < pinG.bottom && tgl.bottom > pinG.top);
   const ids = axis ? axis.glyphs.map((g) => g.id) : [];
-  ok('L8 one axis by night at 2560: every place\'s glyph, the pinned circle and the corner sign within 1 px of one vertical line; the toggle under the circle or to its right', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin', 'sign'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && offAxis, J({ mid, axis }));
+  // SUCCESSOR (FIX; Nick, Dec 30: the rail only opens; List or Boxes is chosen under Projects, not in the rail). The old line, verbatim:
+  //> ok('L8 one axis by night at 2560: every place\'s glyph, the pinned circle and the corner sign within 1 px of one vertical line; the toggle under the circle or to its right', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin', 'sign'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && offAxis, J({ mid, axis }));
+  ok('L8 one axis by night at 2560: every place\'s glyph, the pinned circle and the corner sign within 1 px of one vertical line; no toggle in the column', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin', 'sign'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && !tgl && !offAxis, J({ mid, axis }));
 
   // L9: the bin
   const BIN = `(() => { const it = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="trash"]')].find((e) => e.getBoundingClientRect().width > 0); if (!it) return null; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g) return { glyph: null };

@@ -143,7 +143,7 @@ export type CardValue = string | { e: string; b?: string; sil?: Record<string, u
 
 /** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
  *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */
-export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; at: string }
+export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; /** the same land at the new map's size (studio/atlas/held.ts), and the sum of the `held` and `cover` it was made with (store/boardLand.ts): when those change without it, it is not read */ fine?: { d: string; of: string }; at: string }
 
 export interface Box {
   id: string;
@@ -218,6 +218,11 @@ export interface Box {
   // blob whole); ABSENT = no colour ("No colour" removes the key). Read through reorg/colourSlots.ts isColourSlot, so a value that is not a slot
   // draws nothing; written by reorg/assetColour.ts setAssetColour, which stamps this box's updatedAt so the newer pick wins a merge.
   color?: string;
+  // ON A PLACE CARD: how the new map draws it (Nick's yes, Dec 30; studio/atlas). Each absent until she changes it, and a place without them looks as the map draws it by itself
+  built?: string;   // its building style
+  big?: number;     // its size on the map
+  turn?: number;    // turned, in degrees
+  roll?: number;    // the number of its layout
   // A CARD'S SHAPE AND TURN (Nomad N3; Nick's yes, Dec 19). Two additive optional fields inside `boxes` (zero schema); ABSENT = no shape, not turned (None and 0 remove the key). Read and written through store/cardShape.ts:
   // a value this build does not know is kept and draws as an ordinary Card. Only Nomad draws them.
   cardShape?: string;   // 'square' | 'circle' | 'triangle' | 'hexagon'

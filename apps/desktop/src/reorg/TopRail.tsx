@@ -7,6 +7,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { pressTripBack, useBoardTrip } from './split/fullTrip';
 import { addPageLink, flushNow, getDrawer, getJournalEntries, getJournalEntry, getPageLinksOf, getPageLinksTo, getPairedPageId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, isUnborn, peekJournalEntries, renameDrawer, saveProject, subscribe } from '../store/persistence';
 import { firstLine } from '../store/entryText';
+import { isNotePage } from '../store/notePages';
 import { NOTEBOOK, isJournalPage } from './railData';
 import { useProjectName, useWhereSheIs } from './ReorgRail';
 import { partsOfDoc, renamePart } from './partsSeam';
@@ -17,6 +18,7 @@ import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { NARROW_W } from '../store/pageScale';
 import { docCalled } from '../store/docName';
+import { sinceALetter } from '../store/lastKey';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
 // docs/mockups/reorg/app.js renderBar and boardBar). It replaces the header row's CONTENT only, in the same row (.sprint-nav), so the page below
@@ -98,6 +100,7 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
   const [fit, setFit] = useState(0);
   const run = useRef<(boxChanged?: boolean) => void>(() => {});
   const fitted = useRef('');
+  const later = useRef(0);   // a fit asked while she writes: done once her letter is drawn
   run.current = (boxChanged) => {
     const nav = ref.current;
     if (!nav || (nav.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement)) return;
@@ -106,6 +109,8 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
     const at = document.documentElement;
     const reads = [nav.textContent, nav.getElementsByTagName('*').length, window.innerWidth, ...['data-theme', 'data-page', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room'].map((k) => at.getAttribute(k) ?? ''), at.style.getPropertyValue('--wz-t')].join('\u0001');
     if (!boxChanged && reads === fitted.current) return;
+    // NEVER ON A KEY (Fable, Dec 27): at her first key the Page is born and its name appears here; the reading (up to three layouts) waits until her letter is on the screen
+    if (!boxChanged && sinceALetter() < 600) { cancelAnimationFrame(later.current); later.current = requestAnimationFrame(() => window.setTimeout(() => run.current(true), 0)); return; }
     fitted.current = reads;
     const crumbs = (): number => {
       let pick = 2;
@@ -146,10 +151,10 @@ const Sep = ({ glyph = '/' }: { glyph?: string }) => <span className="reorg-top-
 function ProjectName({ entry }: { entry: JournalEntry }) {
   const { t } = useDeskLexicon();
   const nameOf = useProjectName();
-  const here = useWhereSheIs(entry);
+  const at = useWhereSheIs(entry), here = isNotePage(entry) ? NOTEBOOK : at;   // (a note from her phone: Notes)
   const drawer = here && here !== NOTEBOOK ? getDrawer(here) : null;
   return (
-    <Name id="project" text={nameOf(here)} editable={!!drawer} why={drawer ? undefined : t('reorgTopPlace')}
+    <Name id="project" text={isNotePage(entry) ? t('drawerPlaceNotes') : nameOf(here)} editable={!!drawer} why={drawer ? undefined : t('reorgTopPlace')}
       onCommit={drawer ? (v) => { if (v.trim()) renameDrawer(drawer.id, v); } : undefined} />
   );
 }
@@ -272,7 +277,7 @@ function sigOf(e: JournalEntry): string {
     : '';
   // the Section's own colour too (Arbor's tag before its name, spec §3: a colour chosen in the Front menu redraws the tag; Actions 44974589071)
   const colour = String((e.pageSettings as { color?: unknown } | undefined)?.color ?? '');
-  return [e.id, e.projectId ?? '', e.origin ?? '', set ? docCalled(set) : '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
+  return [e.id, e.pageType ?? '', e.projectId ?? '', e.origin ?? '', set ? docCalled(set) : '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
 }
 
 interface NamesProps { entry: JournalEntry; canRename: boolean; beforeWrite: () => void; sceneN: number; sceneOf: number }
@@ -334,7 +339,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
           if (made) { const set = getProject(parts.doc.set!.id); if (set && v.trim() && v.trim() !== docName) saveProject({ ...set, title: v.trim() }); }   // the name shown, left as it is, writes nothing
           else renamePart(latest.id, v);
         })} />
-      <Sep glyph={own ? '//' : undefined} />
+      {!isNotePage(latest) && <><Sep glyph={own ? '//' : undefined} />{/* a note has no Sections */}
       <span className="reorg-top-part" data-top-part>
         {!own && !scened && trackCount}
         {dropped && <PartsDrop entry={latest} beforeLeave={beforeWrite} onClose={() => setDropped(false)} />}
@@ -348,7 +353,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
         )}
         {!own && scened && <>{made && part && <span className="reorg-top-dot" aria-hidden="true">·</span>}{trackCount}</>}
         {own && trackCount}
-      </span>
+      </span></>}
     </nav>
   );
 }

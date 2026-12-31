@@ -127,7 +127,9 @@ await withHarness(async (app) => {
     await sleep(500);
     await app.evalJs("[...document.querySelectorAll('.wz-ctx-item')].find((x) => x.textContent.trim() === 'Save as Preset')?.click(); null");
     await sleep(700);
-    await press(app, '[data-sap-name]'); await type(app, 'Court Starter');
+    // (Fable, Dec 30: Save as My Preset comes with the Page's own name filled in since Dec 27, there to keep or to type over; so it is chosen first, as a hand would)
+    //> await press(app, '[data-sap-name]'); await type(app, 'Court Starter');
+    await press(app, '[data-sap-name]'); await app.evalJs("document.querySelector('[data-sap-name]').select(); null"); await type(app, 'Court Starter');
     await press(app, '[data-sap-line]:nth-of-type(1) [data-sap-tick]');
     await press(app, '[data-save-preset-save]', 900);
   }

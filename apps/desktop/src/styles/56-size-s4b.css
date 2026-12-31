@@ -86,3 +86,10 @@
   :root:root:root:is([data-theme='machina'], [data-theme='plateau']):not(#_) .reorg-top :is([data-top-name="part"], [data-top-name="part"] > *){ font-size:max(12px, round(nearest, calc(11px + 2px * var(--wz-t)), .5px)) !important; }
   :root:root:root[data-theme='flux']:not(#_) .reorg-top :is([data-top-name="part"], [data-top-name="part"] > *){ font-size:max(11.5px, round(nearest, calc(11px + 2px * var(--wz-t)), .5px)) !important; }
 }
+
+/* THE SMALL MARKS THE SECOND WALK FOUND (VISUAL-B, Dec 27, eighty crops; Fable, Dec 30): what still stood at 11 to 12 px on a big screen in Arbor, Machina and Flux stands on the floor, 13 at 2560, and is never smaller than it was */
+@media (min-width:1366px){
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.board-zoom > button, .wz-link-dock-kind, .wz-tagview-back, .wz-tagview-group-by, .reorg-top-back.wz-world-pages, .guide-top-name, .guide-top-count, .guide-ans-num, .wz-notes-row-when, .wz-note-to, .wz-note-keep > kbd){ font-size:var(--sz-floor); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) .reorg-top .reorg-top-name:not([data-top-name="part"], [data-top-name="part"] *){ font-size:max(11.5px, var(--sz-floor)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.wz-split-board-zoom > button, .wz-fullscreen-toggle, .chrome-top > button, .wz-note-from-name, .wz-mode-notice > :is(span, button), .wz-mode-notice-also){ font-size:max(12px, var(--sz-floor)); }
+}

@@ -2,12 +2,13 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { faceOf, keptOf } from '../store/keptPerson';
 import { useFaceUrl } from '../studio/faces/useFaceUrl';
 import { useCastHand } from '../store/castHand';
+import type { Light } from '../people/cast';
 
 // A KEPT PERSON, DRAWN (PRESETS-B, the Card's half of Keep; Fable, Dec 24, 12:46 am). Where her Portrait stands, a person kept from the Silhouettes tray is drawn on paper: whole on the Card and in the World room's
 // list, head and shoulders in a small square on the family chart, in Where Did I Say That? and in the two lists of names. The saved form is INK's (store/keptPerson.ts). The shapes are fetched only when a kept person
 // is on the screen; until they are here, and for a person this copy cannot draw, `fallback` (her initial) stands.
-export function KeptFigure({ value, of, head = false, className = '', fallback = null }: { value: unknown; /** the Board (or Page) these people belong to: how its cast is drawn */ of?: string; head?: boolean; className?: string; fallback?: ReactNode }) {
-  const hand = useCastHand(of), face = faceOf(value), faceSrc = useFaceUrl(face, head ? 'head' : 'bust', hand);   // a face she kept (INK's drawing hand): the same places, the same two sizes
+export function KeptFigure({ value, of, head = false, className = '', fallback = null, light = 'day', own = false }: { value: unknown; /** the Board (or Page) these people belong to: how its cast is drawn */ of?: string; head?: boolean; className?: string; fallback?: ReactNode; /** how a kept face is lit */ light?: Light; /** a head drawn big: it fills a phone's Card */ own?: boolean }) {
+  const hand = useCastHand(of), face = faceOf(value), faceSrc = useFaceUrl(face, head ? (own ? 'own' : 'head') : 'bust', hand, light);   // a face she kept (INK's drawing hand): the same places, the same two sizes
   const person = keptOf(value);
   const key = person ? JSON.stringify(person) : '';
   const id = `kp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;   // masks and clips are named: two people on one screen must not share a name

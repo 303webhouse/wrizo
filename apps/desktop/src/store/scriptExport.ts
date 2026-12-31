@@ -4,7 +4,7 @@
 import type { ScriptEl, ScriptElType } from '../types';
 import { upperFor, scriptFormOf, type ScriptForm } from './scriptMetrics';
 import { parseTitlePage, type TitleSheetFields } from './titlePage';
-import { hasScriptWords, scriptElements, scriptSections } from './scriptWhole';
+import { actLines, hasScriptWords, saysActs, scriptElements, scriptSections, type ActLines } from './scriptWhole';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
 import { compareSections } from './place';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
@@ -79,12 +79,14 @@ function fountainTitle(t: TitleSheetFields | null): string {
   return out.join('\n');
 }
 
-export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], names: (string | undefined)[] = [], numbers: Numbers = []): string {
+export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], names: (string | undefined)[] = [], numbers: Numbers = [], acts: (ActLines | null)[] = []): string {
   const blocks: string[] = [];
   // where a Section has a name, each goes under Fountain's own section line, which never prints (a bare "#" for one with none), so they come back apart and named
   const named = names.some((n) => n?.trim());
   for (const [at, elements] of sections.entries()) {
     if (named) blocks.push(`# ${words(oneLine(names[at] ?? ''))}`.trimEnd());
+    const act = acts[at];   // a television act's name and its END OF, centered and underlined as Fountain writes it
+    if (act?.head) blocks.push(`> _${words(act.head)}_ <`);
     let speaking = false;                                            // inside a cue's speech: no blank line before its parentheticals and dialogue
     for (const el of elements) {
       const text = said(el, forms[at]);
@@ -101,6 +103,7 @@ export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | n
         : el.t === 'action' ? action(text)
         : marked(action(el.t === 'paren' ? bracketed(oneLine(text)) : text), el.t));
     }
+    if (act?.foot) blocks.push(`> _${words(act.foot)}_ <`);
   }
   const body = blocks.join('\n\n');
   const head = fountainTitle(title);
@@ -120,16 +123,17 @@ const FDX_TYPE: Record<ScriptElType, string> = {
 const xml = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|\p{Surrogate}/gu, '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const paragraph = (attr: string, text: string): string => `    <Paragraph ${attr}>\n      <Text>${xml(text)}</Text>\n    </Paragraph>`;
+const paragraph = (attr: string, text: string, style = ''): string => `    <Paragraph ${attr}>\n      <Text${style}>${xml(text)}</Text>\n    </Paragraph>`;
 
-export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], numbers: Numbers = []): string {
+export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], numbers: Numbers = [], acts: (ActLines | null)[] = []): string {
   // one paragraph per line: a line break inside an element starts another of the same type
   // a play's At Rise sits where a screenplay's Shot does: it goes out as the direction it is
   const kind = (el: ScriptEl, form?: ScriptForm): string => (form && el.t === 'shot' ? 'Action' : FDX_TYPE[el.t] ?? 'General');
-  const body = sections.flatMap((elements, at) => elements.flatMap((el) => {
+  const actLine = (type: string, words: string | undefined): string[] => (words ? [paragraph(`Type="${type}" Alignment="Center"`, words, ' Style="Underline"')] : []);
+  const body = sections.flatMap((elements, at) => [...actLine('New Act', acts[at]?.head), ...elements.flatMap((el) => {
     const number = numbers[at]?.get(el.id);
     return said(el, forms[at]).split('\n').filter((l) => l.trim()).map((l, i) => paragraph(`Type="${kind(el, forms[at])}"${number !== undefined && !i ? ` Number="${xml(number)}"` : ''}`, l));
-  }));
+  }), ...actLine('End of Act', acts[at]?.foot)]);
   const out = ['<?xml version="1.0" encoding="UTF-8" standalone="no" ?>', '<FinalDraft DocumentType="Script" Template="No" Version="1">', '  <Content>', ...body, '  </Content>'];
   if (title) {
     const centred = [title.title.toUpperCase(), title.author ? 'by' : '', title.author].filter(Boolean).map((l) => paragraph('Alignment="Center"', l));
@@ -176,7 +180,9 @@ export function scriptFile(entryId: string, format: 'fountain' | 'fdx', sides?: 
     numbers[at] = n.numbers;
     return n.elements;
   });
+  const acted = !!project && !isAutoSet(project) && saysActs(scriptSections(project.id));
+  const acts = acted ? parts.map((p, at) => actLines(p.pageSettings?.name, sections[at]!)) : [];
   return format === 'fountain'
-    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms, parts.map((p) => p.pageSettings?.name), numbers), mime: 'text/plain', titleUnread }
-    : { filename: `${name}.fdx`, content: fdxText(sections, title, forms, numbers), mime: 'application/xml', titleUnread };
+    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms, parts.map((p) => p.pageSettings?.name), numbers, acts), mime: 'text/plain', titleUnread }
+    : { filename: `${name}.fdx`, content: fdxText(sections, title, forms, numbers, acts), mime: 'application/xml', titleUnread };
 }

@@ -58,6 +58,7 @@ const ROADS = {
   'store/inkPlace.ts': 'N-0: her drawing is laid by the first words of a paragraph, so a line\'s lead, the number\'s marker too, is left out of that key (INK; Fable, Dec 25)',
   'store/shownWords.ts': 'N-1: her words as they show (the tag reader, tick lines, the Outline): the marker is not words',
   'store/writingGoal.ts': 'N-1: the goal\'s word count does not count the marker',
+  'store/lineEquivalents.ts': 'N-1: a goal in lines (Fable, Dec 30): a listed line is as much narrower as its hang, and its marker takes no room (line-goal-dec30)',
   'store/clipboardFormat.ts': 'N-1: copy, cut and paste carry the marker with the line (a paste of "1. a / 2. b" stays words)',
   'store/entryText.ts': 'N-1: titles and excerpts are plain text: the marker is not in them',
   'store/inkLetter.ts': 'N-2: the letter keeps a line\'s lead, so the marker rides with it',

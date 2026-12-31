@@ -63,6 +63,10 @@ const KNOWN = [
   ['reorg/find/findPresets.ts', "x.name.toLowerCase().split(/\\s+/)", "toolWordsOf: a TOOL's name split into the words it goes by (\"script\" is New Script's), not a count of any page"],
   // (Dec 27, INK: The Cast, Together)
   ['studio/faces/castPicture.ts', 'name.split(/\\s+/)', "linesOf: a person's NAME broken over two lines under their feet, not a count of any page"],
+  // (Dec 30, Fable: her profile's mark)
+  ['profile/look.ts', "name.trim().split(/\\s+/)", "initials: her NAME's parts, for the two letters of her mark; not a count of any page"],
+  // (Dec 30, MAPS: the new map's stage)
+  ['studio/atlas/stage.ts', 'row.split(/\\s+/)', "wrap: a text box's words broken into lines on the map, not a count of any page"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 

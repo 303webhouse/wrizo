@@ -134,8 +134,12 @@ try {
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('B1 the order: the Aa\'s, the row of eight, her font, then More Tools, Page Settings, Section Settings at the foot; no heading, no Page Kind, no Find, no icons; nothing past the menu\'s edge',
     //>   !!o && o.menu && J(o.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && !o.heads.length && !o.kind && !o.find && !o.icons && !o.over, o);
-    ok('B1 [successor] the order: her font, the three rows, Headings shut, then More Tools and Settings; one head (Headings), no Page Kind, no Find, no icons; nothing past the menu\'s edge',
-      !!o && o.menu && J(o.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && J(o.heads) === J(['Headings']) && !o.kind && !o.find && !o.icons && !o.over, o);
+    // SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). The old line, verbatim:
+    //> ok('B1 [successor] the order: her font, the three rows, Headings shut, then More Tools and Settings; one head (Headings), no Page Kind, no Find, no icons; nothing past the menu\'s edge',
+    ok('B1 [successor] the order: her font, the three rows, Headings shut, then More Tools and Settings; no small head, no Page Kind, no Find, no icons; nothing past the menu\'s edge',
+      // SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). The old line, verbatim:
+      //> !!o && o.menu && J(o.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && J(o.heads) === J(['Headings']) && !o.kind && !o.find && !o.icons && !o.over, o);
+      !!o && o.menu && J(o.order) === J(['font', 'style', 'lines', 'page', 'headings', 'more', 'settings']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && J(o.heads) === J([]) && !o.kind && !o.find && !o.icons && !o.over, o);
     await frame('B-machina-2560-story');
 
     // ---------------------------------------------------------------- B2
@@ -435,7 +439,9 @@ try {
     //> ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Font'), n);
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('B11b [successor] Nomad has the same menu, with no heading in it', !!n && n.menu && n.heads.length === 0, n);
-    ok('B11b [successor 2] Nomad has the same menu, its one head Headings', !!n && n.menu && J(n.heads) === J(['Headings']), n);
+    // SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). The old line, verbatim:
+    //> ok('B11b [successor 2] Nomad has the same menu, its one head Headings', !!n && n.menu && J(n.heads) === J(['Headings']), n);
+    ok('B11b [successor 3] Nomad has the same menu, with no small head in it', !!n && n.menu && n.heads.length === 0, n);
     await frame('B-nomad-2560-story');
   });
 } catch (e) {

@@ -2,6 +2,7 @@ import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn } from './cardKinds';
 import { firstPlainLine } from './entryText';
+import { namesAPerson } from './keptNew';
 
 // WHO COULD SPEAK NEXT (Fable, Dec 26, 9:21 am: "A name's first time is typed whole, though Characters has it"). Where she types who speaks, the list offers the names already spoken in this script (store/scriptAutocomplete.ts), and after them the ones here:
 // those on the script's own Characters page, then the people Cards of her Project's World, each once. It offers, and fills in nothing. A person's "Also called" is not offered. This file is the rules, with no store; store/scriptWhoStore.ts reads hers.
@@ -25,11 +26,10 @@ export function namesOnPage(text: string): string[] {
   return out;
 }
 
-const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 /** The people on these Boards, by the names their Cards have, in the order given. */
 export function peopleOn(boards: readonly { boxes?: readonly Box[] | null }[]): string[] {
   return boards.flatMap((b) => {
-    const boxes = liveBoxes(b.boxes), person = new Set(['person', ...kindsOn(boxes).filter((k) => plain(k.name) === 'person').map((k) => k.id)]);
+    const boxes = liveBoxes(b.boxes), person = new Set(['person', ...kindsOn(boxes).filter((k) => namesAPerson(k.name)).map((k) => k.id)]);
     return boxes.filter((c) => c.kind === 'text' && !!c.cardKind && person.has(c.cardKind)).map((c) => firstPlainLine(c.text ?? '')).filter((n): n is string => !!n);
   });
 }

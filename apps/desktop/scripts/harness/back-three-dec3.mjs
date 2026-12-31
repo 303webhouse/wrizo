@@ -38,6 +38,8 @@ const ROW = `(() => { const box = document.querySelector('[data-back-box]'), fin
   const b = R(box), s = R(find);
   const nd = [...document.querySelectorAll('.reorg-top-notes')].find((e) => e.getBoundingClientRect().width > 1), note = nd ? R(nd) : null; const ex = [...document.querySelectorAll('[data-top-export]')].find((e) => e.getBoundingClientRect().width > 1), exp = ex ? R(ex) : null;
   return { note, exp, box: b, search: s, gap: Math.round((b[0] - s[2]) * 10) / 10, modesGap: end === null ? null : Math.round((s[0] - end) * 10) / 10, inside: b[2] <= innerWidth, level: Math.abs((b[1] + b[3]) / 2 - (s[1] + s[3]) / 2) <= 3 }; })()`;
+// SUCCESSOR's reading (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail): the back box against what is left of it now, the modes and the place the row keeps for Plan
+const ROW2 = `(() => { const box = document.querySelector('[data-back-box]'), right = document.querySelector('.reorg-top-right'); if (!box || !right) return { box: !!box }; const b = box.getBoundingClientRect(); const seen = [...right.querySelectorAll('.desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut]), .show-as-btn')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 1); const all = [...right.querySelectorAll('.desk-mode-tab, .board-door, .page-plan-door, .show-as-btn')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 1); const end = Math.max(...seen.map((r) => r.right)), last = Math.max(...all.map((r) => r.right)); return { box: true, gap: Math.round((b.left - last) * 10) / 10, modesGap: Math.round((b.left - end) * 10) / 10, kept: Math.round((last - end) * 10) / 10, level: Math.abs((b.top + b.bottom) / 2 - (seen[0].top + seen[0].bottom) / 2) <= 3, inside: b.right <= innerWidth }; })()`;
 const MARK = `(() => { const box = document.querySelector('[data-back-box]'); const svg = box && box.querySelector('svg'); if (!svg) return null;
   const d = [...svg.querySelectorAll('path')].map((p) => p.getAttribute('d') || '').join(' '); const w = getComputedStyle(svg.querySelector('path') || svg);
   return { d, curved: /[acqs]/i.test(d.replace(/[^a-z]/gi, '')), typed: /[\\u2190-\\u21ff]/.test(box.textContent || ''), stroke: w.strokeWidth, cap: w.strokeLinecap }; })()`;
@@ -78,13 +80,20 @@ await withHarness(async (app) => {
 
       const mark = await ev(MARK);
       ok(`A1 ${tag}: the back box's mark is a drawn curved return arrow`, worn === theme && !!mark && mark.curved && !mark.typed, { worn, mark });
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+      //> const row = await ev(ROW);
       const row = await ev(ROW);
-      ok(`G1 ${tag}: the back box stands the row's ordinary gap from Search, no more`, worn === theme && row.gap !== undefined && row.gap >= 2 && row.gap <= GAP && row.level && row.inside, row);
+      const row2 = await ev(ROW2);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+      //> ok(`G1 ${tag}: the back box stands the row's ordinary gap from Search, no more`, worn === theme && row.gap !== undefined && row.gap >= 2 && row.gap <= GAP && row.level && row.inside, row);
+      ok(`G1 ${tag}: the back box stands the row's ordinary gap from what the row keeps at its right end, no more`, worn === theme && row2.gap !== undefined && row2.gap >= 0 && row2.gap <= GAP && row2.level && row2.inside, { row2 });
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> ok(`G2 ${tag}: the writing modes still end beside Search at the row's right`, worn === theme && row.modesGap !== null && row.modesGap !== undefined && row.modesGap >= 0 && row.modesGap <= 24, row);
       // PARKED 2026-12-25 (POLISH; menus piece L stands Export in the top row, between New Note and Search). The line as it stood, verbatim; live successor below:
       //> ok(`G2 [Notes successor] ${tag}: the writing modes still end beside New Note, and New Note beside Search, at the row's right`, worn === theme && !!row.note && row.modesGap !== null && row.modesGap !== undefined && row.note[0] - (row.search[0] - row.modesGap) >= 0 && row.note[0] - (row.search[0] - row.modesGap) <= 24 && row.search[0] - row.note[2] >= 0 && row.search[0] - row.note[2] <= 24, row);
-      ok(`G2 [Export successor] ${tag}: the writing modes still end beside New Note, then Export, then Search, at the row's right`, worn === theme && !!row.note && row.modesGap !== null && row.modesGap !== undefined && row.note[0] - (row.search[0] - row.modesGap) >= 0 && row.note[0] - (row.search[0] - row.modesGap) <= 24 && (row.exp ?? row.search)[0] - row.note[2] >= 0 && (row.exp ?? row.search)[0] - row.note[2] <= 24 && (!row.exp || (row.search[0] - row.exp[2] >= 0 && row.search[0] - row.exp[2] <= 24)), row);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+      //> ok(`G2 [Export successor] ${tag}: the writing modes still end beside New Note, then Export, then Search, at the row's right`, worn === theme && !!row.note && row.modesGap !== null && row.modesGap !== undefined && row.note[0] - (row.search[0] - row.modesGap) >= 0 && row.note[0] - (row.search[0] - row.modesGap) <= 24 && (row.exp ?? row.search)[0] - row.note[2] >= 0 && (row.exp ?? row.search)[0] - row.note[2] <= 24 && (!row.exp || (row.search[0] - row.exp[2] >= 0 && row.search[0] - row.exp[2] <= 24)), row);
+      ok(`G2 [rail successor] ${tag}: the writing modes end the row beside the back box`, worn === theme && row2.modesGap !== undefined && row2.modesGap >= 0 && row2.modesGap - row2.kept <= GAP, { row2 });
       console.log(`MEASURE ${tag} row: ${JSON.stringify(row)} mark: ${JSON.stringify(mark)}`);
 
       const grip = await press(app, '.wz-sliver-grip'); await sleep(1100);

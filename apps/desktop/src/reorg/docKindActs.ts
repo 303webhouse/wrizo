@@ -8,6 +8,8 @@ import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, markPlayPart, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
 import { dropOwnStyleGuide, setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
 import { buildsOf } from '../store/worldSections';
+import { keptOf, rememberExport } from './exportMemory';
+import type { DocFormat } from './docFormat';
 import {
   BORN_GUIDE, PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, presetParts, quickPreset, specialName, specialOf, specialTemplate,
   type DocStyle, type PageSetupPatch, type Preset, type SpecialKind,
@@ -31,6 +33,14 @@ function patchSetup(entryId: string, setup: PageSetupPatch): boolean {
 }
 
 const styleOf = (entryId: string): DocStyle => styleGuideOf(entryId) ?? 'none';
+// BORN WITH A PICK OF THE EXPORT WINDOW ON: her ordinary pick, which she turns off there; nothing says which preset it was. What is read from paper goes out To Read Aloud (Fable, Dec 27, 4:05); what a paper or a
+// site runs under a name goes out with one (Fable, Dec 30: PRESETS-B's table, the six journalism kinds close only for want of a byline): the name itself is hers to type there, and until she has, nothing of it shows.
+const READ_ALOUD: ReadonlySet<string> = new Set(['speech', 'toast', 'eulogy', 'sermon', 'wedding-vows']);
+const SIGNED: ReadonlySet<string> = new Set(['news-story', 'feature', 'op-ed', 'profile', 'investigation', 'column']);
+function bornWith(entryId: string, pick: 'aloud' | 'byline'): void {
+  const picks: DocFormat = { ...keptOf(entryId).picks };
+  if (picks[pick] === undefined) rememberExport(entryId, { picks: { ...picks, [pick]: true } });
+}
 
 export type StyleResult = { ok: true; setUp: number; renamed: number } | { ok: false; reason: 'unknown' };
 /**
@@ -252,5 +262,7 @@ function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): Prese
   const type = typeOfPreset(preset.id);
   if (type && (!hadWords || !menuTypeOf(entryId))) setDocSetting(entryId, { menuType: type });
   if (born) setDocSetting(entryId, { styleGuide: born });
+  if (!hadWords && READ_ALOUD.has(preset.id)) bornWith(entryId, 'aloud');
+  if (!hadWords && SIGNED.has(preset.id)) bornWith(entryId, 'byline');
   return { ok: true, made, reused: plan.reuse };
 }

@@ -6,7 +6,7 @@ import { isBreakLine, type SceneAs } from '../store/markRuns';
 import type { DocPart } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, headingPoints, paperOf, paperTwips } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
-import { bookMargins, hersOf, isBook, pageSetupOf, type PageSetup } from '../store/proseDoc';
+import { PAGE_DEFAULT, bookMargins, hersOf, isBook, pageSetupOf, type PageSetup } from '../store/proseDoc';
 import type { PubDoc, PubViewPart } from './publishing';
 import { paperGuide } from './publishingText';
 import { specialOf } from './docKinds';
@@ -41,11 +41,13 @@ export interface DocFormat {
   byline?: boolean;
   /** the author that by-line says, laid in by the window as it makes the file (withByline); never kept */
   by?: string;
+  /** TO READ ALOUD (Fable, Dec 27, 4:05), for Word, the PDF and Print: her sheets as she reads from them (born on for a Speech, a Toast, a Eulogy, a Sermon, Wedding Vows) */
+  aloud?: true;
 }
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export const dresses = (way: Way): boolean => way !== 'md' && way !== 'txt';
-export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers' && k !== 'coverFirst');   // (a screenplay's choice and her cover's place are no setting of the prose's)
+export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers' && k !== 'coverFirst' && k !== 'aloud' && k !== 'byline');   // (a screenplay's choice, her cover's place and To Read Aloud are no setting of Whole Document's; a by-line is one once it has her name to say: `by`)
 /** One pick; `undefined` takes a key off, so what is put back is the file as it was. */
 export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
   const next: DocFormat = { ...f, ...patch };
@@ -73,7 +75,7 @@ const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'scr
 export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.filter((p) => (!ids || ids.includes(p.id)) && !!p.apart && !!p.md.trim()).length > 1 || doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
 export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && (!p.bare || p.unsaid) && !p.titlePage && !!p.name.trim());
-const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
+const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean; annot?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang || p.annot);
 /** Do Align and Paragraphs reach this Section? Verse, a script, a list and the special Sections keep their own shape. */
 const takesLines = (p: PubViewPart): boolean => !(p.story || isScript(p.id) || verseOrSet(p as { poem?: boolean }) || p.contents || p.plain || p.index);
 /** Is nothing but verse going out? Align and Paragraphs do nothing to verse, so their rows do not stand (Fable, Dec 26, 5:05 am). */
@@ -83,10 +85,18 @@ export const oneWorkingName = (doc: PubDoc): boolean => doc.parts.length === 1 &
 /** A Section whose first paragraph may open as a chapter's: her running words. No script, in-world document, verse, list or special Section does. */
 const opensAsProse = (p: PubViewPart): boolean => !(p.story || p.dress || p.plain || p.contents || p.index || isScript(p.id) || verseOrSet(p as { poem?: boolean }) || specialOf({ id: p.id, name: p.name, template: null }));
 
+// TO READ ALOUD (Fable, Dec 27, 4:05): 16 point, double-spaced, room between paragraphs, no paragraph broken over two sheets where one holds it (store/proseDoc.ts), the sheet's number large at the top right.
+// Her own size and spacing still win: her pick in the window first, else a size or a spacing her Page was not born with. One size for the whole file, as the writers set one.
+export const ALOUD_POINTS = 16, ALOUD_SPACING = 2;
+const hersSize = (n?: number): n is number => n !== undefined && n !== 11;   // (a new Page is born at 11 points, Nick's word of Nov 2: arbor2/newPageSize.ts)
+const aloudSize = (f: DocFormat, sizes: readonly (number | undefined)[]): number => f.points ?? sizes.find(hersSize) ?? ALOUD_POINTS;
+const aloudSetup = (f: DocFormat, was: Partial<PageSetup> | undefined): Partial<PageSetup> => ({ ...was, lineSpacing: f.setup?.lineSpacing ?? (was?.lineSpacing !== undefined && was.lineSpacing !== PAGE_DEFAULT.lineSpacing ? was.lineSpacing : ALOUD_SPACING), pageNumbers: f.setup?.pageNumbers ?? { on: true, placement: 'top-right' }, loud: true });   // (page numbers she picked in the window stand as she picked them)
+
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
 export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc {
-  if (!isFormatted(f)) return doc;
+  if (!f || !(f.aloud || isFormatted(f))) return doc;
   const depth = doc.book ?? 0, project = doc.parts.some((p) => p.opens), lone = isLone(doc);
+  const loud = f.aloud ? aloudSize(f, doc.parts.filter((p) => !p.story && !isScript(p.id)).map((p) => p.size)) : 0;
   const parts = doc.parts.map((p): PubViewPart => {
     const own = !!p.story || isScript(p.id), lines = takesLines(p);
     const out: PubViewPart = { ...p };
@@ -97,6 +107,10 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (Object.keys(picked).length) out.picked = picked;
     if (lines && f.align) out.justify = f.align === 'justify';
     if (lines && f.paras) out.firstLine = f.paras === 'indent';
+    if (f.aloud && !own) {
+      out.aloud = true; out.size = loud; out.page = aloudSetup(f, out.page); out.picked = { ...out.picked, size: true, lineSpacing: true };
+      if (lines && !f.paras) out.firstLine = false;
+    }
     if (!own && f.breaks) out.breaks = f.breaks;
     if (f.names === 'none') out.bare = true; else if (f.names) { out.nameAt = f.names; if (out.unsaid && !out.headline) delete out.bare; }   // (Left or Center asks for a preset's working names too; her Headline is its own heading)
     if (f.nameSize) out.nameSize = f.nameSize;
@@ -122,7 +136,8 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
 
 /** The same picks on the count's parts, so the pages said in the window are the file's. */
 export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | undefined, depth: number, /** a lone Page: its name is its title */ lone = false): DocPart[] {
-  if (!isFormatted(f)) return [...parts];
+  if (!f || !(f.aloud || isFormatted(f))) return [...parts];
+  const loud = f.aloud ? aloudSize(f, parts.filter((p) => !isScript(p.id)).map((p) => getJournalEntry(p.id)?.pageSettings?.size)) : 0;
   return parts.map((p): DocPart => {
     const own = isScript(p.id), out: DocPart = { ...p };
     if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });
@@ -141,12 +156,16 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
     }
     if (f.third) out.nameThird = true;
     if (f.fresh !== undefined && !p.endsPage) { delete out.ownPage; if (f.fresh && p.level <= depth) out.ownPage = true; }
+    if (f.aloud && !own) {
+      out.aloud = true; out.points = loud; out.picked = true; out.setup = pageSetupOf(aloudSetup(f, out.setup));
+      if (!verseOrSet(p) && !f.paras) { delete out.indent; out.tight = false; }
+    }
     return out;
   });
 }
 
 /** Her picks written into the web page's and the e-book's own words, at the sheet's scale (12 points as 9 px, an inch as 54). */
-export const sheetHtml = (html: string, /** px to a point */ unit = 0.75): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * unit).toFixed(2)}px`).replace(/text-indent:\.5in/g, `text-indent:${36 * unit}px`);
+export const sheetHtml = (html: string, /** px to a point */ unit = 0.75): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * unit).toFixed(2)}px`).replace(/(text-indent|margin-left):(-?)(\.5|1)in/g, (_m, prop: string, sign: string, n: string) => `${prop}:${sign}${(n === '1' ? 72 : 36) * unit}px`);
 
 /** What the window's own sheet of the Word file wears of it (58-export-window.css). */
 export const sheetAs = (f: DocFormat): Record<string, string> => ({ ...(f.align ? { 'data-set-align': f.align } : {}), ...(f.paras ? { 'data-set-paras': f.paras } : {}), ...(f.names ? { 'data-set-names': f.names } : {}) });
@@ -175,7 +194,7 @@ export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way):
   const first = called[0];
   const name = !first ? null : paperGuide(going) ? 12 : headingPoints((doc.title === null ? 1 : 2) + Math.max(0, Math.min(2, first.level)));
   return {
-    face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf && (paperGuide(going) || !hers.length) ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
-    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page), name, names,
+    face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf && ((paperGuide(going) && !hers.some((p) => p.aloud)) || !hers.length) ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
+    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide && p.firstLine !== false), setup: pageSetupOf((hers[0] ?? going[0])?.page), name, names,
   };
 }

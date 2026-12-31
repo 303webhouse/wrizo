@@ -140,9 +140,15 @@ const FILMS: ReadonlySet<string> = new Set(['screenplay-feature', 'short-film'])
 let screen: Known[] | null = null;
 /** Are these a film's Sections, by their names? A film's script runs on, with no new sheet at a Section (Fable, Dec 27); television keeps a sheet at each act. Too few to tell, or two that fit alike: no. */
 export function isFilmByNames(names: readonly string[]): boolean {
-  const id = fitOf(names, null, (screen ??= PRESETS.filter((p) => FILMS.has(p.id) || EPISODES.has(p.id)).map(knownOf)));
+  const id = screenKind(names);
   return !!id && FILMS.has(id);
 }
+/** A television episode's Sections, told the same way: each says its own name at its head and END OF it at its foot. */
+export function isEpisodeByNames(names: readonly string[]): boolean {
+  const id = screenKind(names);
+  return !!id && EPISODES.has(id);
+}
+const screenKind = (names: readonly string[]): string | null => fitOf(names, null, (screen ??= PRESETS.filter((p) => FILMS.has(p.id) || EPISODES.has(p.id)).map(knownOf)));
 
 function fitOf(names: readonly string[], type: PageType | null, among: readonly Known[]): string | null {
   const hers = names.filter((n) => n.trim() && !matter(n)).map(same);
@@ -189,6 +195,12 @@ export const takesHerTitle = (names: readonly string[], type: PageType | null, n
 /** Are this Page's Sections ones whose breaks are the form (a Short Story's Parts, a Lyric or Collage Essay)? Their names stay hers, so a file sets them apart instead (Fable, Dec 27, 4:21; the export reads this). */
 const BROKEN: ReadonlySet<string> = new Set(['short-story', 'lyric-essay', 'collage-essay', 'podcast-episode']);   // (a podcast's Segments are only numbers too, and a host reads by them)
 export const breaksBetween = (names: readonly string[], type: PageType | null): boolean => BROKEN.has(presetOfNames(names, type) ?? '');
+
+/** AN ANNOTATED BIBLIOGRAPHY'S SOURCES, by the names the preset gave them (Fable, Dec 27, 5:30: "the source hanging, its note set in under it"): asked of one Section's name. Nothing is stored. */
+export function sourcesOf(names: readonly string[], type: PageType | null): (name: string) => boolean {
+  const on = presetOfNames(names, type) === 'annotated-bibliography';
+  return (name) => on && run(name) === 'source';
+}
 
 /** Are her first words in this Section set as its heading? A Headline, a Resume's first Section (her name), and every Section that takes her title. */
 export const isHeadline = (names: readonly string[], type: PageType | null, name: string): boolean => herNames(names, type).has(low(name))

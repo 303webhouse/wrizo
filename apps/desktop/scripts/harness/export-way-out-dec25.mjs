@@ -22,6 +22,9 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it): Export is asked by its own key, Ctrl + Shift + E, where the top row's button was pressed
+const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'E', code: 'KeyE', windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69, modifiers: 10 }); await new Promise((r) => setTimeout(r, wait)); return app.evalJs("!!document.querySelector('[data-export-window]')"); };
+
 const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
@@ -100,7 +103,9 @@ await withHarness(async (app) => {
   const boxes = (sels) => ev(`(${J(sels)}).map((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; })`);
   const footLine = () => ev("(() => { const v = document.querySelector('[data-reorg-pub]'); if (!v) return null; const out = v.querySelector('[data-pub-window]')?.getBoundingClientRect(), back = v.querySelector('[data-pub-back]')?.getBoundingClientRect(), none = v.querySelector('[data-pub-none]')?.getBoundingClientRect(); return out && back ? { line: Math.abs(out.top - back.top) < 4, apart: out.left > back.right, right: none ? Math.abs(out.right - none.right) < 4 : true } : null; })()");
   const isOpen = () => ev("!!document.querySelector('[data-export-window]')");
-  const openFromTop = async () => { await press('[data-top-export]', 900); await until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> const openFromTop = async () => { await press('[data-top-export]', 900); await until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
+  const openFromTop = async () => { await byExportKey(app, 900); await until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
   const choose = (w, wait = 700) => press(`[data-export-way="${w}"] .wz-export-pick`, wait);
 
   // ---- W1, the top row and the caret ----
@@ -115,8 +120,12 @@ await withHarness(async (app) => {
   await openFromTop();
   await escape();
   const c1 = await caretAt();
-  ok('W1 Export stands between New Note and Search, says what it downloads, opens the window, and her caret comes back',
-    !!top && top.notes !== null && top.out !== null && top.search !== null && top.notes < top.out && top.out < top.search && top.tip === 'Download Word or PDF' && top.named === top.tip && c0 === 9 && c1 === 9,
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> ok('W1 Export stands between New Note and Search, says what it downloads, opens the window, and her caret comes back',
+  ok('W1 the top row holds no New Note, Export or Search; Ctrl + Shift + E opens the window, and her caret comes back',
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+    //> !!top && top.notes !== null && top.out !== null && top.search !== null && top.notes < top.out && top.out < top.search && top.tip === 'Download Word or PDF' && top.named === top.tip && c0 === 9 && c1 === 9,
+    !!top && top.notes === null && top.out === null && top.search === null && c0 === 9 && c1 === 9,
     { top, c0, c1 });
 
   // ---- W2, Publish ----
@@ -190,7 +199,12 @@ await withHarness(async (app) => {
   const sp = await ev("(() => { const w = document.querySelector('[data-export-window]'); const f = w?.querySelector('[data-export-first]'), h = w?.querySelector('.wz-export-ways h3'); return { box: !!document.querySelector('.sprint-modal'), first: f?.textContent.trim() ?? null, lined: !!f && !!h && Math.abs(f.getBoundingClientRect().left + parseFloat(getComputedStyle(f).paddingLeft) - h.getBoundingClientRect().left) < 2, copies: w?.querySelectorAll('[data-export-copy]').length ?? 0 }; })()");
   await frame('L-4-script-publish-machina-2560');
   ok('W6 a screenplay\'s Publish opens the window at once, saying first that nothing is posted, in line with the ways out, with the two Copies', !!sp && !sp.box && sp.first === LINE && sp.lined && sp.copies === 2, sp);
-  ok('W7 a screenplay\'s Export says what it downloads', tipScript === 'Download PDF or Final Draft', { tipScript });
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> ok('W7 a screenplay\'s Export says what it downloads', tipScript === 'Download PDF or Final Draft', { tipScript });
+  await escape();
+  await openFromTop();
+  const scriptWays = await ev("[...document.querySelectorAll('[data-export-window] [data-export-way]')].map((e) => e.getAttribute('data-export-way'))");
+  ok('W7 a screenplay\'s Export, asked by its key, offers a PDF and Final Draft', scriptWays.some((w) => w.startsWith('pdf')) && scriptWays.includes('fdx'), { tipScript, scriptWays });
   await escape();
 
   // ---- W8, a Page in no Project ----
@@ -204,18 +218,32 @@ await withHarness(async (app) => {
   ids = await open('boat');
   await ev(`history.replaceState(null, '', '/?reorg=1#/page/${ids.story}'); null`);
   await fresh();
-  if (!(await until("!!document.querySelector('.reorg-top [data-top-search]') && !!document.querySelector('.board-sheet-canvas')", 'the Board with Sheets', 45000))) shut.push('story');
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> if (!(await until("!!document.querySelector('.reorg-top [data-top-search]') && !!document.querySelector('.board-sheet-canvas')", 'the Board with Sheets', 45000))) shut.push('story');
+  if (!(await until("!!document.querySelector('.reorg-top') && !!document.querySelector('.board-sheet-canvas')", 'the Board with Sheets', 45000))) shut.push('story');
   await sleep(800);
-  const sheetsDoor = await ev("document.querySelector('[data-top-export]')?.getAttribute('title') ?? null");
-  await openFromTop();
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> const sheetsDoor = await ev("document.querySelector('[data-top-export]')?.getAttribute('title') ?? null");
+  await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(600);
+  const sheetsDoor = await ev("!!document.querySelector('[data-board-export-door]')");
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> await openFromTop();
+  await press('[data-board-export-door]', 900); await until("!!document.querySelector('[data-export-window]')", 'the window from the Board', 10000);
   const boardWin = await isOpen();
   await frame('L-5-board-export-machina-2560');
   await escape();
   await ev(`location.hash = '#/page/${ids.plain}'; null`);
-  if (!(await until("!!document.querySelector('.board-box[data-box-id=\"p1\"]') && !!document.querySelector('.reorg-top [data-top-search]')", 'the Board with no Sheet', 45000))) shut.push('plain');
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> if (!(await until("!!document.querySelector('.board-box[data-box-id=\"p1\"]') && !!document.querySelector('.reorg-top [data-top-search]')", 'the Board with no Sheet', 45000))) shut.push('plain');
+  if (!(await until("!!document.querySelector('.board-box[data-box-id=\"p1\"]') && !!document.querySelector('.reorg-top')", 'the Board with no Sheet', 45000))) shut.push('plain');
   await sleep(800);
-  const bare = await ev("!!document.querySelector('[data-top-export]')");
-  ok('W9 a Board with Sheets has Export on its row and it opens the window; a Board with none has no Export', sheetsDoor === 'Download Word or PDF' && boardWin && !bare, { sheetsDoor, boardWin, bare });
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> const bare = await ev("!!document.querySelector('[data-top-export]')");
+  await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(600);
+  const bare = await ev("!!document.querySelector('[data-board-export-door]')");
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> ok('W9 a Board with Sheets has Export on its row and it opens the window; a Board with none has no Export', sheetsDoor === 'Download Word or PDF' && boardWin && !bare, { sheetsDoor, boardWin, bare });
+  ok('W9 a Board with Sheets has Export under More and it opens the window; a Board with none has no Export', sheetsDoor === true && boardWin && !bare, { sheetsDoor, boardWin, bare });
 
   // ---- W11, the smaller screens and the other looks ----
   const seen = [];
@@ -240,36 +268,57 @@ await withHarness(async (app) => {
     const tickB = await tickColour('[data-export-project] .wz-export-world input:not([disabled])');
     await frame(`L-3-export-this-project-${look}`);
     await escape();
-    const clear = !!row && row.every(Boolean) && row[0][2] <= row[1][0] && row[1][2] <= row[2][0] && row[2][2] <= width;
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+    //> const clear = !!row && row.every(Boolean) && row[0][2] <= row[1][0] && row[1][2] <= row[2][0] && row[2][2] <= width;
+    const clear = !!row && row.every((b) => b === null);
     const whole = !!win && win.inside && win.go && win.cols.length === 3 && win.cols.every((c, i) => !c[2] && (i === 0 || c[0] >= win.cols[i - 1][1] - 1));
     seen.push({ look, clear, foot: !!foot && foot.line && foot.apart && foot.right, whole, tick: !!tickA && tickA === tickB, ticks: [tickA, tickB], row, win });
   }
-  ok('W11 at 1920 x 970 and 1366 x 768 and in Arbor and Flux the icon stands clear, Publish\'s two ways on share a line, This Project stands whole, and the ticks match', seen.length === 4 && seen.every((x) => x.clear && x.foot && x.whole && x.tick), seen);
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> ok('W11 at 1920 x 970 and 1366 x 768 and in Arbor and Flux the icon stands clear, Publish\'s two ways on share a line, This Project stands whole, and the ticks match', seen.length === 4 && seen.every((x) => x.clear && x.foot && x.whole && x.tick), seen);
+  ok('W11 at 1920 x 970 and 1366 x 768 and in Arbor and Flux the top row holds none of the three, Publish\'s two ways on share a line, This Project stands whole, and the ticks match', seen.length === 4 && seen.every((x) => x.clear && x.foot && x.whole && x.tick), seen);
 
   // ---- W12, Rail Names (Fable, Dec 25, 1:43 am) ----
   const words = () => ev("(() => ['[data-top-notes]', '[data-top-export]', '[data-top-search]'].map((s) => { const b = document.querySelector('.reorg-top ' + s); if (!b || !b.getBoundingClientRect().width) return null; const r = b.getBoundingClientRect(), w = b.querySelector('.reorg-top-word'), wr = w ? w.getBoundingClientRect() : null; return { word: w ? w.textContent : '', whole: !w || (wr.width > 0 && wr.left >= r.left - 1 && wr.right <= r.right + 1 && w.scrollWidth <= w.clientWidth + 1), icon: !!b.querySelector('svg'), at: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.height)], said: b.getAttribute('aria-label') || '' }; }))()");
   const barAt = () => ev("(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return b.width ? [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] : null; }; return { bar: r('.reorg-top'), page: r('.mode-page'), names: r('.reorg-top-names'), right: r('.reorg-top-right'), wide: document.documentElement.scrollWidth <= innerWidth }; })()");
   const rename = async (on) => { await ev(`window.wrizoPrefs.set('railNames', { on: ${on} }); null`); await sleep(900); };
-  const worded = (w, b) => !!w && w.every(Boolean) && J(w.map((x) => x.word)) === J(['Note', 'Export', 'Search']) && w.every((x) => x.whole && x.icon && x.said.includes(x.word)) && w[0].at[2] <= w[1].at[0] && w[1].at[2] <= w[2].at[0] && !!b && b.wide && (!b.right || w[0].at[0] >= b.right[2] - 1) && (!b.names || !b.right || b.names[2] <= b.right[0] + 1);
-  const bare2 = (w) => !!w && w.every(Boolean) && w.every((x) => x.word === '' && x.icon);
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> const worded = (w, b) => !!w && w.every(Boolean) && J(w.map((x) => x.word)) === J(['Note', 'Export', 'Search']) && w.every((x) => x.whole && x.icon && x.said.includes(x.word)) && w[0].at[2] <= w[1].at[0] && w[1].at[2] <= w[2].at[0] && !!b && b.wide && (!b.right || w[0].at[0] >= b.right[2] - 1) && (!b.names || !b.right || b.names[2] <= b.right[0] + 1);
+  const worded = (w) => !!w && w.every((x) => x === null);
+  const railSearch = () => ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); if (!b) return null; const l = b.querySelector('.wz-strip-label'), seen = !!l && l.getBoundingClientRect().width > 4 && getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).display !== 'none'; return { word: seen ? l.textContent.trim() : '', said: b.getAttribute('aria-label') }; })()");
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> const bare2 = (w) => !!w && w.every(Boolean) && w.every((x) => x.word === '' && x.icon);
+  const bare2 = (w) => !!w && w.every((x) => x === null);
   const named = [];
   try {
     for (const [look, theme, width, height] of [['machina-2560', 'machina', 2560, 1250], ['machina-1366', 'machina', 1366, 768], ['arbor-1366', 'plateau', 1366, 768], ['flux-1366', 'flux', 1366, 768]]) {
       await open('boat', { theme, width, height });
       await rename(false);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+      //> const off = await words(), was = await barAt();
       const off = await words(), was = await barAt();
+      const offRail = await railSearch();
       await rename(true);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+      //> const on = await words(), now = await barAt();
       const on = await words(), now = await barAt();
+      const onRail = await railSearch();
       await frame(`L-6-top-words-${look}`);
-      const still = !!was && !!now && was.bar[1] === now.bar[1] && was.bar[3] === now.bar[3] && !!was.page && !!now.page && was.page[1] === now.page[1] && was.page[3] === now.page[3] && off.every(Boolean) && on.every(Boolean) && off.every((x, i) => x.at[3] === on[i].at[3]);
-      named.push({ look, off: bare2(off), on: worded(on, now), still, row: on, was, now });
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+      //> const still = !!was && !!now && was.bar[1] === now.bar[1] && was.bar[3] === now.bar[3] && !!was.page && !!now.page && was.page[1] === now.page[1] && was.page[3] === now.page[3] && off.every(Boolean) && on.every(Boolean) && off.every((x, i) => x.at[3] === on[i].at[3]);
+      const still = !!was && !!now && was.bar[1] === now.bar[1] && was.bar[3] === now.bar[3] && !!was.page && !!now.page && was.page[1] === now.page[1] && was.page[3] === now.page[3];
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+      //> named.push({ look, off: bare2(off), on: worded(on, now), still, row: on, was, now });
+      named.push({ look, off: bare2(off) && !!offRail && offRail.word === '' && offRail.said === 'Search', on: worded(on, now) && !!onRail && onRail.word === 'Search', still, offRail, onRail, was, now });
     }
     // a Board's row, which holds its views too, at the laptop's size
     const ids2 = await open('boat', { width: 1366, height: 768 });
     await rename(true);
     await ev(`history.replaceState(null, '', '/?reorg=1#/page/${ids2.story}'); null`);
     await fresh();
-    if (!(await until("!!document.querySelector('.reorg-top [data-top-search]') && !!document.querySelector('.board-sheet-canvas')", 'the Board again', 45000))) shut.push('story 1366');
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+    //> if (!(await until("!!document.querySelector('.reorg-top [data-top-search]') && !!document.querySelector('.board-sheet-canvas')", 'the Board again', 45000))) shut.push('story 1366');
+    if (!(await until("!!document.querySelector('.reorg-top') && !!document.querySelector('.board-sheet-canvas')", 'the Board again', 45000))) shut.push('story 1366');
     await sleep(900);
     const onBoard = await words(), boardBar = await barAt();
     await frame('L-6-board-words-machina-1366');
@@ -277,7 +326,9 @@ await withHarness(async (app) => {
     await rename(false);
     named.push({ look: 'board-off', off: bare2(await words()), on: true, still: true });
   } finally { await rename(false); }
-  ok('W12 with Rail Names on, New Note, Export and Search each wear their word beside the icon, on one line, the bar and the page where they were; off, icons alone', named.length === 6 && named.every((x) => x.off && x.on && x.still), named);
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the views' alone; Export is asked by its key, by Publish, or under a Board's More). The old line, verbatim:
+  //> ok('W12 with Rail Names on, New Note, Export and Search each wear their word beside the icon, on one line, the bar and the page where they were; off, icons alone', named.length === 6 && named.every((x) => x.off && x.on && x.still), named);
+  ok('W12 with Rail Names on, the rail\'s Search wears its word and none of New Note, Export or Search stands in the top row, the bar and the page where they were; off, the icon alone', named.length === 6 && named.every((x) => x.off && x.on && x.still), named);
 
   ok('W0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-way-out' });

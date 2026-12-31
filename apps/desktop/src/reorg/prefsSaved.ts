@@ -37,7 +37,7 @@ const CAS_TRIES = 3;
 const PREFS_MAX = 128 * 1024;
 const FACT_RE = /^[a-z][A-Za-z0-9]{0,31}$/;
 /** The facts saved whatever the reorg's switch (Fable, Nov 19, 11:20 pm: the room; Nov 20, 12:15 pm: the session's writing settings; 5:15 pm: the writing goal): account data in every theme. */
-export const SWITCHLESS: ReadonlySet<string> = new Set(['room']).add('writing').add('goal').add('flourishOff').add('distractionFree').add('screenTears').add('themeCustom').add('noAi').add('deskTheme').add('presets').add('boardPresets').add('projectPresets');   // the flourish spec §7 and flourish-v3 §2 (store/flourish.ts); the Themes panel's Customize (store/themeCustom.ts)
+export const SWITCHLESS: ReadonlySet<string> = new Set(['room']).add('writing').add('goal').add('flourishOff').add('distractionFree').add('screenTears').add('themeCustom').add('noAi').add('deskTheme').add('presets').add('boardPresets').add('projectPresets').add('feedbackSeen').add('goals').add('profile');   // the flourish spec §7 and flourish-v3 §2 (store/flourish.ts); the Themes panel's Customize (store/themeCustom.ts)
 const allowed = (name: string): boolean => reorgInMachina() || SWITCHLESS.has(name);
 
 // ---- the merge (pure) ---------------------------------------------------------------------------------------------------
@@ -61,7 +61,18 @@ export const SEARCH_WORD_MAX = 200;
 export function cutSearchWord(word: string): string {
   return word.length <= SEARCH_WORD_MAX ? word : word.slice(0, SEARCH_WORD_MAX).replace(/[\uD800-\uDBFF]$/, '');
 }
-const bounded = (name: string, fact: PrefFact): PrefFact =>
+// WHEN SHE LAST HAD FEEDBACK OPEN, A STAMP A PAGE (NOMAD; Nick's yes, Dec 30, 10:51 am; store/feedbackSeen.ts): `{ at, <page id>: 1, fieldAt: { <page id>: the moment } }`, so the later of two devices wins Page by
+// Page by the rule below, in an older app too. Cut to the newest SEEN_MAX (the record has a ceiling), a Page deleted for good left out, and nothing beside the moment let in.
+export const SEEN_FACT = 'feedbackSeen';
+export const SEEN_MAX = 200;
+let seenGone: () => ReadonlySet<string> = () => new Set();
+export function setSeenGone(fn: () => ReadonlySet<string>): void { seenGone = fn; }
+function cutSeen(fact: PrefFact): PrefFact {
+  const at = fieldStamps(fact), gone = seenGone();
+  const ids = Object.keys(at).filter((id) => !gone.has(id)).sort((a, b) => (at[a] === at[b] ? (a < b ? -1 : 1) : at[a] < at[b] ? 1 : -1)).slice(0, SEEN_MAX);
+  return { at: fact.at, ...Object.fromEntries(ids.map((id) => [id, 1])), fieldAt: Object.fromEntries(ids.map((id) => [id, at[id]])) };
+}
+const bounded = (name: string, fact: PrefFact): PrefFact => name === SEEN_FACT ? cutSeen(fact) :
   (name === 'searchWord' && typeof fact.word === 'string' && fact.word.length > SEARCH_WORD_MAX ? { ...fact, word: cutSearchWord(fact.word) } : fact);
 
 // a record off the wire or out of storage, reduced to the facts it can prove: a malformed fact is dropped, never merged
@@ -108,7 +119,7 @@ export function mergePrefs(aIn: unknown, bIn: unknown): PrefsRecord {
     const y = b[k];
     if (!x) out[k] = y;
     else if (!y) out[k] = x;
-    else if (isMap(x.fieldAt) || isMap(y.fieldAt)) out[k] = mergeFields(x, y);
+    else if (isMap(x.fieldAt) || isMap(y.fieldAt)) out[k] = bounded(k, mergeFields(x, y));
     else if (x.at !== y.at) out[k] = y.at > x.at ? y : x;
     else out[k] = canon(y) > canon(x) ? y : x;   // equal stamps: the larger value, arbitrary but symmetric
   }
@@ -233,7 +244,7 @@ export async function syncPrefs(): Promise<void> {
       heard = true;
       persist();
       notify();
-      if (remote !== null && canon(prefs) === canon(mergePrefs(remote, null))) { hold([]); return; }   // the server already holds every fact
+      if (remote !== null && canon(prefs) === canon(mergePrefs(remote, null)) && canon((remote as PrefsRecord)[SEEN_FACT]) === canon(prefs[SEEN_FACT])) { hold([]); return; }   // the server already holds every fact
       if (remote === null && Object.keys(prefs).length === 0) return;                      // nothing to say
       // SUPERSEDED (TRUST, the 413), verbatim:
       // const p = await fetch('/api/prefs', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefs, base: remote }) });

@@ -68,6 +68,8 @@ function loadAll(acts) {
     '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } }, '../store/markRuns': MARKRUNS, '../store/partMarks': PARTMARKS, '../store/track': TRACK, '../store/scriptMetrics': METRICS,
     '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) }, './flag': { REORG: false },
     '../store/scriptDoc': { createEmptyScriptDoc: () => ({ elements: [] }) }, '../store/scriptText': { serializeScriptDoc: () => '' },
+    '../store/pageExport': { safeFilenameBase: (raw, fallback) => String(raw ?? '').trim() || fallback },   // a file's name; no line of this file reads one
+    '../store/wholePageSettings': realOf('store/wholePageSettings.ts', (p) => { if (p === '../types') return { PAGE_SETTINGS_FALLBACK: FALLBACK }; throw new Error('unstubbed import ' + p); }),   // a Page's settings made whole (L132): the real module
     '../store/worldSections': { buildsOf: (e) => { const b = e?.pageSettings?.builds; return b && typeof b.kind === 'string' && !!b.board?.id ? b : null; } },   // a Section from her World (TRUST, Dec 24): its own two lines
   };
   const cache = {};

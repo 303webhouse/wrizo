@@ -54,6 +54,7 @@ import { AiMark } from './AiMark';
 import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
 import { answerCame, answerSeen } from '../nomad/pinPlaces';
+import { feedbackOpenOn, newestAnswer } from '../store/feedbackSeen';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
@@ -75,7 +76,7 @@ import { SearchField } from '../reorg/search/SearchField';
 import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward, closeDrawer, openDrawerNow } from '../store/menusDrawers';
-import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
+import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, restTab, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
 import { middleAt, onePanelAt } from '../store/pageScale';
@@ -1066,9 +1067,11 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     await attemptSend({ ...args, read });
   };
 
-  const inFront = useRef(false); inFront.current = open && rightTab === 'tutor';
-  useEffect(() => { if (open && rightTab === 'tutor') answerSeen(entry.id); }, [open, rightTab, entry.id]);
+  // which Page's Feedback is in front of her now ('' for none: it is shut, another tab stands there, or she has left the Page, with an answer still on its way, say); that moment is kept (store/feedbackSeen.ts)
+  const inFront = useRef(''), answered = newestAnswer(keptMessages);
+  useEffect(() => { if (!open || rightTab !== 'tutor') return undefined; inFront.current = entry.id; answerSeen(entry.id); feedbackOpenOn(entry.id); return () => { inFront.current = ''; }; }, [open, rightTab, entry.id, answered]);
   const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid | null }) => {
+    if (inFront.current === entry.id) feedbackOpenOn(entry.id);   // (a Page that was not made yet when Feedback opened is by now)
     setSending(true);
     const result = await apiTutorChat(args.history, args.delta, args.bible, args.selection);
     setSending(false);
@@ -1080,7 +1083,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     setReadSaid(args.read && { ...args.read, on: entry.id });
     if (result.reply) {
       say({ id: generateId(), role: 'tutor', text: result.reply, at: new Date().toISOString(), ...(args.formal ? { kind: 'feedback' as const, lens: args.formal } : {}) });
-      if (!inFront.current) answerCame(entry.id);   // it came while Feedback was not in front of her: her Project's pin says so (nomad/PinCircles.tsx; for this sitting, nothing kept)
+      if (inFront.current !== entry.id) answerCame(entry.id);   // it came while this Page's Feedback was not in front of her: her Project's pin says so (nomad/PinCircles.tsx)
       // A11Y AUDIT A8 — the one and only place this fires: a genuine new
       // reply, received. A repeated identical reply (an edge case, not a
       // real one today) would not re-announce from React state alone
@@ -1164,7 +1167,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const boardRow = rightTabs.items.map((i) => i.id).join('|');
   useEffect(() => { noteOpenTab('right', open && !searching ? rightTab : null, boardRow.split('|')); }, [open, searching, rightTab, boardRow]);
   useEffect(() => () => noteOpenTab('right', null, []), []);
-  const square = useEdgeSquare();
+  const atRest = edge ? restTab('right', rightTabs.items) : undefined;   // the tab last used here stands at rest (store/pageEdge.ts)
+  const square = useEdgeSquare(boardFrame && !edge);
   const named = useRailNames();
   const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
   const edgePress = (id: string) => {
@@ -1319,7 +1323,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* FX18 S1 (SV25): the RIGHT drawer mirrors the left. Closed → '›' (points right/
               outward); open → '‹' (points left/inward, toward the panel that slides out).
               The mirror of Sliver.tsx's left grip; that literal is left untouched. */}
-          <span className="wz-tutor-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="right" open={open} mark={boardFrame ? 'links' : undefined} word={named ? t('reorgBackPlan') : undefined} /> : drawerArrow('right', open)}</span>
+          <span className="wz-tutor-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="right" open={open} mark={boardFrame ? 'links' : atRest} word={named ? rightTabs.items.find((i) => i.id === atRest)?.label ?? t('reorgBackPlan') : undefined} /> : drawerArrow('right', open)}</span>
         </button>
       </div>
 

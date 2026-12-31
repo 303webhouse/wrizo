@@ -26,8 +26,12 @@ const EXPECTED = 12;
 const J = JSON.stringify;
 const AFTER = '2027-06-01T00:00:00.000Z', BEFORE = '2026-04-01T00:00:00.000Z';   // after and before the day the rail starts to grow (reorg/railGrows.ts)
 const ORDER = ['reorg-projects', 'reorg-docs', 'plan', 'journal', 'reorg-unfiled', 'trash', 'theme', 'settings'];
-const WHOLE = ['where', ...ORDER, 'more'];
-const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+//> const WHOLE = ['where', ...ORDER, 'more'];
+const WHOLE = ['where', 'search', ...ORDER, 'more'];
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+//> const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
+const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-search') ? 'search' : e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
 const page = (id, text) => `window.wrizoCreateJournalPage(${J({ id, text, origin: 'project', source: 'page', createdAt: AFTER, pageType: 'manuscript' })})`;
 
 await withHarness(async (app) => {
@@ -47,7 +51,9 @@ await withHarness(async (app) => {
   await ev("history.replaceState(null, '', '/?reorg=1#/page/p1'); null"); await app.reload(); await up(); await soft(`!!document.querySelector('${PAGE}')`); await sleep(1200);
 
   const first = await rail(), pins = await ev("document.querySelectorAll('.wz-reorg-pin-cell').length");
-  ok("G1 a new writer's rail holds Pages, the eye, Themes, Settings and the dots", J(first) === J(['reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+  //> ok("G1 a new writer's rail holds Pages, the eye, Themes, Settings and the dots", J(first) === J(['reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
+  ok("G1 a new writer's rail holds Search, Pages, the eye, Themes, Settings and the dots", J(first) === J(['search', 'reorg-docs', 'eye', 'theme', 'settings', 'more']) && pins === 0, J({ first, pins }));
   const before = await rect();
   await press('[data-rail-eye]');
   const every = await rail(), open = await rect();

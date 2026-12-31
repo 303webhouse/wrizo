@@ -7,6 +7,7 @@ import { useOneWords } from './panels/onePages';
 import { useActionToast } from '../components/ActionToast';
 import { getJournalEntry, pinPageToBoard } from '../store/persistence';
 import { cutAtWord } from '../store/entryText';
+import { walkRows } from './smallWindow';
 
 // THE ASK BEFORE A MOVE, A COPY OR AN ADD (Nick, Dec 19, 12:54 pm: "a dialog box should ask if they are sure they want to perform any of these actions"; Fable's 12:56 pm: it names the Page and where it is going;
 // Trash keeps the delete gate's own). Mounted ONCE (App.tsx, beside DeleteDialog) and drawn the same way: portalled to the body over a scrim, a real alertdialog, focus on Cancel, Tab kept inside, Esc and a press on the
@@ -64,7 +65,7 @@ export function PageActDialog() {
     const raf = requestAnimationFrame(() => {
       const root = boxRef.current;
       if (!root) return;
-      (root.querySelector<HTMLElement>('[data-page-act-pick], [data-page-act-new-name], [data-page-act-how][aria-checked="true"]') ?? root.querySelector<HTMLElement>('[data-page-act-cancel]'))?.focus();
+      (root.querySelector<HTMLElement>('[data-page-act-pick], [data-page-act-new-name], [data-page-act-how][aria-checked="true"], [data-page-act-go]') ?? root.querySelector<HTMLElement>('[data-page-act-cancel]'))?.focus();
     });
     return () => cancelAnimationFrame(raf);
   }, [key, to]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -91,6 +92,7 @@ export function PageActDialog() {
   const ways: { id: string | null; word: string }[] = !to || !all.pages.length ? [] : [{ id: null, word: t(many ? 'pageActOwnPages' : 'pageActOwnPage') }, ...(all.one && all.pages.length > 1 ? [{ id: TOGETHER, word: t('pageActTogether') }] : []), ...takers.map((d) => ({ id: d.id, word: fill(t(many ? 'pageActAsSections' : 'pageActAsSection'), 'name', cutAtWord(d.name, 48)) }))];
   // the arrows walk the ways in, as in any such list
   const walk = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    if (e.key === 'Enter') { e.preventDefault(); go(); return; }   // Enter does the filled press, wherever the keys are
     const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     if (!by) return;
     e.preventDefault();
@@ -106,15 +108,15 @@ export function PageActDialog() {
   })();
   return createPortal(
     <div className="wz-delete-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) cancelPageAct(); }}>
-      <div ref={boxRef} className="wz-delete-dialog wz-pageact" role="alertdialog" aria-modal="true" aria-labelledby="wz-pageact-title" data-page-act-dialog={verb}>
-        <div className="wz-delete-title" id="wz-pageact-title" data-page-act-title="">{!asking ? ask : many ? fill(t(verb === 'copy' ? 'pageActPickCopyMany' : verb === 'add' ? 'pageActPickAddMany' : 'pageActPickMoveMany'), 'what', what) : fill(t(verb === 'copy' ? 'pageActPickCopy' : verb === 'add' ? 'pageActPickAdd' : verb === 'pin' ? 'pageActPickPin' : 'pageActPickMove'), 'name', called)}</div>
+      <div ref={boxRef} className="wz-delete-dialog wz-pageact wz-win" role="alertdialog" aria-modal="true" aria-labelledby="wz-pageact-title" data-page-act-dialog={verb}>
+        <div className="wz-delete-title wz-win-head" id="wz-pageact-title" data-page-act-title="">{!asking ? ask : many ? fill(t(verb === 'copy' ? 'pageActPickCopyMany' : verb === 'add' ? 'pageActPickAddMany' : 'pageActPickMoveMany'), 'what', what) : fill(t(verb === 'copy' ? 'pageActPickCopy' : verb === 'add' ? 'pageActPickAdd' : verb === 'pin' ? 'pageActPickPin' : 'pageActPickMove'), 'name', called)}</div>
         {asking && (
-          <ul className="wz-pageact-picks">
+          <ul className="wz-pageact-picks wz-win-rows" onKeyDown={walkRows}>
             {projects.map((p) => (
-              <li key={p.id}><button type="button" className="wz-delete-btn wz-pageact-pick" data-page-act-pick={p.id} onClick={() => setTo(p.id)}>{nameOf(p.id)}</button></li>
+              <li key={p.id}><button type="button" className="wz-delete-btn wz-pageact-pick wz-win-row" data-page-act-pick={p.id} onClick={() => setTo(p.id)}><span>{nameOf(p.id)}</span></button></li>
             ))}
-            {boards.map((b) => { const e = getJournalEntry(b.id); return e && <li key={b.id}><button type="button" className="wz-delete-btn wz-pageact-pick" data-page-act-pick={b.id} onClick={() => pin(b.id)}><span>{w.titleOf(e)}</span>{b.project && <span className="wz-pageact-at">{nameOf(b.project)}</span>}</button></li>; })}
-            {verb !== 'pin' && <li key="new"><button type="button" className="wz-delete-btn wz-pageact-pick wz-pageact-new" data-page-act-pick="new" onClick={() => setTo(NEW)}>+ {t('guideProjHead')}</button></li>}
+            {boards.map((b) => { const e = getJournalEntry(b.id); return e && <li key={b.id}><button type="button" className="wz-delete-btn wz-pageact-pick wz-win-row" data-page-act-pick={b.id} onClick={() => pin(b.id)}><span>{w.titleOf(e)}</span>{b.project && <span className="wz-pageact-at wz-win-at">{nameOf(b.project)}</span>}</button></li>; })}
+            {verb !== 'pin' && <li key="new"><button type="button" className="wz-delete-btn wz-pageact-pick wz-pageact-new wz-win-row" data-page-act-pick="new" onClick={() => setTo(NEW)}><span>+ {t('guideProjHead')}</span></button></li>}
           </ul>
         )}
         {to === NEW && <input data-curls="" className="wz-pageact-name" data-page-act-new-name="" type="text" maxLength={80} placeholder={t('pageActNewName')} aria-label={t('pageActNewName')} value={fresh} onChange={(e) => setFresh(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />}
@@ -126,9 +128,9 @@ export function PageActDialog() {
           </ul>
         )}
         {into === TOGETHER && <input data-curls="" className="wz-pageact-name" data-page-act-page-name="" type="text" maxLength={80} placeholder={t('pageActPageName')} aria-label={t('pageActPageName')} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />}
-        <div className="wz-delete-btns">
-          <button type="button" className="wz-delete-btn" data-page-act-cancel="" onClick={() => cancelPageAct()}>{t('deleteDialogCancel')}</button>
-          {!asking && <button type="button" className="wz-delete-btn wz-delete-go" data-page-act-go="" onClick={go}>{t(verb === 'copy' ? 'pageActGoCopy' : verb === 'add' ? 'pageActGoAdd' : 'pageActGoMove')}</button>}
+        <div className="wz-delete-btns wz-win-foot">
+          <button type="button" className="wz-delete-btn wz-win-cancel" data-page-act-cancel="" onClick={() => cancelPageAct()}>{t('deleteDialogCancel')}</button>
+          {!asking && <button type="button" className="wz-delete-btn wz-delete-go wz-win-go" data-page-act-go="" onClick={go}>{t(verb === 'copy' ? 'pageActGoCopy' : verb === 'add' ? 'pageActGoAdd' : 'pageActGoMove')}</button>}
         </div>
       </div>
     </div>,

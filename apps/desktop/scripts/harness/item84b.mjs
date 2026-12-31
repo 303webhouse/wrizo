@@ -473,6 +473,8 @@ await withHarness(async (app) => {
     await draftPageWithText(app);
     await installNetCounter(app);
     const serverBefore = await serverTutorChatCount(app);
+    // (NOMAD, Dec 30: as in item84.mjs: the moment Feedback was opened goes to her own account a second later, store/feedbackSeen.ts; it is let by first, and every call after it is counted, to any url)
+    await sleep(2200);
     await resetNet(app); // zero page-side AFTER the /api/_state read above
 
     for (let i = 0; i < 3; i++) {

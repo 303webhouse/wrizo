@@ -375,7 +375,9 @@ const persistedShapeKept = (other, ws) => {
   // const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   // SUPERSEDED (Dec 27, NOMAD; Nick, Dec 26, 6:02 pm: in Nomad a goal is 250 words or 24 lines at the least, Fable's `be314e589`: the smallest goal is asked as it is read, nothing of it is kept), kept verbatim:
   // const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
-  const added = body.filter((l) => l.startsWith('+') && !LEAST_GOAL.test(l) && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  // SUPERSEDED (Dec 30, Fable; Nick, 5:26 pm: "the line goal is also all messed up": a goal in lines counts the lines she sees, and counts again when a line's measure changes; four lines of writingGoal.ts, nothing of them kept), kept verbatim:
+  // const added = body.filter((l) => l.startsWith('+') && !LEAST_GOAL.test(l) && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  const added = body.filter((l) => l.startsWith('+') && !LEAST_GOAL.test(l) && !/lineMeasure|useSyncExternalStore \} from 'react'|goalBasis|a goal in lines is counted again|What a count of this goal stands on|^\+const never = \(\): number => 0;$/i.test(l) && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   const storageTouched = body.filter((l) => /localStorage|KEY|setItem|getItem|JSON\.|^[-+]\s*[a-zA-Z]+\??: /.test(l));
   const exportsGone = body.filter((l) => /^-\s*export /.test(l)).map((l) => (/export\s+(?:async\s+)?function\s+(\w+)/.exec(l) || [, l])[1]);
   const wsTouched = ws.split('\n').some((l) => (l.startsWith('-') || l.startsWith('+')) && !l.startsWith('---') && !l.startsWith('+++') && !/themeTracker|consultant/.test(l) && /wrizo-writing-settings|const KEY|^[-+]\s*[a-zA-Z]+\??: /.test(l));
@@ -412,6 +414,10 @@ ok('(T3c) [successor 4] the saved goal hook is the second allowance: its lines p
   && persistedShapeKept("+import { NEW_LAND } from '../nomad/newLand';\n+const inTheme = (g, theme) => g;\n+  return useMemo(() => inTheme(value, theme), [value, theme]);\n", '') === true
   && persistedShapeKept("+const inTheme = (g, theme) => g;\n+  localStorage.setItem('goal', theme);\n", '') === false
   && persistedShapeKept('+const extra = 1;\n', '') === false, '');
+ok('(T3c) [successor 5] counting a goal in lines again is the third allowance: its lines pass, and a storage line beside them is CAUGHT',
+  persistedShapeKept("+import { countLineEquivalents, lineMeasureVersion, subscribeLineMeasure } from './lineEquivalents';\n+const never = (): number => 0;\n+export const goalBasis = (goal: WritingGoal | null): number => (goal?.unit === 'lines' ? lineMeasureVersion() : 0);\n", '') === true
+  && persistedShapeKept("+const never = (): number => 0;\n+  localStorage.setItem('goal', String(goalBasis(value)));\n", '') === false
+  && persistedShapeKept('+const never = (): number => 1;\n', '') === false, '');
 
 ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] MUTANT: a diff that changes a DEFAULTS line other than themeTracker, adds a line to writingGoal.ts, or removes a non-getter export is CAUGHT, and the themeTracker lines are allowed',
   persistedShapeKept('', '+  themeTracker: true,\n+  themeTracker: boolean;\n+  consultant: boolean;\n+  consultant: true,\n') === true

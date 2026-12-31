@@ -15,6 +15,9 @@ const entryId = (kindId: string): string => `kind-${kindId}`;
 const isDef = (b: Box): boolean => b.kind === 'connection' && !!b.cardKindDef && !b.connA && !b.connB;
 const defEntry = (boxes: Box[], kindId: string): Box | undefined => liveBoxes(boxes).find((b) => isDef(b) && b.cardKindDef.id === kindId);
 
+/** a kind's name that means a person: hers may say Character, the word most writers will type (Fable, Dec 27, 3:28 am) */
+export const namesAPerson = (name: string, word = 'Person'): boolean => [word.trim().toLowerCase(), 'person', 'character', 'characters'].includes(name.trim().toLowerCase());
+
 /** The kinds this Board knows, in the order they were made. */
 export function kindsOn(boxes: Box[]): CardKindDef[] {
   const seen = new Set<string>();

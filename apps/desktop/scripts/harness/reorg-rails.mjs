@@ -309,7 +309,9 @@ await withHarness(async (app) => {
     const keepsSetup = (k) => on && k === 'page' && setupOf(liveOf(k))[0] !== '';
     // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k))))));
-    const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
+    // SUCCESSOR (FIX; the line-spacing slider's range in the old look's Page menu is 1 to 2.2 by 0.05 now (components/cascade/PagePanel.tsx)). The old line, verbatim:
+    //> const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
+    const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"').split('min="1.2" max="2.2" step="0.1"').join('min="1" max="2.2" step="0.05"');
     // PARKED (Fable, Dec 24, L115: Settings gained one switch, the offer of a Card's name as she types). The line as it stood, verbatim:
     //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
     // SUCCESSOR: that one switch is lifted out of today's Settings, and there must be exactly one; every other byte is held as before
@@ -397,8 +399,12 @@ await withHarness(async (app) => {
   //  && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
   // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
   //> ok('S1 [successor 3]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
-  ok('S1 [successor 4]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF · TRASH, THEMES, SETTINGS, every word from the lexicon',
-    !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
+  // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+  //> ok('S1 [successor 4]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF · TRASH, THEMES, SETTINGS, every word from the lexicon',
+  ok('S1 [successor 5]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · Search · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF · TRASH, THEMES, SETTINGS, every word from the lexicon',
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search stands in the rail). The old line, verbatim:
+    //> !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
+    !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'wz-strip-section wz-rail-find', 'pins', 'doors', 'foot'])
     // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
     //> && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:

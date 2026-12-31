@@ -99,7 +99,9 @@ const MUTANTS = [
   //> ['Keep fills a Person who has no Portrait', mut(" && rowsOfCard(boxes, card).some((r) => r.id === PORTRAIT && r.type === 'link')", ""), /^W4\b/],
   ['Keep gives no Portrait where the kind has none', mut("return withCardValue(kind ? withPortrait(boxes, kind, say, now) : boxes", "return withCardValue(boxes"), /^W8\b/],
   ['a removed Portrait is not shown again', mut("return withFieldShown(withField(known, kindId, { id: PORTRAIT, name: say('peopleFieldPortrait'), type: 'link' }, now), kindId, PORTRAIT, now);", "return withField(known, kindId, { id: PORTRAIT, name: say('peopleFieldPortrait'), type: 'link' }, now);"), /^W8\b/],
-  ['a Character is not a Person', mut("'person', 'character', 'characters'", "'person'"), /^W9\b/],
+  // SUPERSEDED (Fable, Dec 30: the one function that says a kind's name means a person stands in store/cardKinds.ts now, and keptNew.ts asks it there). The former line, verbatim:
+  //> ['a Character is not a Person', mut("'person', 'character', 'characters'", "'person'"), /^W9\b/],
+  ['a Character is not a Person', mut("import { kindsOn, namesAPerson, withCardValue", "const namesAPerson = (name: string, word = 'Person'): boolean => [word.trim().toLowerCase(), 'person'].includes(name.trim().toLowerCase());\nimport { kindsOn, withCardValue"), /^W9\b/],
   ['the new Person is not made a Person', mut("cardKind: personKindOf(kinds, say), fields", "cardKind: 'note', fields"), /^W5\b/],
   ['the new Person has the template\'s words', mut("kind: 'text', text: '', cardKind", "kind: 'text', cardKind"), /^W5\b/],
   ['the new Person\'s kinds are not made', mut("const kinds = withPeopleKinds(boxes, say, now);", "const kinds = boxes;"), /^W5\b/],

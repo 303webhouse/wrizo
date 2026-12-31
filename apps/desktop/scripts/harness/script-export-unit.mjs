@@ -54,6 +54,8 @@ try {
       scriptElements: (e) => (e.script ? e.script.scenes.flatMap((s) => [s.heading, ...s.body]) : []),
       hasScriptWords: (e) => !!e.script && e.script.scenes.some((s) => [s.heading, ...s.body].some((el) => el.text.trim())),
       scriptSections: (id) => rows.filter((r) => r.projectId === id && r.pageType === 'script').sort((a, b) => a.orderIndex - b.orderIndex),
+      // (Dec 27, television says its acts: told by the Sections' names; no script of this file is an episode, and script-acts' own checks hold the acts)
+      saysActs: () => false, actLines: () => null,
     },
     './pageExport': { safeFilenameBase: (raw, fall) => (String(raw ?? '').replace(/[:?]/g, ' ').replace(/\s+/g, ' ').trim() || fall), dateStampFallback: () => '2026-01-01', exportPageFiles: (e) => ({ base: `page ${e.id}` }) },
     './place': { compareSections: (a, b) => a.orderIndex - b.orderIndex },

@@ -4,11 +4,12 @@
 import { scriptFormOf } from '../store/scriptMetrics';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { compareSections } from '../store/place';
 import { parseTitlePage } from '../store/titlePage';
-import { hasScriptWords, runsOn, scriptElements, scriptPageCount } from '../store/scriptWhole';
+import { hasScriptWords, scriptElements, scriptPageCount } from '../store/scriptWhole';
 import { playFront, scriptPdf } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
 import { plainScriptWords, serializeScriptDoc } from '../store/scriptText';
@@ -32,6 +33,9 @@ import type { DeskTermId } from '../store/lexicon/terms';
 import type { BxResult } from './beforeExportRules';
 import type { JournalEntry } from '../types';
 import { ExportDrawingNote } from './ExportDrawingNote';
+import { addSpecialPart } from './docKindActs';
+import { wantPartFocus } from './partFocus';
+import { routeForEntry } from '../store/routeForEntry';
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
 const ExportProject = lazy(() => import('./ExportProject'));   // her Project's screenplays, one file each: loaded when she asks for it
 
@@ -81,6 +85,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(heldUpright() ? ['layout'] : []));
   const [said, setSaid] = useState<string | null>(null);
   const gate = useLeftOut();
+  const navigate = useNavigate();
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
@@ -112,7 +117,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
     if (isPdf(way)) {
       void (boardOn ? drawnFrames(frames) : Promise.resolve(undefined)).then((drawn) => scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', drawn, numbers)).then((r) => {
         if (!live) return;
-        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })), lead: r.lead });
+        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: r.rules[i] ?? [], images: r.images[i] })), lead: r.lead });
       }, () => { if (live) setBuilt(null); });
     } else {
       try { const f = scriptFile(entryId, way, numbers); setBuilt({ way, name: f.filename, content: f.content }); } catch { setBuilt(null); }
@@ -145,7 +150,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
     const empties = shown.filter((p) => { const s = entryOf(p.id); return s?.pageType === 'script' && !hasScriptWords(s); }).map((p) => p.id);
     // for the two text files, the script's pages as the screen numbers them (a PDF counts its own sheets)
     const scripts = (ids: readonly { id: string }[]) => ids.flatMap((p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? [s] : []; });
-    const screen = isPdf(way) ? 0 : scriptPageCount(scripts(going), runsOn(scripts(parts)));   // (a film's Sections run on: store/scriptWhole.ts)
+    const screen = isPdf(way) ? 0 : scriptPageCount(scripts(going), scripts(parts));   // (a film's Sections run on, television says its acts: store/scriptWhole.ts)
     return { shown, left, going, empties, screen };
   }, [doc, script, way, entryId]);
 
@@ -162,6 +167,13 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
   const pageCount = made && 'pages' in made ? made.pages.length - made.lead.length : made && 'content' in made ? screen : 0;
   const sum = pageCount ? fill(t(pageCount === 1 ? (script.play ? 'exportPlayPage' : 'exportScreenplayPage') : script.play ? 'exportPlayPages' : 'exportScreenplayPages'), { p: pageCount }) : t(script.play ? 'exportStagePlay' : 'exportScreenplay');
   const before: BxResult = { blocked: false, blocks: [], notes: empties.length ? [{ kind: 'emptyParts', count: empties.length, partIds: empties }] : [], attached: 0 };
+  // NO TITLE PAGE (Fable, Dec 27, 5:30): said, with "Add One". This Page of a made Doc goes without one by its own rule, so nothing is said there
+  const addTitle = () => {
+    flushNow();
+    const made = addSpecialPart(entryId, 'title'), target = made.ok ? getJournalEntry(made.id) : null;
+    if (!target) return;
+    flushNow(); onClose(); wantPartFocus(target.id); navigate(routeForEntry(target));
+  };
   // what the file is called: her typed name, else the writer's own
   const base = made && 'name' in made ? made.name.slice(0, made.name.lastIndexOf('.')) : own || t('reorgUntitled');
   const lettersSaid = (letters: string[]) => t('publishPdfMissing').replace('{letters}', () => letters.slice(0, 12).join(' '));
@@ -205,7 +217,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
       if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
       if (!gate.gate(writing(way), 'print', () => heldNow(way)).leaves({ sheets: r.pages.map((runs) => ({ runs })) })) return null;
       if (r.titleUnread) setSaid(t('exportPrintNoTitle'));
-      return r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] }));
+      return r.pages.map((runs, i) => ({ runs, rules: r.rules[i] ?? [], images: r.images[i] }));
     } catch { setSaid(t('exportPrintFailed')); return null; }
   };
   const quick = (w: Way) => { choose(w); void run(w); };
@@ -349,7 +361,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
               </div>
             )}
             <ExportDrawingNote ids={going.map((p) => p.id)} />
-            <ExportBefore r={before} many={shown.length > 1} rows={null} left={held} onLeft={shown.length > 1 ? onPart : undefined} onPlan={() => {}} onPart={onPart} onSources={() => {}} />
+            <ExportBefore r={before} many={shown.length > 1} rows={null} left={held} onLeft={shown.length > 1 ? onPart : undefined} onPlan={() => {}} onPart={onPart} onSources={() => {}} noTitlePage={!script.titleId && !(script.made && way === 'pdf-page') ? addTitle : undefined} />
             <label className="wz-export-file">
               <span>{t('exportName')}</span>
               <span className="wz-export-filename">

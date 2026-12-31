@@ -9,6 +9,7 @@ import { withPeopleKinds, withPlaces } from './peopleKinds';
 import { canTake, heldByOthers, holdsAName, partsOf } from './firstNames';
 import { isPictureField } from './peoplePickers';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITING, STUDIO_WHERE_ID, withPlaceKind } from './studioFind';
+import { namesAPerson } from './keptNew';
 
 // STORY BIBLE, THE LIST (PRESETS-B; Fable, Dec 22; place-card-brief-dec22.md section 4). Pure. Her own Person, Place and House Cards, read where they lie and never copied, with this script's scene counts.
 // The names come from the script as store/scriptNames.ts gives them; "the same name" is store/cardNames.ts's one rule. Nothing is kept or written.
@@ -24,7 +25,7 @@ export interface StoryBible { characters: BibleRow[]; otherCharacters: BibleRow[
 
 type Kind = 'person' | 'place' | 'house' | 'word';   // a Word is found as a place is, and names nobody (Dec 24)
 const kindOfCard = (id: string | undefined, name: string): Kind | null =>
-  !id ? null : id === 'person' || name === 'person' ? 'person' : id === 'house' || name === 'house' ? 'house' : id === STUDIO_KIND_ID || name === 'place' ? 'place' : id === 'word' || name === 'word' ? 'word' : null;
+  !id ? null : id === 'person' || namesAPerson(name) ? 'person' : id === 'house' || name === 'house' ? 'house' : id === STUDIO_KIND_ID || name === 'place' ? 'place' : id === 'word' || name === 'word' ? 'word' : null;
 
 interface Said { nos: Set<number>; said: string[]; first: number }
 const sceneMap = (list: Named): Map<string, Said> => {
@@ -109,7 +110,7 @@ export function withNewCard(boxes: Box[], o: { kind: 'person' | 'place'; name: s
     const added = withPlaceKind(out, o.now);   // From and Where, which Not Placed Yet reads
     out = out.filter((b) => !added.some((a) => a.id === b.id)).concat(added);
   }
-  const person = kindsOn(out).find((k) => k.id === 'person') ?? kindsOn(out).find((k) => nameKey(k.name) === 'person');
+  const person = kindsOn(out).find((k) => k.id === 'person') ?? kindsOn(out).find((k) => nameKey(k.name) === 'person') ?? kindsOn(out).find((k) => namesAPerson(k.name));
   const stands = liveBoxes(out).filter((b) => b.kind === 'text' || b.kind === 'page-pin' || b.kind === 'ink');
   const card: Box = {
     id: o.id, kind: 'text', x: 0.05, y: stands.length ? Math.max(...stands.map((b) => b.y + b.h)) + CARD_GAP : 0.05, w: CARD_W, h: cardHeight(o.name),

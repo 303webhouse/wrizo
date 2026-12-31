@@ -77,7 +77,7 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
     <>
       {!plain && <RhizomeField text={text} seedKey={seedKey} paperRef={paperRef} />}
       {!plain && glitch && (FLUX3 ? <FluxIdleGlitch paperRef={paperRef} /> : (jacked ? null : <GlitchMeter text={text} />))}   {/* WIRE IN without the flag: no glitch while wired in (the compile owns the lines above the writing line), as FluxIdleGlitch does under it */}
-      {!plain && glitch && <RunStrip text={text} />}
+      {!plain && glitch && <RunStrip text={text} page={seedKey} pageRef={paperRef} />}
       {FLUX3 && glitch && <FluxDoc paperRef={paperRef} entryId={seedKey} />}
       {glitch && <FluxBurstEdge unitCount={unitCount} />}   {/* Wire In's own: self-gated on Flux and a running Wire In, no flag */}
       {glitch && <FluxCheckpointPop unitCount={unitCount} />}   {/* likewise: the CHECKPOINT letters and the pop */}

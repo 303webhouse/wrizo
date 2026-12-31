@@ -20,6 +20,8 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 const T = (W) => Math.max(0, Math.min(1, (W - 1366) / (2560 - 1366)));
 const V = (W, lo, hi, step) => Math.round((lo + (hi - lo) * T(W)) / step) * step;
 const near = (a, b, tol = 0.01) => typeof a === 'number' && Math.abs(a - b) <= tol;
+// SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). Inside the reading below, its line as it was, verbatim:
+//> heads: [...document.querySelectorAll('[data-text-menu] .wz-sliver-h')].filter((e) => e.getClientRects().length).map((e) => (e.textContent || '').trim()).join('|'),
 const MEASURE = `(() => {
   const first = (sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length);
   const fs = (sel) => { const e = first(sel); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
@@ -31,7 +33,7 @@ const MEASURE = `(() => {
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> textMenu: !!first('[data-text-menu]'), footWord: fs('.reorg-foot-word'), footMark: fs('.reorg-foot-mark'), footH: rect('.reorg-foot-row')?.height ?? null,
     textMenu: !!first('[data-text-menu]'), footWord: fs('.reorg-foot-word'), footMark: fs('.reorg-foot-mark'), footH: rect('.reorg-foot-row')?.height ?? null,
-    heads: [...document.querySelectorAll('[data-text-menu] .wz-sliver-h')].filter((e) => e.getClientRects().length).map((e) => (e.textContent || '').trim()).join('|'),
+    heads: [...document.querySelectorAll('[data-text-menu] .wz-sliver-h')].filter((e) => e.getClientRects().length).map((e) => (e.textContent || '').trim()).join('|'), headingsRow: (() => { const b = first('[data-text-menu] [data-text-fold="headings"] .reorg-foot-word'); return b ? parseFloat(getComputedStyle(b).fontSize) : null; })(),
     railSearch: (() => { const s = rect('.wz-reorg-rail [data-rail-search]'), g = rect('.wz-reorg-rail [data-rail-search] svg'), o = [...document.querySelectorAll('.wz-reorg-rail [data-category] .wz-strip-glyph svg')].find((e) => e.getClientRects().length); return s && g && o ? { h: s.height, glyph: g.width, other: o.getBoundingClientRect().width } : null; })(),
     dw: (() => { const m = first('[data-text-menu]'); if (!m) return null; const d = document.createElement('div'); d.style.cssText = 'font-size:var(--drawn-words);height:var(--drawn-h)'; m.appendChild(d); const cs = getComputedStyle(d), out = [parseFloat(cs.fontSize), parseFloat(cs.height)]; d.remove(); return out; })(),
     foldH: fold && fold.height, stripW: strip && strip.width, glyphW: glyph && glyph.width, barTab: fs('.desk-mode-tab'), btnW: btn && btn.width, rail: fs('.wz-reorg-rail .wz-strip-label'),
@@ -86,7 +88,9 @@ try {
           //   ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
           // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
           //> ok(`[${at}] the Text menu draws no heads`, m.textMenu === true && m.head === null, m.head);
-          ok(`[${at}] the Text menu draws one head, Headings, at the foot rows' size`, m.textMenu === true && !!m.dw && m.head !== null && near(m.head, m.dw[0], 0.5) && m.heads === 'Headings', [m.head, m.heads, m.dw]);
+          // SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). The old line, verbatim:
+          //> ok(`[${at}] the Text menu draws one head, Headings, at the foot rows' size`, m.textMenu === true && !!m.dw && m.head !== null && near(m.head, m.dw[0], 0.5) && m.heads === 'Headings', [m.head, m.heads, m.dw]);
+          ok(`[${at}] the Text menu draws no small head; Headings is one of its rows, at the foot rows' size`, m.textMenu === true && !!m.dw && m.heads === '' && m.head === null && near(m.headingsRow, m.dw[0], 0.5), [m.head, m.heads, m.headingsRow, m.dw]);
           // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
           //   ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
           ok(`[${at}] the foot rows' words take the drawn look's size`, !!m.dw && near(m.footWord, m.dw[0], 0.5) && m.footWord >= 12, [m.footWord, m.dw]);

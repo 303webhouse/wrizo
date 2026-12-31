@@ -3,14 +3,17 @@ import { getJournalEntries } from '../../store/persistence';
 import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import type { Box } from '../../types';
+import { isPersonKind } from '../../store/keptNew';
+import { deskTerm } from '../../store/deskLexicon';
 
 export function personNamed(words: string): { boardId: string; boxId: string; name: string } | null {
   const asked = words.trim().toLowerCase();
   if (!asked) return null;
   for (const e of getJournalEntries()) {
     if (e.pageType !== 'board' || e.deletedAt || e.purgedAt) continue;
-    for (const box of liveBoxes(e.boxes) as Box[]) {
-      if (box.kind !== 'text' || box.cardKind !== 'person') continue;
+    const boxes = liveBoxes(e.boxes) as Box[];
+    for (const box of boxes) {
+      if (box.kind !== 'text' || !isPersonKind(boxes, box.cardKind, deskTerm)) continue;
       const name = firstLine(box.text ?? '').trim();
       if (name.toLowerCase() === asked) return { boardId: e.id, boxId: box.id, name };
     }

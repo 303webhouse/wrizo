@@ -27,6 +27,9 @@ import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEdi
 import { useSurfaceSelection } from '../components/useSurfaceSelection';
 import { MarksBar } from '../components/MarksBar';
 import { NameOffer } from '../components/NameOffer';
+import { NoteSlip } from '../components/notes/NoteSlip';
+import { useLineMeasure } from '../components/useLineMeasure';
+import { isNotePage } from '../store/notePages';
 import { FillNotice } from '../components/FillNotice';
 import { MarkNumbers } from '../components/MarkNumbers';
 import { TrackSigns } from '../reorg/TrackSigns';
@@ -45,6 +48,7 @@ import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
 import { useSessionLog } from '../components/useSessionLog';
+import { noteSpoken } from '../store/sessionLog';
 import { UnbornProvider, useUnborn } from '../components/UnbornSurface';
 import { OPEN_IN_TEXT } from '../reorg/pageStage';
 import { unbornHref } from '../store/unbornPage';
@@ -160,7 +164,7 @@ import { countLineEquivalents } from '../store/lineEquivalents';
 
 import { registerFlush } from '../store/flushRegistry';
 import { celebrateReturnChip } from '../store/deckRewards';
-import { wordCount } from '../store/wordCount';
+import { wordCount, wordsIn } from '../store/wordCount';
 import { useFirstRunGate, FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { usePageTypewriter } from './pageEditor/usePageTypewriter';
 import { useHerPlace } from './pageEditor/useHerPlace';
@@ -561,7 +565,7 @@ function PageEditorView({ id }: { id: string }) {
   const insertMarkerRef = useRef<((text: string) => void) | null>(null);
   // DICTATE (TUTOR-B): a finished phrase goes in as typed words do, once, with one space between it and what is there
   const speakRef = useRef<((text: string) => void) | null>(null);
-  const say = (phrase: string) => { const now = textRef.current; speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
+  const say = (phrase: string) => { const now = textRef.current; noteSpoken(wordsIn(phrase)); speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -739,6 +743,7 @@ function PageEditorView({ id }: { id: string }) {
     applyCaret: offset => { if (editorRef.current) { setCaretOffset(editorRef.current, offset); editorRef.current.dispatchEvent(new Event(CARET_PLACED)); } },
   });
 
+  useLineMeasure(editorRef, `${id}|${mode}|${remount}|${typeStyle.fontFamily ?? ''}|${typeStyle.fontSize ?? ''}|${barTheme}`);   // how long a line of hers is, for a goal in lines
   const herPlace = useHerPlace({ id, mode, editorRef, textRef, caretLeft: inkCaretRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
   const switchMode = (next: EditorMode) => {
     if (next === mode) return;
@@ -1383,8 +1388,9 @@ function PageEditorView({ id }: { id: string }) {
       ref={el => { warmWrapRef.current = el; inkSheetRef.current = el; }}
       className="wz-ink-sheet"
       data-book-page={bookPage ?? undefined}
-      data-note-sheet={entry?.pageType === 'note' && !entry.projectId ? '' : undefined}   // every note, with ink or without, from the moment it is opened: nothing changes at a stroke (Fable, Dec 27)
-      style={{ position: 'relative', width: '100%', minHeight: '100%', ...(entry?.pageType === 'note' && !entry.projectId ? { ['--note-letters' as string]: `calc(1.4 * (${pageLetters.fontSize}))` } : {}) }}
+      data-note-sheet={isNotePage(entry) && mode !== 'journal' ? '' : undefined}   // every note, with ink or without, from the moment it is opened: nothing changes at a stroke (Fable, Dec 27). Free Write is every Page's Free Write: her words across the sheet, her drawing out of it until she is back (Fable, Dec 30: a note stood there in letters of 31 px with half the sheet empty)
+      data-note-free={isNotePage(entry) && mode === 'journal' ? '' : undefined}
+      style={{ position: 'relative', width: '100%', minHeight: '100%', ...(isNotePage(entry) ? { ['--note-letters' as string]: `calc(1.4 * (${pageLetters.fontSize}))` } : {}) }}
     >
       {ask && !layoutPick && !titleSheet && !built && !indexOn && <div id={SECTION_ASK_ID} className="wz-book-line" data-section-ask="" aria-hidden="true"
         style={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}>{headline ? <span className="md-h1">{ask}</span> : ask}</div>}
@@ -1470,6 +1476,8 @@ function PageEditorView({ id }: { id: string }) {
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
       {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" type={pageLetters} offers={offered.map((o) => ({ id: o, word: guidesAsked && o !== 'custom' && o !== 'dissertation' ? (o === 'mla' ? 'styleGuideMla' : o === 'chicago' ? 'styleGuideChicago' : 'styleGuideApa') : TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
       {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" type={pageLetters} offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
+      {/* a note from her phone says so, and one press makes it a Page (Nick, Dec 30) */}
+      <NoteSlip key={`${id}-slip`} note={isNotePage(entry)} name={firstLine(text) || dt('reorgUntitled')} turn={(note) => { patchJournalEntry(id, textRef.current, { pageType: note ? 'note' : undefined }); flushNow(); }} />
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}

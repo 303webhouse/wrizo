@@ -90,6 +90,8 @@ import './reorg/story/storyGate';
 import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 // the World room (tip 1) is fetched on the first visit and not before: it loads nothing on the Page's side (the brief, section 2)
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
+const ProfileRoom = lazy(() => import('./profile/ProfileRoom'));   // her profile (Fable, Dec 30)
+import { profileOpen } from './profile/gate';
 const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
 const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagView));
 // four rooms that only a press opens (Fable, Dec 26: the first file had passed its 950 KB): each in a file of its own, there by itself once the app is quiet
@@ -639,6 +641,7 @@ export function App() {
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
         <Route path="/world/:id" element={<Suspense fallback={null}><WorldRoom /></Suspense>} />
+        <Route path="/profile" element={profileOpen() ? <Suspense fallback={null}><ProfileRoom /></Suspense> : <Navigate to="/" replace />} />
         <Route path="/who/:board/:card" element={<Suspense fallback={null}><CharacterRoom /></Suspense>} />
         {/* an address that is no place (an old bookmark, a letter typed wrong) opens the front door, not an empty room (Fable, Dec 26) */}
         <Route path="*" element={<Navigate to="/" replace />} />

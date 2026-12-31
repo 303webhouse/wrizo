@@ -203,8 +203,10 @@ await withHarness(async (app) => {
   // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
   //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
   // (the handle is not drawn while the menu already stands open: it is pressed only when the Notes tab is not there to press)
-  if (!(await app.evalJs("(() => { const t = document.querySelector('#wz-tutor-tab-links'); return !!t && t.getBoundingClientRect().width > 0; })()"))) await press('.wz-tutor-grip', 700);
-  await press('#wz-tutor-tab-links', 600);
+  // SUCCESSOR (Fable, Dec 30; Nick, 5:26 pm: the tab last used stands at rest and the others unfold under it when the pointer comes: a hand goes there first (scripts/menu-at.mjs)), verbatim:
+  //> if (!(await app.evalJs("(() => { const t = document.querySelector('#wz-tutor-tab-links'); return !!t && t.getBoundingClientRect().width > 0; })()"))) await press('.wz-tutor-grip', 700);
+  //> await press('#wz-tutor-tab-links', 600);
+  if (!(await (await import('../menu-at.mjs')).menuAt(app, 'right', 'links'))) unreached.push({ selector: '#wz-tutor-tab-links', why: 'the menu did not open at Notes' });
   await press('[data-sources] [data-assets-add]', 500);
   await press('[data-assets-add-menu] [data-add-kind="new-board"]', 700);
   const n5b = !!(await app.evalJs(DIALOG));

@@ -58,7 +58,9 @@ try {
       }
       const s = await sheet();
       ok('B1 Sign Out brings the sheet with the ruled words, Cancel and Log Out; nothing is wiped yet',
-        !!s && s.words === 'Presets kept only on this device will be lost.' && J(s.buttons) === J(['Cancel', 'Log Out']) && (await kept()) === 14, { s, kept: await kept() });
+        // SUCCESSOR (FIX, Dec 31; Fable's small windows of Dec 27: the quiet press stands left and the filled one, Cancel, right). The old line, verbatim:
+//>         !!s && s.words === 'Presets kept only on this device will be lost.' && J(s.buttons) === J(['Cancel', 'Log Out']) && (await kept()) === 14, { s, kept: await kept() });
+        !!s && s.words === 'Presets kept only on this device will be lost.' && J(s.buttons) === J(['Log Out', 'Cancel']) && (await kept()) === 14, { s, kept: await kept() });
       await ev("[...document.querySelectorAll('.wz-logout-sheet button')].find((b) => b.textContent.trim() === 'Cancel')?.click(); null");
       await sleep(800);
       ok('B2 Cancel: still signed in, presets still there', (await sheet()) === null && !(await signedOut()) && (await kept()) === 14, { kept: await kept() });

@@ -215,7 +215,10 @@ await withHarness(async (app) => {
   for (let i = 0; i < 3 && !(await app.evalJs("!!document.querySelector('[data-reorg-pub]')")); i += 1) { await app.evalJs(press('.reorg-top .desk-mode-tab[data-mode-key="publish"]')); await sleep(900); }
   await drawer(app); await tab(app, 'tutor'); await sleep(500);
   const pub = await app.evalJs("(() => { const all = [...document.querySelectorAll('[id^=\"wz-tutor-tab-\"]')]; const ids = all.length ? all.map((b) => b.id.replace('wz-tutor-tab-', '')) : null; const bx = document.querySelector('[data-back-export]'); const lens = document.querySelector('.wz-tutor-panel [data-lens], .wz-tutor-panel .wz-lens, .wz-tutor-panel [aria-label]'); return { ids, bx: !!bx, text: bx ? (bx.textContent || '').trim().slice(0, 60) : null, pub: !!document.querySelector('[data-reorg-pub]'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), top: !!document.querySelector('.reorg-top'), publishTab: !!document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"publish\"]') }; })()");
-  ok('AB7 Publish: three tabs (no tab called Before you publish) and "Before you publish" stands at the head of TUTOR', !!pub && Array.isArray(pub.ids) && pub.ids.join(',') === 'plan,links,tutor' && pub.bx === true, pub);
+  // SUCCESSOR (FIX; Dec 30; Nick, 5:26 pm: the tab last used stays at rest, so it leads the row and the others follow in their own order; Fable's shape, notes-s3 T1). The old line, verbatim:
+  //> ok('AB7 Publish: three tabs (no tab called Before you publish) and "Before you publish" stands at the head of TUTOR', !!pub && Array.isArray(pub.ids) && pub.ids.join(',') === 'plan,links,tutor' && pub.bx === true, pub);
+  const led = (ids, own) => ids.length === own.length && ids.join(',') === [ids[0], ...own.filter((x) => x !== ids[0])].join(',');
+  ok('AB7 [successor] Publish: three tabs (no tab called Before you publish), one leading and the others in their order, and "Before you publish" stands at the head of TUTOR', !!pub && Array.isArray(pub.ids) && led(pub.ids, ['plan', 'links', 'tutor']) && pub.bx === true, pub);
 
   await open(app, 'ab-1', { lift: '' });
   await drawer(app);
@@ -226,8 +229,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 22, Fable 3:20 pm: all six Arbor cells are on and Arbor is on by default, so the cell is not off without the door): the original AB8, verbatim:
   // ok('AB8 OFF: without the door Arbor\'s own drawer stands (TUTOR | GRAFTS | BOARD, no Plan tab); with ?arbor2=0 even the door gives no Back menu',
   // Array.isArray(off) && off.map((x) => x.id).join(',') === 'tutor,links,board' && !!classic && Array.isArray(classic.tabs) && !classic.tabs.includes('plan') && classic.reorg === false, { off, classic });
-  ok('AB8 ON [successor]: without the door Arbor\'s Back menu stands (PLAN | GRAFTS | TUTOR, the Plan tab included: the cell is the table\'s); with ?arbor2=0 even the door gives no Back menu',
-    Array.isArray(off) && off.map((x) => x.id).join(',') === 'plan,links,tutor' && !!classic && Array.isArray(classic.tabs) && !classic.tabs.includes('plan') && classic.reorg === false, { off, classic });
+  // SUCCESSOR (FIX; Dec 30; Nick, 5:26 pm: the tab last used stays at rest, so it leads the row and the others follow in their own order; Fable's shape, notes-s3 T1). The old lines, verbatim:
+  //> ok('AB8 ON [successor]: without the door Arbor\'s Back menu stands (PLAN | GRAFTS | TUTOR, the Plan tab included: the cell is the table\'s); with ?arbor2=0 even the door gives no Back menu',
+  //>   Array.isArray(off) && off.map((x) => x.id).join(',') === 'plan,links,tutor' && !!classic && Array.isArray(classic.tabs) && !classic.tabs.includes('plan') && classic.reorg === false, { off, classic });
+  ok('AB8 ON [successor 2]: without the door Arbor\'s Back menu stands (PLAN, GRAFTS and TUTOR, one leading, the Plan tab included: the cell is the table\'s); with ?arbor2=0 even the door gives no Back menu',
+    Array.isArray(off) && led(off.map((x) => x.id), ['plan', 'links', 'tutor']) && !!classic && Array.isArray(classic.tabs) && !classic.tabs.includes('plan') && classic.reorg === false, { off, classic });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);

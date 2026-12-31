@@ -6,6 +6,7 @@ import { savedTheme, wearTheme, type ThemeId } from '../store/theme';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { GLOW_DEFAULT, GLOW_RGB_DEFAULT } from '../store/fluxGlow';
 import { ACCOUNT_POINTER_KEY, PHONE_THEME_KEY } from './noteQueue';
+import { wearLetters } from './letters';
 
 export type Dress = 'plateau' | 'flux' | 'machina';
 export type DressFaces = Partial<Record<Dress | 'nomad', () => Promise<unknown>>>;
@@ -79,6 +80,7 @@ export function initDress(dressFaces: DressFaces): void {
   try { account = isSignedOutHere() ? null : localStorage.getItem(ACCOUNT_POINTER_KEY); } catch { /* no storage: nothing kept */ }
   wear(kept(account));
   document.documentElement.toggleAttribute('data-minimal', minimalNow());
+  wearLetters();
   window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => put(worn));
 }
 
