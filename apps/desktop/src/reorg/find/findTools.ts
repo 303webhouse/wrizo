@@ -63,6 +63,8 @@ const SECTIONS_MORE = [front('parts'), '[data-doc-menu-item="special"]'];
 const SETTING = [rail('settings')];
 const ACCOUNT = [rail('settings'), '[data-account-fold]'];
 const LOOK_ROW = [rail('theme'), '[data-tc-fold]'];
+// THE NEW MAP'S TRAY (FIX, Dec 30): the Land button gave way to the dice, and Star Chart and Town are two chips in what it opens
+const newMap = (kind: 'stars' | 'town'): Pick<FindTool, 'press' | 'light'> => ({ press: ['[data-atlas-act="dice"]', `[data-terrain-kind="${kind}"]`] });
 const tool = (id: string, word: DeskTermId, home: readonly DeskTermId[], icon: FindIcon, everyday: readonly string[], more: Partial<FindTool> = {}): FindTool => ({ id, word, home, icon, everyday, ...more });
 // a switch of Settings, and a row of Themes (its name is its word): each opens its panel and is itself lit
 const flip = (id: string, word: DeskTermId, everyday: readonly string[], light: string, more: Partial<FindTool> = {}): FindTool => tool(id, word, ['stripSettings'], 'gear', everyday, { press: SETTING, light, ...more });
@@ -164,8 +166,8 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('size', 'typeSizeWord', ['inkLetterText'], 'look', ['font size', 'text size', 'type size', 'bigger', 'smaller', 'larger'], { press: [front('text')], light: '[data-font-line] .wz-type-num, .wz-sliver-type .wz-type-num', needs: 'prose' }),
   tool('worldroom', 'worldRoom', ['findLeftRail'], 'board', ['world', 'my world', 'people and places', 'story world'], { press: ['[data-world-door]'], needs: 'world' }),   // "world" offered it beside her Page and never the room itself (NOMAD, Dec 26)
   tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split screen', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
-  tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], needs: 'map' }),
-  tool('town', 'terrainKindTown', ['findMap'], 'board', ['town', 'city', 'streets', 'village'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="town"]'], needs: 'map' }),
+  tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], elsewhere: newMap('stars'), needs: 'map' }),
+  tool('town', 'terrainKindTown', ['findMap'], 'board', ['town', 'city', 'streets', 'village'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="town"]'], elsewhere: newMap('town'), needs: 'map' }),
   tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations', ...making('family', 'family tree')], { go: 'family' }),
   tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when', ...making('timeline')], { go: 'timeline' }),
   tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town', ...making('map')], { go: 'map' }),
@@ -189,7 +191,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   ...(SILHOUETTES_DOOR ? [tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' })] : []),
   // FACES (INK; Fable, Dec 26): its own row, which opens its window from anywhere
   tool('faces', 'facesDoor', ['reorgMiddleNames'], 'people', ['faces', 'face', 'portrait', 'figure of a person', ...(SILHOUETTES_DOOR ? [] : ['silhouettes'])], { go: 'faces' }),
-  tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),
+  tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"], [data-atlas-act="dice"]', needs: 'map' }),
   tool('dictate', 'dictate', ['findPageFoot'], 'voice', ['dictate', 'speak', 'voice typing', 'talk to type', 'dictation', 'microphone'], { light: '.wz-dictate', needs: 'page' }),
   tool('analyze', 'analyzeName', ['findFeedback'], 'check', ['analyze', 'analyse', 'my project', 'report'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-analyze-card]', needs: 'page' }),   // (a Board's Checks have it not)
   tool('said', 'whereSaid', ['reorgMiddleNames'], 'find', ['where did i say', 'who said', 'mentions'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
