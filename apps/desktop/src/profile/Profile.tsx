@@ -35,7 +35,7 @@ export function Profile({ name, record, total, themes, projects, open, mode }: P
   useEffect(() => { if (!undo) return undefined; const timer = window.setTimeout(() => setUndo(null), 9000); return () => window.clearTimeout(timer); }, [undo]);
   const isOpen = (id: string): boolean => look.open.includes(id), flip = (id: string): void => setProfile({ open: isOpen(id) ? look.open.filter((x) => x !== id) : [...look.open, id] });
   const eye = (id: string, what: string): ReactNode => (edit ? <button type="button" className="wz-you-eye" data-you-eye={id} aria-pressed={isOpen(id)} aria-label={fill(t(isOpen(id) ? 'youEyeOpen' : 'youEyeShut'), { what })} onClick={() => flip(id)}><Eye on={isOpen(id)} /></button> : null);
-  const letters = look.letters || initials(name) || 'W', art: Art = look.art || OWN[theme] || 'squares', Drawn = ART[art];
+  const letters = look.letters || (name === t('youNoName') ? '' : initials(name)) || 'W', art: Art = look.art || OWN[theme] || 'squares', Drawn = ART[art];
   const day = (iso: string | number, year = true): string => new Date(typeof iso === 'string' && iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...(year && new Date(iso).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
   const month = (key: string): string => new Date(`${key}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const words = (n: number): string => fill(t(n === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: num(n) });
