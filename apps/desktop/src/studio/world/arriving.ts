@@ -34,7 +34,7 @@ export function arrive(room: HTMLElement, picture: string | null): () => void {
   room.setAttribute('data-arriving', 'wait');
   const from = performance.now();
   watch = new MutationObserver(() => { if (room.querySelector(picture)) go(performance.now() - from > 250); });
-  watch.observe(room, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-painted'] });
+  watch.observe(room, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-painted', 'data-stands'] });   // today's drawing says painted, the new map (studio/atlas) says that its land stands
   timer = window.setTimeout(end, WAIT_MS);
   return end;
 }

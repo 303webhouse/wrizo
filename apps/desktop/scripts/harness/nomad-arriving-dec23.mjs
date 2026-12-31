@@ -29,7 +29,7 @@ await withHarness(async (app) => {
     window.__reach = () => { const hit = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); if (r.width < 1) return null; const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h === e || e.contains(h); }; const n = document.querySelector('[data-split-box="varn"]'); return { say: document.querySelector('.wz-world')?.getAttribute('data-arriving') || 'none', row: hit('[data-world-card="maren"]'), back: hit('[data-world-pages]'), place: hit('[data-split-box="varn"]'), name: n ? Number(getComputedStyle(n).opacity) : null }; };` });
   const boot = async (theme, land, prefs = '') => {
     await app.emulateDpr(1, 1366, 768); await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-theme', '${theme}'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-atlas','0'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-theme', '${theme}'); history.replaceState(null, '', '/?reorg=1#/'); null`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')");
     await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id); const make = (id, text, boxes) => window.wrizoCreateJournalPage({ id, text, ...(boxes ? { pageType: 'board', boxes } : {}), createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
       make('na-page', 'The harbour book.'); make('na-cast', 'People', ${J([def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), card('maren', 'Maren Oake\nHarbourmaster.', 0.05, 0.05, { cardKind: 'person' })])}); make('na-map', 'Map', ${J([META, card('varn', 'Varn', 0.5, 0.16)])}); window.wrizoFlushNow(); return true; })()`); await sleep(300);
@@ -93,9 +93,19 @@ await withHarness(async (app) => {
     const look = await ev("(() => { const e = document.querySelector('.wz-world [data-map-look]'), s = e && getComputedStyle(e); return s ? [e.dataset.mapLook, s.clipPath, s.filter, s.opacity] : null; })()");
     ok(n, words(all).at(-1) === 'none' && took(all) >= 700 && took(all) <= 1300 && want.every((w) => went.some((m) => m[0] === w)) && (!first || !words(all).includes('wait') || went.find((m) => m[0] === first)[1] === 'wait') && went.every((m) => m[2] <= 0 && m[3] <= 0) && on.row && on.back && (!waited || on.name === 1) && !rest.mark && rest.moving === 0 && (theme !== 'plateau' || (paper[0] === 'go' && paper[1] === 'rgba(0, 0, 0, 0)')) && look && look[1] === 'none' && look[2] === 'none' && look[3] === '1', J({ tries, said: all, took: took(all), went, going: on, paper, left: rest, look }));
   }
+  // A11 the new map (studio/atlas; Fable, Dec 31): its own land says when it stands, and then the wind uncovers it (Nomad) or the line of light goes down it (Flux). A1 to A10 are asked of today's drawing.
+  // It needs a browser that can draw it; where the land takes longer than the room waits (2.5 s, a machine with no graphics chip) the room goes on without an arrival, as it always has
+  const gl = await ev("(() => { const g = document.createElement('canvas').getContext('webgl2'); return !!g; })()"), seen = [];
+  if (gl) for (const [theme, name] of [['nomad', 'nomad-uncover'], ['flux', 'flux-lit']]) {
+    await boot(theme, true, "localStorage.removeItem('wrizo-atlas'); null");
+    await ev("(() => { window.__went = null; const go = () => { const w = document.querySelector('.wz-world[data-arriving=\"go\"]'), c = w?.querySelector('[data-atlas][data-stands] > canvas'); if (c && !window.__went) window.__went = [getComputedStyle(c).animationName, /gradient/.test(getComputedStyle(c).maskImage || '')]; }; new MutationObserver(go).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-arriving'] }); })(); null");
+    await enter(); await soft("window.__said.length > 2 && window.__said.at(-1)[0] === 'none'", 40000); const l = await said(), went = await ev('window.__went'), late = l.length > 2 && l.at(-1)[1] - l.at(-2)[1] >= 2400 && words(l).at(-2) === 'wait';
+    seen.push({ theme, said: l, went, late, right: words(l).filter((x) => x !== 'out').join() === 'wait,go+waited,none' && went?.[0] === name && (theme !== 'nomad' || went[1]) || late });
+  }
+  ok(gl ? 'A11 with the new map the arrival waits for its land to stand, and goes once' : 'A11 (this browser cannot draw the new map: not asked)', !gl || (seen.length === 2 && seen.every((x) => x.right)), J(seen));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 10 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 11 ? 0 : 1);
 console.log(failed ? `NOMAD-ARRIVING VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-ARRIVING VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;

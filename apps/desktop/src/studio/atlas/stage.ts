@@ -59,7 +59,7 @@ export class AtlasStage {
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' }); private fence = svg('path', { class: 'atlas-around atlas-kept' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(GW * GH); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
-  private fixed = false;
+  private fixed = false; private long = 0; private lived = false; heavy = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
   private down: { x: number; y: number; g: Pt; moved: boolean; t?: AtlasThing; off?: Pt; poly?: Pt[]; from?: AtlasThing } | null = null;
@@ -264,13 +264,14 @@ export class AtlasStage {
   // ---------- the clock ----------
   private tick = (now: number): void => {
     if (this.rise < 1 && this.stood) { const u = clamp((now - this.risen) / this.riseMs, 0, 1); this.rise = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3); this.view.relief = 0.155 * this.rise; this.dirty = true; }
+    // where four frames running take more than a seventh of a second each (a computer that draws without a graphics chip), the map stands still from then on and is drawn only when something on it changes: what she types beside it must not wait for the sea (Fable, Dec 31)
     // a map standing up is alive: its sea breathes and the shadows of clouds go over it, about twenty times a second, until she has left it alone for half a minute
-    const live = !this.calm.matches && this.shown.view === '3d' && this.shown.look !== 'machina' && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
+    const live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
       this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.land.lines); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
       if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }
-      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 60 && !this.fixed) this.view.spare = true; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
+      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (live && this.lived && !this.fixed) { this.long = gap > 140 ? this.long + 1 : 0; if (this.long > 3) { this.heavy = true; this.view.spare = true; this.view.alive = 0; this.dirty = true; } } if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 60 && !this.fixed) this.view.spare = true; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
     }
-    this.last = now; this.frame = requestAnimationFrame(this.tick);
+    this.last = now; this.lived = live; this.frame = requestAnimationFrame(this.tick);
   };
 }
