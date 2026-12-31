@@ -316,9 +316,12 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
   const parts = partsOfDoc(latest);
   const made = !!parts.doc.set;
   const part = parts.parts[parts.here - 1];
-  const docName = parts.doc.name || t('reorgUntitled');
+  // a Page is saved with the letter that made it, and the rest at her first pause: until then it is not called by that one letter (Fable, Dec 31)
+  const letter = (latest.text ?? '').trim().length === 1 ? latest.text.trim() : null;
+  const said = (name: string): string => (name === letter ? '' : name) || t('reorgUntitled');
+  const docName = said(parts.doc.name);
   // a Section she has not named stands by its first words, and so does a Page she has not named: the same words are not said twice in one row (Fable, Dec 31)
-  const partSays = !!part && !(!part.named && sameWords(docName, part.name || t('reorgUntitled')));
+  const partSays = !!part && !(!part.named && sameWords(docName, said(part.name)));
   const write = (fn: () => void) => { beforeWrite(); fn(); };
   // the Part line drops every Part of the Doc (the prototype's parts drop, frame P2-12C, ruled B): the Front menu's own Parts list
   const [dropped, setDropped] = useState(false);
@@ -356,7 +359,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
             {!own && !scened && <span className="reorg-top-dot" aria-hidden="true">·</span>}
             {arbor && part.color && <span className="reorg-top-tag" data-top-tag={part.color} aria-hidden="true" />}
             {flux && (part.color || part.hex) && <span className="reorg-top-tag" data-top-tag={part.hex ? 'hex' : part.color ?? undefined} data-quiet={part.hex && customVars(part.hex)['--part-hex-edge-dark'] !== part.hex ? 'true' : undefined} aria-hidden="true" style={part.hex ? customVars(part.hex) as CSSProperties : undefined} />}
-            <Name id="part" text={part.name || t('reorgUntitled')} editable={canRename} onCommit={(v) => write(() => renamePart(latest.id, v))} />
+            <Name id="part" text={said(part.name)} editable={canRename} onCommit={(v) => write(() => renamePart(latest.id, v))} />
           </>
         )}
         {!own && scened && <>{made && part && partSays && <span className="reorg-top-dot" aria-hidden="true">·</span>}{trackCount}</>}
