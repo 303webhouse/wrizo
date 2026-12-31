@@ -163,13 +163,18 @@ export class AtlasStage {
     this.fingers.set(e.pointerId, now); const dx = now[0] - was[0], dy = now[1] - was[1]; if (d && !d.moved && Math.hypot(now[0] - d.x, now[1] - d.y) > 5) d.moved = true;
     if (this.doing === 'move') { if (!d?.moved) return; if (up && this.fits) this.spin(dx, dy); else this.slide(dx, dy); } else if (this.doing === 'turn') { if (up) this.spin(dx, dy); }
     else if (this.doing === 'brush') { const g = this.ground(...now); this.stroke(d!.g, g); d!.g = g; }
-    else if (this.doing === 'line') { const g = this.ground(...now), p = this.line!.pts[this.line!.pts.length - 1]; if (Math.hypot(g[0] - p[0], g[1] - p[1]) > 0.01 / Math.min(3, c.zoom)) { this.line!.pts.push(g); this.dueLines = true; this.dirty = true; } }
-    else if (this.doing === 'ink') { const L = e.getCoalescedEvents?.() ?? []; for (const q of L.length ? L : [e]) this.ink!.strokes[this.ink!.strokes.length - 1].push(this.ground(q.clientX, q.clientY)); this.dirty = true; } else if (this.doing === 'around') { d!.poly!.push(this.ground(...now)); this.dirty = true; }
+    // where a frame takes long the browser hands over many moves as one: every point of them is hers, or a quick river comes out as two corners, or not at all (Fable, Dec 31)
+    else if (this.doing === 'line') { for (const q of this.each(e)) this.along(q); }
+    else if (this.doing === 'ink') { for (const q of this.each(e)) this.ink!.strokes[this.ink!.strokes.length - 1].push(this.ground(...q)); this.dirty = true; } else if (this.doing === 'around') { for (const q of this.each(e)) d!.poly!.push(this.ground(...q)); this.dirty = true; }
     else if (this.doing === 'thing' && d!.moved && this.shown.may) { const g = this.ground(...now), t = d!.t!, x = g[0] + d!.off![0], y = g[1] + d!.off![1], next = { ...t, x, y, ...(t.is === 'ink' ? { strokes: t.strokes.map((s) => s.map(([a, b]) => [a + x - t.x, b + y - t.y] as Pt)) } : {}) } as AtlasThing; this.swap(t, next); d!.t = next; this.dirty = true; }
   };
+  /** every point the pointer went through since the last move told */
+  private each(e: PointerEvent): Pt[] { const L = e.getCoalescedEvents?.() ?? []; return (L.length ? L : [e]).map((q) => [q.clientX, q.clientY]); }
+  /** the line she is drawing goes on to here */
+  private along(q: Pt): void { const L = this.line; if (!L) return; const g = this.ground(...q), p = L.pts[L.pts.length - 1]; if (Math.hypot(g[0] - p[0], g[1] - p[1]) > 0.01 / Math.min(3, this.view.cam.zoom)) { L.pts.push(g); this.dueLines = true; this.dirty = true; } }
   private lift = (e: PointerEvent): void => {
     if (!this.fingers.delete(e.pointerId)) return; const d = this.down, { hand } = this.shown, doing = this.doing;
-    if (doing === 'line') { const L = this.line!; this.line = null; if (L.pts.length < 3) this.putBack(); else { if (L.kind === 'river' && this.height(...L.pts[0]) < this.height(...L.pts[L.pts.length - 1])) L.pts.reverse(); this.dueLines = true; this.asks.act({ lines: this.land.lines }); } }
+    if (doing === 'line') { this.along([e.clientX, e.clientY]); const L = this.line!; this.line = null; if (L.pts.length === 2) L.pts.splice(1, 0, [(L.pts[0][0] + L.pts[1][0]) / 2, (L.pts[0][1] + L.pts[1][1]) / 2]); if (L.pts.length < 3) this.putBack(); else { if (L.kind === 'river' && this.height(...L.pts[0]) < this.height(...L.pts[L.pts.length - 1])) L.pts.reverse(); this.dueLines = true; this.asks.act({ lines: this.land.lines }); } }
     else if (doing === 'ink') { clearTimeout(this.settling); this.settling = window.setTimeout(() => this.settle(), 1400); } else if (doing === 'word') this.asks.word(hand.tool as 'name' | 'box', d!.g, { x: e.clientX, y: e.clientY }, this.height(...d!.g) < 0);
     else if (doing === 'around' && hand.lock) { const poly = d!.poly!; d!.poly = undefined; this.putBack(); if (poly.length > 5) this.asks.outline?.(poly); this.dirty = true; }
     else if (doing === 'around') { const poly = d!.poly!; d!.poly = undefined; if (poly.length > 5) { if (hand.tool === 'rub') this.takeAway((x, y) => within(poly, x, y), (b) => area(this.land.d, b, poly)); else area(this.land.d, hand.tool as Brush, poly); this.due = 'all'; this.done(); } else this.putBack(); this.dirty = true; }
