@@ -15,9 +15,14 @@ renderer and the `/auth` + `/api` endpoints, backed by a Railway Postgres.
   - `Postgres` — a NEW Railway Postgres instance (provisioned via `railway add -d postgres`).
   - `writer-studio-app` — the Node web service built from this repo.
 
-## Build & start (config-as-code)
+## Build & start (set on the service)
 
-`railway.json` at the repo root drives the app service:
+The `writer-studio-app` service holds these itself. There is no `railway.json`
+in the repo: Railway stops reading such files on 2027-01-01 (set on the service
+in December 2026). A change to any of them is made on the service (its settings
+page, or `railway environment edit`), takes Nick's yes, and is read back with
+`railway environment config --json`, printing only the `build` and `deploy`
+parts, never variables.
 
 - **Builder:** NIXPACKS (auto-detects pnpm from `pnpm-lock.yaml`; pnpm pinned via
   the root `packageManager` field).
@@ -31,6 +36,7 @@ renderer and the `/auth` + `/api` endpoints, backed by a Railway Postgres.
   - serves `apps/desktop/dist-web` at `/` with SPA fallback, plus `/auth/*`,
     `/api/*`, and `/healthz`.
 - **Healthcheck path:** `/healthz`.
+- **Restart policy:** on failure, 3 retries.
 
 Migrations run automatically on boot when the `users` table is absent
 (`apps/server/migrations/001_init.sql`).
