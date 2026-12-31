@@ -60,7 +60,9 @@ N.noticeTold('w15');
 const then = N.owesNoticeLine({ id: 'w15', joined: '2026-11-01' });
   // SUPERSEDED (TRUST, Dec 23: the Continuity Check turns on; the notice is dated December 24). The original, verbatim:
   //>ok('N7 the date is written once, in legalFacts.ts; closed for December 15, the line is owed once more for December 16 and then not again', once.facts === '2026-12-16' && N.NOTICE_CHANGED_ON === once.facts && once.notInLine && once.notInText && again && !then, { ...once, on: N.NOTICE_CHANGED_ON, again, then });
-ok('N7 the date is written once, in legalFacts.ts; closed for December 15, the line is owed once more for December 24 and then not again', once.facts === '2026-12-24' && N.NOTICE_CHANGED_ON === once.facts && once.notInLine && once.notInText && again && !then, { ...once, on: N.NOTICE_CHANGED_ON, again, then });
+// PARKED (Dec 30: her profile page is on the notice, and its day moved; the day is asked of legalFacts.ts from now on), the old line verbatim:
+//   ok('N7 the date is written once, in legalFacts.ts; closed for December 15, the line is owed once more for December 24 and then not again', once.facts === '2026-12-24' && N.NOTICE_CHANGED_ON === once.facts && once.notInLine && once.notInText && again && !then, { ...once, on: N.NOTICE_CHANGED_ON, again, then });
+ok('N7 the date is written once, in legalFacts.ts; closed for December 15, the line is owed once more for the day written there and then not again', once.facts >= '2026-12-24' && N.NOTICE_CHANGED_ON === once.facts && once.notInLine && once.notInText && again && !then, { ...once, on: N.NOTICE_CHANGED_ON, again, then });
 kept.clear();
 
 const on = N.NOTICE_CHANGED_ON;
