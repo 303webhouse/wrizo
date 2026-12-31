@@ -163,6 +163,8 @@ try { await withHarness(async (app) => {
 
   // Q10: Fable's points of Dec 23, 12:53 pm (L109), read from the real rows
   await menu();
+  // SUCCESSOR (FIX; Nick, Dec 30: a Comment's row has Delete Comment in plain sight; a highlight's has its x). Inside the reading below, its line as it was, verbatim:
+  //> face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: { left: r(c).left, top: r(c).top } };
   const q10 = await ev(`(() => {
     const rows = [...document.querySelectorAll('[data-mark-row]')];
     const c = rows.find((r) => r.dataset.comment === 'true'), h = rows.find((r) => r.dataset.comment !== 'true');
@@ -170,18 +172,30 @@ try { await withHarness(async (app) => {
     const cw = c.querySelector('.wz-marks-comment-words'), cq = c.querySelector('.wz-marks-said .wz-marks-words'), hw = h.querySelector('.wz-marks-words'), n = c.querySelector('.wz-marks-num'), sw = h.querySelector('.wz-marks-swatch'), go = c.querySelector('.wz-marks-go');
     const r = (el) => el.getBoundingClientRect(), f = (el) => getComputedStyle(el);
     return { cwLeft: r(cw).left, hwLeft: r(hw).left, numW: r(n).width, swW: r(sw).width, numMid: r(n).top + r(n).height / 2, cwMid: r(cw).top + r(cw).height / 2, cqMid: r(cq).top + r(cq).height / 2,
-      face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: { left: r(c).left, top: r(c).top } };
+      face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-uncomment')).opacity, hRow: { left: r(h).left, top: r(h).top }, row: { left: r(c).left, top: r(c).top } };
   })()`);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 650, buttons: 0 }); await sleep(500);
   const canHover = await ev("!matchMedia('(hover:none) and (pointer:coarse)').matches");   // it asked for (hover:hover) until Dec 23, 7:20 pm (one rule everywhere, Fable, Dec 23, 2:28 pm)
-  const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
-  if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 20, y: q10.row.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 40, y: q10.row.top + 12, buttons: 0 }); await sleep(500); }
-  const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
+  // SUCCESSOR (FIX; Nick, Dec 30: a Comment's row has Delete Comment in plain sight; a highlight's has its x). The old line, verbatim:
+  //> const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
+  const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row]:not([data-comment]) .wz-marks-bin')).opacity");
+  const comOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-uncomment')).opacity");
+  // SUCCESSOR (FIX; Nick, Dec 30: a Comment's row has Delete Comment in plain sight; a highlight's has its x). The old line, verbatim:
+  //> if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 20, y: q10.row.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 40, y: q10.row.top + 12, buttons: 0 }); await sleep(500); }
+  if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.hRow.left + 20, y: q10.hRow.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.hRow.left + 40, y: q10.hRow.top + 12, buttons: 0 }); await sleep(500); }
+  // SUCCESSOR (FIX; Nick, Dec 30: a Comment's row has Delete Comment in plain sight; a highlight's has its x). The old line, verbatim:
+  //> const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
+  const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row]:not([data-comment]) .wz-marks-bin')).opacity");
+  const comOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-uncomment')).opacity");
   // PARKED (menus piece D, Fable, Dec 25: in On This Page a row reads the marked words first, then the Comment, in the menu's own face). As it stood:
   //> ok('Q10 (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at her first line; her words are in the reading face, the Comment 2 over and the marked words quiet at the row\'s size; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
   //> !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cwMid) < 4 && q10.face === q10.qface && q10.face !== q10.uiface && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
-  ok('Q10 [successor] (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at the row\'s first line, the marked words, with the Comment 2 over them under it; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
-    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cqMid) < 6 && q10.cqMid < q10.cwMid && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
+  // SUCCESSOR (FIX; Nick, Dec 30: a Comment's row has Delete Comment in plain sight; a highlight's has its x). The old line, verbatim:
+  //> ok('Q10 [successor] (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at the row\'s first line, the marked words, with the Comment 2 over them under it; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
+  ok('Q10 [successor] (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at the row\'s first line, the marked words, with the Comment 2 over them under it; a highlight\'s x is off until the pointer is on its row where the machine can hover, and always there where it cannot; a Comment\'s Delete is in plain sight',
+    // SUCCESSOR (FIX; Nick, Dec 30: a Comment's row has Delete Comment in plain sight; a highlight's has its x). The old line, verbatim:
+    //> !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cqMid) < 6 && q10.cqMid < q10.cwMid && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
+    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cqMid) < 6 && q10.cqMid < q10.cwMid && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1) && Number(comOff) === 1 && Number(comOn) === 1, J({ canHover, q10, binOff, binOn, comOff, comOn }));
   await selectWords('folded in his pocket'); await sleep(200);
   const nowNum = await numbers();
   if (nowNum.length) await press(`[data-mark-number="${nowNum[0].id}"]`, 700);

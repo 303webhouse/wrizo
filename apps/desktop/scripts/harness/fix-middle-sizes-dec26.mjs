@@ -113,8 +113,13 @@ try {
       //> (FIX; Fable, Dec 27, 1:30 and 1:59: a Front or Back menu may have the sheet painted up to three hundredths smaller where that makes it stand whole beside it. As it stood:) const small = Object.fromEntries(Object.entries(open).filter(([, s]) => !rest || Math.abs(s.px - rest.px) > 0.05).map(([n, s]) => [n, s.px]));
       const small = Object.fromEntries(Object.entries(open).filter(([n, s]) => !rest || (n.startsWith('list ') ? Math.abs(s.px - rest.px) > 0.05 : s.px < rest.px * 0.97 - 0.02 || s.px > rest.px + 0.05)).map(([n, s]) => [n, s.px]));
       ok(`${at} M2 her letters keep their size under every menu and list (${many} opened)`, many >= 10 && Object.keys(small).length === 0, { rest: rest?.px, small, many });
-      const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
-      ok(`${at} M3 no menu and no tab covers a letter`, Object.keys(covered).length === 0, covered);
+      // SUCCESSOR (FIX; Nick, Dec 30: in Nomad a menu may lie over her words; nothing else may, and no other look's menu). The old line, verbatim:
+      //> const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
+      const mayCover = /nomad/i.test(at) ? (x) => !/^\.wz-(sliver|tutor)-panel/.test(x) : () => true;
+      const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.filter(mayCover).length).map(([n, s]) => [n, s.over.filter(mayCover)]));
+      // SUCCESSOR (FIX; Nick, Dec 30: in Nomad a menu may lie over her words; nothing else may, and no other look's menu). The old line, verbatim:
+      //> ok(`${at} M3 no menu and no tab covers a letter`, Object.keys(covered).length === 0, covered);
+      ok(`${at} M3 no menu and no tab covers a letter (Nomad's menus may)`, Object.keys(covered).length === 0, covered);
       const astray = Object.fromEntries(Object.entries(open).filter(([, s]) => s.lost.length).map(([n, s]) => [n, s.lost]));
       ok(`${at} M6 an open menu's icons stand beside it, on neither the menu nor outside the window`, Object.keys(astray).length === 0, astray);
       const sideways = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.wide.length).map(([n, s]) => [n, s.wide]));

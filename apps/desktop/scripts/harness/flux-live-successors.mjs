@@ -336,8 +336,12 @@ await withHarness(async (app) => {
     const m = await ev(SCAN);
     await ev("document.getElementById('sl-orange')?.remove(); null");
     ok('MUT-SL-ORANGE one more orange element: the scan goes red (the mutant LANDED)', Array.isArray(m) && m.some((x) => x.startsWith('DIV.')) && m.length === scan.length + 1, m);
-    const small = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-doors .wz-strip-item, [data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-category'), Math.round(Math.min(r.width, r.height))]; })");
-    ok('SL-TARGETS every rail door and foot box is at least a 44 px target', Array.isArray(small) && small.length >= 7 && small.every(([, n]) => n >= 44), small);
+    // SUCCESSOR (FIX; d76c9bf8c (Fable, Dec 30): the rail's boxes give way from 860 px of height, not 700, so at 1366 x 768 the three dots stand 30, as they did on a shorter window before). The old line, verbatim:
+    //> const small = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-doors .wz-strip-item, [data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-category'), Math.round(Math.min(r.width, r.height))]; })");
+    const small = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-doors .wz-strip-item, [data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-category') || (b.classList.contains('wz-rail-more') ? 'dots' : null), Math.round(Math.min(r.width, r.height))]; })");
+    // SUCCESSOR (FIX; d76c9bf8c (Fable, Dec 30): the rail's boxes give way from 860 px of height, not 700, so at 1366 x 768 the three dots stand 30, as they did on a shorter window before). The old line, verbatim:
+    //> ok('SL-TARGETS every rail door and foot box is at least a 44 px target', Array.isArray(small) && small.length >= 7 && small.every(([, n]) => n >= 44), small);
+    ok('SL-TARGETS every rail door and foot box is at least a 44 px target, but the three dots, 30 on a short window', Array.isArray(small) && small.length >= 7 && small.every(([k, n]) => n >= (k === 'dots' ? 30 : 44)), small);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
   });
   await section(['SL-NO-PNG', 'SL-DOOR', 'SL-FONTS'], async () => {
@@ -410,7 +414,9 @@ await withHarness(async (app) => {
     //   ok('SL-HEADS [successor] MARKUP\'s first head reads Typeface and TRACKS\' one + holds From a Preset, which opens its list', head === 'Typeface' && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('SL-HEADS [successor 2] MARKUP draws no head, and TRACKS\' one + holds From a Preset, which opens its list', head === 0 && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
-    ok('SL-HEADS [successor 3] MARKUP draws one head, Headings, and TRACKS\' one + holds From a Preset, which opens its list', JSON.stringify(head) === JSON.stringify(['Headings']) && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    // SUCCESSOR (FIX; Nick, Dec 30: the Text menu laid anew; Headings is a shut row under her marks, not a small head). The old line, verbatim:
+    //> ok('SL-HEADS [successor 3] MARKUP draws one head, Headings, and TRACKS\' one + holds From a Preset, which opens its list', JSON.stringify(head) === JSON.stringify(['Headings']) && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    ok('SL-HEADS [successor 4] MARKUP draws no small head, and TRACKS\' one + holds From a Preset, which opens its list', JSON.stringify(head) === JSON.stringify([]) && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-PROGRESS'], async () => {

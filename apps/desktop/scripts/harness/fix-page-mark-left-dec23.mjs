@@ -110,15 +110,21 @@ await withHarness(async (app) => {
       if (!(await toMode(mode))) { ok(`${tag} ${mode}: the mode opens`, false); continue; }
       const marked = await toMark();
       // Free Write draws no marks in every theme; where a mode shows none there is nothing to cut off, and N1 still holds it
-      if (marked) {
+      // SUCCESSOR (FIX; Nick, Dec 30: a page's end is marked only in Revise and Publish). The old line, verbatim:
+      //> if (marked) {
+      if (marked && mode === 'Revise') {
         const m = await marks();
         const inside = (b) => !!m && b.length > 0 && b.every((p) => p.l >= m.sc.l - 0.25 && p.r <= m.sc.r + 0.25);
         ok(`P1 ${tag} ${mode}: the left mark is whole inside the scroller`, m && inside(m.left), m && { sc: m.sc.l, left: m.left.map((p) => p.l) });
         ok(`P1 ${tag} ${mode}: the right mark stays whole`, m && inside(m.right), m && { sc: m.sc.r, right: m.right.map((p) => p.r) });
         const clip = m && { x: Math.max(0, Math.round(m.left[0].l - 30)), y: Math.max(0, Math.round(m.left[0].t - 60)), width: 360, height: 130, scale: 2 };
         if (clip) fs.writeFileSync(path.join(dir, `${theme}-${size.w}-${mode.replace(' ', '')}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png', clip })).data, 'base64'));
-      } else if (mode !== 'Free Write') ok(`P1 ${tag} ${mode}: a three-page Page draws its marks`, false);
-      else console.log(`note  ${tag} ${mode}: no mark drawn here`);
+      // SUCCESSOR (FIX; Nick, Dec 30: a page's end is marked only in Revise and Publish). The old line, verbatim:
+      //> } else if (mode !== 'Free Write') ok(`P1 ${tag} ${mode}: a three-page Page draws its marks`, false);
+      } else if (mode === 'Revise') ok(`P1 ${tag} ${mode}: a three-page Page draws its marks`, false);
+      // SUCCESSOR (FIX; Nick, Dec 30: a page's end is marked only in Revise and Publish). The old line, verbatim:
+      //> else console.log(`note  ${tag} ${mode}: no mark drawn here`);
+      else { const m = marked ? await marks() : null; ok(`P1 ${tag} ${mode}: no page's end is drawn here (Revise and Publish alone)`, !m || [...m.left, ...m.right].every((p) => !(p.r - p.l >= 1)), m && { left: m.left, right: m.right }); }
       await select();
       const n = await same();
       ok(`N1 ${tag} ${mode}: nothing on the page moves with the mend (${n.n} boxes, typewriter ${n.typewriter})`, n.count === 0 && n.n > 40 && n.selected > 0, n);
