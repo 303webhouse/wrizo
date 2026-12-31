@@ -3,7 +3,7 @@ import { createHash, createHmac, createPrivateKey, createPublicKey, sign, verify
 import type { KeyObject } from 'crypto';
 
 // TRUST: THE SIGNER, how Read comes to trust who she is (identity draft 1, signed by Nick Nov 4, and its appendix; the ten-line plan of Dec 30, read by Fable, 7:34 pm).
-// THIS SLICE: the published key and her id in Read. The sign-in, the deletion event and the calls come after, in that order. OFF (SIGNER_ON), and without all of its settings there is no address at all.
+// THIS SLICE: the published key and her id in Read. The sign-in, the deletion event and the calls come after, in that order. The sign-in is OFF (SIGNER_ON). The public key and the discovery page are served once all the settings exist, and without them there is no address at all.
 //   SIGNER_ISSUER      this app's own address, https, nothing after the host. Read pins it, so it never changes. Not a secret.
 //   SIGNER_KEY         the private signing key, one line of JSON (a P-256 key). Never logged, never sent: only its public half is published.
 //   SIGNER_KEY_NEXT    optional: the key to come. Its public half is published an hour or more before it signs; then its value moves to SIGNER_KEY.

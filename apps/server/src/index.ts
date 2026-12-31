@@ -121,8 +121,9 @@ app.get('/healthz', (_req: Request, res: Response) => {
 // TRUST S5: First Steps counts a visit before any account exists. Mounted BEFORE the session middleware so no session or cookie touches it, and OFF (FIRST_STEPS_ON) until the turn-on.
 app.use('/api', firstStepsRouter());
 
-// TRUST, the signer (signer.ts): the public key and the discovery page Read reads. Before the session, so no cookie touches them; nothing while SIGNER_ON is false.
-app.use(signerPublicRouter(signerFromEnv()));
+// TRUST, the signer (signer.ts): the public key and the discovery page Read reads. Before the session, so no cookie touches them. They follow the SETTINGS, not the switch: Read checks a deleted-account
+// event against this key (signerEvents.ts). Nothing without the settings.
+app.use(signerPublicRouter(signerFromEnv(true)));
 
 app.use(sessionMiddleware);
 // TRUST, the signer's sign-in (signerSignIn.ts): Read's way in, /oauth/*. After the session (it asks who is signed in); nothing while SIGNER_ON is false.
