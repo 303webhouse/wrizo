@@ -54,8 +54,10 @@ export function ModeNotice() {
     };
     start();
     const onKey = () => setKind(null);
-    document.addEventListener('keydown', onKey, true);
-    return () => { window.clearTimeout(left); window.clearTimeout(wait); document.removeEventListener('keydown', onKey, true); };
+    // Flux's box of connections opens where this line stands on a laptop, and a press on its first row landed on the line instead: the line goes as the box is asked for (Fable, Dec 31)
+    const onPress = (e: PointerEvent) => { if ((e.target as Element | null)?.closest?.('[data-flux3-plus]')) setKind(null); };
+    document.addEventListener('keydown', onKey, true); document.addEventListener('pointerdown', onPress, true);
+    return () => { window.clearTimeout(left); window.clearTimeout(wait); document.removeEventListener('keydown', onKey, true); document.removeEventListener('pointerdown', onPress, true); };
   }, [kind]);
 
   // under the meter where there is room; else the lower right, never over the page
