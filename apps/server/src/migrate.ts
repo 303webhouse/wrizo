@@ -471,18 +471,22 @@ async function applyMigrations(): Promise<void> {
   );
   await pool.query(`create index if not exists alpha_events_user_day on alpha_events (user_id, at)`);
 
-  // TRUST, the signer: the outbox of "account deleted" events for Read (identity draft 1 §3b; Nick approved it Nov 4; signerEvents.ts). One row until Read answers 200. It names no account: only the writer's id
-  // made for that client. Not in accountTables.ts, because nothing here is tied to a user and a row must outlive the account it speaks of. Empty until the signer's settings exist.
+  // TRUST, the signer: the outbox of what Read must hear about an account, closing, reopened or deleted (identity draft 1 §3b; Nick approved the outbox Nov 4; signerEvents.ts). One row for each client and writer
+  // id, the newest word. It names no account: only the id made for that client. Not in accountTables.ts: nothing here is tied to a user, and a "deleted" must outlive the account it speaks of. Empty until
+  // the signer's settings exist.
   await pool.query(
     `create table if not exists read_events (
        id uuid primary key default gen_random_uuid(),
+       kind text not null,
        client_id text not null,
        sub text not null,
-       deleted_at timestamptz not null,
+       at timestamptz not null,
        created_at timestamptz not null default now(),
        attempts int not null default 0,
        next_try_at timestamptz not null default now(),
-       gave_up_at timestamptz
+       sent_at timestamptz,
+       gave_up_at timestamptz,
+       unique (client_id, sub)
      )`,
   );
 
