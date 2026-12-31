@@ -471,8 +471,7 @@ export function ScriptEditor({ id }: { id: string }) {
     projectId: () => initialEntry?.projectId ?? null,
     words: () => elementsRef.current.reduce((n, e) => n + wordCount(e.text), 0),
   });
-  const firedFirstKeystroke = useRef(false);
-  const noteFirstKeystroke = () => { if (!firedFirstKeystroke.current) { firedFirstKeystroke.current = true; noteSessionKeystroke(); } };
+  const noteFirstKeystroke = noteSessionKeystroke;   // every key of hers: her time at the keys is counted from one to the next (store/sessionLog.ts)
 
 
   // CD1 S7 — star/tag mutations, mirroring PageEditor.tsx's own

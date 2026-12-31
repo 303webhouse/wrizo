@@ -48,6 +48,7 @@ import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
 import { useSessionLog } from '../components/useSessionLog';
+import { noteSpoken } from '../store/sessionLog';
 import { UnbornProvider, useUnborn } from '../components/UnbornSurface';
 import { OPEN_IN_TEXT } from '../reorg/pageStage';
 import { unbornHref } from '../store/unbornPage';
@@ -564,7 +565,7 @@ function PageEditorView({ id }: { id: string }) {
   const insertMarkerRef = useRef<((text: string) => void) | null>(null);
   // DICTATE (TUTOR-B): a finished phrase goes in as typed words do, once, with one space between it and what is there
   const speakRef = useRef<((text: string) => void) | null>(null);
-  const say = (phrase: string) => { const now = textRef.current; speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
+  const say = (phrase: string) => { const now = textRef.current; noteSpoken(phrase); speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
