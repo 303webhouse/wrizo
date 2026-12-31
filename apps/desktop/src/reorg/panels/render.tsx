@@ -4,9 +4,10 @@ import { ProjectsCount, ProjectsPanel } from './ProjectsPanel';
 import { ProjectListHead, ProjectListPanel } from './ProjectListPanel';
 import { DocsPanel } from './DocsPanel';
 import { OneList } from './OneList';
-import { CascadeSettingsPanel } from '../../components/cascade/SettingsPanel';
-import { RailNamesRow, SectionQuestionsRow, SettingsFolds, SettingsGoal } from './SettingsMore';
+import { later } from '../../components/later';
 import { UnfiledCount, UnfiledPanel } from './UnfiledPanel';
+
+const SettingsRoom = later(3, () => import('./SettingsRoom').then((m) => m.SettingsRoom));   // it opens on a press
 
 // The rail's pop-out bodies (the reorg, behind ?reorg=1 in Machina). Its own doors render here; THEME and SETTINGS are today's panels, unchanged.
 export function renderReorgPanel(category: CategoryId, ctx: CascadeContext): ReactNode {
@@ -17,7 +18,7 @@ export function renderReorgPanel(category: CategoryId, ctx: CascadeContext): Rea
     case 'reorg-unfiled': return <OneList ctx={ctx} at="shelf" old={<UnfiledPanel {...ctx} />} />;
     case 'plan': return <OneList ctx={ctx} at="boards" old={renderCategoryPanel(category, ctx)} />;
     case 'trash': return <OneList ctx={ctx} at="trash" old={renderCategoryPanel(category, ctx)} />;
-    case 'settings': return <CascadeSettingsPanel navigate={ctx.navigate} more={{ names: <RailNamesRow />, questions: <SectionQuestionsRow />, goal: <SettingsGoal entry={ctx.subject.entry} />, folds: <SettingsFolds /> }} />;
+    case 'settings': return <SettingsRoom navigate={ctx.navigate} entry={ctx.subject.entry} />;
     default: return renderCategoryPanel(category, ctx);
   }
 }
