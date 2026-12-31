@@ -82,7 +82,9 @@ ok('U5 sentences 3, 8 and 13 are not in the notice, and what they name is not co
 const index = code(srv('index.ts'));
 const order = ['runMigrations()', 'buildWallAtBoot(pool)', 'app.listen(', 'startDashJob(pool)'].map((w) => index.lastIndexOf(w));
 ok('U6 the wall is built after the migrations and before the app listens, and the nightly job is started', order.every((n) => n > 0) && order.every((n, i) => i === 0 || n > order[i - 1]), J(order));
-ok('U7 the notice carries its new date', changed === '2026-12-30', J(changed));
+//> ok('U7 the notice carries its new date', changed === '2026-12-30', J(changed));
+// (Fable at the join, Dec 31: the notice is dated the day it goes live, so the check asks for that day or a later one. ON THAT DAY look at dashJob.ts too: DASH_FIRST_DAY is a Monday at least seven days after it, and DASH_FIRST_MONTH begins after it: U3 is red until both are right.)
+ok('U7 the notice carries its new date, or a later one', changed >= '2026-12-30', J(changed));
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass || !c.detail ? '' : `  ${c.detail}`}`);
 const passed = checks.filter((c) => c.pass).length;
