@@ -1,19 +1,20 @@
 import { dayWord } from '../../store/dayWord';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { bringInSightSoon } from '../inSight';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { isDefaultRoot } from '../../store/place';
 import { headOf } from '../pageHead';
 import { wordsInTotal } from '../../store/wordsInTotal';
 import { sectionScenes } from '../../store/scriptScenes';
-import { getJournalEntry } from '../../store/persistence';
+import { flushNow, getJournalEntry, getProject, patchJournalEntry, saveProject } from '../../store/persistence';
 import type { JournalEntry } from '../../types';
 import { listOf, railProjects, unfiledDocs, projectOfEntry, type RailDoc, type RailProject } from '../railData';
 import { docCalled } from '../../store/docName';
 import { planName } from '../../components/PlanFlag';
-import { partsOfDoc } from '../parts';
+import { partsOfDoc, renamePart } from '../parts';
 import { menuTypeOf } from '../docSettings';
 import { TitleWords } from './TitleWords';
+import { ProjectNameField } from './ProjectNameField';
 
 // HER PAGES AS THE ONE LIST DRAWS THEM (FIX; the menu review's piece E): this Project first and open, its Pages by name with their kind's icon, words and when, Sections folded inside; then the other
 // Projects, folded; then what is in no Project. OneList.tsx draws them with a ⋯ on every row. PagesPick is the same rows for a window that asks her to pick one (a Board's "A Page"): no menus, Pages only.
@@ -95,17 +96,46 @@ export function useOneWords() {
   return { t, count, wordsStr, when, titleOf, docName, kindOfDoc, kindWord, wordsOfDoc, metaOf, sorted, countLine };
 }
 
+// THE ROW SHE IS NAMING (Fable, Dec 31): Rename stood in a Project's ⋯ and in no other row's, so a Page, a Section or a Board could be named only where it was open. One row at a time, in memory alone; the field is a Project's own.
+let naming: string | null = null;
+const heard = new Set<() => void>();
+export const nameRow = (key: string | null): void => { naming = key; heard.forEach((f) => f()); };
+const hear = (f: () => void): (() => void) => { heard.add(f); return () => { heard.delete(f); }; };
+/** The row that is being named, or null. */
+export const useNamed = (): string | null => useSyncExternalStore(hear, () => naming);
+/** Her word for it, written where that thing's name is kept: a Page of Sections by its set's title, a Board by its own words, a Page or a Section by its name. */
+function giveName(key: string, entryId: string | undefined, next: string): void {
+  const set = getProject(key), e = getJournalEntry(entryId ?? key);
+  if (set) saveProject({ ...set, title: next });
+  else if (e?.pageType === 'board') patchJournalEntry(e.id, next, {});
+  else renamePart(key, next);
+  flushNow();
+}
+
+/** The name of a row as a field, where the name stood. */
+export function NameField({ row, entryId, name }: { /** the row's key: its Doc, or the Page or Board itself */ row: string; entryId?: string; name: string }) {
+  const { t } = useDeskLexicon();
+  return <ProjectNameField name={name} label={fill(t('myPresetRename'), { name })} onDone={(next) => { const said = next?.trim(); if (said && said !== name) giveName(row, entryId, said); nameRow(null); }} />;
+}
+
 export function Row({ icon, mark, name, meta, right, tag, open, onPress, deep, current, entryId, docId, menu }: {
   icon: Icon; /** a Board's kind, in place of the one board glyph */ mark?: ReactNode; name: string; meta?: string; right?: string; tag?: ReactNode; open?: boolean; onPress: () => void; deep?: boolean; current?: boolean; entryId?: string; docId?: string; menu?: ReactNode;
 }) {
+  const key = docId ?? entryId, named = useNamed() === key && !!key;
   return (
     <li className="wz-one-row wz-reorg-list-row" data-deep={deep ? '' : undefined} data-current={current ? '' : undefined} data-entry-id={entryId} data-doc-row={docId} aria-current={current ? 'page' : undefined}>
+      {named ? (
+        <div className="wz-one-open is-naming">
+          <span className="wz-one-icon" data-icon={icon}>{mark ?? <Mark d={ICON[icon]} />}</span>
+          <span className="wz-one-text"><NameField row={key} entryId={entryId} name={name} />{meta ? <span className="wz-one-meta wz-reorg-row-meta">{meta}</span> : null}</span>
+        </div>
+      ) : (
       <button type="button" className="wz-one-open wz-reorg-list-open" aria-expanded={open} onClick={onPress}>
         <span className="wz-one-icon" data-icon={icon}>{mark ?? <Mark d={ICON[icon]} />}</span>
         <span className="wz-one-text"><span className="wz-one-name">{tag}<span className="wz-reorg-list-title"><TitleWords text={name} /></span></span>{meta ? <span className="wz-one-meta wz-reorg-row-meta">{meta}</span> : null}</span>
         {right ? <span className="wz-one-right">{right}</span> : null}
         {open !== undefined ? <span className="wz-one-chev" aria-hidden="true">{open ? '⌄' : '›'}</span> : null}
-      </button>
+      </button>)}
       {menu}
     </li>
   );
@@ -137,7 +167,7 @@ export interface PagesListProps {
   fold?: string | null | undefined;
   onFold?: (id: string | null) => void;
   head?: ReactNode;
-  pageMenu?: (lead: JournalEntry, name: string) => ReactNode;
+  pageMenu?: (lead: JournalEntry, name: string, /** what the row is named by: its Doc, or the Page itself */ key: string) => ReactNode;
   sectionMenu?: (e: JournalEntry, name: string) => ReactNode;
   entryMenu?: (e: JournalEntry, name: string) => ReactNode;
   projectMenu?: (p: RailProject) => ReactNode;
@@ -159,7 +189,7 @@ export function useDocRows({ currentId, sort, onOpen, pageMenu, sectionMenu }: P
     const name = w.docName(d);
     const row = (
       <Row key={key} icon={(kind in ICON ? kind : 'pages') as Icon} name={name} meta={w.metaOf(d)} current={!!mine} open={many ? open : undefined}
-        entryId={many ? undefined : d.parts[0].id} docId={key} onPress={() => (many ? setOpenDoc((m) => ({ ...m, [key]: !open })) : onOpen(d.parts[0]))} menu={pageMenu?.(lead, name)} />
+        entryId={many ? undefined : d.parts[0].id} docId={key} onPress={() => (many ? setOpenDoc((m) => ({ ...m, [key]: !open })) : onOpen(d.parts[0]))} menu={pageMenu?.(lead, name, key)} />
     );
     if (!open || !d.set) return [row];
     return [row, ...partsOfDoc(d.set.id).map((s) => {

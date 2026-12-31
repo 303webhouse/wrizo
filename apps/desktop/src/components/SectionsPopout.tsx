@@ -13,6 +13,7 @@ import { ThemeIcon } from './ThemeIcon';
 import { unbornHref, encodeDeckAnswers } from '../store/unbornPage';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
+import { NameField, nameRow, useNamed } from '../reorg/panels/onePages';
 import { RowMenu } from '../reorg/panels/RowMenu';
 import { openExportWindow } from '../reorg/exportDoor';
 import { goesOut } from '../store/boardGoesOut';
@@ -232,11 +233,18 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
     return t('deckFactKind') ? `${t('deckFactKind')} · ${fact}` : fact;   // Machina's row reads "Agenda · 2 of 5 filled" (m5); the other themes' fact stands alone
   };
 
+  const named = useNamed();
   const renderRow = (group: SectionGroup, e: JournalEntry, i: number) => (
     <div key={e.id} data-row-host={inList ? '' : undefined} className={`wz-section-row wz-open-pages-row${drag?.id === e.id ? ' dragging' : ''}${drag && drag.id !== e.id && drag.over === i ? ' drop-here' : ''}`}
       role="listitem" data-entry-id={e.id} data-page-id={e.id} data-link-entry={e.id}>
       <button type="button" className="wz-section-grip" data-reorder-grip="true" aria-label={t('sectionsReorder')} title={t('sectionsReorder')}
         onPointerDown={(ev) => startDrag(ev, group, i)} onKeyDown={(ev) => nudge(ev, group, i)}>{'⠿'}</button>
+      {named === e.id && inList ? (
+        <div className="wz-section-open wz-place-page-row wz-open-pages-open is-naming">
+          <span className="wz-thumb" data-thumb={thumbKind(e)} aria-hidden="true">{thumbKind(e) === 'board' && <KindMark kind={listMarkOf(liveBoxes(e.boxes))} size={20} />}</span>
+          <span className="wz-thumb-text"><NameField row={e.id} name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} /></span>
+        </div>
+      ) : (
       <button type="button" className="wz-section-open wz-place-page-row wz-open-pages-open"
         aria-current={e.id === currentId ? 'page' : undefined} onClick={() => open(e)}>
         {mode === 'boards' ? (
@@ -248,11 +256,11 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
             </span>
           </>
         ) : <span className="wz-place-page-title">{titleOf(e)}</span>}
-      </button>
+      </button>)}
       {/* Boards are pinnable (Nick, Nov 30): their rows carry the rail's pin */}
       {mode === 'boards' && newRail && !inList && <RowPin id={e.id} kind="board" name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} />}
       {mode === 'boards' && inList && (
-        <RowMenu row="[data-row-host]" entry={e} name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} open={() => open(e)} file={() => setFiling(e.id)}
+        <RowMenu row="[data-row-host]" entry={e} name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} open={() => open(e)} rename={() => nameRow(e.id)} file={() => setFiling(e.id)}
           extra={() => [
             ...(goesOut(e) && canExport ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []),
             ...(!isJournal ? [{ label: t('sectionsTakeOut'), onSelect: () => takeOut(e) }] : []),

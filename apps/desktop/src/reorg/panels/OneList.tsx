@@ -40,7 +40,7 @@ import { PinnedGroup } from './PinnedGroup';
 import { ProjectsPanel } from './ProjectsPanel';
 import { RowMenu, RowTag } from './RowMenu';
 import { MoreMenu } from './MoreMenu';
-import { Fold, ICON, Mark, PagesList, Row, fill, newest, useDocRows, useOneWords, useProjects, type Sort } from './onePages';
+import { nameRow, Fold, ICON, Mark, PagesList, Row, fill, newest, useDocRows, useOneWords, useProjects, type Sort } from './onePages';
 
 // ONE LIST (FIX; the menu review's piece E; Fable's build brief and 1:43 am note, Dec 25): Projects, Pages, Boards, Shelf and Trash on the rail open one panel, 560 wide, at their own tab; the tab and the
 // rail's light are one thing. Find and + New on top. PAGES: onePages.tsx. The other tabs hold what their pop-outs held (nothing is lost): a row's pin, room, Box Settings, Save as Preset, Move, Copy, Export
@@ -115,7 +115,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || goesOut(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
   const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board), ...(plans.get(id) ?? [])].sort(newest); };
   // what is in no Project is a Page too: Move and Copy To stand in its ⋯ as for any other (a Board has neither)
-  const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} acts={{ here }} loose={projectOfEntry(e) === null} extra={() => exportLine(e)} />;
+  const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} acts={{ here }} loose={projectOfEntry(e) === null} rename={() => nameRow(e.id)} extra={() => exportLine(e)} />;
   const entryRow = (e: JournalEntry) => {
     const name = w.titleOf(e), board = e.pageType === 'board', words = board ? 0 : wordsInTotal(e);
     return (
@@ -124,7 +124,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
     );
   };
 
-  const pageMenu = (lead: JournalEntry, name: string) => <RowMenu entry={lead} name={name} open={() => go(lead)} acts={{ here }} loose={projectOfEntry(lead) === null} extra={() => exportLine(lead)} />;
+  const pageMenu = (lead: JournalEntry, name: string, key: string) => <RowMenu entry={lead} name={name} open={() => go(lead)} acts={{ here }} loose={projectOfEntry(lead) === null} rename={() => nameRow(key)} extra={() => exportLine(lead)} />;
   const sectionMenu = (e: JournalEntry, name: string) => <SectionMenu entry={e} name={name} open={() => go(e)} extra={exportLine(e)} />;
   const docRows = useDocRows({ currentId, sort, onOpen: go, pageMenu, sectionMenu });
   // THE SHELF: what Pages shows as not in a Project (a document made On Its Own is one row), and her Boards that are in none, newest first
@@ -285,5 +285,5 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
 function SectionMenu({ entry, name, open, extra }: { entry: JournalEntry; name: string; open: () => void; extra: ContextMenuItem[] }) {
   const { t } = useOneWords();
   const pinned = usePinnedHere(entry.id);
-  return <MoreMenu id={entry.id} name={name} items={() => [{ label: t('rowActOpen'), onSelect: open }, { label: t(pinned ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePinSaved(entry.id, 'page') }, ...extra]} />;
+  return <MoreMenu id={entry.id} name={name} items={() => [{ label: t('rowActOpen'), onSelect: open }, { label: t('reorgTagsRename'), group_: 'change' as const, icon: 'edit' as const, onSelect: () => nameRow(entry.id) }, { label: t(pinned ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePinSaved(entry.id, 'page') }, ...extra]} />;
 }

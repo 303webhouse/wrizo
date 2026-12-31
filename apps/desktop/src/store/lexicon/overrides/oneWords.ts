@@ -375,7 +375,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   sectionsEmptyBoards: 'No boards here yet.',
   placeRootName: 'My Project',
   sectionsMoved: 'Moved to the Journal.',
-  sectionsTakeOut: { a: 'Take out of this Project', f: 'Take out of this project' },
+  sectionsTakeOut: { a: 'Take Out of This Project', f: 'Take Out of This Project', m: 'Take Out of This Project' },
   sectionsEmpty: 'No pages here yet.',
   switcherDrawers: 'Projects',
   switcherJournals: 'Journals',
