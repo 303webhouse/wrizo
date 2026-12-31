@@ -9,6 +9,9 @@
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-world{ --arb-peg:var(--arbor2-honey, #C9A46B); --arb-hole:#5A4020; }
 /* a window too narrow for the frame: no rail, and the room stands alone under the top row */
 :root[data-arbor2][data-theme='plateau'] .wz-world-bare{ display:flex; height:calc(100vh - 132px); min-height:420px; padding:0 var(--frame-host-pad-x); }
+/* the rail's words are on: the room begins where they end, and the Project's own name keeps to the same column (Fable, Dec 31) */
+:root[data-arbor2][data-theme='plateau'] .wz-world-host > .wz-world[data-words], :root[data-arbor2][data-theme='plateau'] .wz-world[data-words]{ padding-left:calc(var(--strip-width) + var(--edge) + 72px); }
+:root:not(#_):not(#_):not(#_)[data-arbor2][data-theme='plateau']:has(.wz-world[data-words]) .desk-frame-strip .wz-reorg-where-name{ max-width:106px; }
 :root[data-arbor2][data-theme='plateau'] .wz-world-bare > .wz-world{ padding-left:var(--edge); }
 :root[data-arbor2][data-theme='plateau'] .wz-world-rule{ display:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-world-cell{ display:flex; flex:0 0 calc(320px + 220px * var(--wt, 0)); min-width:0; min-height:0; }

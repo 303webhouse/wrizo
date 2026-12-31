@@ -10,10 +10,10 @@ import type { LookName } from './names';
 import { PLAIN } from './plain';
 
 export const SMALL_W = 300, SMALL_H = 228;
-export interface SmallWish { held: string; cover?: string; look: LookName; view?: '3d'; night: boolean; theme: string }
+export interface SmallWish { held: string; cover?: string; look: LookName; view?: '3d'; night: boolean; theme: string; /** by day whatever the room is: the new map's sand is light in the dark too (Nick, Dec 30, 5:27 am), and its small picture was still today's dark one */ day?: boolean }
 
 const kept = new Map<string, HTMLCanvasElement>();
-export const smallKey = (w: SmallWish): string => `${w.look} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.theme} ${w.cover === undefined ? '' : `=${w.cover}`} ${w.held}`;
+export const smallKey = (w: SmallWish): string => `${w.look} ${w.view ?? ''} ${w.night ? 'n' : 'd'}${w.day ? 'l' : ''} ${w.theme} ${w.cover === undefined ? '' : `=${w.cover}`} ${w.held}`;
 export const keptSmall = (w: SmallWish): HTMLCanvasElement | null => kept.get(smallKey(w)) ?? null;
 
 export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HTMLCanvasElement | null> {
@@ -30,7 +30,7 @@ export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HT
     ctx.translate((SMALL_W - full) / 2, 0);   // the middle of the sheet, as the other pictures are cut
     paint(ctx, drawLand(land, full, SMALL_H, { night }));
   } else {
-    const picture = await paints.paint({ held, cover, look, view, night, colours: coloursFor(look), w: SMALL_W, h: SMALL_H });
+    const picture = await paints.paint({ held, cover, look, view, night, colours: wish.day ? null : coloursFor(look), w: SMALL_W, h: SMALL_H });
     if (!picture) return null;
     const bytes = document.createElement('canvas');
     bytes.width = SMALL_W; bytes.height = SMALL_H;

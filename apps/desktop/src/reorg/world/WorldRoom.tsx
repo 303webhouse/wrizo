@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Box, JournalEntry, StoredFace } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
+import { useRailNames } from '../railNames';
 import { flushNow, generateId, getDrawer, getJournalEntry, getProject, subscribe } from '../../store/persistence';
 import { registerFlush } from '../../store/flushRegistry';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -177,7 +178,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     read();
     return () => watch.disconnect();
   }, [table]);
-  const theme = useTheme();
+  const theme = useTheme(), named = useRailNames() && theme === 'plateau';   // Arbor's rail has its words beside it: with them on, the room begins after them (CHAT 1 saw them printed over the first head, Dec 31)
   const tier = width < MID ? 'narrow' : height >= TALL ? 'both' : 'mid';
   // sizes go by the width the room is given: 0 at a 1366 screen's, 1 at a 2560's, even between (the stylesheet's --wt)
   const given = Math.min(1, Math.max(0, (width - 1366) / 1194));
@@ -495,7 +496,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   };
 
   return (
-    <div ref={setTable} className="wz-world" data-world="" data-tier={width ? tier : undefined} style={{ '--wt': given } as CSSProperties}>
+    <div ref={setTable} className="wz-world" data-world="" data-words={named ? '' : undefined} data-tier={width ? tier : undefined} style={{ '--wt': given } as CSSProperties}>
       <div className="wz-world-rule" data-world-rule="" aria-hidden="true" />
       {/* two places that keep their keys through every width, so the grip never makes the Map again: a place not shown is not drawn over */}
       {width > 0 && [

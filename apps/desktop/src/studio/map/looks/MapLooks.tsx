@@ -14,6 +14,7 @@ import type { Seeing } from './seeing';
 import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
 import type { Made } from './savePicture';
 import { InkTip } from '../../../components/ink/InkTip';
+import { atlasOn } from '../../atlas/gate';
 import './map-looks.css';
 import type { PageMapWish, PageMapPicture } from './pageMap';
 
@@ -208,7 +209,7 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, savin
     };
     (async () => {
       for (const entry of groups.flat()) {
-        const wish = { held, cover, look: entry.shows, view, night, theme };
+        const day = entry.shows === 'sand' && atlasOn(), wish = { held, cover, look: entry.shows, view, night: night && !day, theme, day };
         const small = keptSmall(wish) ?? (paints.current ? await smallPicture(paints.current, wish) : null);
         if (!live) return;
         if (small) lay(entry, small);

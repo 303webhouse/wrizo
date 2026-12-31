@@ -125,7 +125,8 @@ await withHarness(async (app) => {
   ok('F3 two ways, three stops numbered in the Timeline’s order, her Card put away', one.legs.length === 2 && one.stops.light?.numbers === '1' && one.stops.ford?.numbers === '2' && one.stops.stair?.numbers === '3' && shut, J({ one, shut }));
   await shot('one-road-2560');
 
-  // F4: off the map
+  // F4: off the map (Dec 31: People and the Timeline share the map's right side, so the Timeline's foot is reached by scrolling its list)
+  await ev("document.querySelector('[data-follow-off-press]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(200);
   await press('[data-follow-off-press]', 400);
   const offs = await ev("[...document.querySelectorAll('[data-follow-off] li')].map((e) => e.textContent)");
   ok('F4 one event not on this map, counted at the foot of the Timeline, and shown when pressed', one.off === '1 not on this map' && offs.length === 1 && /Maren writes her letters/.test(offs[0]) && (await ev("!!document.querySelector('[data-world-rows=\"timeline\"] [data-follow-off]')")), J({ off: one.off, offs }));
