@@ -11,6 +11,11 @@
 //   E8  a redirect is not followed
 //   E9  nothing secret is written to the log
 //   E10 the server's daily purge queues through it, and the sender is started
+//   E11 at her press, Read is told the account is closing, once a client; delivered, it is remembered and not sent again
+//   E12 brought back by the restore script's own function, Read is told it is open again, and nothing is left
+//   E13 the newest word wins: back before anything was sent, only "reopened" goes; on day 14 "deleted" takes the place of "closing"; nothing takes the place of "deleted"
+//   E14 a word replaced while the older one is on the wire is not lost
+//   M3 (mutant) "deleted" can be written over: E13 turns red
 //   M1-M2 (mutants) "any answer is delivered" and "a failed write is passed over" each turn a check red
 //
 // SAFETY: it refuses to run unless DATABASE_URL names a database on THIS machine (signer-events-pg-ci.mjs makes a throwaway one on a hosted runner).
@@ -93,8 +98,8 @@ try {
     rows.forEach((r) => spent.push(r.sub));
     const cols = rows.length ? Object.keys(rows[0]).sort() : [];
     ok('E2 the purge queues one event a client, in the same step as the removal, holding no account id and no email',
-      removed === 1 && !(await exists(her.id)) && J(rows.map((r) => ({ client_id: r.client_id, sub: r.sub }))) === J(want) && rows.every((r) => r.attempts === 0 && r.gave_up_at === null && r.deleted_at.getTime() === her.at.getTime())
-      && J(cols) === J(['attempts', 'client_id', 'created_at', 'deleted_at', 'gave_up_at', 'id', 'next_try_at', 'sub']) && !J(rows).includes(her.id) && !J(rows).includes('@'), { removed, rows: rows.length, cols });
+      removed === 1 && !(await exists(her.id)) && J(rows.map((r) => ({ client_id: r.client_id, sub: r.sub }))) === J(want) && rows.every((r) => r.attempts === 0 && r.gave_up_at === null && r.at.getTime() === her.at.getTime())
+      && rows.every((r) => r.kind === 'deleted') && J(cols) === J(['at', 'attempts', 'client_id', 'created_at', 'gave_up_at', 'id', 'kind', 'next_try_at', 'sent_at', 'sub']) && !J(rows).includes(her.id) && !J(rows).includes('@'), { removed, rows: rows.length, cols });
     ok('E3 an account still inside its 14 days queues nothing', (await exists(waiting.id)) && rows.length === CLIENTS.length, { rows: rows.length });
     await pool.query(`delete from users where id = $1`, [waiting.id]);
   }
@@ -120,13 +125,13 @@ try {
       const body = JSON.parse(m.body);
       const h = /^t=(\d+),v1=([A-Za-z0-9_-]{86}),kid=([A-Za-z0-9_-]+)$/.exec(m.headers['Wrizo-Signature'] || '');
       return !!row && !!h && Number(h[1]) === Math.floor(at / 1000) && h[3] === jwk.kid && m.headers['content-type'] === 'application/json'
-        && J(Object.keys(body)) === J(['type', 'id', 'sub', 'deletedAt']) && body.type === 'account.deleted' && body.id === row.id && body.sub === row.sub && body.deletedAt === row.deleted_at.toISOString()
+        && J(Object.keys(body)) === J(['type', 'id', 'sub', 'deletedAt']) && body.type === 'account.deleted' && body.id === row.id && body.sub === row.sub && body.deletedAt === row.at.toISOString()
         && verify('sha256', Buffer.from(`${h[1]}.${m.body}`), { key: createPublicKey({ key: jwk, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(h[2], 'base64url'));
     });
     ok('E5 what Read is sent: exactly four fields, signed with the published key over "<t>.<body>"; a 200 ends it', sent.length === 2 && good.every(Boolean) && r.sent === 2 && (await queue()).length === 0, { n: sent.length, good, left: (await queue()).length });
   }
   { // E6
-    await pool.query(`insert into read_events (client_id, sub, deleted_at) values ($1, 'sub-under-test', now())`, [CLIENTS[0].id]);
+    await pool.query(`insert into read_events (kind, client_id, sub, at) values ('deleted', $1, 'sub-under-test', now())`, [CLIENTS[0].id]);
     let at = Date.now() + 1000;
     const delays = [], ids = [], stamps = [];
     let early = 0;
@@ -168,13 +173,99 @@ try {
   { // E10
     const job = fs.readFileSync(path.join(SERVER_SRC, 'accountPurgeJob.ts'), 'utf8');
     ok("E10 the server's daily purge queues through it, and the sender is started",
-      job.includes('purgeDeletedAccounts(pool, new Date(), events ? (client, id) => queueDeleted(client, events, id) : undefined)') && job.includes('startEventSender(pool, events);') && job.includes('const events = eventsFromEnv();'));
+      job.includes('purgeDeletedAccounts(pool, new Date(), events ? (client, id) => queueDeleted(client, events, id) : undefined)') && job.includes('startEventSender(pool, events);') && job.includes('const events = eventsFromEnv();') && /noteClosings\(db, deps\)[\s\S]{0,80}sendDue\(db, deps\)/.test(fs.readFileSync(path.join(SERVER_SRC, 'signerEvents.ts'), 'utf8')));
+  }
+  const { restoreAccount } = await import('./restore-account.mjs');
+  const words = () => queue().then((rows) => rows.map((r) => `${r.kind}${r.sent_at ? ' sent' : ''}`));
+  const wire = () => sent.map((m) => JSON.parse(m.body));
+  const emailOf = async (id) => (await pool.query(`select email from users where id = $1`, [id])).rows[0].email;
+  const press = async () => { const her = await gone(0); await pool.query(`update users set account_deleted_at = null where id = $1`, [her.id]); await del.softDeleteAccount(pool, her.id); return her.id; };
+  const later = () => Date.now() + 1000;
+  const clear = async () => { await empty(); await pool.query(`delete from users`); sent.length = 0; answer = 200; };
+
+  { // E11
+    await clear();
+    const id = await press();
+    const at = (await pool.query(`select account_deleted_at as a from users where id = $1`, [id])).rows[0].a;
+    await events.noteClosings(pool, deps);
+    await events.noteClosings(pool, deps);
+    const queued = await queue();
+    await events.sendDue(pool, deps, { now: later(), post });
+    const bodies = wire();
+    sent.length = 0;
+    await events.noteClosings(pool, deps);
+    await events.sendDue(pool, deps, { now: later() + DAY, post });
+    ok('E11 at her press Read is told the account is closing, once a client; delivered, it is remembered and not sent again',
+      queued.length === 2 && queued.every((r) => r.kind === 'closing' && r.at.getTime() === at.getTime()) && bodies.length === 2
+      && bodies.every((b) => J(Object.keys(b)) === J(['type', 'id', 'sub', 'closingAt']) && b.type === 'account.closing' && b.closingAt === at.toISOString() && b.sub === queued.find((q) => q.id === b.id)?.sub)
+      && sent.length === 0 && J(await words()) === J(['closing sent', 'closing sent']), { queued: queued.length, bodies, again: sent.length, words: await words() });
+    // E12, on the same account
+    const came = await restoreAccount(pool, await emailOf(id));
+    await events.noteClosings(pool, deps);
+    const after = await words();
+    await events.sendDue(pool, deps, { now: later(), post });
+    const back = wire();
+    await events.noteClosings(pool, deps);
+    ok('E12 brought back by the restore script\'s own function, Read is told it is open again, and nothing is left',
+      came === 'restored' && J(after) === J(['reopened', 'reopened']) && back.length === 2 && back.every((b) => J(Object.keys(b)) === J(['type', 'id', 'sub', 'reopenedAt']) && b.type === 'account.reopened') && (await queue()).length === 0, { came, after, back, left: (await queue()).length });
+  }
+  { // E13
+    await clear();
+    const a = await press();
+    await events.noteClosings(pool, deps);
+    await restoreAccount(pool, await emailOf(a));
+    await events.noteClosings(pool, deps);
+    await events.sendDue(pool, deps, { now: later(), post });
+    const early = wire().map((b) => b.type);
+    await clear();
+    const b = await press();
+    await events.noteClosings(pool, deps);
+    await events.sendDue(pool, deps, { now: later(), post });
+    await pool.query(`update users set account_deleted_at = now() - interval '15 days' where id = $1`, [b]);
+    await del.purgeDeletedAccounts(pool, new Date(), hookOf(deps));
+    const atPurge = await words();
+    await events.noteClosings(pool, deps);
+    const still = await words();
+    sent.length = 0;
+    await events.sendDue(pool, deps, { now: later(), post });
+    const last = wire().map((x) => x.type);
+    const emptied = (await queue()).length === 0;
+    // a "deleted" already waiting, and an account that still looks only pressed
+    await clear();
+    const c = await press();
+    for (const cl of CLIENTS) await pool.query(`insert into read_events (kind, client_id, sub, at) values ('deleted', $1, $2, now())`, [cl.id, signerMod.pairwiseSub(deps.signer, cl.id, c)]);
+    await events.noteClosings(pool, deps);
+    const kept = await words();
+    ok('E13 the newest word wins: back before anything was sent only "reopened" goes; on day 14 "deleted" takes the place of "closing"; nothing takes the place of "deleted"',
+      J(early) === J(['account.reopened', 'account.reopened']) && J(atPurge) === J(['deleted', 'deleted']) && J(still) === J(atPurge) && J(last) === J(['account.deleted', 'account.deleted']) && emptied && J(kept) === J(['deleted', 'deleted']), { early, atPurge, still, last, emptied, kept });
+  }
+  { // E14
+    await clear();
+    const id = await press();
+    await events.noteClosings(pool, deps);
+    let turned = false;
+    await events.sendDue(pool, deps, { now: later(), post: async (to, headers, body) => {
+      if (!turned) { turned = true; await restoreAccount(pool, await emailOf(id)); await events.noteClosings(pool, deps); }
+      return 200;
+    } });
+    ok('E14 a word replaced while the older one is on the wire is not lost', turned && J(await words()) === J(['reopened', 'reopened']), await words());
+    await clear();
+  }
+  { // M3
+    await clear();
+    const m = load({ 'signerEvents.ts': swap("where read_events.kind <> 'deleted' or excluded.kind = 'deleted'", 'where true') });
+    const me = m.load('signerEvents.ts'); pools.push(m.load('db.ts').pool);
+    const c = await press();
+    for (const cl of CLIENTS) await pool.query(`insert into read_events (kind, client_id, sub, at) values ('deleted', $1, $2, now())`, [cl.id, signerMod.pairwiseSub(deps.signer, cl.id, c)]);
+    await me.noteClosings(pool, me.eventsFromEnv());
+    ok('M3 (mutant) "deleted" can be written over: the account is never removed in Read, so E13 turns red', (await words()).every((w) => w === 'closing'), await words());
+    await clear();
   }
   { // M1
     await empty();
     const m = load({ 'signerEvents.ts': swap('if (status === 200) {', 'if (status > 0) {') });
     const me = m.load('signerEvents.ts'); pools.push(m.load('db.ts').pool);
-    await pool.query(`insert into read_events (client_id, sub, deleted_at) values ($1, 'sub-mutant', now())`, [CLIENTS[0].id]);
+    await pool.query(`insert into read_events (kind, client_id, sub, at) values ('deleted', $1, 'sub-mutant', now())`, [CLIENTS[0].id]);
     await me.sendDue(pool, me.eventsFromEnv(), { now: Date.now() + 1000, post: async () => 503 });
     ok('M1 (mutant) any answer taken as delivered: a refused event is thrown away, so E6 turns red', (await queue()).length === 0);
   }
