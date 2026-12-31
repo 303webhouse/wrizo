@@ -10,7 +10,8 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] .board-connections :is(path, line, polyline){ stroke:var(--fg-mark); }
 /* ---------- her World: the map on the room itself, her people and her days on the page's tone ---------- */
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) :is(.wz-split-board-wrap, .wz-world-canvas, .wz-split-board, .wz-world-rows, .wz-world-panel){ background:transparent; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-rule{ display:none; }
-:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) [data-world-card]{ background:var(--fg-paper); border:0; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-body{ padding-left:0; background:transparent; } :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-row{ border:0; background:var(--fg-paper); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-row [data-world-card]{ border:0; background:none; box-shadow:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-head{ background:none; border:0; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-head :is(h2, h3, .wz-world-title){ font:400 max(16px, calc(17 * var(--u)))/1.3 var(--font-ui); letter-spacing:.04em; color:var(--fg-ink); }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-world, .wz-split-world) .wz-world-name{ font-family:var(--font-prose); font-weight:500; letter-spacing:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-world-portrait{ background:var(--fg-pane); }

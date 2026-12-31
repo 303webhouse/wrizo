@@ -68,6 +68,8 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.mode-progress, .mode-pmeta){ display:flex; justify-content:flex-end; width:100%; height:auto; padding:0; margin:0; background:none; border:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .mode-pmeta > span:not(.mode-pmetric){ display:flex; gap:calc(18 * var(--u)); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .desk-frame-instrument :is(.mode-pmeta span, .wz-pagecount){ font:300 max(13px, calc(14 * var(--u)))/1.3 var(--font-ui); letter-spacing:.06em; color:var(--fg-word); font-variant-numeric:tabular-nums; }
+/* a list from the rail comes down over the foot of the room on a laptop: the count rests while one is open */
+:root:not(#_):not(#_):not(#_)[data-fugue]:has(.wz-cascade-panel[data-visible='true']) .desk-frame-instrument{ visibility:hidden; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .desk-frame-instrument button{ pointer-events:auto; }
 :root:not(#_):not(#_):not(#_)[data-fugue] body::before, :root:not(#_):not(#_):not(#_)[data-fugue] body::after{ content:none; display:none; box-shadow:none; }
 /* ---------- the light behind her Page (fugue/light.ts) ---------- */

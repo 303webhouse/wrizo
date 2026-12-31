@@ -84,7 +84,7 @@ export const DRAWER_MIN = 200;   // a drawer's narrowest open width, px - page-s
 export const menusOpenInward = (theme: string, pageKind: string): boolean =>
   pageKind === 'board' && ((FLUX3 && theme === 'flux') || ((theme === 'machina' || theme === 'plateau' || theme === 'volant' || (NEW_LAND && theme === 'nomad')) && reorgFor(theme)));
 export function canHoldBoth(): boolean {
-  if (typeof document === 'undefined') return true;
+  if (typeof document === 'undefined' || apart()) return true;
   const paper = menusPaper();
   const stage = menusStage();
   if (!paper || !stage) return true;
@@ -143,9 +143,12 @@ if (typeof window !== 'undefined') (window as unknown as { wrizoOpenMenuAt?: unk
 
 // #133 - on a small screen the page takes most of the width, so one side panel stands at a time: a rail pop-out, the Front menu or the Back menu. The prose Page and, below, a script; the board keeps its own sizing [menusDrawers §11]
 // A SCRIPT TOO SINCE ITS SHEET GIVES THE RIGHT MENU ITS ROOM (Fable, Dec 25, 11:09 am: "one menu at a time stands on a laptop"), with the redesign on: the sheet gives one side (store/scriptYield.ts)
+// FUGUE (Dec 31): its two menus float in the empty room, one on each side of her Page, and never meet: both may stand on a laptop too. On a Board they stand where every look's do
+const apart = (): boolean => document.documentElement.getAttribute('data-theme') === 'volant' && !menusStage()?.classList.contains('desk-frame-stage--board');
 const onePanel = (): boolean => {
   if (typeof window === 'undefined' || !onePanelAt(window.innerWidth)) return false;
   if (window.innerWidth < NARROW_W) return true;   // under NARROW_W one menu at a time on every surface
+  if (apart()) return false;
   const stage = menusStage()?.classList;
   return !!stage && (stage.contains('desk-frame-stage--prose') || (stage.contains('desk-frame-stage--screenplay') && !!reorgFor(document.documentElement.getAttribute('data-theme'))));
 };
