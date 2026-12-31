@@ -1,0 +1,9 @@
+﻿L134 pre-deploy (CHAT 1, Dec 31)
+cleared f83be45c6 (fix/l134-3); train-l134-1 f0d601c04; main 730974556; way back train-l133-1 8a75ea622
+guards: merges clean; L133 ce345241e is in it; 0 database statements; 0 new env names; one new package (@fontsource-variable/jost); railway.json not in the train
+hosted on the train: browserless 53030206405 one red (alpha-record-unit B10 pinned the privacy date to Dec 24); harness 53030209520, 49 files, 47 clean, two red:
+  nomad-arriving A11: the land stood 229 ms after 'wait', under the app's 250 ms, so rightly not marked waited
+  nomad-pause P3: the frames helper clears wrizo-atlas, so the new map was drawn where the check asks for today's
+corrected checks, chat1/l134-checks 70be6a450 (three check lines only): browserless 53033515628 success; harness 53033518471 2/2 clean
+bundle index-DUzloU7F.js/2932056b hosted = built on this PC; first file squeezed 939 KB
+smoke before: 6/6

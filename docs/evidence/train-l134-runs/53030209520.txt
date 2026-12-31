@@ -1,0 +1,9 @@
+default 4: success lines 10/10 | CLEAN — tree=f0d601c04 bundle=index-DUzloU7F.js/2932056b
+default 3: failure lines 6/6 | NOT CLEAN — tree=f0d601c04 bundle=index-DUzloU7F.js/2932056b
+     FAIL nomad-pause-dec25.mjs :: NOMAD-PAUSE-DEC25 VERIFY: FAIL - 5 of 6
+default 1: failure lines 11/11 | NOT CLEAN — tree=f0d601c04 bundle=index-DUzloU7F.js/2932056b
+     FAIL nomad-arriving-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-ARRIVING VERIFY: FAIL (1 of 11)
+default 2: success lines 11/11 | CLEAN — tree=f0d601c04 bundle=index-DUzloU7F.js/2932056b
+default 5: success lines 11/11 | CLEAN — tree=f0d601c04 bundle=index-DUzloU7F.js/2932056b
+RED 2 default:nomad-pause-dec25.mjs default:nomad-arriving-dec23.mjs
+UNFINISHED 0 
