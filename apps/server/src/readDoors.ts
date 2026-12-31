@@ -53,14 +53,15 @@ export const DOORS: readonly Door[] = [
   { method: 'POST', ours: '/pieces/:id/read', family: 'read.circle' },
 ];
 
-export interface ReadDoorDeps { signer: Signer; client: { id: string; api: string }; timeoutMs?: number }
+interface Db { query(sql: string, params?: any[]): Promise<{ rows: any[] }> }
+export interface ReadDoorDeps { signer: Signer; client: { id: string; api: string }; db: Db; timeoutMs?: number }
 
 /** What the server mounts: nothing while the doors are off, or with no client that names Read's address. */
-export function readDoorsFromEnv(on: boolean = DOORS_ON): ReadDoorDeps | null {
+export function readDoorsFromEnv(db: Db, on: boolean = DOORS_ON): ReadDoorDeps | null {
   if (!on) return null;
   const signer = signerFromEnv(true);
   const client = signer ? clientsFromEnv().find((c) => c.api) : undefined;
-  return signer && client?.api ? { signer, client: { id: client.id, api: client.api } } : null;
+  return signer && client?.api ? { signer, client: { id: client.id, api: client.api }, db } : null;
 }
 
 /** One call's token: hers, one family, one method and path, a minute, one use. */
@@ -103,6 +104,9 @@ function ask(door: Door, deps: ReadDoorDeps) {
     const to = `${deps.client.api}${path}${query.size ? `?${query}` : ''}`;
     const zone = req.get('read-time-zone');
     const userId = req.session.userId as string;
+    // nothing for an account that has pressed Delete: the press ends its sign-ins, and this holds if one survives
+    const { rows } = await deps.db.query('select 1 from users where id = $1 and account_deleted_at is null', [userId]);
+    if (!rows.length) { res.status(401).json({ error: 'Not authenticated' }); return; }
     for (let attempt = 0; ; attempt += 1) {
       const headers: Record<string, string> = { authorization: `Bearer ${readToken(deps, userId, door.family, method, path)}`, accept: 'application/json' };
       if (body) headers['content-type'] = 'application/json';

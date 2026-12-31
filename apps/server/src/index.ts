@@ -136,7 +136,7 @@ app.use('/auth', resetRouter);
 // TRUST T4: GET /auth/contact, public: the address the privacy notice and the terms tell writers to write to (the CONTACT_EMAIL setting).
 app.use('/auth', contactRouter);
 // TRUST, the doors (readDoors.ts): Wrizo's server calling Read for the signed-in writer. They parse their own bodies, after the sign-in check. Nothing while DOORS_ON is false.
-app.use('/api/read', readDoorsRouter(readDoorsFromEnv()));
+app.use('/api/read', readDoorsRouter(readDoorsFromEnv(pool)));
 
 // ITEM 203 (P3): authenticate FIRST, then read the larger body.
 app.use('/api/sync', requireAuth, express.json({ limit: SYNC_BODY_LIMIT }));
