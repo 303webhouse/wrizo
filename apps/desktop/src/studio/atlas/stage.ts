@@ -42,11 +42,11 @@ export interface Asks {
   stands?: () => void;
 }
 export interface Holding { tool: AtlasTool; /** the brush's width, in the map's own measure (the map is 1.6 wide) */ size: number; /** outline a place and all of it is done at once */ around: boolean; take: Take; sign: string; built?: string; /** the outline is asked for alone: nothing is done to the land in it */ lock?: boolean }
-export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean; /** the part of her land that stays when the rest is rolled again: its outline is shown */ kept?: Pt[] | null }
+export interface Shown { look: 'arbor' | 'nomad' | 'machina' | 'flux' | 'fugue'; night: boolean; view: '2d' | '3d'; land: AtlasLand | null; things: AtlasThing[]; seed: number; pad: Pad; hand: Holding; may: boolean; /** the part of her land that stays when the rest is rolled again: its outline is shown */ kept?: Pt[] | null }
 
 /** how large each kind of place writes its name */
 const SCALE: Record<string, number> = { village: 0.86, town: 1.02, port: 1.02, city: 1.26, metropolis: 1.56 };
-const LOOKS = ['arbor', 'nomad', 'machina', 'flux'], NS = 'http://www.w3.org/2000/svg', AREA: readonly AtlasTool[] = ['land', 'water', 'woods', 'marsh', 'rub'], BRUSHES: readonly AtlasTool[] = ['land', 'water', 'raise', 'flatten', 'woods', 'marsh', 'rub'];
+const LOOKS = ['arbor', 'nomad', 'machina', 'flux', 'fugue'], NS = 'http://www.w3.org/2000/svg', AREA: readonly AtlasTool[] = ['land', 'water', 'woods', 'marsh', 'rub'], BRUSHES: readonly AtlasTool[] = ['land', 'water', 'raise', 'flatten', 'woods', 'marsh', 'rub'];
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const svg = (tag: string, at: Record<string, string | number> = {}): SVGElement => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, String(v)); return e as SVGElement; };
 /** a pen's line, softened between its points */
@@ -253,7 +253,7 @@ export class AtlasStage {
       if (!m || m.key !== key) { if (m) touched(m); m = { key, x: t.x, y: t.y, ...raise(t.sign, built, t.x, t.y, (numberOf(t.id) + (t.roll ?? 0) * 7919) % 1000003, t.big ?? 1, t.turn === undefined ? undefined : (t.turn * Math.PI) / 180, sea) }; touched(m); } else if (m.x !== t.x || m.y !== t.y) { touched(m); shift(m.parts, t.x - m.x, t.y - m.y); m.x = t.x; m.y = t.y; touched(m); }
       now.set(t.id, m);
     }
-    for (const m of had.values()) touched(m); this.raised = now; if (this.dueRoads) { this.ways = this.shown.look === 'flux' ? null : roads(this.land.lines); this.dueRoads = false; } else if (!part) return; const L = [...now.values()], G = this.grounds; G.fill(0);
+    for (const m of had.values()) touched(m); this.raised = now; if (this.dueRoads) { this.ways = this.shown.look === 'flux' || this.shown.look === 'fugue' ? null : roads(this.land.lines); this.dueRoads = false; } else if (!part) return; const L = [...now.values()], G = this.grounds; G.fill(0);
     for (const m of L) { const R = m.reach * 1.18, x0 = Math.max(0, Math.floor(((m.x - R) / A) * GW)), x1 = Math.min(GW - 1, Math.ceil(((m.x + R) / A) * GW)), y0 = Math.max(0, Math.floor((m.y - R) * GH)), y1 = Math.min(GH - 1, Math.ceil((m.y + R) * GH)); for (let j = y0; j <= y1; j += 1) for (let i = x0; i <= x1; i += 1) { const v = 255 * clamp((1.18 - Math.hypot(((i + 0.5) / GW) * A - m.x, (j + 0.5) / GH - m.y) / m.reach) / 0.34, 0, 1); if (v > G[j * GW + i]) G[j * GW + i] = v; } }
     this.view.setParts(together([...(this.ways ? [this.ways] : []), ...L.map((m) => m.parts)]), part ? G : undefined, part);
   }
@@ -271,7 +271,7 @@ export class AtlasStage {
     if (this.rise < 1 && this.stood) { const u = clamp((now - this.risen) / this.riseMs, 0, 1); this.rise = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3); this.view.relief = 0.155 * this.rise; this.dirty = true; }
     // where four frames running take more than a seventh of a second each (a computer that draws without a graphics chip), the map stands still from then on and is drawn only when something on it changes: what she types beside it must not wait for the sea (Fable, Dec 31)
     // a map standing up is alive: its sea breathes and the shadows of clouds go over it, about twenty times a second, until she has left it alone for half a minute
-    const live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
+    const live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && this.shown.look !== 'fugue' && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
       this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.land.lines); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
       if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }

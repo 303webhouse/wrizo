@@ -95,7 +95,7 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
-import { drawsNorth, lookInForce } from '../studio/map/looks/names';
+import { drawsNorth, lookInForce, trueLook } from '../studio/map/looks/names';
 import { atlasLook, atlasOn } from '../studio/atlas/gate';
 import type { AtlasSheet } from '../studio/atlas/Atlas';
 import { cardSizes, cardSizeVars } from '../store/boardCardSize';
@@ -1331,7 +1331,7 @@ export function BoardEditor({ id }: { id: string }) {
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
   const [sceneAsk, setSceneAsk] = useState<'stars' | 'town' | null>(null);   // she asked for a star chart or a town from the new map's tray: today's rollers of those stand until one is kept, or put away
-  const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && sceneAsk === null && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
+  const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && sceneAsk === null && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(trueLook(mapLand.tried ?? mapLand.look, theme)) : null;
   const [atlasSheet, setAtlasSheet] = useState<AtlasSheet | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
   const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
@@ -2154,7 +2154,7 @@ export function BoardEditor({ id }: { id: string }) {
         )}
       </div>
       </div>
-      {atlas && <Suspense fallback={null}><Atlas key={id} own={atlas === atlasLook(lookInForce(undefined, theme))} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
+      {atlas && <Suspense fallback={null}><Atlas key={id} own={atlas === atlasLook(trueLook(undefined, theme))} boxes={boxes} strokes={boardStrokes} now={() => ({ boxes: boxesRef.current, strokes: strokesRef.current })} keep={keepMap} look={atlas} view={mapLand.view ?? '2d'}
         night={!!darkSheetInk(canvasRef.current)} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} undo={() => undoRef.current()} canUndo={canUndo} busy={!!popupBoxId}
         menu={(boxId, at, { x, y }) => { if (boxId) { setSelectedConnectionId(null); setSelectedId(boxId); openCardMenu(x, y, boxId); } else openBoardMenu(x, y, at); }}
         newCard={onAddCard} spot={atlasSpot} scene={(kind) => { setSceneAsk(kind); setTerrainOpen(true); }} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}

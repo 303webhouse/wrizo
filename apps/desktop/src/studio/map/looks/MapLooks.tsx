@@ -7,6 +7,7 @@ import { useTheme, type ThemeId } from '../../../store/theme';
 import { isThemeOpen, useThemeUnlockStatus, wordsToUnlock } from '../../../store/themeUnlock';
 import { subscribeSyncStatus } from '../../../store/sync';
 import { NOMAD_GATE } from '../../../store/nomadGate';
+import { FUGUE_GATE } from '../../../store/fugueGate';
 import { sceneKind } from '../../../store/sceneKind';
 import { painter, type Painter } from './door';
 import { themeLook, type LookName } from './names';
@@ -22,7 +23,7 @@ import type { PageMapWish, PageMapPicture } from './pageMap';
 if (typeof window !== 'undefined') (window as Window & { wrizoPageMap?: (wish: PageMapWish) => Promise<PageMapPicture | null> }).wrizoPageMap = (wish) => import('./pageMap').then((m) => m.pageMap(wish));
 
 /** the other themes' own looks, in the order of the theme picker; one whose drawing is not in the tree is not offered */
-const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['flux', 'flux', 'Flux'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
+const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['flux', 'flux', 'Flux'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad'], ['volant', 'fugue', 'Fugue']];
 
 /** `tries`: what the map shows while she points at it. `locked`: null if she may pick it, else what it says ('' for nothing) */
 interface Entry { key: string; pick: LookName | null; tries: string; shows: LookName; name: string; locked: string | null }
@@ -183,8 +184,8 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, savin
     window.addEventListener('resize', measure);
     return () => { window.clearTimeout(late); window.removeEventListener('resize', measure); };
   }, [map, built, night, theme]);
-  const drawable = (name: LookName) => name === 'machina' || !!built?.includes(name);
-  const theirs: Entry[] = !built ? [] : THEMES.filter(([id, name]) => id !== theme && drawable(name) && (id !== 'nomad' || NOMAD_GATE)).map(([id, name, proper]) => {
+  const drawable = (name: LookName) => name === 'machina' || name === 'fugue' || !!built?.includes(name);
+  const theirs: Entry[] = !built ? [] : THEMES.filter(([id, name]) => id !== theme && drawable(name) && (id !== 'nomad' || NOMAD_GATE) && (id !== 'volant' || FUGUE_GATE)).map(([id, name, proper]) => {
     const left = wordsToUnlock(id, status);
     const locked = isThemeOpen(id, status, theme) ? null : left ? t('mapLookLocked').replace('{n}', () => left.toLocaleString('en-US')).replace('{theme}', () => proper) : '';
     return { key: name, pick: name, tries: name, shows: name, name: proper, locked };

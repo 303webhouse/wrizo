@@ -1,20 +1,24 @@
 // MAP LOOKS: THEIR NAMES, AND WHAT A LOOK IS GIVEN (MAPS; Fable, Dec 23, 7:47 pm: one worker for every look). Small on purpose: the Board reads this without loading any of the drawing. Pure.
 
 /** every look a Map's record may name. No pick follows the theme (map-looks-dec23.md, L3) */
-export const LOOKS = ['ink', 'chart', 'hex', 'machina', 'arbor', 'flux', 'sand'] as const;
+export const LOOKS = ['ink', 'chart', 'hex', 'machina', 'arbor', 'flux', 'sand', 'fugue'] as const;
 export type LookName = (typeof LOOKS)[number];
 /** every look can be a picture from the worker. Machina's flat lines are made on the page (paint.ts), quickly enough to stay there; standing in 3D it is a picture too (card.ts) */
 export type Drawn = LookName;
 /** whether a look, seen this way, is a picture from the worker laid over her lines */
-export const pictured = (look: LookName, view?: '3d'): boolean => look !== 'machina' || view === '3d';
+export const pictured = (look: LookName, view?: '3d'): boolean => (look !== 'machina' && look !== 'fugue') || view === '3d';
+/** Fugue's look is the new map's alone (atlas/engine.ts): where that one cannot stand, today's drawing shows Machina's lines for it */
+export const drawnAs = (look: LookName): LookName => (look === 'fugue' ? 'machina' : look);
 
 /** the theme's own look: Arbor's theme is `plateau`. A theme whose look is not built yet shows Machina's lines */
-export const themeLook = (theme: string): LookName => (theme === 'plateau' ? 'arbor' : theme === 'flux' ? 'flux' : theme === 'nomad' ? 'sand' : 'machina');
+export const themeLook = (theme: string): LookName => (theme === 'plateau' ? 'arbor' : theme === 'flux' ? 'flux' : theme === 'nomad' ? 'sand' : theme === 'volant' ? 'fugue' : 'machina');
 /** her pick for this map, else the theme's own; a word this copy does not know follows the theme too */
-export const lookInForce = (pick: string | undefined, theme: string): LookName => ((LOOKS as readonly string[]).includes(pick ?? '') ? (pick as LookName) : themeLook(theme));
+export const trueLook = (pick: string | undefined, theme: string): LookName => ((LOOKS as readonly string[]).includes(pick ?? '') ? (pick as LookName) : themeLook(theme));
+/** the same, as today's drawing can show it */
+export const lookInForce = (pick: string | undefined, theme: string): LookName => drawnAs(trueLook(pick, theme));
 /** does a land seen in this look draw a north of its own? Machina's lines and model and Arbor's frame do, and Sea Chart's rose over a land (not over a star chart or a town); the others draw none.
  *  Where it does, the Board's N is not drawn: one North (Fable, Dec 25, 2:20 am) */
-export const drawsNorth = (look: LookName, scene: boolean): boolean => look === 'machina' || look === 'arbor' || (look === 'chart' && !scene);
+export const drawsNorth = (look: LookName, scene: boolean): boolean => look === 'machina' || look === 'fugue' || look === 'arbor' || (look === 'chart' && !scene);
 
 /** a box her names take, in picture points: a drawing may keep clear of it */
 export interface Keep { x0: number; y0: number; x1: number; y1: number }

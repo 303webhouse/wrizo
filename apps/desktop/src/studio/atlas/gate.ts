@@ -6,7 +6,7 @@ import type { AtlasStage } from './stage';
 
 export type AtlasLook = AtlasStage['shown']['look'];
 /** the looks the new drawing has; Ink and Wash, Sea Chart and Hex keep today's way whole until they have theirs */
-const NEW: Partial<Record<LookName, AtlasLook>> = { arbor: 'arbor', sand: 'nomad', machina: 'machina', flux: 'flux' };
+const NEW: Partial<Record<LookName, AtlasLook>> = { arbor: 'arbor', sand: 'nomad', machina: 'machina', flux: 'flux', fugue: 'fugue' };
 export const atlasLook = (look: LookName): AtlasLook | null => NEW[look] ?? null;
 
 const on = (): boolean => { try { return localStorage.getItem('wrizo-atlas') !== '0'; } catch { return true; } };

@@ -5,7 +5,7 @@ import { A } from './measure';
 import { NOISE } from './noise';
 
 /** the woods of each look: how many trees across the map's height, how thick, and the noise that thins them, as engine.ts paints them */
-export const WOODS = ([[285, 1.05, 14, 4], [228, 0.95, 8, 4], [228, 0.9, 8, 3], [209, 0.62, 8, 3]] as const).map(([f, dense, g, n]) => ({ f, defs: `#define WOOD_F ${f}.\n#define WOOD_D ${dense.toFixed(2)}\n#define WOOD_G ${g}.\n#define WOOD_N ${n}` }));
+export const WOODS = ([[285, 1.05, 14, 4], [228, 0.95, 8, 4], [228, 0.9, 8, 3], [209, 0.62, 8, 3], [228, 0.9, 8, 3]] as const).map(([f, dense, g, n]) => ({ f, defs: `#define WOOD_F ${f}.\n#define WOOD_D ${dense.toFixed(2)}\n#define WOOD_G ${g}.\n#define WOOD_N ${n}` }));
 /** the most trees asked for at once; more than stand in view on a large screen at the moment they begin to grow */
 const MOST = 64000;
 
@@ -31,6 +31,7 @@ void main(){ vec3 N=normalize(n), c; float lam=max(dot(N,sun),0.), wrap=max(dot(
   if(LOOK==0){ c=kind==1?mix(hex(0x33452C),hex(0x5C6E3C),who):mix(hex(0x46572A),hex(0x86904A),who); if(who>.93&&kind==0) c=hex(0xA08A45); c*=vec3(1.07,.99,.84)*1.42*(lam*.72+wrap*.28)*sh*foot+vec3(.40,.45,.56)*.96*sky; c=c/(1.+max(dot(c,vec3(.33))-.42,0.)*.62); }
   else if(LOOK==1){ c=mix(hex(0xB3A576),hex(0xDCCFA0),who); c*=vec3(1.16,1.07,.93)*1.20*(lam*.75+wrap*.25)*sh*mix(.62,1.,foot)+vec3(.56,.48,.49)*.86*sky; c=c/(1.+max(dot(c,vec3(.33))-.62,0.)*.8); }
   else if(LOOK==2){ bool dk=night>.5; c=dk?mix(hex(0x3F5A3F),hex(0x5A7A56),who):mix(hex(0x9DB292),hex(0xC4D0BA),who); c*=(dk?.42:.56)+(dk?.9:.62)*lam*mix(.7,1.,lit)*foot; }
+  else if(LOOK==4){ bool dk=night>.5; c=dk?mix(hex(0x2A2E35),hex(0x565D65),who):mix(hex(0xC9CCCA),hex(0xF2F2EF),who); c*=(dk?.26:.52)+(dk?1.5:.66)*lam*mix(.6,1.,lit)*foot; }
   else { c=hex(0x0B2A33)*(.5+lam)+hex(0x7FF0CB)*(.05+.10*pow(1.-abs(N.z),2.)+.85*smoothstep(.72,1.,t)*(.5+.5*who)); }
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
