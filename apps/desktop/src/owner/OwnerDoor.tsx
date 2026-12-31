@@ -119,8 +119,9 @@ const STYLE = `
 .owner-door-card p { margin: 0; font-size: 14px; color: var(--od-quiet); }
 .owner-door-card p[role="alert"] { color: var(--od-red); }
 .owner-door-card input { box-sizing: border-box; width: 100%; height: 48px; border: 1px solid var(--od-line); border-radius: 10px; background: transparent; color: inherit; text-align: center; font-size: 24px; letter-spacing: 0.35em; font-variant-numeric: tabular-nums; }
-.owner-door-card button { height: 42px; border: 0; border-radius: 10px; background: var(--od-big); color: var(--od-card); font-size: 15px; font-weight: 600; cursor: pointer; }
+.owner-door-card button { font-family: inherit; height: 42px; border: 0; border-radius: 10px; background: var(--od-big); color: var(--od-card); font-size: 15px; font-weight: 600; cursor: pointer; }
 .owner-door-card button:disabled { opacity: 0.4; cursor: default; }
+@media (min-width: 1600px) { .owner-door-card { zoom: 1.25; } }
 `;
 
 const FIRST = 'this_week';

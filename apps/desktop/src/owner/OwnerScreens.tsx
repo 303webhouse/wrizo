@@ -94,6 +94,7 @@ function thisWeek(b: ThisWeek) {
 }
 const BACK = ['Back the next day', 'Back in week 1', 'Back in week 4'];
 function comingBack(b: ComingBack) {
+  if (b.cohorts.length === 0) return <Tile title="Joined" wide><p>not counted yet</p></Tile>;
   return <>{b.cohorts.map((c) => (
     <Tile key={c.start} title={`Joined in ${MONTHS[Number(c.start.slice(5, 7)) - 1] ?? c.start}`}>
       <Big cell={c.joined} line="joined" />
@@ -211,7 +212,7 @@ function body(screen: string, b: unknown, look: Look): ReactNode {
 
 const STYLE = `
 .owner-door[data-owner-door="open"] { display: flex; place-items: stretch; }
-.od-rail { width: 196px; flex: none; box-sizing: border-box; padding: 20px 12px; background: var(--od-rail); border-right: 1px solid var(--od-hair); display: flex; flex-direction: column; gap: 4px; }
+.od-rail { width: 210px; flex: none; box-sizing: border-box; padding: 20px 12px; background: var(--od-rail); border-right: 1px solid var(--od-hair); display: flex; flex-direction: column; gap: 4px; }
 .od-brand { font-weight: 650; font-size: 14px; padding: 0 10px 18px; }
 .od-rail button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--od-body); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .od-rail button[aria-current="page"] { background: var(--od-card); border-color: var(--od-hair); color: var(--od-big); }
@@ -250,6 +251,15 @@ const STYLE = `
 .od-rows b, .od-steps b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .od-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 900px) { .od-grid { grid-template-columns: minmax(0, 1fr); } .od-tile.two { grid-column: auto; } .od-rail { width: 172px; } }
+/* his own screen is 2048 wide: the same page, a quarter larger (Fable, Dec 30) */
+@media (min-width: 1600px) { .od-rail, .od-main { zoom: 1.25; } }
+/* on a phone the seven names lie in one row along the top and slide sideways; the moon stands beside the screen's name, where its question was */
+@media (max-width: 700px) {
+  .owner-door[data-owner-door="open"] { flex-direction: column; }
+  .od-rail { width: auto; flex-direction: row; gap: 6px; padding: 12px 14px 10px; border-right: 0; border-bottom: 1px solid var(--od-hair); overflow-x: auto; }
+  .od-rail button { flex: none; } .od-brand, .od-rail .od-num, .od-top span { display: none; }
+  .owner-door[data-owner-door="open"] .od-tone { top: 66px; } .od-main { padding: 0 14px 28px; } .od-steps li { grid-template-columns: 1fr 90px; } .od-steps .od-spark { display: none; }
+}
 `;
 
 export function OwnerScreens({ screen, data, onGo, look }: { screen: string; data: unknown; onGo: (screen: string) => void; look: Look }) {
