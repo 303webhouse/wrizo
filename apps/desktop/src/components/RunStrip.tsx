@@ -15,8 +15,8 @@ import { GoalEdge } from './GoalEdge';
 // Run, Machina's only progress instrument (not behind the style slot): twenty units, an orange notch on the unit in progress, the whole strip orange at the goal; sparks under NEUTRAL only; fixed counts and angles; a still state under reduced motion [RunStrip §1]
 const UNITS = 20;
 const BURST_ANGLES = [-90, -64, -38, -12, 12, 38, 64, 90];
-// the goals she has reached on each Page while this window is open: a small square each, beside the count (Fable, Dec 30). In memory only, never saved
-const sitting = new Map<string, number>();
+// the goals she has reached on each Page while this window is open: a small square each, beside the count (Fable, Dec 30). A goal is reached once: words taken out and written again past it bring no second line. In memory only, never saved
+const sitting = new Map<string, { stands: string; best: number; kept: number }>();
 const SQUARES = 8;
 
 /** True when the Run strip draws (the same gate RunStrip reads). */
@@ -43,12 +43,18 @@ export function RunStrip({ text, page, pageRef }: { text: string; page: string; 
   const active = useRunStripActive(text);   // ONE gate (DeskInstrument's lane reads it too, for where the page count stands)
   // THE GOAL MOMENT: the brass line round her page (GoalEdge.tsx), then the strip empties square by square
   const strip = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState(0), [emptying, setEmptying] = useState(false), [kept, setKept] = useState(() => sitting.get(page) ?? 0);
-  useEffect(() => setKept(sitting.get(page) ?? 0), [page]);
+  const [edge, setEdge] = useState(0), [emptying, setEmptying] = useState(false), [kept, setKept] = useState(0);
+  const laps = n > 0 ? Math.floor(count / n) : 0, stands = `${n}${goal?.unit}|${goalBasis(goal)}`;
+  useEffect(() => {
+    const had = sitting.get(page);
+    if (had?.stands !== stands) sitting.set(page, { stands, best: laps, kept: had?.kept ?? 0 });   // another Page, another goal, or her lines counted anew: what stands past it now was not reached now
+    setKept(sitting.get(page)!.kept);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, stands]);
   useEffect(() => {
     if (!celebrating || !active) return undefined;
-    sitting.set(page, (sitting.get(page) ?? 0) + 1);
-    setKept(sitting.get(page)!); setEdge((k) => k + 1);
+    const at = sitting.get(page);
+    if (at && laps > at.best) { at.best = laps; at.kept += 1; setKept(at.kept); setEdge((k) => k + 1); }
     return () => { setEmptying(true); window.setTimeout(() => setEmptying(false), 900); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [celebrating]);

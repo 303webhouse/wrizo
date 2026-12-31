@@ -58,7 +58,9 @@ try {
     const open = async (id, sel) => { await ev(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`); await app.reload(); await app.waitFor(`!document.querySelector('.wz-splash') && !!document.querySelector(${J(sel)})`, { label: id, timeout: 25000 }).catch(() => {}); await sleep(1800); };
 
     for (const [W, H] of SIZES) for (const [theme, look] of THEMES) {
-      const tag = `[${look} ${W}]`, sq = W < 1600 ? 36 : 46, nw = W < 1600 ? 64 : 72, nh = W < 1600 ? 54 : 66, gap = theme === 'plateau' ? 4 : 0;
+      // PARKED (Fable, Dec 30; Nick, 5:26 pm: "the two other menu tabs should expand down the side of the page but without changing the size of the opening tab"; "whatever the last tab clicked on was should stay as the opening tab"). As it stood:
+      //> const tag = `[${look} ${W}]`, sq = W < 1600 ? 36 : 46, nw = W < 1600 ? 64 : 72, nh = W < 1600 ? 54 : 66, gap = theme === 'plateau' ? 4 : 0;
+      const tag = `[${look} ${W}]`, sq = 30, tall = 60, nw = W < 1600 ? 64 : 72, nh = W < 1600 ? 54 : 66, gap = theme === 'plateau' ? 4 : 0;
       try {
         await seed(theme, W, H); await away(W, H);
         const r = await see();
@@ -70,8 +72,11 @@ try {
         const out = {};
         for (const s of ['L', 'R']) { await at(mid(r[s].grip)); await sleep(420); out[s] = await see(); await away(W, H); }
         const gone = await see();
-        const squares = (v, s) => { const t = v[s].tabs; return t.length === 3 && t.every((x) => near(x.box.w, sq) && near(x.box.h, sq) && x.svg && x.word) && t.slice(1).every((x, i) => near(x.box.t - t[i].box.b, gap)) && near(s === 'L' ? t[0].box.r : t[0].box.l, s === 'L' ? v.page.l : v.page.r, 2.5) && near(t[0].box.t, v.page.t + 18, 2.5) && v[s].seen > 0.9; };
-        ok(`${tag} E2 the pointer brings three squares of ${sq}, touching each other and the Page; they go after it; a passing pointer brings none`, passed.L.seen === 0 && squares(out.L, 'L') && squares(out.R, 'R') && gone.L.seen === 0 && gone.R.seen === 0
+        // PARKED (Fable, Dec 30; Nick, 5:26 pm: "the two other menu tabs should expand down the side of the page but without changing the size of the opening tab"; "whatever the last tab clicked on was should stay as the opening tab"). As it stood:
+        //> const squares = (v, s) => { const t = v[s].tabs; return t.length === 3 && t.every((x) => near(x.box.w, sq) && near(x.box.h, sq) && x.svg && x.word) && t.slice(1).every((x, i) => near(x.box.t - t[i].box.b, gap)) && near(s === 'L' ? t[0].box.r : t[0].box.l, s === 'L' ? v.page.l : v.page.r, 2.5) && near(t[0].box.t, v.page.t + 18, 2.5) && v[s].seen > 0.9; };
+        const squares = (v, s) => { const t = v[s].tabs; return t.length === 3 && t.every((x) => near(x.box.w, sq) && near(x.box.h, tall) && x.svg && x.word) && t.slice(1).every((x, i) => near(x.box.t - t[i].box.b, gap)) && near(s === 'L' ? t[0].box.r : t[0].box.l, s === 'L' ? v.page.l : v.page.r, 2.5) && near(t[0].box.t, v.page.t + 18, 2.5) && v[s].seen > 0.9; };
+        //> ok(`${tag} E2 the pointer brings three squares of ${sq}, touching each other and the Page; they go after it; a passing pointer brings none`, passed.L.seen === 0 && squares(out.L, 'L') && squares(out.R, 'R') && gone.L.seen === 0 && gone.R.seen === 0
+        ok(`${tag} E2 [successor] the pointer brings three tabs of the resting one's size, touching each other and the Page; they go after it; a passing pointer brings none`, passed.L.seen === 0 && squares(out.L, 'L') && squares(out.R, 'R') && gone.L.seen === 0 && gone.R.seen === 0
           && J(out.L.L.tabs.map((x) => x.id)) === J(['wz-sliver-tab-text', out.L.L.tabs[1]?.id, 'wz-sliver-tab-parts']) && J(out.R.R.tabs.map((x) => x.id)) === J(['wz-tutor-tab-plan', 'wz-tutor-tab-links', 'wz-tutor-tab-tutor']), { passed: passed.L.seen, gone: [gone.L.seen, gone.R.seen], L: out.L.L.tabs.map((x) => [x.id, x.word, x.box]), R: out.R.R.tabs.map((x) => [x.id, x.word, x.box]), page: r.page });
 
         const quick = [];
@@ -99,7 +104,9 @@ try {
           await pressAt(last.grip, 1000); const shutX = (await see())[s];
           await ev(`document.querySelector('${sel}').click(); null`); await sleep(900); await key('Escape', 'Escape'); await sleep(500); const shutEsc = (await see())[s];
           ok(`${tag} E4 ${name}: another icon changes the menu; its own icon, the × and Esc each shut it`, c.open && c.tabs[other].on && c.head?.word === c.tabs[other].word && !shutIcon.open && !shutX.open && !shutEsc.open, { c: [c.open, c.head], shut: [shutIcon.open, shutX.open, shutEsc.open] });
-          ok(`${tag} E5 ${name}: a press on the closed tab opens the last menu used`, last.open && last.tabs[other].on, last.tabs.map((x) => [x.id, x.on]));
+          // PARKED (Fable, Dec 30: the last one used comes to the top when its menu has closed, so it is asked for by its name, not by its place). As it stood:
+          //> ok(`${tag} E5 ${name}: a press on the closed tab opens the last menu used`, last.open && last.tabs[other].on, last.tabs.map((x) => [x.id, x.on]));
+          ok(`${tag} E5 ${name} [successor]: a press on the closed tab opens the last menu used`, last.open && last.tabs.find((x) => x.on)?.id === c.tabs[other].id, last.tabs.map((x) => [x.id, x.on]));
           await away(W, H);
         }
 
@@ -109,7 +116,9 @@ try {
         await open('pe-2', '.forward-only-editor'); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const fresh = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(700);
         await ev("window.wrizoOpenMenuAt?.('notes'); null"); await sleep(900); await ev("document.querySelector('.wz-tutor-grip').click(); location.hash = '#/page/pe-1'; null"); await sleep(2500); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const next = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(700);
         const onId = (v) => v.R.tabs.find((x) => x.on)?.id;
-        ok(`${tag} E12 the right side starts on Plan, and after that on the last one used, on the next Page too`, plan.R.open && onId(plan) === 'wz-tutor-tab-plan' && onId(fresh) === 'wz-tutor-tab-plan' && next.R.open && onId(next) === 'wz-tutor-tab-links', [onId(plan), onId(fresh), next.R.open, onId(next)]);
+        // PARKED (Fable, Dec 30; Nick, 5:26 pm: "the two other menu tabs should expand down the side of the page but without changing the size of the opening tab"; "whatever the last tab clicked on was should stay as the opening tab"). As it stood:
+        //> ok(`${tag} E12 the right side starts on Plan, and after that on the last one used, on the next Page too`, plan.R.open && onId(plan) === 'wz-tutor-tab-plan' && onId(fresh) === 'wz-tutor-tab-plan' && next.R.open && onId(next) === 'wz-tutor-tab-links', [onId(plan), onId(fresh), next.R.open, onId(next)]);
+        ok(`${tag} E12 [successor] the right side starts on Plan, and after that on the last one used: after a reload, and on the next Page too`, plan.R.open && onId(plan) === 'wz-tutor-tab-plan' && onId(fresh) === 'wz-tutor-tab-tutor' && next.R.open && onId(next) === 'wz-tutor-tab-links', [onId(plan), onId(fresh), next.R.open, onId(next)]);
         await away(W, H);
         await ev("(() => { const t = document.querySelector('.wz-pgedge--left [role=tab][tabindex=\"0\"]'); document.body.focus(); t.focus({ focusVisible: true }); return true; })()"); await sleep(400); const kf = await see();
         await ev("document.querySelector('.wz-pgedge--left #wz-sliver-tab-text').focus({ focusVisible: true }); null"); await key('ArrowDown', 'ArrowDown'); const ka = await ev("document.activeElement?.id"), passed6 = await see(); await key('ArrowDown', 'ArrowDown'); const kb = await ev("document.activeElement?.id"); await key('Enter', 'Enter'); await sleep(900); const ke = await see();
@@ -132,7 +141,9 @@ try {
         await ev("window.wrizoPrefs.set('railNames', { on: true }); null"); await sleep(700); await away(W, H); const nr = await see();
         await at(mid(nr.L.grip)); await sleep(450); const nl = await see(); await away(W, H); await at(mid(nr.R.grip)); await sleep(450); const nR = await see(); await away(W, H);
         const words = (t) => t.length === 3 && t.every((x) => near(x.box.w, nw) && near(x.box.h, nh) && x.named?.seen > 0.9 && near(x.named.fs, 13, 0.1) && !x.named.cut);
-        ok(`${tag} E10 names on the icons: ${nw} by ${nh}, the word whole at 13 px; the tab at rest wears Tools and Plan`, words(nl.L.tabs) && words(nR.R.tabs) && nr.L.rest === 'Tools' && nr.R.rest.length > 0, { L: nl.L.tabs.map((x) => [x.word, x.box.w, x.box.h, x.named]), R: nR.R.tabs.map((x) => [x.word, x.box.w, x.named]), rest: [nr.L.rest, nr.R.rest] });
+        // PARKED (Fable, Dec 30; Nick, 5:26 pm: "the two other menu tabs should expand down the side of the page but without changing the size of the opening tab"; "whatever the last tab clicked on was should stay as the opening tab"). As it stood:
+        //> ok(`${tag} E10 names on the icons: ${nw} by ${nh}, the word whole at 13 px; the tab at rest wears Tools and Plan`, words(nl.L.tabs) && words(nR.R.tabs) && nr.L.rest === 'Tools' && nr.R.rest.length > 0, { L: nl.L.tabs.map((x) => [x.word, x.box.w, x.box.h, x.named]), R: nR.R.tabs.map((x) => [x.word, x.box.w, x.named]), rest: [nr.L.rest, nr.R.rest] });
+        ok(`${tag} E10 [successor] names on the icons: ${nw} by ${nh}, the word whole at 13 px; the tab at rest is the same size and wears its own name`, words(nl.L.tabs) && words(nR.R.tabs) && nr.L.rest === nl.L.tabs[0].word && nr.R.rest === nR.R.tabs[0].word && near(nr.L.grip.w, nw) && near(nr.L.grip.h, nh) && near(nr.R.grip.w, nw) && near(nr.R.grip.h, nh), { L: nl.L.tabs.map((x) => [x.word, x.box.w, x.box.h, x.named]), R: nR.R.tabs.map((x) => [x.word, x.box.w, x.named]), rest: [nr.L.rest, nr.R.rest] });
         await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(300);
 
         await open('pe-b', '.board-canvas'); const b = await see();

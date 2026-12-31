@@ -154,7 +154,7 @@ function ProjectName({ entry }: { entry: JournalEntry }) {
   const at = useWhereSheIs(entry), here = isNotePage(entry) ? NOTEBOOK : at;   // (a note from her phone: Notes)
   const drawer = here && here !== NOTEBOOK ? getDrawer(here) : null;
   return (
-    <Name id="project" text={nameOf(here)} editable={!!drawer} why={drawer ? undefined : t('reorgTopPlace')}
+    <Name id="project" text={isNotePage(entry) ? t('drawerPlaceNotes') : nameOf(here)} editable={!!drawer} why={drawer ? undefined : t('reorgTopPlace')}
       onCommit={drawer ? (v) => { if (v.trim()) renameDrawer(drawer.id, v); } : undefined} />
   );
 }
@@ -277,7 +277,7 @@ function sigOf(e: JournalEntry): string {
     : '';
   // the Section's own colour too (Arbor's tag before its name, spec §3: a colour chosen in the Front menu redraws the tag; Actions 44974589071)
   const colour = String((e.pageSettings as { color?: unknown } | undefined)?.color ?? '');
-  return [e.id, e.projectId ?? '', e.origin ?? '', set ? docCalled(set) : '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
+  return [e.id, e.pageType ?? '', e.projectId ?? '', e.origin ?? '', set ? docCalled(set) : '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
 }
 
 interface NamesProps { entry: JournalEntry; canRename: boolean; beforeWrite: () => void; sceneN: number; sceneOf: number }

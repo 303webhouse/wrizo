@@ -95,7 +95,7 @@ const stableTravel = (entry: JournalEntry): void => latestTravel(entry);
 function railSignature(entry: JournalEntry): string {
   // a pinned Page's or Board's name and whether it stands; never the OPEN entry's, whose first line is what she is typing
   const pinnedSig = allPinsOf(getSavedRail()).filter((p) => p.kind !== 'project' && p.id !== entry.id).map((p) => { const e = getJournalEntry(p.id); return !e || e.deletedAt ? '' : `${p.id}\u0001${entryName(e, '')}`; });
-  return [entry.id, getSystemKind(entry) ?? '', projectOfEntry(entry) ?? '', ...getDrawers().map((d) => `${d.id}\u0001${d.name}`), ...pinnedSig].join('\u0002');
+  return [entry.id, getSystemKind(entry) ?? '', isNotePage(entry) ? 'note' : '', projectOfEntry(entry) ?? '', ...getDrawers().map((d) => `${d.id}\u0001${d.name}`), ...pinnedSig].join('\u0002');
 }
 
 export function ReorgRail({ entry, open, toggle, travel, reads = null }: { entry: JournalEntry; open: CategoryId | null; toggle: (id: CategoryId) => void; travel: (entry: JournalEntry) => void; reads?: RailReads | null }) {
@@ -144,7 +144,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   };
   // her first Page's own pin waits with Projects: with one Page there is nowhere to travel to
   const pinsShown = pins.length > 0 && (has.projects || pins.some((p) => p.kind !== 'page'));
-  const hereName = nameOf(here);
+  const hereName = isNotePage(entry) ? t('drawerPlaceNotes') : nameOf(here);
   // step 3: a Project's box opens that Project's own list (the where-she-is box and every pin); pressing the box whose list is open closes it
   const listOpen = useOpenList();
   const listShown = (id: string | null) => open === 'reorg-list' && id != null && listOpen === id;
