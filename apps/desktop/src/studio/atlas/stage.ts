@@ -111,6 +111,14 @@ export class AtlasStage {
     let out = ''; if (view.draw(0)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(canvas, 0, 0); out = c.toDataURL('image/jpeg', 0.92); }
     canvas.width = was.w; canvas.height = was.h; Object.assign(view.cam, was.cam); Object.assign(view, { plain: false, pad: was.pad, frame: was.frame, seed: was.seed, alive: was.alive, relief: was.relief, stale: true }); this.due = 'all'; this.dueLines = true; this.dirty = true; return out;
   }
+  /** the keyboard stands on this one: it is picked as a press picks it, and where it lies out of her sight the map slides to it */
+  reach(id: string): void {
+    const t = this.things.find((v) => v.id === id); if (!t) return;
+    this.pick(id);
+    const [x, y] = this.screen(t.x, t.y), p = this.view.pad, w = this.canvas.clientWidth, h = this.canvas.clientHeight, edge = 24;
+    if (x >= p.l + edge && x <= w - p.r - edge && y >= p.t + edge && y <= h - p.b - edge) return;
+    const c = this.view.cam, was = { ...c }; Object.assign(c, { x: t.x, y: t.y }); this.hold(); const to = { ...c }; Object.assign(c, was); this.go(to, 320);
+  }
   /** the middle of what she has in view, on the map and never off it */
   middle(): Pt { const r = this.canvas.getBoundingClientRect(), p = this.view.pad, [x, y] = this.ground(r.left + (r.width + p.l - p.r) / 2, r.top + (r.height + p.t - p.b) / 2); return [clamp(x, 0, A), clamp(y, 0, 1)]; }
   ground(px: number, py: number): Pt {

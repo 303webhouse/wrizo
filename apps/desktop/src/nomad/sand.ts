@@ -20,9 +20,9 @@ const still = (): boolean => root.hasAttribute('data-distraction-free') || root.
 
 /** The ink of a menu as it stands: its words where they are read, its signs as small heaps, its ground thinly. */
 function heapOf(el: HTMLElement): Heap | null {
-  const vw = window.innerWidth, vh = window.innerHeight, boxes = (el.matches('.nomad-one-arc, .nomad-pins') ? [...el.querySelectorAll<HTMLElement>('button')] : [el]).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh);
-  if (!boxes.length) return null;
-  const l = Math.max(0, Math.min(...boxes.map((r) => r.left))), t = Math.max(0, Math.min(...boxes.map((r) => r.top))), w = Math.min(vw, Math.max(...boxes.map((r) => r.right))) - l, h = Math.min(vh, Math.max(...boxes.map((r) => r.bottom))) - t;
+  const vw = window.innerWidth, vh = window.innerHeight, rects = (el.matches('.nomad-one-arc, .nomad-pins') ? [...el.querySelectorAll<HTMLElement>('button')] : [el]).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh);
+  if (!rects.length) return null;
+  const l = Math.max(0, Math.min(...rects.map((r) => r.left))), t = Math.max(0, Math.min(...rects.map((r) => r.top))), w = Math.min(vw, Math.max(...rects.map((r) => r.right))) - l, h = Math.min(vh, Math.max(...rects.map((r) => r.bottom))) - t;
   if (w < 6 || h < 6) return null;
   const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h);
   const x = c.getContext('2d', { willReadFrequently: true }); if (!x) return null;

@@ -12,7 +12,8 @@ export function useHeldTop(ref: RefObject<HTMLElement | null>): void {
     const place = (): void => {
       const h = el.offsetHeight, now = window.innerHeight;
       if (!held || now !== room) { room = now; top = Math.max(EDGE, Math.round((now - h) / 2)); }
-      el.style.marginTop = `${Math.max(EDGE, Math.min(top, now - h - EDGE))}px`;
+      const inset = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingTop) || 0 : 0;   // the layer's own padding already sets it down by that much
+      el.style.marginTop = `${Math.max(EDGE, Math.min(top, now - h - EDGE)) - inset}px`;
     };
     // the first time a face is used its letters come a moment after the window, and its lines break anew: it is put in the middle until they are in, and held from then on
     const settle = (): void => {

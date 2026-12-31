@@ -226,7 +226,7 @@ const RAW_BASELINE = {
   'reorg/split/SplitBoard.tsx': 2,   // MAPS: the new map's keepMap and its Undo - an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'studio/atlas/board.ts': 5,
   // (Fable, Dec 31: two more, the list of what lies off the land; it goes through liveBoxes in studio/atlas/board.ts offLand)
-  'studio/atlas/Atlas.tsx': 4,   // MAPS: the open Board's own live boxes, through liveBoxes for the land and handed to board.ts, which reads them through liveBoxes
+  'studio/atlas/Atlas.tsx': 5,   // MAPS: the open Board's own live boxes, through liveBoxes for the land and handed to board.ts, which reads them through liveBoxes (the fifth, Fable, Dec 31: the free place for a new Card, freeOnLand)
   // THE WORLD PACK (EXPORT, Dec 24; Fable, the L115 join): the folder of notes has a shape of its own ({ id, name, boxes }), and these read that. Going out it is made by worldFolder.ts keptWorld from liveBoxes;
   // coming in it is read from the file and checked. worldPack.ts names its rows' `boxes` after the same live list. No stored Board is read past the door.
   'pages/ImportNotes.tsx': 2,

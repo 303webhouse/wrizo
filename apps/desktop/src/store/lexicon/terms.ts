@@ -1277,7 +1277,7 @@ export type DeskTermId =
   // the new map over a Map Board (MAPS; studio/atlas/Atlas.tsx). No word names a Board, a Page or a Card.
   | 'atlasSea' | 'atlasHills' | 'atlasLockPart' | 'atlasLockSay'
   | 'atlasHand' | 'atlasMountains' | 'atlasWords' | 'atlasEraser' | 'atlasEmpty' | 'atlasWhole' | 'atlasDrawAround' | 'atlasFlatten' | 'atlasBrush' | 'atlasRub' | 'atlasTextBox' | 'atlasTyped' | 'atlasHandwritten' | 'atlasBend' | 'atlasDone' | 'atlasSun' | 'atlasTilt' | 'atlasRain' | 'atlasRandomize' | 'atlasAny' | 'atlasRivers' | 'atlasPlaces' | 'atlasEverything' | 'atlasPaint' | 'atlasPaintLand' | 'atlasRiverSay' | 'atlasRoadSay' | 'atlasBorderSay' | 'atlasWriteSay' | 'atlasBoxSay' | 'atlasWriteHere'
-  | 'atlasLegend' | 'atlasOff' | 'atlasOffPut' | 'atlasNameMap' | 'atlasRename' | 'atlasEdit' | 'atlasTurn' | 'atlasLayout' | 'atlasSmaller' | 'atlasLarger' | 'atlasDelete'
+  | 'atlasLegend' | 'atlasStops' | 'atlasOff' | 'atlasOffPut' | 'atlasNameMap' | 'atlasRename' | 'atlasEdit' | 'atlasTurn' | 'atlasLayout' | 'atlasSmaller' | 'atlasLarger' | 'atlasDelete'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
   | 'mapView2d' | 'mapView3d' | 'mapLook' | 'mapLookTheme' | 'mapLookInk' | 'mapLookChart' | 'mapLookHex' | 'mapLookLocked'
   // and her map saved as a picture (MAPS; studio/map/looks/MapLooks.tsx)

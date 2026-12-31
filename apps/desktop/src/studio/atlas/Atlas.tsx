@@ -1,6 +1,6 @@
 // THE NEW MAP, OVER A MAP BOARD (MAPS; Fable, Dec 30, 2026; map/README.md, part 2). The map itself is stage.ts; this is what holds it on the Board: the tools down its left edge, the tray at its foot, the typing
 // and the pad for her hand. It keeps nothing: the land, the places and the words are her Board's (board.ts), each act of hers goes to the Board, and the Undo is the Board's. map-page's app.js is its pattern.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { AtlasStage, curve, type AtlasThing, type Holding, type Take } from './stage';
 import { actOn, freeOnLand, offLand, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
 import type { AtlasLook } from './gate';
@@ -346,6 +346,29 @@ export default function Atlas(p: AtlasProps) {
   const rain = () => act.current({ lines: landRef.current.lines.filter((l) => l.kind !== 'river').concat(rivers(landRef.current.d, dice((Math.random() * 1e6) | 0), 6)) });
   const wipe = () => { act.current({ land: blank().d, lines: [] }); pickTool('land'); };
 
+  // ---------- by the keyboard (Fable, Dec 31): today's map let her reach a place with Tab, as every Card of a Board, and here nothing took the focus ----------
+  // each place, Card and word is a stop, from left to right: it says its name and what it is, and is picked as a press picks it. Enter opens it (a word: to write in it), F2 names it, the arrows move it (Shift: farther), Delete takes it, the menu key opens its list
+  const stopsEl = useRef<HTMLDivElement>(null), order = useRef<string[]>([]), lastStop = useRef<{ id: string; i: number } | null>(null), away = useRef(false);   // away: she went from it to its own Card or its name, and comes back to it
+  const live = things.filter((v) => v.is !== 'ink');
+  if (!stopsEl.current?.contains(document.activeElement) || order.current.length !== live.length || live.some((v) => !order.current.includes(v.id))) order.current = [...live].sort((a, b) => a.x - b.x || b.y - a.y).map((v) => v.id);   // kept as it is while she stands on one, or a place she moves would leave her hand
+  const stops = order.current.map((id) => live.find((v) => v.id === id)).filter((v): v is (typeof live)[number] => !!v);
+  const said = (v: AtlasThing): string => (v.is === 'place' ? [v.name, SITE[v.sign]?.name].filter(Boolean).join(', ') : v.is === 'card' ? [v.name || t('boardThreadUntitled'), v.kind].filter(Boolean).join(', ') : v.is === 'name' ? v.text : v.is === 'box' ? v.text || t('atlasHandwritten') : '');
+  const onStop = (e: ReactKeyboardEvent, v: AtlasThing): void => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const by = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[e.key], far = e.shiftKey ? 0.05 : 0.01;
+    if (by) act.current({ move: { id: v.id, x: clamp(v.x + by[0] * far, 0, A), y: clamp(v.y + by[1] * far, 0, 1) } });
+    else if (e.key === 'F2') { away.current = true; retype(); }
+    else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { const r = canvas.current!.getBoundingClientRect(), [x, y] = stage.current?.screen(v.x, v.y) ?? [r.width / 2, r.height / 2], [bx, by_] = toBoard(v.x, v.y); if (v.is === 'place' || v.is === 'card') p.menu?.(v.id, { x: bx, y: by_ }, { x: r.left + x, y: r.top + y }); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  };
+  useEffect(() => {
+    const was = lastStop.current;
+    if (!was || document.activeElement !== document.body || typing || p.busy) return;   // the one she stood on is gone, or she has written in it: she stands on it again, or on its neighbor
+    const at = Math.max(stops.findIndex((v) => v.id === was.id), -1), n = at >= 0 ? at : Math.min(was.i, stops.length - 1);
+    if (n >= 0) (stopsEl.current?.children[n] as HTMLElement | undefined)?.focus();
+  }, [stops.length, typing, p.busy]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   // ---------- what is picked ----------
   const edit = (what: Omit<Edit, 'id'>) => { if (chosen) act.current({ edit: { id: chosen.id, ...what } }); };
   const drop = () => { if (!chosen) return; stage.current?.pick(null); act.current({ remove: [chosen.id] }); };
@@ -459,6 +482,9 @@ export default function Atlas(p: AtlasProps) {
       <svg ref={shadow} className="wz-atlas-shadow" aria-hidden="true"><polygon /></svg>
       <canvas ref={canvas} />
       <svg ref={over} className="wz-atlas-over" />
+      {p.flat ? null : <div ref={stopsEl} className="wz-atlas-stops" role="group" aria-label={t('atlasStops')} onBlur={(e) => { const to = e.relatedTarget as Node | null; if (to && !e.currentTarget.contains(to) && !away.current) lastStop.current = null; }}>
+        {stops.map((v, i) => <button key={v.id} type="button" data-atlas-stop={v.id} aria-label={said(v)} aria-pressed={v.id === picked} onFocus={() => { away.current = false; lastStop.current = { id: v.id, i }; stage.current?.reach(v.id); }} onKeyDown={(e) => onStop(e, v)} onClick={() => { away.current = true; if (v.is === 'place' || v.is === 'card') p.open(v.id); else retype(); }} />)}
+      </div>}
       {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       <div className="wz-atlas-top" data-atlas-ui="">
