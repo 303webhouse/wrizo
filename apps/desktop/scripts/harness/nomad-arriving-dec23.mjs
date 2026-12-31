@@ -100,7 +100,7 @@ await withHarness(async (app) => {
     await boot(theme, true, "localStorage.removeItem('wrizo-atlas'); null");
     await ev("(() => { window.__went = null; const go = () => { const w = document.querySelector('.wz-world[data-arriving=\"go\"]'), c = w?.querySelector('[data-atlas][data-stands] > canvas'); if (c && !window.__went) window.__went = [getComputedStyle(c).animationName, /gradient/.test(getComputedStyle(c).maskImage || '')]; }; new MutationObserver(go).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-arriving'] }); })(); null");
     await enter(); await soft("window.__said.length > 2 && window.__said.at(-1)[0] === 'none'", 40000); const l = await said(), went = await ev('window.__went'), late = l.length > 2 && l.at(-1)[1] - l.at(-2)[1] >= 2400 && words(l).at(-2) === 'wait';
-    seen.push({ theme, said: l, went, late, right: words(l).filter((x) => x !== 'out').join() === 'wait,go+waited,none' && went?.[0] === name && (theme !== 'nomad' || went[1]) || late });
+    seen.push({ theme, said: l, went, late, right: (words(l).filter((x) => x !== 'out').join() === 'wait,go+waited,none' || (words(l).filter((x) => x !== 'out').join() === 'wait,go,none' && (l.find((x) => x[0] === 'go')?.[1] ?? 1e9) - (l.find((x) => x[0] === 'wait')?.[1] ?? 0) <= 270)) /* CHAT 1, Dec 31: a land standing within 250 ms is rightly not marked waited */ && went?.[0] === name && (theme !== 'nomad' || went[1]) || late });
   }
   ok(gl ? 'A11 with the new map the arrival waits for its land to stand, and goes once' : 'A11 (this browser cannot draw the new map: not asked)', !gl || (seen.length === 2 && seen.every((x) => x.right)), J(seen));
 });
