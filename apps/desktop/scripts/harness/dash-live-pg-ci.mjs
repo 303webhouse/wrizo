@@ -126,7 +126,8 @@ async function main() {
 
     await stopServer();
     const secret = [...randomBytes(32)].map((b) => B32[b % 32]).join('');
-    await startServer('live_check', { OWNER_ACCOUNT_ID: String(ownerId), OWNER_CODE_SECRET: secret });
+    // both handed in with a line break at the end, as a value piped from the clipboard arrives (the steps page sets them that way)
+    await startServer('live_check', { OWNER_ACCOUNT_ID: `${ownerId}\r\n`, OWNER_CODE_SECRET: `${secret}\r\n` });
     const bootAt = Date.now();
     const signIn = (who) => ask('POST', '/auth/login', { email: `${who}@check.invalid`, password: PASS });
     const o = (await signIn('owner')).cookie, w = (await signIn('writer')).cookie;
