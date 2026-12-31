@@ -6,7 +6,7 @@
 //   G3  an unknown client, or a return address not on the exact list, is refused plainly and never redirected
 //   G4  a wrong ask goes back to Read with an error and its state, and no code
 //   G5  not signed in: to Wrizo's own sign-in (/?back=read), the ask kept where only the sign-in path sees it; prompt=none goes back with login_required
-//   G6  she signs in on Wrizo and /oauth/resume finishes that same ask; the kept ask is then gone
+//   G6  she signs in on Wrizo and /oauth/resume finishes that same ask; the kept ask is then gone, and resume with nothing kept (Back, or ten minutes gone) takes her into Wrizo
 //   G7  signed in already: a code at once
 //   G8  the token answer: an ID token that verifies with the published key, exactly its claims; no email, no name, no account id anywhere
 //   G9  a code works once
@@ -198,8 +198,8 @@ try {
     if (got?.code) spent.push(got.code);
     const t = got?.code ? await trade(base, got.code, a) : { status: 0 };
     const again = await b('/oauth/resume');
-    ok('G6 she signs in on Wrizo and /oauth/resume finishes that same ask; the kept ask is then gone',
-      early.location === '/?back=read' && done.status === 302 && got?.at === CLIENT.back && got.state === a.q.state && t.status === 200 && !b.jar.has('wrizo_read_ask') && again.status === 400 && again.location === null, { early: early.location, done: done.status, got, trade: t.status, again: again.status });
+    ok('G6 she signs in on Wrizo and /oauth/resume finishes that same ask; the kept ask is then gone, and resume with nothing kept takes her into Wrizo',
+      early.location === '/?back=read' && done.status === 302 && got?.at === CLIENT.back && got.state === a.q.state && t.status === 200 && !b.jar.has('wrizo_read_ask') && again.status === 302 && again.location === '/', { early: early.location, done: done.status, got, trade: t.status, again: again.status });
   }
   let first;
   { // G7, G8
