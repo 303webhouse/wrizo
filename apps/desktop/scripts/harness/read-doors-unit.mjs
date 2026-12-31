@@ -16,6 +16,7 @@
 //   K13 the server mounts them after the session, and the small body limit does not cut an import short
 //   K14 one writer cannot call without end, and another is not held back by it
 //   K15 a door answers nothing to an account that has pressed Delete, even on a sign-in that survived it
+//   K16 with a test Read and the real one both set, the doors go to the real one, whichever was set first
 //   M1-M3 (mutants) "any id will do", "try again whatever Read answers" and "never ask about the account" each turn a check red
 import { createPublicKey, generateKeyPairSync, randomBytes, randomUUID, verify } from 'node:crypto';
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { loadServer, swap, svRequire, SERVER_SRC } from '../../../server/scripts/tutor-eval/load-server.mjs';
 
-const EXPECTED = 19;
+const EXPECTED = 20;
 let count = 0, fails = 0;
 const J = (v) => JSON.stringify(v);
 const out = process.stdout.write.bind(process.stdout);
@@ -290,6 +291,14 @@ try {
     const other = (await c('GET', '/api/read/home', { who: OTHER })).status;
     gone.delete(WRITER);
     ok('K15 a door answers nothing to an account that has pressed Delete, even on a sign-in that survived it', answers.every((a) => a === 401) && reached === 0 && other === 200, { answers, reached, other });
+  }
+  { // K16
+    Object.assign(process.env, SETTINGS);
+    process.env.SIGNER_CLIENT_1 = J({ ...CLIENT, id: 'wrizo-read-staging', api: 'https://test.check.invalid' });
+    process.env.SIGNER_CLIENT_2 = J({ ...CLIENT, id: 'wrizo-read', api: 'https://real.check.invalid' });
+    const both = doors.readDoorsFromEnv(db, true)?.client;
+    for (const k of [...Object.keys(SETTINGS), 'SIGNER_CLIENT_1', 'SIGNER_CLIENT_2']) delete process.env[k];
+    ok('K16 with a test Read and the real one both set, the doors go to the real one, whichever was set first', both?.id === 'wrizo-read' && both?.api === 'https://real.check.invalid', both);
   }
   { // M3
     const m = load({ 'readDoors.ts': swap('if (!rows.length)', 'if (false)') });
