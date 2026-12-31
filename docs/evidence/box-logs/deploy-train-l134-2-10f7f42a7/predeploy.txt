@@ -1,0 +1,7 @@
+﻿L134 second part, pre-deploy (CHAT 1, Dec 31)
+cleared 2f0444b76 (bundles/l134-h2.bundle); train-l134-2 10f7f42a7; way back train-l134-1 f0d601c04
+guards: on f83be45c6; no server, package, workflow or railway.json change; 0 database statements; 0 new env names; merges clean with main
+hosted: the eight files 53036952824 all clean (head 71e18d41f); browserless there had one red, seed-guard, a check that set four flags in a loop
+with Fable's one-line commit: browserless 53038231502 success; fugue-tile-dec31 53038234788 clean
+bundle index-Bk1GrmHb.js/2932120b hosted = built on this PC; first file squeezed 939 KB
+smoke before: 6/6
