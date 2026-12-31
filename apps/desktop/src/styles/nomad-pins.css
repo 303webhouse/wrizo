@@ -10,6 +10,8 @@
 .wz-reorg-pin:is(:hover, :focus-visible, [aria-current='page'], [aria-pressed='true']) > .nomad-pin, .nomad-pin[data-out]{ color:var(--nomad-act); }
 .wz-reorg-pin:focus-visible > .nomad-pin{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-grid{ gap:8px; overflow:visible; }
+/* two side by side on the narrower rail keep clear of the window's edge (CHAT 1, live, Dec 30) */
+@media (max-width:1700px){ :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-reorg-pins[data-pin-few] .wz-reorg-pin-grid{ gap:6px; } :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-reorg-pins[data-pin-few] :is(.wz-reorg-pin, .nomad-pin){ width:32px; height:32px; } }
 /* (the small nail over them went: with Search above it, it read as a button that does nothing. Fable, 8:09 am) */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .wz-reorg-pins::before{ content:none; display:none; }
 /* what comes out of it: a layer of its own over the desk; only the circles and the way to them take the pointer */
