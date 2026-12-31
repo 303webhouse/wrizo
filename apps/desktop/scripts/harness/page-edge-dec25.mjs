@@ -17,7 +17,7 @@
 //   E12 the right side starts on Plan, as its mark says, and after that on the last one used, on the next Page too (Fable, Dec 25, 2:59 am)
 //   E13 the open Front menu is the upper one over its whole width: on a laptop it lies over the rail's side, and nothing of the rail is left standing round it; shut, the rail is back
 //   E14 every icon's mark reads at 4.5 to 1 or better on its own ground, open or not; "Aa" is in the look's own letters
-Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_LAST_TAB: '1' });   // E12 asks for the memory of the last tab across a reload (runtime-verify's TAB PIN)
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 const THEMES = [['machina', 'Machina'], ['plateau', 'Arbor'], ['flux', 'Flux']], SIZES = [[2560, 1250], [1366, 768]];
