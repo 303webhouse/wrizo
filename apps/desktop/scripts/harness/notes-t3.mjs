@@ -69,7 +69,9 @@ try {
     const open = async (hash, ask) => {
       await ev(`history.replaceState(null, '', '/?reorg=1${ask}#${hash}'); null`);
       await app.reload();
-      await app.waitFor("!!document.querySelector('[data-top-search]') && !document.querySelector('.wz-splash')", { label: 'the top rail', timeout: 20000 });
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await app.waitFor("!!document.querySelector('[data-top-search]') && !document.querySelector('.wz-splash')", { label: 'the top rail', timeout: 20000 });
+      await app.waitFor("!!document.querySelector('.wz-rail-more') && !document.querySelector('.wz-splash')", { label: 'the top rail', timeout: 20000 });
       await sleep(1200);
     };
     // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:

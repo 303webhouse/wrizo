@@ -5,6 +5,7 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import { typeInBox, shutBox } from './find-box/doors.mjs';
+import { pressFindKey } from '../find-door.mjs';
 // SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
 // Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
 import { pageAct, rowMenu, pick } from './one-list/doors.mjs';
@@ -54,7 +55,9 @@ try {
     const search = async (word) => {
       // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
       //> const pressed = await click('.reorg-top [data-top-search]');
-      const pressed = await click('[data-rail-search]');
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> const pressed = await click('[data-rail-search]');
+      const pressed = await pressFindKey(app);
       const open = await soft(`!!document.querySelector('[data-find-or-do] [data-find-q]')`, 6000);
       const soon = await ev(`!!document.querySelector('.reorg-top-soon')`);
       if (open && word) { await sleep(400); await typeInBox(app, word); await sleep(300); }
@@ -125,7 +128,9 @@ try {
       if (popup) { await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.activeElement && document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`); await sleep(700); }
       await shut();
 
-      await at('#/journal', "!!document.querySelector('[data-top-search]')");
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await at('#/journal', "!!document.querySelector('[data-top-search]')");
+      await at('#/journal', "!!document.querySelector('.wz-rail-more')");
       const n = await search(null);
       ok(`[${name}] S4 on the Notes home the search opens`, n.pressed && n.open && !n.soon, n);
       if (n.open) await shut();

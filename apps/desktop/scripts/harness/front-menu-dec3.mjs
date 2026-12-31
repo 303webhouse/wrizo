@@ -165,7 +165,9 @@ await withHarness(async (app) => {
     //> const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
     const inMenu = await ev("!!document.querySelector('.wz-sliver-panel [data-front-find]')");
     await click(app, '#wz-sliver-tab-text'); await sleep(700);
-    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('.wz-rail-more'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' && !document.querySelector('[data-rail-search]'); })()") };
     await menuAt(app, 'left', 'text');
     ok(`M6 [successor 2] [${name}]: no Find at the menu's foot`, foot.find === false && !topFind.foot, { foot, topFind });
     // SUPERSEDED (same reason). As it stood, verbatim:
@@ -174,7 +176,9 @@ await withHarness(async (app) => {
     //> ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
     //> ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
-    ok(`M7 [successor 2] [${name}]: its one door stands in the rail, whole`, topFind.door, topFind);
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> ok(`M7 [successor 2] [${name}]: its one door stands in the rail, whole`, topFind.door, topFind);
+    ok(`M7 [successor 2] [${name}]: Search's door is the rail's three dots, whole`, topFind.door, topFind);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok(`M2 [successor 2] [${name}]: no headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 0 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);

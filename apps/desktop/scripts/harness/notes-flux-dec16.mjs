@@ -121,7 +121,9 @@ try {
       ok(`${T} A3 the funnel opens a row in reach, in this theme's face, and her tag dims the Cards that do not say it`, funnel && controls.length >= 9 && controls.every(Boolean) && !!clear && clear.bar > 0 && clear.row >= clear.bar && bars.length === 6 && bars.every((b) => b.startsWith('3px')) && new Set(bars).size === 6 && add && took && chipReads >= 4.5 && faces.every((f) => !!f && !/mono|courier/i.test(f)) && dim['n-a'] === '1' && dim['n-b'] === '1' && dim['n-c'] === '0.28', { funnel, controls, clear, bars, add, took, chipReads, faces, dim });
 
       // A4
-      await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
+      await open('/page/n-page', "!!document.querySelector('.wz-rail-more')");
       worn = await room(attr);
       // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
       //   const search = await press('[data-top-search]');

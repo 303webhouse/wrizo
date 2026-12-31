@@ -26,10 +26,14 @@ try {
     await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'page', timeout: 30000 }); await sleep(1800);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
     //> const top = [...await reach('.reorg-top-name-btn'), ...await reach('.reorg-top-notes'), ...await reach('.reorg-top-search')];
-    const top = [...await reach('.reorg-top-name-btn'), ...await reach('.wz-reorg-rail [data-rail-search]')];
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const top = [...await reach('.reorg-top-name-btn'), ...await reach('.wz-reorg-rail [data-rail-search]')];
+    const top = [...await reach('.reorg-top-name-btn'), ...await reach('.wz-reorg-rail [data-category=reorg-docs]')];
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
     //> ok('T1 the top row on a touch screen: her Page\'s name, New Note, Export and Search each take a finger 44 px across and down', coarse && top.length >= 4 && whole(top), { coarse, top });
-    ok('T1 [successor] on a touch screen: her Page\'s name in the top row and the rail\'s Search each take a finger 44 px across and down', coarse && top.length >= 2 && whole(top), { coarse, top });
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> ok('T1 [successor] on a touch screen: her Page\'s name in the top row and the rail\'s Search each take a finger 44 px across and down', coarse && top.length >= 2 && whole(top), { coarse, top });
+    ok('T1 [successor] on a touch screen: her Page\'s name in the top row and the rail\'s first place each take a finger 44 px across and down', coarse && top.length >= 2 && whole(top), { coarse, top });
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
     //> await ev("document.querySelector('[data-top-export]')?.click(); null"); await app.waitFor("!!document.querySelector('[data-export-close]')", { label: 'export', timeout: 15000 }); await sleep(1200);
     await ev("document.querySelector('[data-mode-key=\"publish\"]')?.click(); null"); await sleep(1800); await ev("[...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') || e.title || e.textContent).replace(/\\s+/g, ' ').trim().startsWith('Opens the Export'))?.click(); null"); await app.waitFor("!!document.querySelector('[data-export-close]')", { label: 'export', timeout: 15000 }); await sleep(1200);
@@ -51,10 +55,14 @@ try {
     await app.emulateDpr(1, 1366, 768);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
     //> await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.reorg-top-search')", { label: 'page', timeout: 20000 }); await sleep(1500);
-    await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.wz-reorg-rail [data-rail-search]')", { label: 'page', timeout: 20000 }); await sleep(1500);
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.wz-reorg-rail [data-rail-search]')", { label: 'page', timeout: 20000 }); await sleep(1500);
+    await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/p1'; null"); await app.waitFor("!!document.querySelector('.wz-reorg-rail .wz-rail-more')", { label: 'page', timeout: 20000 }); await sleep(1500);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
     //> const desk = await ev("(() => { const e = document.querySelector('.reorg-top-search'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height) }; })()");
-    const desk = await ev("(() => { const e = document.querySelector('.wz-reorg-rail [data-rail-search]'), n = document.querySelector('.wz-reorg-rail [data-category=reorg-docs]'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height), next: n ? Math.round(n.getBoundingClientRect().height) : 0 }; })()");
+    // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+    //> const desk = await ev("(() => { const e = document.querySelector('.wz-reorg-rail [data-rail-search]'), n = document.querySelector('.wz-reorg-rail [data-category=reorg-docs]'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height), next: n ? Math.round(n.getBoundingClientRect().height) : 0 }; })()");
+    const desk = await ev("(() => { const e = document.querySelector('.wz-reorg-rail [data-category=reorg-docs]'), n = document.querySelector('.wz-reorg-rail [data-category=theme]'); return { after: getComputedStyle(e, '::after').content, h: Math.round(e.getBoundingClientRect().height), next: n ? Math.round(n.getBoundingClientRect().height) : 0 }; })()");
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it, Search to the rail, Export's door to Publish). The old line, verbatim:
     //> ok('D1 with a mouse nothing changes: no added reach, the same drawing', (desk.after === 'none' || desk.after === 'normal') && desk.h <= 30, desk);
     ok('D1 with a mouse nothing changes: no added reach, the same drawing', (desk.after === 'none' || desk.after === 'normal') && desk.h <= desk.next + 2, desk);

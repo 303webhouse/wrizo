@@ -45,7 +45,9 @@ async function open(app, tone, theme = 'flux') {
   const pin = theme === 'plateau' ? `&arbor2=1&arbor2room=${tone === 'light' ? 'day' : 'night'}` : '';
   await app.evalJs(`history.replaceState(null, '', ${q(`/?reorg=1${pin}#/page/ds-1`)}); null`);
   await app.reload();
-  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: `the page (${theme}, ${tone})`, timeout: 20000 }).catch(() => {});
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: `the page (${theme}, ${tone})`, timeout: 20000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-rail-more')", { label: `the page (${theme}, ${tone})`, timeout: 20000 }).catch(() => {});
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await wear(theme, (js) => app.evalJs(js));
   await sleep(1400);

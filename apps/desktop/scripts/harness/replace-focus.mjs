@@ -41,7 +41,9 @@ try { await withHarness(async (app) => {
       await ev(`localStorage.setItem('wrizo-mode-page-${id}', 'drafting')`);
       await sleep(400);
       await ev(`location.hash = '#/page/${id}'`);
-      await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and the door', timeout: 20000 });
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and the door', timeout: 20000 });
+      await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-rail-more')", { label: 'the page and the door', timeout: 20000 });
       await sleep(1500);
       // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
       //   await ev("document.querySelector('[data-top-search]').click()");

@@ -119,7 +119,9 @@ try {
       ok(`${T} A3 the funnel opens a row in reach, in this theme's face, and her tag dims the Cards that do not say it`, funnel && controls.length >= 9 && controls.every(Boolean) && add && took && chipReads >= 4.5 && faces.every((f) => !!f && !/mono|courier/i.test(f)) && dim['n-a'] === '1' && dim['n-b'] === '1' && dim['n-c'] === '0.28', { funnel, controls, add, took, chipReads, faces, dim });
 
       // A4
-      await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
+      await open('/page/n-page', "!!document.querySelector('.wz-rail-more')");
       worn = await room(attr);
       // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
       //> const search = await press('[data-top-search]');

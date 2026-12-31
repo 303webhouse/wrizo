@@ -260,7 +260,9 @@ await withHarness(async (app) => {
   const r0 = [HEAD, ['character', 'MARA'], ['dialogue', 'Mara knows.']];
   const r1 = [HEAD, ['character', 'DELIA'], ['dialogue', 'Delia knows.']];
   const rId = await open(r0, 2, docId);
-  await app.waitFor("!!document.querySelector('[data-top-search]')", { label: 'the search button', timeout: 8000 }).catch(() => {});
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> await app.waitFor("!!document.querySelector('[data-top-search]')", { label: 'the search button', timeout: 8000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('.wz-rail-more')", { label: 'the search button', timeout: 8000 }).catch(() => {});
   // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
   //> await app.evalJs(click('[data-top-search]'));
   await app.evalJs(OPEN_PANEL);

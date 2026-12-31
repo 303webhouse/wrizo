@@ -8,6 +8,7 @@
 // Four looks, 2560 x 1250 and 1366 x 768. Run:  node apps/desktop/scripts/harness/top-row-modes-dec30.mjs   (after build:web)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import fs from 'node:fs';
+import { pressFindRow } from '../find-door.mjs';
 import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
@@ -48,8 +49,12 @@ try {
       const page = await ev(READ);
       if (FRAMES) fs.writeFileSync(path.join(FRAMES, `top-row-${look}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
       if (page.top.length) bad.T1.push([at, 'page', page.top]);
-      if (!(page.search >= 0 && page.home >= 0 && page.search === page.home + 1 && page.wordLike)) bad.T2.push([at, { home: page.home, search: page.search, rail: page.rail, wordLike: page.wordLike }]);
-      const byPress = await press('.wz-reorg-rail [data-top-search]') && await ev("!!document.querySelector('.wz-find')"); await esc();
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> if (!(page.search >= 0 && page.home >= 0 && page.search === page.home + 1 && page.wordLike)) bad.T2.push([at, { home: page.home, search: page.search, rail: page.rail, wordLike: page.wordLike }]);
+      if (page.search >= 0) bad.T2.push([at, { search: page.search, rail: page.rail }]);
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> const byPress = await press('.wz-reorg-rail [data-top-search]') && await ev("!!document.querySelector('.wz-find')"); await esc();
+      const byPress = await pressFindRow(app) && await sleep(900).then(() => true) && await ev("!!document.querySelector('.wz-find')"); await esc();
       await chord('k', 'KeyK', 75, 2); const byKey = await ev("!!document.querySelector('.wz-find')"); await esc();
       if (!byPress || !byKey) bad.T3.push([at, { byPress, byKey }]);
       if (look !== 'nomad' && !(page.lit === 1 && page.tabs >= 4 && page.gaps.every((g) => g >= (w >= 1900 ? 20 : 12)))) bad.T5.push([at, { tabs: page.tabs, lit: page.lit, gaps: page.gaps }]);
@@ -60,12 +65,18 @@ try {
       await fresh(look, w, h, '#/page/zb');
       const board = await ev(READ);
       if (board.top.length) bad.T1.push([at, 'board', board.top]);
-      if (board.search < 0) bad.T2.push([at, 'board', { home: board.home, search: board.search }]);
+      // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+      //> if (board.search < 0) bad.T2.push([at, 'board', { home: board.home, search: board.search }]);
+      if (board.search >= 0) bad.T2.push([at, 'board', { search: board.search }]);
     }
   });
   ok('T1 the top row, on a Page and on a Board, holds no New Note, no Export and no Search', !bad.T1.length, bad.T1);
-  ok('T2 Search stands in the left rail, right under the way home, dressed as its neighbors', !bad.T2.length, bad.T2);
-  ok('T3 a press there opens Search, and so does Ctrl + K', !bad.T3.length, bad.T3);
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> ok('T2 Search stands in the left rail, right under the way home, dressed as its neighbors', !bad.T2.length, bad.T2);
+  ok('T2 no Search sign stands in the left rail', !bad.T2.length, bad.T2);
+  // SUCCESSOR (FIX; Nick, Dec 30, 10:52 pm: Search has no sign on either rail; it is Ctrl + K, and the first row behind the three dots). The old line, verbatim:
+  //> ok('T3 a press there opens Search, and so does Ctrl + K', !bad.T3.length, bad.T3);
+  ok("T3 the three dots' first row opens Search, and so does Ctrl + K", !bad.T3.length, bad.T3);
   ok('T4 Export\'s door is in Publish: the mode, then "Opens the Export"', !bad.T4.length, bad.T4);
   ok('T5 what the row gave up is air round the modes (20 px between them on a wide screen, 12 on a laptop), and one mode is lit', !bad.T5.length, bad.T5);
   ok('T6 the rail stands whole in the window', !bad.T6.length, bad.T6);
