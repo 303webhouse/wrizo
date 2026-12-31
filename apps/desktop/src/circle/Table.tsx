@@ -6,7 +6,7 @@ import { called, put, weekdayLong } from './days';
 import { Mark } from './Mark';
 import { AT_TABLE, ringOf, seatsAt } from './seats';
 import type { Circle, Person, Sheet } from './shapes';
-import { Camp, Dial, Hub, Trunk } from './tableArt';
+import { Camp, Dial, Hub, Ring, Trunk } from './tableArt';
 import { useSize } from './CircleSide';
 import { Talk } from './Talk';
 
@@ -28,7 +28,7 @@ export function Table({ circle, others, title, first, short, onSend, onMine, onR
   // beside a wide Page on a laptop the side is narrow: a page on the table is then its writer, its title and one word, and the table stays
   const narrow = w > 0 && w < 620;
   const lit = people.findIndex((p) => sheetOf(p)?.asks), day = circle?.closes ? new Date(`${circle.closes}T12:00:00`).getDay() : null;
-  const art = { w: w || 600, h: h || 500, places, laid: people.map((p) => !!sheetOf(p) || (!!p.you && !!circle)), lit, night, day }, Art = theme === 'plateau' ? Trunk : theme === 'nomad' ? Camp : theme === 'flux' ? Hub : Dial;
+  const art = { w: w || 600, h: h || 500, places, laid: people.map((p) => !!sheetOf(p) || (!!p.you && !!circle)), lit, night, day }, Art = theme === 'plateau' ? Trunk : theme === 'nomad' ? Camp : theme === 'flux' ? Hub : theme === 'volant' ? Ring : Dial;
   const names = (ids: string[]): string => { const L = ids.map((id) => circle?.people.find((p) => p.id === id)).filter((p): p is Person => !!p).map((p) => (p.you ? t('circYouSmall') : called(p.name))); return L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} ${t('circAnd')} ${L[L.length - 1]}`; };
   const foot = (p: Person, s: Sheet): ReactNode => {
     if (p.you && narrow) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}><span className="wz-sheet-from">{s.from.map((id) => circle?.people.find((q) => q.id === id)).filter((q): q is Person => !!q).map((q) => <Mark key={q.id} name={q.name} />)}</span></span> : null;

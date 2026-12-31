@@ -3,6 +3,7 @@
 //   Nomad    a camp from above: a ring of stones, the fire by night, its ash by day
 //   Flux     a hub, and a beam to every page; one is lit
 //   Machina  a plain ring, and the week as a dial with the day the round closes
+//   Fugue    one line in a ring, open toward the page that waits for her; whole when none does
 // Drawn once for the size it is given. Nothing in it moves, and nothing in it is a number of anybody.
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { ringOf, type Place } from './seats';
@@ -117,6 +118,16 @@ export function Hub({ w, h, places, laid, lit }: TableArtProps): ReactNode {
       <path className="is-field" d={`M${cx} ${cy - h * 0.46}L${cx + h * 0.46} ${cy}L${cx} ${cy + h * 0.46}L${cx - h * 0.46} ${cy}Z`} />
       {beams.map((d, i) => d && <g key={i} className={i === lit ? 'is-lit' : undefined}><path className="is-glow" d={d} /><path className="is-beam" d={d} /></g>)}
       <path className="is-core" d={`M${cx - HUB.w / 2 + 12} ${cy - HUB.h / 2}H${cx + HUB.w / 2}V${cy + HUB.h / 2 - 12}L${cx + HUB.w / 2 - 12} ${cy + HUB.h / 2}H${cx - HUB.w / 2}V${cy - HUB.h / 2 + 12}Z`} />
+    </svg>
+  );
+}
+
+export function Ring({ w, h, places, lit }: TableArtProps): ReactNode {
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36, seat = lit >= 0 ? places[lit] : undefined, to = seat ? Math.atan2(seat.y - cy, seat.x - cx) : 0, half = 0.36;
+  const at = (a: number): string => `${(cx + Math.cos(a) * R).toFixed(1)} ${(cy + Math.sin(a) * R).toFixed(1)}`;
+  return (
+    <svg className="wz-table-art is-ring" width={w} height={h} aria-hidden="true">
+      {seat ? <path d={`M${at(to + half)}A${R.toFixed(1)} ${R.toFixed(1)} 0 1 1 ${at(to - half)}`} /> : <circle cx={cx} cy={cy} r={R} />}
     </svg>
   );
 }

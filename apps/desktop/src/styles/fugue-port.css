@@ -1,4 +1,4 @@
-/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 472 of those). */
+/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 487 of those). */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-fugue] .wz-reorg-where, :root[data-fugue] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-fugue] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -798,6 +798,13 @@
 :root[data-fugue]:not(#_) select:not([multiple], [size]){ -webkit-appearance: none; appearance: none; text-indent: 4px; padding-right: 28px; background-image: linear-gradient(45deg, transparent calc(50% - 1px), currentColor calc(50% - .45px), currentColor calc(50% + .45px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), currentColor calc(50% - .45px), currentColor calc(50% + .45px), transparent calc(50% + 1px)); background-repeat: no-repeat; background-size: 5px 5px; background-position: right 13px center, right 9px center; }
 /* ---- from 78-profile.css ---- */
 :root[data-fugue] .wz-you{ --y-theme: #3B6E98; --y-own: var(--you-own, #3B6E98); --y-ground: var(--ink-800); }
+/* ---- from 79-circle.css ---- */
+:root[data-fugue] .wz-circle{ --c-own: #3B6E98; --c-paper: #FFFFFF; --c-paper-ink: #262B30; --c-paper-mid: #5C646C; --c-pop: var(--paper); --c-field: var(--paper); }
+:root[data-fugue] .wz-sheet{ rotate: none; box-shadow: 0 0 0 1px var(--c-line), 0 5px 14px rgba(30,36,42,.09); }
+:root[data-fugue] button.wz-sheet:hover{ box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-ink) 60%, transparent), 0 8px 20px rgba(30,36,42,.16); }
+:root[data-fugue] .wz-sheet strong{ font-weight: 600; }
+:root[data-fugue] .wz-sheet.is-blank{ box-shadow: none; }
+:root[data-fugue] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-weight: 600; letter-spacing: -.012em; }
 /* ---- from 14-ink-tab.css ---- */
 :root[data-fugue] .desk-frame-stage .mode-page:has(> .mode-scroll > .wz-ink-sheet[data-note-sheet]){ background-color: transparent; }
 :root[data-fugue] .wz-ink-sheet[data-note-sheet]{ background-color: transparent; box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--ink-on-paper) 9%, transparent); }
@@ -920,6 +927,16 @@
 :root[data-fugue] .wz-you .wz-you-seals i{ color: var(--y-act); }
 :root[data-fugue] .wz-you .wz-you-seals .is-next i{ color: var(--y-mid); }
 :root[data-fugue] .wz-you .wz-you-week i{ border-radius: 50%; }
+/* ---- from 79-circle.css ---- */
+:root[data-fugue] .wz-circle{ --c-on-act: #FFF8EA; --c-own: var(--text-hi); --c-on: var(--ink-800); --c-paper: #FFFDF5; --c-paper-ink: #262216; --c-paper-mid: #6B5C42; --c-over: #33240F; --c-over-mid: #5F4A2A; --c-pop: var(--ink-900); --c-field: rgba(255,255,255,.4); }
+:root[data-fugue] .wz-initials{ border-radius: 50%; background: none; color: var(--m, currentColor); }
+:root[data-fugue] .wz-table-top{ margin: 0; }
+:root[data-fugue] .wz-table-mid{ flex-direction: row; align-items: baseline; gap: 7px; translate: -50% calc(var(--ring) * 1.44); }
+:root[data-fugue] .wz-table[data-table='bare'] .wz-table-mid{ flex-direction: column; align-items: center; }
+:root[data-fugue] .wz-table-mid :is(span, b){ font-size: clamp(15px, 1.9cqw, 17px); }
+:root[data-fugue] .wz-table-mid b{ font-weight: 600; }
+:root[data-fugue] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-weight: 600; letter-spacing: -.01em; }
+:root[data-fugue] .wz-sheet strong{ font-weight: 600; }
 /* ---- what nomad-evening.css takes away ---- */
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-delete-btn, .reorg-pub-btn, .walk-door, .wz-kind-chip, .reorg-top-connect, .reorg-top .board-door, .board-pair, .wz-pc-mode, .wz-sections-sort, .wz-tagview-bar > button, .action-toast button), :root:not(#_):not(#_):not(#_)[data-fugue] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair, .wz-back-to-board), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-cascade-panel :is(.wz-cascade-action, .wz-fullscreen-toggle, .mode-seg button, .wz-tc-seg button), :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-note-line > button, .wz-note-keep, .wz-name-offer-done button, .wz-dictate-mic, .wz-dictate-hearing, .wz-dictate-ask button, .wz-index-btn, .wz-read select, .wz-ink-three-set, .wz-said-connect), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-dice-tray :is(.wz-dice-go, [data-dice-undo]), :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus), :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-type-addgo, .wz-type-addlookup, .reorg-dockind-btn, .reorg-parts-tool), :root:not(#_):not(#_):not(#_)[data-fugue] .wz-split-asset .wz-split-board-zoom > button, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-back-plan-presets .wz-back-plan-btn, :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-tagview-back, .wz-tagview-group-by), :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press], :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button), :root:not(#_):not(#_):not(#_)[data-fugue] .deck-wizard-dialog--presets .wz-door, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-beginnings[data-beginnings='board'] .wz-beginning, :root:not(#_):not(#_):not(#_)[data-fugue] :is([data-terrain-more], [data-terrain-keep], [data-draw-random]), :root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom, :root:not(#_):not(#_):not(#_)[data-fugue] .board-zoom > button[data-board-zoom-act='home'], :root:not(#_):not(#_):not(#_)[data-fugue] .wz-who h2 em, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-noteshome .wz-noteshome-reach > button, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-noteshome .wz-tagview-bar > button, :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-tag, .wz-keys kbd, .wz-reorg-pin-more){ border-radius: 0 !important; }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-view-menu, .gh-corner-menu, .board-popup-dock, .wz-cf-face-pick, .help-panel, .wz-export, .board-sheet-inner, .hb1-gate-instruction, .wz-new-search, .wz-export-btn, .wz-export-file, .wz-export-bx, .wz-export-makes, .wz-export-icon, .wz-export-size, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep, .wz-new-list, .wz-place-window, .wz-faces, .wz-faces-seg, .wz-faces-chip, .wz-faces-light, .wz-faces-btn, .wz-cf-setup, .wz-track-pop){ border-color: transparent; }
