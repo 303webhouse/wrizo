@@ -267,7 +267,8 @@ if (REORG && typeof window !== 'undefined') {
 /** What the names draw, read from the store (only on a store change, never per keystroke). */
 /** The same words, however each was cut short ("The tides at Varn have been measu…" and "The tides at Varn have been..."). */
 const bare = (s: string): string => s.replace(/[.…\s]+$/, '').toLowerCase();
-const sameWords = (a: string, b: string): boolean => bare(a).startsWith(bare(b)) || bare(b).startsWith(bare(a));
+const isCut = (s: string): boolean => /(…|\.\.\.)$/.test(s);
+const sameWords = (a: string, b: string): boolean => bare(a) === bare(b) || (isCut(b) && bare(a).startsWith(bare(b))) || (isCut(a) && bare(b).startsWith(bare(a)));   // ("Budget" and "Budget two" are two names)
 
 function namesSig(id: string): string {
   const e = getJournalEntry(id);
