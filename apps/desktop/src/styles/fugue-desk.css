@@ -2,12 +2,12 @@
    Orange only where she acts: the pointer, the keys' focus, the slashes as they fall. Every rule stands under :root[data-fugue], which is there only while Fugue is the look. --u is one point of the drawing (2048 by 1060, his screen). */
 /* ---------- the tones, by day and by night ---------- */
 :root[data-fugue]{
-  --fg-room:#DFDFDC; --fg-light:#F4F4F1; --fg-paper:#FFFFFF; --fg-pane:#EBEBE8; --fg-ink:#23272B; --fg-word:#4E545B; --fg-mark:#6E747A; --fg-faint:#A9ADB0; --fg-act:#B86200; --fg-act-word:#944F00; --fg-tone:#DFDFDB; --fg-rim:#FFFFFF;
+  --fg-room:#DFDFDC; --fg-light:#F4F4F1; --fg-paper:#FFFFFF; --fg-pane:#EBEBE8; --fg-ink:#23272B; --fg-word:#4E545B; --fg-mark:#6E747A; --fg-faint:#A9ADB0; --fg-act:#B86200; --fg-act-word:#944F00; --fg-tone:#DFDFDB; --fg-chosen:#D0D2CF; --fg-rim:#FFFFFF;
   --u:clamp(.62px, min(calc(100vw / 2048), calc(100vh / 1060)), 1.15px);
   color-scheme:light; font-synthesis-weight:none;
 }
 :root[data-fugue][data-fugue-room='night']{
-  --fg-room:#131519; --fg-light:#07080A; --fg-paper:#1A1D22; --fg-pane:#1D2026; --fg-ink:#E8E9E6; --fg-word:#A6ABB1; --fg-mark:#7C838A; --fg-faint:#4B5158; --fg-act:#FF9800; --fg-act-word:#FF9800; --fg-tone:#2A2E35; --fg-rim:#343942;
+  --fg-room:#131519; --fg-light:#07080A; --fg-paper:#1A1D22; --fg-pane:#1D2026; --fg-ink:#E8E9E6; --fg-word:#A6ABB1; --fg-mark:#7C838A; --fg-faint:#4B5158; --fg-act:#FF9800; --fg-act-word:#FF9800; --fg-tone:#2A2E35; --fg-chosen:#3B424A; --fg-rim:#343942;
   color-scheme:dark;
 }
 :root[data-fugue]{
@@ -16,7 +16,7 @@
   --text-hi:var(--fg-ink); --text-mid:var(--fg-word); --text-low:var(--fg-word); --text-accent:var(--fg-word);
   --paper:var(--fg-paper); --paper-dim:var(--fg-paper); --paper-border:transparent; --ink-on-paper:var(--fg-ink); --ink-on-paper-low:var(--fg-word); --ink-stroke:var(--fg-ink); --ink-walnut:var(--fg-ink); --paper-glow:none;
   --card-stock:var(--fg-paper); --card-hairline:transparent; --ink-on-card:var(--fg-ink); --ink-on-card-low:var(--fg-word); --ink-on-card-meta:var(--fg-word); --badge-on-card:var(--fg-word);
-  --brass:var(--fg-act); --brass-hover:var(--fg-act); --brass-press:var(--fg-act); --on-brass:var(--fg-paper); --choice:var(--fg-act); --line-active:var(--fg-act); --signal-live:var(--fg-mark);
+  --brass:var(--fg-act); --brass-hover:var(--fg-act); --brass-press:var(--fg-act); --on-brass:var(--fg-paper); --choice:var(--fg-ink); --line-active:var(--fg-mark); --signal-live:var(--fg-mark);
   --sage:var(--fg-word); --help:var(--fg-word); --help-hi:var(--fg-ink); --accent-rest:var(--fg-mark); --accent-door:var(--fg-word); --accent-door-on-dark:var(--fg-word); --goal-glow-cap:0;
   --font-chromeLabel:'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; --font-contentLabel:var(--font-chromeLabel); --font-proseSerif:'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; --font-proseSans:'Fugue Jost', 'Figtree Variable', system-ui, sans-serif;
   --radius-sm:0px; --radius-md:0px;

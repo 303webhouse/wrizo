@@ -11,3 +11,7 @@
 /* Publish: two pressed words at the Page's foot */
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-publish-bar, .wz-uplink-bar, .uplink-foot){ background:var(--fg-paper); border:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] [data-import-open]{ flex:none; width:max-content; min-width:0; align-self:center; justify-self:center; margin-left:auto; margin-right:auto; }
+/* Export: which file, which scope and which way are chosen by tone; the sheet she sees has no shadow, by day it lies on the pane's tone */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-export .wz-export-scope{ background:none; gap:4px; } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-export .wz-export-scope button{ background:var(--fg-pane); color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-export .wz-export-scope button[aria-pressed='true']{ background:var(--fg-chosen); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-export-sheet{ box-shadow:none; } :root:not(#_):not(#_):not(#_)[data-fugue][data-fugue-room='day'] .wz-export-preview{ background:var(--fg-pane); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-export-name{ position:relative; font-weight:400; color:var(--fg-word); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-export-card.is-on .wz-export-name{ color:var(--fg-ink); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-export-card.is-on .wz-export-name::before{ content:''; position:absolute; left:-13px; top:.55em; width:max(4px, calc(5 * var(--u))); height:max(4px, calc(5 * var(--u))); background:var(--fg-ink); }
