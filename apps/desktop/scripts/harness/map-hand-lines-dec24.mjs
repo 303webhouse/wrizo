@@ -51,7 +51,8 @@ await withHarness(async (app) => {
   const stored = () => ev("window.wrizoFlushNow(); JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'hl-map')?.strokes ?? []).map((s) => [s.line, s.points.length]))");
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); null");
+  // Dec 31: Ink, Chart and Hex are the new map for writers now (atlas-three). These checks are of today's drawing, which a builder's 0 still gives; nothing they ask is changed.
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-atlas','0'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); null");
   await app.reload(); await up();
   await ev("window.wrizoTheme.set('machina'); null"); await sleep(400);
   await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
