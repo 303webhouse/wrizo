@@ -68,6 +68,7 @@ const scratch = [], servers = [];
 const load = (mutate = {}) => {
   const s = loadServer({ files: FILES, mutate });
   scratch.push(s);
+  fs.writeFileSync(path.join(s.tmp, 'env.js'), "exports.env = { nodeEnv: 'test' };\n");   // the sign-in file reads it; the real one asks for a database address
   fs.writeFileSync(path.join(s.tmp, 'auth.js'), "exports.requireAuth = (req, res, next) => { if (!req.session.userId) { res.status(401).json({ error: 'Not authenticated' }); return; } next(); };\n");
   fs.writeFileSync(path.join(s.tmp, 'rateLimit.js'), ts.transpileModule(fs.readFileSync(path.join(SERVER_SRC, 'rateLimit.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText);
   return s;
