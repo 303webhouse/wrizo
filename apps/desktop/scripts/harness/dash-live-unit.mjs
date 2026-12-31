@@ -56,7 +56,9 @@ const section = (heading) => (text.PRIVACY.sections.find((s) => s.heading === he
 const all = [...text.PRIVACY.intro, ...text.PRIVACY.sections.flatMap((s) => s.body)].join('\n');
 const S = {
   zero: 'For now, Wrizo is for writers in the United States only.',
-  one: "Each day we keep two totals for the whole app, with no account on either: how many times the Tutor or Studio was asked, and how many of those a daily limit stopped. Once a day we also keep how much space writers' files take up together. They are numbers only: never what anyone asked, what it answered or what was written.",
+  // PARKED (Dec 30: the sentence said less than the count takes; the new words wait on Nick's yes), the old line verbatim:
+  //   one: "Each day we keep two totals for the whole app, with no account on either: how many times the Tutor or Studio was asked, and how many of those a daily limit stopped. Once a day we also keep how much space writers' files take up together. They are numbers only: never what anyone asked, what it answered or what was written.",
+  one: "Each day we keep two totals for the whole app, with no account on either: how many times the AI was asked, and how many of those a daily limit stopped. Once a day we also keep how much space writers' files take up together. They are numbers only: never what anyone asked, what it answered or what was written.",
   two: 'Before you have an account, each time a visitor reaches a first step, such as writing a hundred words or picking a theme, we add one to a daily total. We keep nothing about the visitor: no account, no cookie, and no address with the count. (Like any website, our host can see the network address a request comes from.)',
   five: 'Each time the owner opens the dashboard of totals, we record who, when and which screen. That record is only ever added to.',
   b5: 'We count totals from what your account already holds, such as how many writers wrote this week: never your words, and never a number about fewer than five writers.',
