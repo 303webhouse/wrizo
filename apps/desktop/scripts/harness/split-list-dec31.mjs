@@ -2,6 +2,7 @@
 // every line; over a script it opened at 560. Now it is 320, and her words stand between it and what is beside them.
 //   L1  with the list open none of her words is under it, none under what is beside her Page, and her letters keep at least six tenths of their size (more than eight at his laptop's and his screen's): a Page and a script, at his laptop, a small one and his screen, and in Fugue, whose list has its own width
 //   L2  what is beside her Page does not move for a list, and when the list shuts her Page stands exactly where it stood
+//   W1  the same with the Workshop beside her Page, and laid in a few looks: the two had sent each other round without end, and the window locked (FIX found it: beside-sizes-dec25)
 //   M1  the new Map in a narrow pane: every tool is in sight, none under another thing (the dice)          M2  in Fugue, where tools are words, the row above the map has its marks where the words have no room
 // RED before components/DeskFrame.tsx besideYieldFor, store/scriptYield.ts `beside` and studio/atlas/atlas.css's narrow rows. Run: node scripts/harness/split-list-dec31.mjs (from apps/desktop; the browser draws the new Map with WS_WEBGL, set here).
 process.env.WS_WEBGL ??= '1';
@@ -11,7 +12,7 @@ const BOX = (q) => `(() => { const e = document.querySelector(${JSON.stringify(q
 const WORDS = "(() => { let l = 1e9, r = -1e9; for (const e of document.querySelectorAll('.mode-page .forward-only-editor .wz-row, .script-sheet .script-el')) { const g = document.createRange(); g.selectNodeContents(e); for (const b of g.getClientRects()) if (b.width > 2 && b.left > -2000 && b.top < innerHeight && b.bottom > 0) { l = Math.min(l, b.left); r = Math.max(r, b.right); } } return r > l ? [Math.round(l), Math.round(r)] : null; })()";
 const PAGE = '.mode-page, .script-sheet', LIST = '.wz-cascade-panel[data-visible="true"]', SIDE = '.wz-split-asset', PAGES = '.wz-strip-item[data-category="reorg-docs"]';
 const near = (a, b) => !!a && !!b && [0, 1, 2].every((i) => Math.abs(a[i] - b[i]) <= 1);   // left, top, right: a Page's foot is the notice's too, which comes and goes
-await hand('SPLIT-LIST-DEC31', 18, async (k) => {
+await hand('SPLIT-LIST-DEC31', 22, async (k) => {
   const { app, ev, ok } = k; await k.window(1536, 864, 1.25); await k.fresh();
   await ev(`(() => { localStorage.setItem('wrizo-fugue', '1'); localStorage.setItem('wrizo-fugue-knows', '1'); const W = window, at = '2026-04-07T00:00:00.000Z', el = (t, text, i) => ({ id: 'e' + i, t, text });
     W.wrizoCreateJournalPage({ id: 'zs', text: 'INT. KITCHEN - NIGHT', pageType: 'script', createdAt: at, source: 'page', origin: 'loose' });
@@ -26,6 +27,13 @@ await hand('SPLIT-LIST-DEC31', 18, async (k) => {
     if (theme === 'machina' && W === 1536) await k.shot(`split-list-${id}`);
     await k.press(PAGES, 1500); const page1 = await ev(BOX(PAGE)), side1 = await ev(BOX(SIDE)), shut = !(await ev(BOX(LIST)));
     ok(`${tag} L2 what is beside her Page did not move, and her Page is back where it stood`, near(side, side0) && near(side1, side0) && near(page1, page0) && shut, { side0, side, side1, page0, page1, shut });
+  }
+  for (const [theme, W, H, d] of [['machina', 1536, 864, 1.25], ['machina', 2560, 1250, 1], ['volant', 2048, 1152, 1.25], ['nomad', 2048, 1152, 1.25]]) {
+    await k.window(W, H, d); await k.go('zp', { theme }); await sleep(900);
+    await ev("(() => { const set = CSSStyleDeclaration.prototype.setProperty; window.__laid = 0; CSSStyleDeclaration.prototype.setProperty = function (n, ...r) { if (n === '--wz-k') window.__laid += 1; return set.call(this, n, ...r); }; document.querySelector('[data-mode-key=\"workshop\"]')?.click(); return null; })()"); await sleep(1700); await app.mouseMove(W - 300, H - 60); await sleep(300);
+    const page0 = await ev(BOX(PAGE)), side0 = await ev(BOX(SIDE)); await ev('window.__laid = 0; null');
+    await k.press(PAGES, 1500); const words = await ev(WORDS), list = await ev(BOX(LIST)), page = await ev(BOX(PAGE)), side = await ev(BOX(SIDE)); await k.press(PAGES, 1500); const page1 = await ev(BOX(PAGE)), laid = await ev('window.__laid');
+    ok(`[${theme} ${W}] W1 beside the Workshop too: her words between the list and it, her Page back where it stood, laid in a few looks`, !!words && !!list && !!side0 && !!page0 && words[0] >= list[2] + 2 && words[1] <= side[0] - 2 && (page[2] - page[0]) / (page0[2] - page0[0]) >= 0.6 && near(side, side0) && near(page1, page0) && laid <= 30, { words, list, side0, side, page0, page, page1, laid });
   }
   // the Map in a narrow pane
   for (const theme of ['machina', 'volant']) {

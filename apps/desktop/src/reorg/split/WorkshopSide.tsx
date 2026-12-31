@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { splitGeometry } from './SplitHost';
+import { markSplit, restingPage } from './restingPage';
 import { dragSplit, setSplitWidth, useSplitWidth } from './splitStore';
 
 // WORKSHOP'S RIGHT SIDE (Nick, Nov 30, 2:15 pm; claude/nov30-review-plan.md sections 1.1 and 14): her Page on the left, the readers' interface on the right.
@@ -35,13 +36,13 @@ export function WorkshopSide({ onClose }: { onClose: () => void }) {
       const pr = paper.getBoundingClientRect();
       const railRight = strip.getBoundingClientRect().right;
       const winW = window.innerWidth;
-      const unshiftedLeft = pr.left - shiftRef.current;   // the shift is only ever a translate, so it is subtracted exactly
-      const g = splitGeometry(railRight, winW, frac, pr.width);
+      const her = restingPage(stage, { winW, left: pr.left - shiftRef.current, width: pr.width, span: pr.width });   // the shift is only ever a translate, so it is subtracted exactly; and what she lends an open list is not read in
+      const g = splitGeometry(railRight, winW, frac, her.width);
       const target = (railRight + SIDE_GAP + g.assetLeft - PAGE_GAP) / 2;
-      const shift = Math.round((target - (unshiftedLeft + pr.width / 2)) * 100) / 100;
+      const shift = Math.round((target - (her.left + her.width / 2)) * 100) / 100;
       shiftRef.current = shift;
       stage.style.setProperty('--wz-split-shift', `${shift}px`);
-      stage.setAttribute('data-split', 'true');
+      markSplit(stage);
       setGeo({ left: g.assetLeft, top: sr.top, height: sr.height, width: winW - EDGE - g.assetLeft, min: g.min, max: g.max, roomLeft: railRight, roomW: Math.max(1, winW - railRight) });
     };
     measure();

@@ -12,6 +12,7 @@ import { plainLines } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
+import { markSplit, restingPage } from './restingPage';
 import { later } from '../../components/later';
 import { leaveForWorld } from '../world/worldTrip';
 import { characterPath, goingIn, takeBeside, waitBeside, whoOf } from '../character/door';
@@ -129,7 +130,6 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
   };
   const closeFull = () => { setFull(false); window.setTimeout(() => fullBtn.current?.focus(), 0); };
   const shiftRef = useRef(0);
-  const rest = useRef<{ winW: number; left: number; width: number; span: number } | null>(null);   // her Page as it stands with no list of the rail open
   const dragging = useRef(false);
 
   const measure = () => {
@@ -143,11 +143,8 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     const winW = window.innerWidth;
     // her words' column ends one right margin short of the paper's edge (the margin is painted at the paper's own scale)
     const k = paper.offsetWidth ? pr.width / paper.offsetWidth : 1;
-    // the paper's size and place WITHOUT the shift this host has applied: the shift is only ever a translate, so it is subtracted exactly. And without what her Page lends an open list of the rail (components/DeskFrame.tsx): while one stands
-    // open, what is beside her Page keeps to where the Page was before it
-    const lent = stage.hasAttribute('data-split-lent') && rest.current?.winW === winW ? rest.current : null;
-    const her = lent ?? { winW, left: pr.left - shiftRef.current, width: pr.width, span: winW <= MIDDLE_W && !mapBeside ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width };
-    rest.current = her;
+    // the paper's size and place WITHOUT the shift this host has applied: the shift is only ever a translate, so it is subtracted exactly. And without what her Page lends an open list of the rail (./restingPage.ts)
+    const her = restingPage(stage, { winW, left: pr.left - shiftRef.current, width: pr.width, span: winW <= MIDDLE_W && !mapBeside ? pr.width - (parseFloat(getComputedStyle(paper).paddingRight) || 0) * k + WORDS_AIR : pr.width });
     const g = splitGeometry(railRight, winW, frac, her.width, her.span);
     const sideLeft = railRight + SIDE_GAP;
     const sideRight = g.assetLeft - PAGE_GAP;
@@ -159,7 +156,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     const over = Math.ceil(her.left + shift + her.width + PAGE_GAP - g.assetLeft);
     stage.toggleAttribute('data-split-over', over > 0);
     if (over > 0) stage.style.setProperty('--wz-split-over', `${over}px`); else stage.style.removeProperty('--wz-split-over');
-    stage.setAttribute('data-split', 'true');
+    markSplit(stage);
     document.documentElement.setAttribute('data-wz-split', 'true');   // for what stands outside the stage (the corner mark): no rule may look for this with :has()
     setGeo({ left: g.assetLeft, top: sr.top, height: sr.height, width: winW - EDGE - g.assetLeft, min: g.min, max: g.max, roomLeft: railRight, roomW: Math.max(1, winW - railRight) });
   };
