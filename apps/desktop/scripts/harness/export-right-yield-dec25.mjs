@@ -183,7 +183,9 @@ try { await withHarness(async (app) => {
 
       // RY9: the Plan's head, on one line
       await openBack();
-      if (await ev("document.querySelector('#wz-tutor-tab-plan')?.getAttribute('aria-selected') !== 'true'")) { await press("document.querySelector('#wz-tutor-tab-plan')", `${tag}: the Plan's tab`); await sleep(900); }
+      // PARKED (Fable, Dec 30; Nick, 5:26 pm: a side opens on the tab used last, so Plan is not always the one that opens, and in Nomad the tabs stand round the one sign, not in a row). As it stood:
+      //> if (await ev("document.querySelector('#wz-tutor-tab-plan')?.getAttribute('aria-selected') !== 'true'")) { await press("document.querySelector('#wz-tutor-tab-plan')", `${tag}: the Plan's tab`); await sleep(900); }
+      if (await ev("document.querySelector('#wz-tutor-tab-plan')?.getAttribute('aria-selected') !== 'true'")) { if (theme === 'nomad') await ev("window.wrizoOpenMenuAt('plan'); null"); else await press("document.querySelector('#wz-tutor-tab-plan')", `${tag}: the Plan's tab`); await sleep(900); }
       const head = await ev(HEAD);
       await shot(`right-yield-${theme}-${w}-plan`);
       const mid = (b) => (b.t + b.b) / 2;
