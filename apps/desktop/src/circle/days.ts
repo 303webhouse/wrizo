@@ -8,3 +8,5 @@ export function dayWords(day: string, today: string, words: { today: string; yes
 export const today = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** A line of the app's words with its names put in. */
 export const put = (line: string, names: Record<string, string>): string => line.replace(/\{(\w+)\}/g, (_, k: string) => names[k] ?? '');
+/** The name somebody is called by. */
+export const called = (name: string): string => /^\S+/.exec(name)?.[0] ?? name;

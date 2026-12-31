@@ -2,7 +2,7 @@
 // sees what others said (Read's seal). What she types is typed: a paste is turned away with a line (Nick's rule for readers, kept in the browser as Read keeps it). No clock, no count of words, no mark for having read to the end.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { put } from './days';
+import { called, put } from './days';
 import { Mark } from './Mark';
 import type { Person, Sheet } from './shapes';
 import { useSize } from './CircleSide';
@@ -12,7 +12,7 @@ export function Reading({ sheet, by, circle, onBack }: { sheet: Sheet; by: Perso
   const { t } = useDeskLexicon(), paras = useMemo(() => (sheet.text ?? sheet.first).split('\n').filter(Boolean), [sheet]);
   const [said, setSaid] = useState<Said[]>([]), [whole, setWhole] = useState(''), [open, setOpen] = useState<number | null>(null), [pick, setPick] = useState<{ para: number; from: number; to: number; x: number; y: number } | null>(null), [filed, setFiled] = useState(false), [pasted, setPasted] = useState(false);
   const box = useRef<HTMLDivElement | null>(null), page = useRef<HTMLDivElement | null>(null), { w } = useSize(box), beside = w >= 720, [tops, setTops] = useState<Record<number, number>>({});
-  const some = said.some((s) => s.text.trim()) || !!whole.trim(), first = by?.name.split(' ')[0] ?? '';
+  const some = said.some((s) => s.text.trim()) || !!whole.trim(), first = by ? called(by.name) : '';
   // the words she has marked, as a place in one paragraph
   const read = (): void => {
     const sel = window.getSelection(), root = page.current; if (!sel || sel.isCollapsed || !root || filed) { setPick(null); return; }

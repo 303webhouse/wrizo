@@ -2,7 +2,7 @@
 // Hers, when she has brought nothing this round, is the blank page itself. Under the table, the talk. Rules kept from Read: no number beside anybody or anything; the names of those who left comments only where Read sends them.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { put, weekdayLong } from './days';
+import { called, put, weekdayLong } from './days';
 import { Mark } from './Mark';
 import { AT_TABLE, ringOf, seatsAt } from './seats';
 import type { Circle, Person, Sheet } from './shapes';
@@ -29,7 +29,7 @@ export function Table({ circle, others, title, first, short, onSend, onMine, onR
   const narrow = w > 0 && w < 620;
   const lit = people.findIndex((p) => sheetOf(p)?.asks), day = circle?.closes ? new Date(`${circle.closes}T12:00:00`).getDay() : null;
   const art = { w: w || 600, h: h || 500, places, laid: people.map((p) => !!sheetOf(p) || (!!p.you && !!circle)), lit, night, day }, Art = theme === 'plateau' ? Trunk : theme === 'nomad' ? Camp : theme === 'flux' ? Hub : Dial;
-  const names = (ids: string[]): string => { const L = ids.map((id) => circle?.people.find((p) => p.id === id)).filter((p): p is Person => !!p).map((p) => (p.you ? t('circYouSmall') : p.name.split(' ')[0]!)); return L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} ${t('circAnd')} ${L[L.length - 1]}`; };
+  const names = (ids: string[]): string => { const L = ids.map((id) => circle?.people.find((p) => p.id === id)).filter((p): p is Person => !!p).map((p) => (p.you ? t('circYouSmall') : called(p.name))); return L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} ${t('circAnd')} ${L[L.length - 1]}`; };
   const foot = (p: Person, s: Sheet): ReactNode => {
     if (p.you && narrow) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}><span className="wz-sheet-from">{s.from.map((id) => circle?.people.find((q) => q.id === id)).filter((q): q is Person => !!q).map((q) => <Mark key={q.id} name={q.name} />)}</span></span> : null;
     if (p.you) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}>{put(t('circFrom'), { who: '' }).trim()}<span className="wz-sheet-from">{s.from.map((id) => circle?.people.find((q) => q.id === id)).filter((q): q is Person => !!q).map((q) => <Mark key={q.id} name={q.name} />)}</span></span> : <span>{t('circNobodyYet')}</span>;
@@ -58,7 +58,7 @@ export function Table({ circle, others, title, first, short, onSend, onMine, onR
         </div>
         {people.map((p, i) => {
           const at = places[i]!, s = sheetOf(p), style = { left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, height: at.h, '--tilt': `${at.tilt}deg`, '--lines': at.h > 122 ? 3 : 2, '--from': `${Math.round((Math.atan2(at.y - art.h / 2, at.x - art.w / 2) * 180) / Math.PI + 90)}deg` } as CSSProperties;
-          const press = p.you ? (s ? onMine : onSend) : s ? () => onRead(s.id) : undefined, who = <span className="wz-seat-who"><Mark name={p.name || null} you={p.you} state={p.state} /><b>{p.you ? t('circYou') : p.name.split(' ')[0]}</b>{p.state && (!narrow || !sheetOf(p)) && !(narrow && p.you) && <span>{t(p.state === 'desk' ? 'circAtDesk' : p.state === 'reading' ? 'circReading' : 'circTalk')}</span>}</span>;
+          const press = p.you ? (s ? onMine : onSend) : s ? () => onRead(s.id) : undefined, who = <span className="wz-seat-who"><Mark name={p.name || null} you={p.you} state={p.state} /><b>{p.you ? t('circYou') : called(p.name)}</b>{p.state && (!narrow || !sheetOf(p)) && !(narrow && p.you) && <span>{t(p.state === 'desk' ? 'circAtDesk' : p.state === 'reading' ? 'circReading' : 'circTalk')}</span>}</span>;
           return (
             <div key={p.id} className="wz-seat" data-you={p.you || undefined} data-empty={!s || undefined} style={style}>
               {!s && !p.you && circle && who}

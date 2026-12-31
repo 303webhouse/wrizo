@@ -2,7 +2,7 @@
 // not a letter of the Page is touched. Nothing here is counted, and none of it ever goes to the AI.
 import { useEffect, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { dayWords, put, today } from './days';
+import { called, dayWords, put, today } from './days';
 import { Mark } from './Mark';
 import type { Circle, Comment, Workshop } from './shapes';
 
@@ -38,7 +38,7 @@ export function Comments({ shop, title, circle, onSend, onStart }: { shop: Works
         <p className="wz-comment-text">{c.text}</p>
         {c.answer && <p className="wz-comment-answer"><b>{t('circYou')}</b>{c.answer}</p>}
         {answering === c.id
-          ? <form className="wz-comment-write" onSubmit={(e) => { e.preventDefault(); setAnswering(null); }}><textarea autoFocus rows={3} aria-label={t('circAnswer')} placeholder={put(t('circAnswerTo'), { who: c.by?.split(' ')[0] ?? t('circThisReader') })} /><span><button type="button" onClick={() => setAnswering(null)}>{t('circNotNow')}</button><button type="submit" className="is-do">{t('circAnswer')}</button></span></form>
+          ? <form className="wz-comment-write" onSubmit={(e) => { e.preventDefault(); setAnswering(null); }}><textarea autoFocus rows={3} aria-label={t('circAnswer')} placeholder={put(t('circAnswerTo'), { who: c.by ? called(c.by) : t('circThisReader') })} /><span><button type="button" onClick={() => setAnswering(null)}>{t('circNotNow')}</button><button type="submit" className="is-do">{t('circAnswer')}</button></span></form>
           : (
             <p className="wz-comment-acts">
               {!c.answer && <button type="button" data-circle-answer="" onClick={() => setAnswering(c.id)}>{t('circAnswer')}</button>}

@@ -21,19 +21,21 @@ export function CircleSide({ title, text, onClose }: { title: string; text: stri
   const [place, setPlace] = useState<Place>(() => (shop.sent ? 'page' : 'circle'));
   const [open, setOpen] = useState<Window>(null), [at, setAt] = useState(0), [reads, setReads] = useState<string | null>(null);
   const circle: Circle | undefined = shop.circles[at], places: { key: Place; name: string }[] = [{ key: 'page', name: t('circThisPage') }, { key: 'circle', name: t('circCircle') }, ...(circle ? [{ key: 'people' as const, name: t('circPeople') }] : [])];
+  const box = useRef<HTMLDivElement | null>(null), from = useRef<HTMLElement | null>(null);
+  // a small window gives the keys back to what opened it, so that Escape then shuts the side
+  const show = (w: Window): void => { if (w) { if (!open) from.current = document.activeElement as HTMLElement | null; setOpen(w); } else { setOpen(null); requestAnimationFrame(() => (from.current?.isConnected ? from.current : box.current?.querySelector<HTMLElement>('[role=tab][aria-selected=true]'))?.focus({ preventScroll: true })); } };
   // a window of this side is shut before the side is
-  const box = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { const el = box.current; if (!el) return; const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); setOpen(null); } }; el.addEventListener('keydown', esc, true); return () => el.removeEventListener('keydown', esc, true); }, [open]);
+  useEffect(() => { const el = box.current; if (!el) return; const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); show(null); } }; el.addEventListener('keydown', esc, true); return () => el.removeEventListener('keydown', esc, true); }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const size = useSize(box);
   // the app's own mark in the corner stands aside while the side is up: this side's foot is there
   useEffect(() => { document.documentElement.setAttribute('data-circle-up', ''); return () => document.documentElement.removeAttribute('data-circle-up'); }, []);
   const body = (): ReactNode => {
-    if (place === 'page') return <Comments shop={shop} title={title} circle={shop.circles.find((c) => c.id === shop.sent?.circle)} onSend={() => setOpen('send')} onStart={() => setOpen(shop.pen ? 'start' : 'arrive')} />;
+    if (place === 'page') return <Comments shop={shop} title={title} circle={shop.circles.find((c) => c.id === shop.sent?.circle)} onSend={() => show('send')} onStart={() => show(shop.pen ? 'start' : 'arrive')} />;
     const sheet = place === 'circle' ? circle?.sheets.find((s) => s.id === reads) : undefined;
     if (circle && sheet) return <Reading key={sheet.id} sheet={sheet} by={circle.people.find((p) => p.id === sheet.by)} circle={circle.name} onBack={() => setReads(null)} />;
     if (place === 'people' && circle) return <FellowWriters circles={shop.circles} />;
     return <Table key={circle?.id ?? 'none'} circle={circle} others={shop.circles.length > 1 ? { names: shop.circles.map((c) => c.name), pick: setAt } : null} title={title} first={first} short={size.h < 700}
-      onSend={() => setOpen('send')} onMine={() => setPlace('page')} onRead={setReads} onStart={() => setOpen(shop.pen ? 'start' : 'arrive')} onLeave={() => setOpen('leave')} />;
+      onSend={() => show('send')} onMine={() => setPlace('page')} onRead={setReads} onStart={() => show(shop.pen ? 'start' : 'arrive')} onLeave={() => show('leave')} />;
   };
   return (
     <div className="wz-circle" ref={box} data-circle="" data-place={place}>
@@ -45,11 +47,11 @@ export function CircleSide({ title, text, onClose }: { title: string; text: stri
       </header>
       <div className="wz-circle-body">{body()}</div>
       {open && (
-        <div className="wz-circle-veil" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(null); }}>
-          {open === 'send' && circle && <SendTo circles={shop.circles} pen={shop.pen ?? ''} title={title} onClose={() => setOpen(null)} />}
-          {open === 'start' && <StartCircle onClose={() => setOpen(null)} />}
-          {open === 'leave' && circle && <Leave circle={circle} title={title} onClose={() => setOpen(null)} />}
-          {open === 'arrive' && <Arrive onClose={() => setOpen(null)} />}
+        <div className="wz-circle-veil" onMouseDown={(e) => { if (e.target === e.currentTarget) show(null); }}>
+          {open === 'send' && circle && <SendTo circles={shop.circles} pen={shop.pen ?? ''} title={title} onClose={() => show(null)} />}
+          {open === 'start' && <StartCircle onClose={() => show(null)} />}
+          {open === 'leave' && circle && <Leave circle={circle} title={title} onClose={() => show(null)} />}
+          {open === 'arrive' && <Arrive onClose={() => show(null)} />}
         </div>
       )}
     </div>
