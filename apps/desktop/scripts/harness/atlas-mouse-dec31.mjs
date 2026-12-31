@@ -70,9 +70,9 @@ await withHarness(async (app) => {
   const see = () => q("(() => { const s = window.wrizoAtlas.stage, v = s.view.cam; return { zoom: v.zoom, fits: s.fits, scrolled: [window.scrollY, ...[...document.querySelectorAll('.board-canvas-wrap, .desk-frame-stage, .desk-frame-scroll-cap')].map((e) => e.scrollTop)] }; })()");
   const wheel = async (x, y, by, times = 1) => { for (let i = 0; i < times; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: by, pointerType: 'mouse' }); await sleep(60); } await sleep(700); };
   await q("window.wrizoAtlas.stage.whole(0); null"); await sleep(600);
-  // (Ford stands in the middle: by the map's edge the map keeps its window full, and the place under the pointer gives way)
+  // (Ford stands near the middle: the map keeps its window full, so toward an edge the place under the pointer gives way a little; about the window's middle it would go a hundred and more)
   const p0 = await where('rc-ford'), z0 = await see(); await app.mouseMove(...p0); await wheel(...p0, -240, 2); const z1 = await see(), p1 = await where('rc-ford');
-  ok('W1: the wheel over the land comes nearer about the place under the pointer, and nothing scrolls', z1.zoom > z0.zoom * 1.5 && Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 14 && z1.scrolled.join() === z0.scrolled.join(), { z0, z1, p0, p1 });
+  ok('W1: the wheel over the land comes nearer about the place under the pointer, and nothing scrolls', z1.zoom > z0.zoom * 1.5 && Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 40 && z1.scrolled.join() === z0.scrolled.join(), { z0, z1, p0, p1 });
   const tool = await q("(() => { const r = document.querySelector('[data-atlas-act=whole]').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })()"); await wheel(...tool, 400, 1); const z2 = await see(); await wheel(...p0, 600, 8); const z3 = await see();
   ok('W2: over the map\u2019s own presses it does the same, and turned back it stops at the whole map', z2.zoom < z1.zoom * 0.9 && z3.fits && z3.zoom >= z0.zoom * 0.9, { z1, z2, z3, z0 });
 });

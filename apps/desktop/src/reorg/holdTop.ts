@@ -8,17 +8,24 @@ export function useHeldTop(ref: RefObject<HTMLElement | null>): void {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    let top = -1, room = 0;
+    let top = 0, room = 0, held = false, gone = false;
     const place = (): void => {
       const h = el.offsetHeight, now = window.innerHeight;
-      if (top < 0 || now !== room) { room = now; top = Math.max(EDGE, Math.round((now - h) / 2)); }
+      if (!held || now !== room) { room = now; top = Math.max(EDGE, Math.round((now - h) / 2)); }
       el.style.marginTop = `${Math.max(EDGE, Math.min(top, now - h - EDGE))}px`;
+    };
+    // the first time a face is used its letters come a moment after the window, and its lines break anew: it is put in the middle until they are in, and held from then on
+    const settle = (): void => {
+      if (gone) return;
+      if (document.fonts?.status === 'loading') { void document.fonts.ready.then(() => window.requestAnimationFrame(settle)); return; }
+      place(); held = true;
     };
     el.style.alignSelf = 'flex-start';
     place();
+    window.requestAnimationFrame(() => window.requestAnimationFrame(settle));
     const watch = new ResizeObserver(place);
     watch.observe(el);
     window.addEventListener('resize', place);
-    return () => { watch.disconnect(); window.removeEventListener('resize', place); };
+    return () => { gone = true; watch.disconnect(); window.removeEventListener('resize', place); };
   }, [ref]);
 }
