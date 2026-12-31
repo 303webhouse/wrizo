@@ -70,6 +70,9 @@ function noLandingIndex(body) {
   // THE FLOURISH DEFAULT (Nick, Nov 26: each theme's flourish is on until she turns it off): a file that does not ask keeps the style-decided lane it was written
   // against (window.__wrizoFlourishPin, read by src/store/flourish.ts) unless WS_FLOURISH=1 (scripts/harness/flourish-notice.mjs).
   if (process.env.WS_FLOURISH !== '1') flags += 'window.__wrizoFlourishPin=true;';
+  // Fugue, the fifth theme (Dec 31), is open on every device; here it is held shut (store/fugueGate.ts) unless a check says localStorage 'wrizo-fugue' = '1': the older checks count the tiles that stood before it.
+  // WS_FUGUE=1 lifts the pin: the app as a writer meets it.
+  if (process.env.WS_FUGUE !== '1') flags += 'window.__wrizoFuguePin=true;';
   // THE RAIL THAT GROWS (MOBILE-B, Dec 25): a new writer's rail holds only the places with something in them. A file that does not ask keeps the whole rail it was
   // written against (window.__wrizoRailFull, read by src/reorg/railGrows.ts) unless WS_RAIL_GROWS=1 (scripts/harness/rail-grows-dec25.mjs).
   if (process.env.WS_RAIL_GROWS !== '1') flags += 'window.__wrizoRailFull=true;';
