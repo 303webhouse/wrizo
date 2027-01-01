@@ -59,12 +59,16 @@ try {
 
     const list1 = await menuOn('Mother called.'); await shut();   // (d26, the newest of them)
     await board('#/page/bd'); const inProject = await ev("(() => { const b = document.querySelector('.board-box .board-pin'); return [b?.querySelector('.board-pin-badge')?.textContent, b?.querySelector('.board-pin-title')?.textContent]; })()");
-    ok('SD2 on a Board in a Project a Page says it is one', J(inProject) === J(['Page', 'Low Water']), { inProject });
+    // SUCCESSOR (FIX, Jan 1: Fable, Dec 31, the first Section of a Page stands on a Board by the Page's own name). The old line:
+    //> ok('SD2 on a Board in a Project a Page says it is one', J(inProject) === J(['Page', 'Low Water']), { inProject });
+    ok('SD2 on a Board in a Project a Page says it is one', J(inProject) === J(['Page', 'The Ninth Boat']), { inProject });
 
     await board('#/shelf-board'); await press('[data-category="reorg-unfiled"]', 1200);
     const row = await press('[data-row-more="d26"]', 100); await sleep(500);
     const list2 = row ? await ev("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"], .wz-ctx button')].map((e) => e.innerText.trim()).filter(Boolean)") : null; await shut(); await shut();
-    ok('SD3 the Card\'s list is its row\'s, line for line; added, and not also moved', !!list2 && J(list1) === J(list2) && ['Open', 'Add to a Project…', 'Copy To…', 'Pin', 'Pin to a Board…', 'Export', 'Trash'].every((w) => list2.includes(w)) && !list2.includes('Move…'), { list1, list2 });
+    // SUPERSEDED (Fable, Dec 31: a row can be renamed where it stands, in its own line; a Card on the Shelf has no such line). As it stood, verbatim:
+    //> ok('SD3 the Card\'s list is its row\'s, line for line; added, and not also moved', !!list2 && J(list1) === J(list2) && ['Open', 'Add to a Project…', 'Copy To…', 'Pin', 'Pin to a Board…', 'Export', 'Trash'].every((w) => list2.includes(w)) && !list2.includes('Move…'), { list1, list2 });
+    ok('SD3 the Card\'s list is its row\'s, line for line; added, and not also moved', !!list2 && J(list1) === J(list2.filter((w) => w !== 'Rename')) && ['Open', 'Add to a Project…', 'Copy To…', 'Pin', 'Pin to a Board…', 'Export', 'Trash'].every((w) => list2.includes(w)) && !list2.includes('Move…'), { list1, list2 });
 
     await board('#/shelf-board'); const m4 = await menuOn('Rain on the roof'); await pick('Add to a Project…'); const ask = await box(); await into('The Salt Road'); const how = await box(); await key('ArrowDown', 'ArrowDown', 40); await sleep(250); const walked = await box();
     await press('[data-page-act-go]', 900); const parts = await ev("window.wrizoPublish.read('b0').parts.map((p) => [p.name, p.md])"), left = await ev("[...document.querySelectorAll('.board-box')].filter((e) => e.innerText.includes('Rain on the roof')).length");

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useProjectName } from './ReorgRail';
-import { boardsFor, cancelPageAct, copyDoc, copyInto, moveDoc, gather, moveInto, newProject, otherProjects, sectionCount, sortedOf, takersIn, usePendingPageAct } from './pageActs';
+import { boardsFor, cancelPageAct, copyDoc, copyInto, moveDoc, gather, homeOf, moveInto, moveOut, newProject, otherProjects, sectionCount, sortedOf, takersIn, usePendingPageAct } from './pageActs';
 import { useOneWords } from './panels/onePages';
 import { useActionToast } from '../components/ActionToast';
 import { getJournalEntry, pinPageToBoard } from '../store/persistence';
@@ -16,7 +16,7 @@ import { walkRows } from './smallWindow';
 // PIN TO A BOARD… (Fable, Dec 26) is asked in the same window: her Boards by name, each with its Project, the newest first. One press pins it and says so; there is nothing to be sure of, since a pin takes nothing away.
 // AS A SECTION (Fable, Dec 26): where the Project has Pages that can take it, being sure also says how it goes in: as its own Page (as it always did) or as a Section of one of them. And a Page can go to a new Project.
 const fill = (s: string, k: string, v: string | number): string => s.replace(`{${k}}`, () => String(v));
-const NEW = 'new', TOGETHER = 'together';   // (no Project's id, no Page's)
+const NEW = 'new', TOGETHER = 'together', OUT = 'out';   // (no Project's id, no Page's)
 
 /** "5 Pages and 1 Board" */
 export function howMany(all: { pages: string[]; boards: string[] }, t: (id: DeskTermId) => string): string {
@@ -77,6 +77,7 @@ export function PageActDialog() {
   const n = sectionCount(entryId);
   const go = () => {
     if (!to) return;
+    if (to === OUT) { ids.forEach(moveOut); cancelPageAct(); return; }
     const untitled = t('reorgUntitled'), project = to === NEW ? newProject(fresh, t('guideProjEmpty')) : to;
     const whole = (id: string): void => { if (verb === 'copy') copyDoc(id, project, untitled, t('pageActCopyWordSet')); else moveDoc(id, project, untitled); };
     if (into === TOGETHER) { gather(all.pages, project, title.trim() || untitled, verb === 'copy'); all.boards.forEach(whole); }
@@ -88,8 +89,8 @@ export function PageActDialog() {
     cancelPageAct(); toast.show(fill(t('pageActPinned'), 'name', cutAtWord(w.titleOf(b), 48))); };
   const asking = to == null;
   const projects = asking && verb !== 'pin' ? otherProjects(entryId) : [], boards = verb === 'pin' ? boardsFor(entryId) : [];
-  const takers = to && to !== NEW && all.one ? takersIn(all.pages[0], to, w.docName).filter((d) => !ids.includes(d.id)) : [];
-  const ways: { id: string | null; word: string }[] = !to || !all.pages.length ? [] : [{ id: null, word: t(many ? 'pageActOwnPages' : 'pageActOwnPage') }, ...(all.one && all.pages.length > 1 ? [{ id: TOGETHER, word: t('pageActTogether') }] : []), ...takers.map((d) => ({ id: d.id, word: fill(t(many ? 'pageActAsSections' : 'pageActAsSection'), 'name', cutAtWord(d.name, 48)) }))];
+  const takers = to && to !== NEW && to !== OUT && all.one ? takersIn(all.pages[0], to, w.docName).filter((d) => !ids.includes(d.id)) : [];
+  const ways: { id: string | null; word: string }[] = !to || to === OUT || !all.pages.length ? [] : [{ id: null, word: t(many ? 'pageActOwnPages' : 'pageActOwnPage') }, ...(all.one && all.pages.length > 1 ? [{ id: TOGETHER, word: t('pageActTogether') }] : []), ...takers.map((d) => ({ id: d.id, word: fill(t(many ? 'pageActAsSections' : 'pageActAsSection'), 'name', cutAtWord(d.name, 48)) }))];
   // the arrows walk the ways in, as in any such list
   const walk = (e: React.KeyboardEvent<HTMLUListElement>) => {
     if (e.key === 'Enter') { e.preventDefault(); go(); return; }   // Enter does the filled press, wherever the keys are
@@ -102,6 +103,7 @@ export function PageActDialog() {
   };
   const ask = (() => {
     if (!to) return '';
+    if (to === OUT) return many ? fill(t('pageActAskOutMany'), 'what', what) : fill(fill(fill(t(n > 1 ? 'pageActAskOutParts' : 'pageActAskOut'), 'name', called), 'from', nameOf(homeOf(entryId))), 'n', n);
     if (many) return fill(fill(t(verb === 'copy' ? 'pageActAskCopyMany' : verb === 'add' ? 'pageActAskAddMany' : 'pageActAskMoveMany'), 'what', what), 'to', to === NEW ? t('guideProjHead') : nameOf(to));
     const word = verb === 'copy' ? (n > 1 ? 'pageActAskCopyParts' : 'pageActAskCopy') : verb === 'add' ? (n > 1 ? 'pageActAskAddParts' : 'pageActAskAdd') : (n > 1 ? 'pageActAskMoveParts' : 'pageActAskMove');
     return fill(fill(fill(t(word), 'name', called), 'to', to === NEW ? t('guideProjHead') : nameOf(to)), 'n', n);
@@ -116,6 +118,7 @@ export function PageActDialog() {
               <li key={p.id}><button type="button" className="wz-delete-btn wz-pageact-pick wz-win-row" data-page-act-pick={p.id} onClick={() => setTo(p.id)}><span>{nameOf(p.id)}</span></button></li>
             ))}
             {boards.map((b) => { const e = getJournalEntry(b.id); return e && <li key={b.id}><button type="button" className="wz-delete-btn wz-pageact-pick wz-win-row" data-page-act-pick={b.id} onClick={() => pin(b.id)}><span>{w.titleOf(e)}</span>{b.project && <span className="wz-pageact-at wz-win-at">{nameOf(b.project)}</span>}</button></li>; })}
+            {verb === 'move' && ids.some((id) => homeOf(id) != null) && <li key="out"><button type="button" className="wz-delete-btn wz-pageact-pick wz-win-row" data-page-act-pick="out" onClick={() => setTo(OUT)}><span>{t('olNotIn')}</span></button></li>}
             {verb !== 'pin' && <li key="new"><button type="button" className="wz-delete-btn wz-pageact-pick wz-pageact-new wz-win-row" data-page-act-pick="new" onClick={() => setTo(NEW)}><span>+ {t('guideProjHead')}</span></button></li>}
           </ul>
         )}

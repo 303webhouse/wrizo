@@ -30,6 +30,8 @@ import { openSplit, splitBlocked } from '../reorg/split/splitStore';
 import { searchSteps } from '../store/writePlace';
 import { liveBoxes } from '../store/boxTombstones';
 import { GraftPicker, type CameFrom } from './GraftPicker';
+import { ImportHere } from './board/ImportHere';
+import { edgeHere } from '../store/pageEdge';
 import { useUnborn } from './UnbornSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -199,6 +201,7 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
   // Arbor's Board tab, with no board joined to this page, was a whole empty panel. It now says the line the Boards pop-out already says ("No boards here yet.", the same words in every theme: graftNoBoards)
   // and keeps the "+ Source..." picker beside it as the one next step. Nothing is shown here once a board is joined.
   const boardTabEmpty = only === 'board' && !!g && g.Boards.length === 0 && !plan && !paired;
+  const boardImports = !!snap && !page && edgeHere(document.documentElement.getAttribute('data-theme'));
   // her Sources tab: the sections its Cites are counted across, and the Boards that are in its scope
   const citeSections = docParts.length ? docParts.map((d) => d.id) : page ? [page.id] : [];
   const citeLinked = backGroups && page ? [...sections.flatMap((s) => (s.kind === 'boards' ? s.entries.flatMap((e) => (e.board?.boardId ? [e.board.boardId] : [])) : [])), ...(page.planBoardId ? [page.planBoardId] : []), ...getPagePlanIds(page.id)] : [];
@@ -213,7 +216,9 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
       {/* A BOARD'S OWN NOTES (Fable, Dec 30): once she has made one on it, or is making one */}
       {!page && !!snap && <NotesHere quiet pageId={snap.boardId} onOpen={(n) => { const bid = snap.boardId; flushNow(); startBoardTrip(bid, n.boardId); navigate(`/page/${n.boardId}`); }} />}
       {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
-      {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && (() => { const add = (
+      {/* IMPORT, ON A BOARD (board/ImportHere.tsx; Nick, Dec 31). With a Card chosen on it, what that Card is connected to, and its own door, stand as they did */}
+      {boardImports && <ImportHere boardId={snap!.boardId} />}
+      {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && !(boardImports && !snap?.selectedId) && (() => { const add = (
       <button ref={addRef} type="button" className="wz-graft-add" data-graft-add="" disabled={!subject} aria-expanded={pickerOpen ? 'true' : 'false'}
         onClick={() => { setPlaceOpen(false); setPickerOpen((o) => !o); }}>
         <span aria-hidden="true">+</span> {t('graftAdd')}
@@ -224,10 +229,6 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
           onClick={() => { setPickerOpen(false); setPlaceOpen((o) => !o); }}>
           {t('graftPlaceThis')}
         </button>
-      )}
-      {/* BRING IN, ON A BOARD (VISUAL-B; the menu build, piece H; Fable, Dec 25, 1:58 am): Connect Page's second home. The top row's own list opens (its button is out of sight there) */}
-      {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && (
-        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('boardConnectPage')}</button>
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
       {/* the World stands at the head of what she can open beside her Page (reorg/world/; its brief, 3a) */}
@@ -261,14 +262,14 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
           onOpenBoard={(id) => navigate(`/page/${id}`)}
           colourOf={assetColour} onColour={(asset, slot) => { setAssetColour(asset, slot); }} />
       )}
-      {!backGroups && paired && only !== 'grafts' && (
+      {!backGroups && paired && !boardImports && only !== 'grafts' && (
         <div className="wz-graft-paired" data-graft-paired="" data-graft-entry={paired.entryId}>
           <span className="wz-links-thumb wz-links-thumb--page" aria-hidden="true" />
           <span className="wz-graft-from">{t('graftPairedPage')}</span>
           <span className="wz-graft-title">{paired.title}</span>
         </div>
       )}
-      {!backGroups && hasConnected && (
+      {!backGroups && hasConnected && !(boardImports && !snap?.selectedId) && (
         <div className="wz-graft-connected" data-graft-connected="">{t('graftConnectedTo')} <b>{subjectTitle}</b></div>
       )}
       {!backGroups && plan && only !== 'grafts' && (
@@ -291,7 +292,7 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
           )}
         </div>
       )}
-      {!backGroups && g && groups.map(([key, label]) => g[key].length > 0 && (only == null || (only === 'board') === (key === 'Boards')) && (
+      {!backGroups && g && !(boardImports && !snap?.selectedId) && groups.map(([key, label]) => g[key].length > 0 && (only == null || (only === 'board') === (key === 'Boards')) && (
         <div key={key} className="wz-graft-group" data-graft-group={key}>
           <div className="wz-graft-gh">{label}</div>
           <ul className="wz-links-list" data-links-list="">

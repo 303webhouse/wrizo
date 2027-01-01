@@ -3,7 +3,7 @@
 .ph-place .ph-h{ margin:0 0 22px; font-size:26px; font-weight:600; line-height:1.2; }
 /* mobile.css strips every button of the phone to bare words (.mc-shell button): the tiles and the rows are named more exactly, to keep their grounds and lines */
 .ph-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px; }
-.mc-shell button.ph-tile{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; aspect-ratio:4 / 5; padding:0; overflow:hidden; border:2px solid transparent; border-radius:0; cursor:pointer; }
+.mc-shell button.ph-tile{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; aspect-ratio:1; padding:0; overflow:hidden; border:2px solid transparent; border-radius:0; cursor:pointer; }
 .mc-shell button.ph-tile[aria-pressed='true']{ border-color:var(--mc-brass); }
 .mc-shell button.ph-tile:focus-visible{ outline:2px solid var(--mc-focus); outline-offset:3px; }
 .mc-shell button.ph-tile b{ position:relative; font-weight:600; line-height:1; }
@@ -58,7 +58,7 @@
 /* THE OPENINGS: over the Note's first line, never in her way */
 .ph-open{ position:fixed; z-index:5; width:200px; height:64px; pointer-events:none; }
 .ph-open > div{ display:none; position:absolute; inset:0; }
-.ph-open[data-look='plateau'] > [data-op-look='plateau'], .ph-open[data-look='machina'] > [data-op-look='machina'], .ph-open[data-look='flux'] > [data-op-look='flux'], .ph-open[data-look='nomad'] > [data-op-look='nomad']{ display:block; }
+.ph-open[data-look='plateau'] > [data-op-look='plateau'], .ph-open[data-look='machina'] > [data-op-look='machina'], .ph-open[data-look='flux'] > [data-op-look='flux'], .ph-open[data-look='nomad'] > [data-op-look='nomad'], .ph-open[data-look='volant'] > [data-op-look='volant']{ display:block; }
 .ph-open [data-op-word], .ph-open [data-op-o]{ position:absolute; display:block; }
 .ph-open [data-op-look='plateau'] [data-op-word]{ left:0; top:-6px; color:var(--mc-tx); font:italic 500 40px/40px 'EB Garamond Variable', 'EB Garamond', Georgia, serif; }
 .ph-open [data-op-look='plateau'] [data-op-o]{ box-sizing:border-box; left:100px; top:4px; width:20px; height:22px; border:3px solid var(--mc-brass); border-radius:50%; transform-origin:50% 50%; }

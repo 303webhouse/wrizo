@@ -1,4 +1,5 @@
 // THE WALK'S MENDS (INK, Dec 25: one writer who draws and writes, from an empty account, no reload).
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   W1  Free Write's microphone lies on no word of the foot row, in the four looks at 1366
 //   W2  a person kept from the Silhouettes lands clear of the squares on the Board's edges
 //   W3  Trace Over says itself with a sign, and puts the pen in her hand, the picture dimmed
@@ -54,7 +55,7 @@ const picture = () => {
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await js(app, "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','plateau'); null");
+  await js(app, "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','plateau'); null");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'Desk' });
   await js(app, "window.wrizoCreateJournalPage({ id: 'wm-p', text: 'one two three four five six seven eight nine ten eleven twelve', source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'wm-b', text: 'Sketch', pageType: 'board', boxes: [], strokes: [], createdAt: '2026-01-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");

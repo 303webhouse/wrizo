@@ -106,6 +106,17 @@ export function setSelectionOffsets(el: HTMLElement, start: number, end: number)
   el.focus();
 }
 
+// WHERE HER CARET LAST STOOD ON A PAGE (Fable, Dec 31). A menu's own box takes the page's caret with it, and a page given the focus back by the app then stands at its first letter: a cite for the source she had just
+// filled in, a heading or a break pressed after a note, went to the top of the page. The editor says where it stood (components/ForwardOnlyEditor.tsx); nothing of it is saved.
+const stood = new WeakMap<HTMLElement, { start: number; end: number }>();
+export const caretStood = (el: HTMLElement, a: number, b: number): void => { stood.set(el, { start: Math.min(a, b), end: Math.max(a, b) }); };
+/** The page takes the focus back, her caret or her chosen words where they were. */
+export function backToPage(el: HTMLElement): void {
+  const sel = window.getSelection(), here = !!sel && sel.rangeCount > 0 && el.contains(sel.anchorNode), was = stood.get(el);
+  el.focus();
+  if (!here && was) setSelectionOffsets(el, was.start, was.end);
+}
+
 // Place the caret at a linear offset within `el`, clamping to the end if the
 // target exceeds the current content (e.g. the page changed elsewhere since
 // the offset was captured — never throw, just land somewhere reasonable).

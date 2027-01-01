@@ -7,6 +7,8 @@
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-sliver-panel{ left:var(--fg-left-x); top:var(--fg-left-y); } :root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel{ left:var(--fg-right-x); top:var(--fg-right-y); width:var(--fg-right-w) !important; }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel) .wz-drawer-slide{ position:static; width:100%; height:auto; max-height:calc(100vh - 86 * var(--u)); transform:none; transition:none; overflow:auto; background:var(--fg-pane); padding:calc(58 * var(--u)) 0 calc(18 * var(--u)); box-sizing:border-box; border:0; box-shadow:none; }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel):not([data-open='true']){ display:none; }
+/* a source with its boxes, a Card or a saved copy beside her Page stands in the same pane, under the three circles */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-tutor-panel > :is(.wz-link-dock, .wz-copy){ width:100%; height:auto; max-height:calc(100vh - 86 * var(--u)); padding:calc(58 * var(--u)) calc(16 * var(--u)) calc(18 * var(--u)); box-sizing:border-box; border:0; background:var(--fg-pane); }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-head{ position:static; height:auto; min-height:0; background:none; padding:0 calc(22 * var(--u)) calc(8 * var(--u)); border:0; }
 :root:not(#_):not(#_):not(#_)[data-fugue] .wz-pgedge-word{ font:400 max(16px, calc(17 * var(--u)))/1.3 var(--font-ui); letter-spacing:.04em; margin:0; padding:0; color:var(--fg-ink); }
 :root:not(#_):not(#_):not(#_)[data-fugue] :is(.wz-sliver-panel, .wz-tutor-panel) .wz-drawer-slide{ display:block; }

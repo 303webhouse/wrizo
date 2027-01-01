@@ -1,4 +1,5 @@
 // SILHOUETTES: THE TRAY'S FIFTH TOOL ON A BOARD, THE SCREEN (INK, Dec 23, 11:50 pm; silhouettes brief, section 3; plain looks until the Wrizors' pictures stand for it). The real app, a real pointer, real keys. Written after studio-dice-screen (D numbers are TUTOR-B's; these are L).
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   L1  the tool's files are not loaded until its mark is first pressed; then they are (a Page opened cold loads none of it)
 //   L2  the Board neither moves, resizes nor remounts as the tool opens, is used and shuts; the open tray stays inside the Board's frame and clear of the zoom bar (1366 and 2560)
 //   L3  twelve people stand on one sheet, inside the tray, on one ground line; the Rolled tag stands on it; nobody is pressed and no part has a picture
@@ -53,7 +54,7 @@ async function run(app, width, height) {
 
   await app.emulateDpr(1, width, height);
   await app.goto('/');
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';

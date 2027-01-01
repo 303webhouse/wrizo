@@ -529,3 +529,10 @@
 /* THE ROW IS THE MODES' (Nick, Dec 30, 7:14). New Note, Export and Search left it; what they gave up in width is air round the modes. A tight row keeps its own narrow spacing */
 @media (min-width:1200px){ :root:root:root:not([data-top-tight]) .reorg-top .desk-mode-strip{ column-gap:16px; } }
 @media (min-width:1900px){ :root:root:root:not([data-top-tight]) .reorg-top .desk-mode-strip{ column-gap:28px; } }
+
+/* SHORT (Nick, Dec 31: the top row "in all themes could be condensed, truncated (in the case of titles), abbreviated"): a Project's name keeps to 18 letters, a Page's, a Board's and a Section's to 24, a Board's place to 22; the whole name is under the
+   pointer, and a name being typed has its room back. */
+:root:root:root:root[data-theme] .reorg-top .reorg-top-name[data-top-name='project']{ max-width:18ch; }
+:root:root:root:root[data-theme] .reorg-top .reorg-top-name:not([data-top-name='project'], :has(input)){ max-width:24ch; }
+:root:root:root:root[data-theme] .reorg-top .reorg-top-place{ max-width:22ch; }
+:root:root:root:root[data-theme] .reorg-top .reorg-top-name:has(input){ max-width:44ch; }

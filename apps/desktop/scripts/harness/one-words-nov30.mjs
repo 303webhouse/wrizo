@@ -100,7 +100,9 @@ await withHarness(async (app) => {
     const crumb = await app.evalJs(words('.reorg-top-names'));
     // SUPERSEDED for Flux (Nick's Dec 2 notes, A4: Flux's crumb counts short, "Sec 1/4"; Arbor and Machina keep the sentence): the original, verbatim:
     // ok(`CRUMB [${name}]: Project / Page / Section n of N`, /^Grants\s*\/\s*Budget\s*\/\s*Section 2 of 2\b/.test(crumb[0] || ''), { crumb });
-    const part = name === 'Flux' ? 'Sec 2/2' : 'Section 2 of 2';
+    // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+    //> const part = name === 'Flux' ? 'Sec 2/2' : 'Section 2 of 2';
+    const part = 'Sec 2/2';
     ok(`CRUMB [${name}] [successor]: Project / Page / ${part}`, new RegExp(`^Grants\\s*/\\s*Budget\\s*/\\s*${part}(?![\\d/])`).test(crumb[0] || ''), { crumb });
 
     await press(app, '.wz-sliver[data-open="false"] .wz-sliver-grip');

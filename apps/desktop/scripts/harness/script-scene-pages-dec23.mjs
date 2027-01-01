@@ -103,7 +103,9 @@ await withHarness(async (app) => {
   ok('SP3 the name is still the whole button, and a press on the page number goes to the scene', landed === 'EXT. QUAY - NIGHT' && names.every((t) => /^(INT|EXT)\./.test(t) && !/p\. /.test(t)), { landed, names });
   await onLine(32);
   const c4 = await crumb();
-  ok('SP4 the top bar reads "Act One · Scene 1 of 4", and follows her caret', !!c1 && /Act One\s*·\s*Scene 1 of 4/.test(c1.text) && !!c2 && c2.count === 'Scene 2 of 4' && !!c4 && /Act Two\s*·\s*Scene 4 of 4/.test(c4.text) && c4.whole === 'whole', { c1, c2, c4 });
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sc 2/4"). The old line:
+  //> ok('SP4 the top bar reads "Act One · Scene 1 of 4", and follows her caret', !!c1 && /Act One\s*·\s*Scene 1 of 4/.test(c1.text) && !!c2 && c2.count === 'Scene 2 of 4' && !!c4 && /Act Two\s*·\s*Scene 4 of 4/.test(c4.text) && c4.whole === 'whole', { c1, c2, c4 });
+  ok('SP4 the top bar reads "Act One · Scene 1 of 4", and follows her caret', !!c1 && /Act One\s*·\s*Sc 1\/4/.test(c1.text) && !!c2 && c2.count === 'Sc 2/4' && !!c4 && /Act Two\s*·\s*Sc 4\/4/.test(c4.text) && c4.whole === 'whole', { c1, c2, c4 });
   await frame('topbar-machina-2560');
   await onLine(32);
   await enter();
@@ -111,12 +113,16 @@ await withHarness(async (app) => {
   await sleep(600);
   const typed = await ev("(() => { const e = document.querySelector('.script-el-active'); return e ? e.textContent : null; })()");
   const c5 = await crumb();
-  ok('SP5 a scene she types adds to the count at once', !!c5 && c5.count === 'Scene 5 of 5', { typed, c5 });
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sc 2/4"). The old line:
+  //> ok('SP5 a scene she types adds to the count at once', !!c5 && c5.count === 'Scene 5 of 5', { typed, c5 });
+  ok('SP5 a scene she types adds to the count at once', !!c5 && c5.count === 'Sc 5/5', { typed, c5 });
 
   const bare = await open({ secs: [BARE] });
   await onLine(0);
   const c6 = await crumb();
-  ok('SP6 a script with no scene headings keeps "Section 1 of 1"', !!bare && !!c6 && c6.count === 'Section 1 of 1', c6);
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sc 2/4"). The old line:
+  //> ok('SP6 a script with no scene headings keeps "Section 1 of 1"', !!bare && !!c6 && c6.count === 'Section 1 of 1', c6);
+  ok('SP6 a script with no scene headings keeps "Section 1 of 1"', !!bare && !!c6 && c6.count === 'Sec 1/1', c6);
 
   const themed = [];
   for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768]]) {
@@ -132,7 +138,9 @@ await withHarness(async (app) => {
     themed.push({ theme, width, data, c, pages: r.map((x) => x[1]), seen });
     void w;
   }
-  ok('SP7 Arbor, Flux, Nomad and a small window: the count is whole or gone, and every row shows its page', themed.every((t) => t.data === t.theme && !!t.c && t.c.whole !== 'cut' && (t.width < 2000 || t.c.count === 'Scene 2 of 4') && J(t.pages) === J(['p. 1', 'p. 2', 'p. 3', 'p. 4']) && t.seen), themed);
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sc 2/4"). The old line:
+  //> ok('SP7 Arbor, Flux, Nomad and a small window: the count is whole or gone, and every row shows its page', themed.every((t) => t.data === t.theme && !!t.c && t.c.whole !== 'cut' && (t.width < 2000 || t.c.count === 'Scene 2 of 4') && J(t.pages) === J(['p. 1', 'p. 2', 'p. 3', 'p. 4']) && t.seen), themed);
+  ok('SP7 Arbor, Flux, Nomad and a small window: the count is whole or gone, and every row shows its page', themed.every((t) => t.data === t.theme && !!t.c && t.c.whole !== 'cut' && (t.width < 2000 || t.c.count === 'Sc 2/4') && J(t.pages) === J(['p. 1', 'p. 2', 'p. 3', 'p. 4']) && t.seen), themed);
 
   ok('SP0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-scene-pages' });

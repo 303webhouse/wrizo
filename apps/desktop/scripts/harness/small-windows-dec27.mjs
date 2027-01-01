@@ -61,7 +61,9 @@ try {
     const move = await seen('[data-page-act-dialog]');
     await key('ArrowDown', 'ArrowDown', 40);
     const moved = await seen('[data-page-act-dialog]');
-    ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 2 && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[1].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
+    // SUPERSEDED (Fable, Dec 31: a Page in a Project can be taken out of it, so "Not in a Project" stands among the rows). As it stood, verbatim:
+    //> ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 2 && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[1].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
+    ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 3 && move.rows[1].word === 'Not in a Project' && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[2].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
     await click(q('[data-page-act-pick]:not([data-page-act-pick="new"])'), 600);
     const sure = await seen('[data-page-act-dialog]');
     ok('W3 once a place is picked the keys are on the filled press', sure && words(sure).join() === 'Cancel,Move' && sure.foot[1].keys && sure.foot[1].fill === sure.letter, sure);

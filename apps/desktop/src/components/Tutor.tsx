@@ -81,6 +81,7 @@ import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
 import { middleAt, onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
+import { splitBlocked } from '../reorg/split/splitStore';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
 import { CopyView } from '../reorg/copies/CopyView';
@@ -1333,7 +1334,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab.
               No tab row yet (S3 adds TUTOR | the theme's links word). */}
           {/* while a linked card or page stands docked, the docked panel is its reader [Tutor §34] */}
-          {copyHere && copyAsked && docked ? <CopyView entryId={entry.id} beside={copyAsked} onClose={leaveCopy} /> : linkDock && docked ? <LinkDockReader dock={linkDock} onClose={closeLinkDock} /> : searching ? (
+          {copyHere && copyAsked && docked ? <CopyView entryId={entry.id} beside={copyAsked} onClose={leaveCopy} /> : linkDock && docked ? <LinkDockReader dock={linkDock} pageId={entry.id} canCite={mode === 'drafting' && !splitBlocked(mode)} onClose={closeLinkDock} /> : searching ? (
             <SearchMenu entry={entry} open={open} backWord={search.wasOpen ? ((l) => (typeof l === 'string' ? l : null))(rightTabs.items.find((i) => i.id === rightTab)?.label) : null} />
           ) : (
           <SideDrawer quiet={{ shut: !open, typing: isWriting, page: entry.id }} side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>} edge={edge ? {} : boardFrame ? { word: rightTab === RIGHT_TABS[0] ? t('boardEdgeFeedback') : t('boardEdgeBring') } : undefined}>

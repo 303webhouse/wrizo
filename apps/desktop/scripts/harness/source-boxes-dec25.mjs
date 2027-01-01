@@ -69,9 +69,14 @@ for (const theme of THEMES) {
       const d = await js(DOCK);
       console.log(`PLACES ${tag} docked ` + J(await js(PLACES)));
       await shot('1-new-source');
-      ok(`S1 ${tag} "+" stands the new source's boxes beside her Paper, her caret in the first; no "Nothing here now"; the Page has not moved`, !!d && d.boxes >= 10 && d.seen === d.boxes && d.caret === 0 && !d.kind && !d.says.includes('Nothing here now') && (await js(PAGE)) === before, { d, before, after: await js(PAGE) });
-      // the boxes in the Card's own order: Type, Authors, Editors, Year, Date, Title
-      for (const [i, words] of [[0, 'Book'], [1, 'Alder, R.'], [3, '2019'], [5, 'Tide and Ledger']]) {
+      // SUPERSEDED (Fable, Dec 31: walked as somebody who has never cited anything. What the source is comes first, in four words, and only the boxes such a source has: reorg/backMenu/SourcePane.tsx). As it stood, verbatim:
+      //> ok(`S1 ${tag} "+" stands the new source's boxes beside her Paper, her caret in the first; no "Nothing here now"; the Page has not moved`, !!d && d.boxes >= 10 && d.seen === d.boxes && d.caret === 0 && !d.kind && !d.says.includes('Nothing here now') && (await js(PAGE)) === before, { d, before, after: await js(PAGE) });
+      ok(`S1 ${tag} "+" stands the new source's boxes beside her Paper, her caret in the first; no "Nothing here now"; the Page has not moved`, !!d && d.boxes === 3 && d.seen === 3 && d.caret === 0 && !d.kind && !d.says.includes('Nothing here now') && (await js(PAGE)) === before, { d, before, after: await js(PAGE) });
+      // SUPERSEDED with S1 (Dec 31): what it is is pressed, and a book's boxes are Authors, Year, Title, Publisher and its address. As it stood, verbatim:
+      //> // the boxes in the Card's own order: Type, Authors, Editors, Year, Date, Title
+      //> for (const [i, words] of [[0, 'Book'], [1, 'Alder, R.'], [3, '2019'], [5, 'Tide and Ledger']]) {
+      await press('[data-src-type="Book"]');
+      for (const [i, words] of [[0, 'Alder, R.'], [1, '2019'], [2, 'Tide and Ledger']]) {
         await js(`(() => { const b = document.querySelectorAll('.wz-link-dock [data-card-field] input')[${i}]; if (b) { b.focus(); } return !!b; })()`);
         await app.type(words); await sleep(200);
       }
@@ -94,7 +99,9 @@ for (const theme of THEMES) {
       await press('[data-cite-open]'); await sleep(600);
       const d2 = await js(DOCK);
       const stays = await js(IN_PAGE);
-      ok(`S4 ${tag} a source she filled, opened from the list, shows its boxes and leaves her caret in her Page`, !!d2 && d2.boxes >= 10 && d2.caret === -1 && stays, { d2, stays });
+      // SUPERSEDED with S1 (Dec 31). As it stood, verbatim:
+      //> ok(`S4 ${tag} a source she filled, opened from the list, shows its boxes and leaves her caret in her Page`, !!d2 && d2.boxes >= 10 && d2.caret === -1 && stays, { d2, stays });
+      ok(`S4 ${tag} a source she filled, opened from the list, shows its boxes and leaves her caret in her Page`, !!d2 && d2.boxes === 5 && d2.caret === -1 && stays, { d2, stays });
       // a Card of hers that is no source, docked as her Boards' list docks one
       await js(`(() => { window.wrizoCreateJournalPage({ id: 'sb-b', pageType: 'board', origin: 'loose', text: 'Ideas', boxes: [{ id: 'plain-card', kind: 'text', x: 40, y: 40, w: 260, h: 120, z: 1, text: 'A lamp is a promise.' }] }); window.wrizoFlushNow(); localStorage.setItem('wrizo-link-dock', JSON.stringify({ sb: { entryId: 'sb-b', boxId: 'plain-card' } })); return true; })()`);
       // SUPERSEDED (TUTOR-B, Dec 26, the dissertation walk: a press on a tab leaves a docked Card for that tab, and `open` presses Sources. The Card is read as the Page brings it back, with no press). As it stood:

@@ -474,7 +474,9 @@ try {
     const door = await js("(() => { const d = document.querySelector('[data-write]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), icon: !!d.querySelector('svg'), w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top), fill: getComputedStyle(d).backgroundColor }; })()");
     ok('WRITE the Desk has a Write door: a sign and the word, a full-size target near the top, never filled with brass', !!door && door.word === 'Write' && door.icon && door.h >= 48 && door.w >= 280 && door.top < 200 && door.fill !== BRASS, JSON.stringify(door));
     if (door && await openWrite()) {
-      const bare = await js(`(() => { const p = document.querySelector('${PAD}'); return { bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), done: document.querySelector('[data-done]')?.textContent.trim(), fields: [...document.querySelectorAll('.mc-shell input, .mc-shell textarea')].length, focused: document.activeElement === p, value: p.value, spoken: p.getAttribute('aria-label') }; })()`);
+      // SUCCESSOR (Fable, Dec 31: Write stands under the one top line of a Page she reads; its Back is the line's own). The old line, verbatim:
+//>       const bare = await js(`(() => { const p = document.querySelector('${PAD}'); return { bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), done: document.querySelector('[data-done]')?.textContent.trim(), fields: [...document.querySelectorAll('.mc-shell input, .mc-shell textarea')].length, focused: document.activeElement === p, value: p.value, spoken: p.getAttribute('aria-label') }; })()`);
+      const bare = await js(`(() => { const p = document.querySelector('${PAD}'); return { bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head [data-back]'), done: document.querySelector('[data-done]')?.textContent.trim(), fields: [...document.querySelectorAll('.mc-shell input, .mc-shell textarea')].length, focused: document.activeElement === p, value: p.value, spoken: p.getAttribute('aria-label') }; })()`);
       ok('WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', !bare.bar && bare.back && bare.done === 'Done' && bare.fields === 1 && bare.focused && bare.value === '' && !!bare.spoken, JSON.stringify(bare));
       await room('light'); problems.length = 0; await look('19-write', '390x844', 'light'); await room('dark'); await look('19-write', '390x844', 'dark');
       const before = pages(); A.asked = 0;
@@ -508,10 +510,14 @@ try {
       //> ok('WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
       ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Page of exactly her words', blank === '' && back && writtenPages(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${writtenPages(mine).length}`);
       const count = pages();
-      await openWrite(); await write('never mind'); await write(''); await click('.mc-head .mc-back');
+      // SUCCESSOR (Fable, Dec 31: Write stands under the one top line of a Page she reads; its Back is the line's own). The old line, verbatim:
+//>       await openWrite(); await write('never mind'); await write(''); await click('.mc-head .mc-back');
+      await openWrite(); await write('never mind'); await write(''); await click('.mc-head [data-back]');
       await until("document.querySelector('[data-write]')", 'the Desk after Back', 8000); await sleep(2500);
       ok('WRITE an emptied page leaves nothing, on the phone or the account', (await queued()).length === 0 && pages() === count && landed('never mind') === 0, `queued=${(await queued()).length} new pages=${pages() - count}`);
-      await openWrite(); A.offline = true; await write('left by Back, with no signal'); await click('.mc-head .mc-back');
+      // SUCCESSOR (Fable, Dec 31: Write stands under the one top line of a Page she reads; its Back is the line's own). The old line, verbatim:
+//>       await openWrite(); A.offline = true; await write('left by Back, with no signal'); await click('.mc-head .mc-back');
+      await openWrite(); A.offline = true; await write('left by Back, with no signal'); await click('.mc-head [data-back]');
       const marked = await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('left by Back, with no signal')", 'the waiting mark', 8000);
       A.offline = false; await signal();
       // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:

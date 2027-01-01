@@ -82,14 +82,14 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
   );
 }
 
-export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go, setUp }: CardFieldsProps & { boardId: string; face?: boolean; /** where the Card can show its kind's set-up (the press under the last field) */ setUp?: { open: boolean; show: (v: boolean) => void } }) {
+export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go, setUp, only }: CardFieldsProps & { boardId: string; face?: boolean; /** which of its fields are shown here (reorg/backMenu/SourcePane.tsx) */ only?: (id: string, filled: boolean) => boolean; /** where the Card can show its kind's set-up (the press under the last field) */ setUp?: { open: boolean; show: (v: boolean) => void } }) {
   const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
   const [naming, setNaming] = useState<string | null>(null);
   const known = kinds.find((k) => k.id === card.cardKind);
   // with a face (a Person, a House) the picture is at the Card's left and not in a row, and each link wears its mark
-  const rows = rowsOfCard(boxes, card).filter((r) => !(face && isPictureField(r.id)));
+  const rows = rowsOfCard(boxes, card).filter((r) => !(face && isPictureField(r.id)) && (!only || only(r.id, !!r.value)));
   const [namingLost, setNamingLost] = useState<string | null>(null);   // an unnamed field stays a box while she types in it (its first letter already names it)
   const make = () => {
     const name = (naming ?? '').trim();

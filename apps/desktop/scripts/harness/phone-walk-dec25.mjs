@@ -132,7 +132,9 @@ try {
     await js("location.hash = '#/doc/walk-log/read'"); await until("document.querySelector('[data-mc-writeon]')", 8000); await sleep(600);
     const named = await js("document.querySelector('.mc-h')?.textContent");
     await press('[data-mc-writeon]', 900);
-    const onAppend = await js("document.querySelector('.mc-h')?.textContent");
+    // SUCCESSOR (Fable, Dec 31: both writing screens stand under the one top line of a Page she reads, and the name is the way back to it). The old line, verbatim:
+//>     const onAppend = await js("document.querySelector('.mc-h')?.textContent");
+    const onAppend = await js("document.querySelector('.mc-head [data-back] span')?.textContent");
     await frame('write-on');
     ok('W5 Write at the End says the Page\'s name as its own screen does', named === "The keeper's log" && onAppend === named, { named, onAppend });
     await press('[data-done]', 900);

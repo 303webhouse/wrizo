@@ -54,6 +54,9 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onBoard, onNotes,
   let lift = 0;
   const step = rows.map(() => 0);   // Arbor: a ladder of squares sharing their edges, one step for each row and one more at each gap
   for (let i = n - 1; i >= 0; i -= 1) { step[i] = n - 1 - i + lift; if (rows[i]!.gap) lift += 1; }
+  // Fugue: each group of rows hangs on one slash, a row's half step to the right for every row above the group's foot
+  const within = rows.map(() => 0);
+  for (let i = n - 2; i >= 0; i -= 1) within[i] = rows[i + 1]!.gap ? 0 : within[i + 1]! + 1;
   return (
     <>
       <div className="mc-under" aria-hidden="true"><NomadDunes /></div>
@@ -62,7 +65,7 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onBoard, onNotes,
       {sub && (
         <div className="mc-list4" role="menu" aria-label={t('mobileMenu')} onKeyDown={(e) => { if (e.key === 'Escape') shut(); }}>
           {rows.map((r, i) => (
-            <button key={r.key} type="button" role={r.key === 'minimal' ? 'menuitemcheckbox' : 'menuitem'} aria-checked={r.key === 'minimal' ? minimal : undefined} data-menu-row={r.key} data-side={step[i]! % 2 ? 'near' : 'far'} style={{ ['--step' as string]: step[i] }}
+            <button key={r.key} type="button" role={r.key === 'minimal' ? 'menuitemcheckbox' : 'menuitem'} aria-checked={r.key === 'minimal' ? minimal : undefined} data-menu-row={r.key} data-side={step[i]! % 2 ? 'near' : 'far'} style={{ ['--step' as string]: step[i], ['--in' as string]: within[i] }}
               className={`mc-li4${r.gap ? ' mc-gap' : ''}${sub === r.key || (r.key === 'minimal' && minimal) ? ' mc-lit' : ''}`}
               onClick={() => { if (sub === r.key) setSub('list'); else if (r.opens) setSub(r.opens); else go(r.onPress!); }}>
               <span className="mc-fx"><RowMark name={r.mark} /></span><span className="mc-nm">{t(r.word)}</span>

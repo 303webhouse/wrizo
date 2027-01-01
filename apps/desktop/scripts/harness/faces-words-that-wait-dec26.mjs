@@ -1,4 +1,5 @@
 // WHAT WAITS FOR NICK'S WORD (INK; Fable, Dec 26, 10:44 pm; store/facesGate.ts). Each word is read from the source, and the screen is held to what it says, whichever way it stands: flip a word and run this again.
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   W1  the hand of a cast (HAND_KEPT): off, the window has no row of hands; on, a row of the open hands, a press draws everybody so and the Project (or the Board outside one) keeps the word; nobody's parts change
 //   W2  off, nothing is ever written of a hand; on, the face on the Card is drawn in it
 //   W3  the Silhouettes' door (SILHOUETTES_DOOR): open, the tray's mark, the Card's row and Find hold it; shut, none does, and a Card with a Silhouette kept still offers it from its own picture
@@ -37,7 +38,7 @@ await withHarness(async (app) => {
   const boxes = [def('person', 'Person', [{ id: 'portrait', name: 'Portrait', type: 'link' }]), card('ilse', 'Brother Ilse', { cardKind: 'person' }), card('tam', 'Tam', { cardKind: 'person', x: 0.5, fields: { portrait: SILHOUETTE } })];
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams', 40000);
   await until("!document.querySelector('.wz-splash')", 'splash gone');

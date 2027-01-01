@@ -282,7 +282,7 @@ const RAW_BASELINE = {
   // no Card, so there is no tombstone to skip; the Cards are read through liveBoxes (store/cardTags.ts). The same reason as storedCardsMark above.
   'store/tagOps.ts': 1,
   // a Source's boxes beside her Paper (TRUST, Dec 25): what she writes in one is put into the Board's OWN stored list, which is written back whole, deleted marks and all; what is shown comes through liveBoxes
-  'components/LinkDockReader.tsx': 1,
+  'reorg/backMenu/SourcePane.tsx': 1,   // (Dec 31: it was components/LinkDockReader.tsx's) a write to one box of one source, on its Board
   // STUDIO's Undo (TUTOR-B, Dec 14): the open Board takes away a Card storage has since deleted. `e.boxes` is read raw because the tombstones are exactly what it is looking for (a Card this look held, now stamped deleted or
   // purged in storage); it reads no live Card from it, and the live ones are read through liveBoxes just above.
   'components/board/useBoardTakes.ts': 1,

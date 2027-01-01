@@ -1,4 +1,5 @@
 // THE TRAY A CARD ASKED FOR GOES WITH THAT CARD (PRESETS-B; Fable, Dec 24, 9:38 am, the first ten minutes' item 6: "a tray opened from a Card closes with that Card; one she opened with the die stays till she
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 // closes it"). Machina, seeded through the seams; real presses.
 //   G1  the Silhouettes row on a Person Card opens the tray; the Card closed, the tray is shut
 //   G2  a tray she opened with the die stays when a Card is opened and closed over it
@@ -22,7 +23,7 @@ await withHarness(async (app) => {
   const boxes = [def('person', 'Person', [{ id: 'portrait', name: 'Portrait', type: 'link' }]), card('ilse', 'Brother Ilse', { cardKind: 'person' })];
   await app.emulateDpr(1, 2560, 1250);
   await app.goto('/');
-  await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+  await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
   await app.reload();
   await waitSoft("!!document.querySelector('.wz-arrival')", 'front door');
   await waitSoft("!document.querySelector('.wz-splash')", 'splash gone');

@@ -12,13 +12,20 @@ export function citesIn(text: string): Cite[] {
   return Array.from(text.matchAll(new RegExp(String.raw`(?<!\\)${CITE_FORM}`, 'g'))).map((m) => ({ id: m[1], page: pageOf(m[2]), sentence: !!(m[3] || m[4]), start: m.index ?? 0, end: (m.index ?? 0) + m[0].length }));
 }
 const pageOf = (p: string | undefined): string => (p ?? '').replace(/^pp?\.\s*/i, '').trim();
-/** Her words with a cite of this card put at `caret`, a space kept either side of it where one is wanted; null on a note's own line. */
-export function insertCiteAt(text: string, caret: number, id: string): { text: string; caret: number } | null {
-  const line = text.lastIndexOf('\n', caret - 1) + 1;
+// a full stop that belongs to its word: "U.S.", "J.", "et al."
+const SHORT = /(?:^|[\s("\u201c])(?:[A-Za-z]|al|etc|mrs?|ms|dr|st|vs|pp|eds?|vols?|ca|cf|[js]r|inc|co|ltd|figs?|jan|feb|mar|apr|aug|sept?|oct|nov|dec)$|\.[A-Za-z]+$/i;
+/** Where a cite in brackets goes when her caret stands right after a sentence's full stop: before it, as MLA and APA write one (Fable, Dec 31: "since 1811. (Varley)"). */
+const beforeStop = (text: string, caret: number): number =>
+  (text[caret - 1] === '.' && !/[.\s]/.test(text[caret - 2] ?? '.') && !/\S/.test(text[caret] ?? ' ') && !SHORT.test(text.slice(Math.max(0, caret - 24), caret - 1)) ? caret - 1 : caret);
+/** Her words with a cite of this card put at `caret`, a space kept either side of it where one is wanted; null on a note's own line. `brackets`: it prints in brackets, not as a note. `stop`: it went before the full stop her
+ *  caret stood after. */
+export function insertCiteAt(text: string, from: number, id: string, brackets = false): { text: string; caret: number; stop: boolean } | null {
+  const line = text.lastIndexOf('\n', from - 1) + 1;
   if (text.startsWith('[^', line)) return null;
+  const caret = brackets ? beforeStop(text, from) : from;
   const lead = caret > line && !/[\s([\u201c"]/.test(text[caret - 1]) ? ' ' : '', tail = /[\p{L}\p{N}]/u.test(text[caret] ?? '') ? ' ' : '';
   const mark = `${lead}[@${id}]`;
-  return { text: text.slice(0, caret) + mark + tail + text.slice(caret), caret: caret + mark.length };
+  return { text: text.slice(0, caret) + mark + tail + text.slice(caret), caret: caret + mark.length, stop: caret < from };
 }
 /** Her words with the `n`th cite's page and place for the name set; the caret for right after it. A range of pages is kept as pp. */
 export function setCiteAt(text: string, n: number, page: string, sentence: boolean): { text: string; caret: number } | null {

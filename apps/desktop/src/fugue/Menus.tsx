@@ -13,6 +13,8 @@ const knows = (): boolean => { try { return localStorage.getItem(KNOWS) === '1';
 /** The empty room: the layers that hold everything and are themselves nothing. A press on anything else is that thing's own. */
 const ROOM = 'html, body, #root, .app-main, .desk-frame-host, .desk-frame, .desk-frame-grid, .desk-frame-stagecol, .desk-frame-stage, .desk-frame-scroll-cap, .mode-stage, .mode-row, .mode-pagecol, .chrome-top, .reorg-top, .wz-strip, .desk-frame-strip, .wz-strip-section, .wz-reorg-doors, .wz-sliver, .desk-frame-sliver-anchor, .desk-frame-tutor-anchor, .desk-frame-tutor-panel-anchor';
 const PANE: Record<Side, string> = { left: '.wz-sliver-panel[data-open="true"]', right: '.wz-tutor-panel[data-open="true"]' };
+/** What stands in it: a tab, or in its place a source with its boxes, a Card, a saved copy (they stand in the back menu's pane while it is open; Fable, Dec 31). */
+const HELD = ' > :is(.wz-drawer-slide, .reorg-search, .wz-link-dock, .wz-copy)';
 const root = document.documentElement;
 const seen = (q: string): DOMRect | null => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && r.width > 1 && r.height > 1 ? r : null; };
 const unit = (): number => Math.min(1.15, Math.max(0.62, Math.min(window.innerWidth / 2048, window.innerHeight / 1060)));
@@ -39,7 +41,7 @@ export default function FugueMenus() {
   const board = rows.some((r) => r.board), open = rows.filter((r) => r.open && !r.board), key = open.map((r) => `${r.side} ${r.value}`).join('|');
 
   const settle = useCallback((side: Side): void => {
-    const pane = document.querySelector<HTMLElement>(`${PANE[side]} .wz-drawer-slide`), h = pane?.offsetHeight ?? 0, W = window.innerWidth, H = window.innerHeight, at = asked.current[side] ?? { x: side === 'left' ? W * 0.13 : W * 0.87, y: H * 0.36 };
+    const pane = document.querySelector<HTMLElement>(PANE[side] + HELD), h = pane?.offsetHeight ?? 0, W = window.innerWidth, H = window.innerHeight, at = asked.current[side] ?? { x: side === 'left' ? W * 0.13 : W * 0.87, y: H * 0.36 };
     const p = place(side, at.x, at.y, h || H * 0.5);
     [['x', p.x], ['y', p.y], ['w', p.w]].forEach(([k, v]) => root.style.setProperty(`--fg-${side}-${k}`, `${Math.round(v as number)}px`));
     setSpots((was) => (was[side] && Math.abs(was[side].x - p.x) < 1 && Math.abs(was[side].y - p.y) < 1 && was[side].w === p.w ? was : { ...was, [side]: p }));
@@ -48,10 +50,11 @@ export default function FugueMenus() {
   useLayoutEffect(() => {
     for (const s of ['left', 'right'] as const) settle(s);
     const grew = new ResizeObserver(() => { for (const r of rowsRef.current) if (r.open && !r.board) settle(r.side); });
-    for (const r of open) { const e = document.querySelector(`${PANE[r.side]} .wz-drawer-slide`); if (e) grew.observe(e); }
+    const hold = (): void => { grew.disconnect(); for (const r of rowsRef.current) { const e = r.open && !r.board ? document.querySelector(PANE[r.side] + HELD) : null; if (e) grew.observe(e); } }, put = new MutationObserver(hold);
+    hold(); document.querySelectorAll('.wz-sliver-panel, .wz-tutor-panel').forEach((e) => put.observe(e, { childList: true }));
     const again = (): void => { for (const s of ['left', 'right'] as const) settle(s); };
     window.addEventListener('resize', again);
-    return () => { grew.disconnect(); window.removeEventListener('resize', again); };
+    return () => { grew.disconnect(); put.disconnect(); window.removeEventListener('resize', again); };
   }, [key, settle]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { for (const s of ['left', 'right']) for (const k of ['x', 'y', 'w']) root.style.removeProperty(`--fg-${s}-${k}`); }, []);
   // a menu that has gone forgets where she asked for it: by a key it comes where it comes by itself

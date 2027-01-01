@@ -11,7 +11,7 @@ import { buildsContents, buildsItself } from '../store/builtSources';
 import { escapeTyped } from '../store/hiddenMarks';
 import { stripLine } from '../store/markRuns';
 import { noteStart } from '../reorg/footnotes';
-import { Icon } from './icons';
+import { PhoneTop } from './PhoneTop';
 import { openPage } from './sendNote';
 
 export const WRITE_ON = true;
@@ -64,13 +64,7 @@ export function PhoneAppend({ t, id, name, onLeave }: { t: (term: DeskTermId) =>
   const before = lastLines(getJournalEntry(id)?.text ?? '');
   return (
     <div className="mc-write">
-      <header className="mc-head">
-        <div className="mc-top">
-          <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={leave}><Icon name="back" /></button>
-          <div className="mc-ttl"><h1 className="mc-h">{name}</h1></div>
-          <button type="button" className="mc-btn mc-done" data-done onClick={leave}>{t('mobileDone')}</button>
-        </div>
-      </header>
+      <PhoneTop t={t} back={{ word: name, press: leave }} act={<button type="button" className="mc-backline mc-done" data-done onClick={leave}>{t('mobileDone')}</button>} />
       {!kept && <p className="mc-dim mc-unkept" role="alert">{t('mobileNotKept')}</p>}
       {before.length > 0 && <div className="mc-before" data-mc-before="">{before.map((l, i) => <p key={i}>{l}</p>)}</div>}
       <textarea className="mc-pad" data-mc-append="" data-curls="" aria-label={t('mobileWriteOn')} autoFocus value={text} onChange={(e) => type(e.target.value)} />

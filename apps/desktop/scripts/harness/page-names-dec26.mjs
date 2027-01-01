@@ -43,7 +43,9 @@ try {
     ok('PN5 a Page with no name goes by its first words', !!plain && plain.head.startsWith('Nobody has named this one.') && list.some((x) => x.startsWith('Nobody has named this one.')), { list, plain });
 
     await go('#/page/bd', '.board-box'); const pins = await cards();
-    ok('PN2 on a Board a Section says its name, then its words from the first; a line that is the name is not said twice', J(pins.map((p) => [p.head, p.words])) === J([['Low Water', LOW], ['The Second Count', 'She had her mother’s hands.']]), pins);
+    // SUCCESSOR (FIX, Jan 1: Fable, Dec 31, a Page of several Sections stands on a Board by its first one and goes by its own name; a later Section keeps its own). The old line:
+    //> ok('PN2 on a Board a Section says its name, then its words from the first; a line that is the name is not said twice', J(pins.map((p) => [p.head, p.words])) === J([['Low Water', LOW], ['The Second Count', 'She had her mother’s hands.']]), pins);
+    ok('PN2 on a Board a Section says its name, then its words from the first; a line that is the name is not said twice', J(pins.map((p) => [p.head, p.words])) === J([['The Ninth Boat', LOW], ['The Second Count', 'She had her mother’s hands.']]), pins);
 
     await go('#/page/s1', '.forward-only-editor'); await press('[data-reorg-where]', 900);
     const own = await ev("[...document.querySelectorAll('[data-reorg-list] [data-entry-id][data-depth=\"1\"] .wz-reorg-list-title')].map((e) => e.textContent.trim())"); await app.key('Escape'); await sleep(300);

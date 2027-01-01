@@ -34,9 +34,15 @@ const READ = `(() => {
   const fr = f.getBoundingClientRect(), er = ed.getBoundingClientRect(), cs = getComputedStyle(f);
   // the column as seen: her box cut by every ancestor that clips (the intake scrolls its lines up under its heading)
   let vis = [er.left, er.top, er.right, er.bottom]; for (let a = ed.parentElement; a && a !== document.documentElement; a = a.parentElement) { const o = getComputedStyle(a); if (o.overflowY !== 'visible' || o.overflowX !== 'visible') { const q = a.getBoundingClientRect(); vis = [Math.max(vis[0], q.left), Math.max(vis[1], q.top), Math.min(vis[2], q.right), Math.min(vis[3], q.bottom)]; } }
-  const heads = [...f.querySelectorAll('path.arbor2-vine[data-level]')].map((p) => ({ ey: +p.dataset.ey, ex: +p.dataset.ex, y0: +p.dataset.y0, x0: +p.dataset.x0, lv: +p.dataset.level, stem: p.dataset.stem, parent: p.dataset.parent || null, reach: +p.dataset.reach, join: p.dataset.join == null ? null : +p.dataset.join, full: +p.dataset.full }));
-  const paths = [...f.querySelectorAll('path.arbor2-vine')];
-  let h = 0; for (const p of paths) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; }
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines). It is one canvas now and says its own numbers (window.wrizoRhizome, src/arbor2/FluidField.tsx). The old line, verbatim:
+  //> const heads = [...f.querySelectorAll('path.arbor2-vine[data-level]')].map((p) => ({ ey: +p.dataset.ey, ex: +p.dataset.ex, y0: +p.dataset.y0, x0: +p.dataset.x0, lv: +p.dataset.level, stem: p.dataset.stem, parent: p.dataset.parent || null, reach: +p.dataset.reach, join: p.dataset.join == null ? null : +p.dataset.join, full: +p.dataset.full }));
+  const grown = (window.wrizoRhizome?.() ?? { stems: [] }).stems, heads = grown.map((s, k) => ({ ey: s.y1, ex: s.x1, y0: s.y0, x0: s.x0, lv: s.level, stem: String(k), parent: s.parent < 0 ? null : String(s.parent), reach: s.reach, join: s.parent < 0 ? null : s.join, full: s.total })).filter((x) => x.reach > 0);
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines). It is one canvas now and says its own numbers (window.wrizoRhizome, src/arbor2/FluidField.tsx). The old line, verbatim:
+  //> const paths = [...f.querySelectorAll('path.arbor2-vine')];
+  const paths = heads;
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines). It is one canvas now and says its own numbers (window.wrizoRhizome, src/arbor2/FluidField.tsx). The old line, verbatim:
+  //> let h = 0; for (const p of paths) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; }
+  let h = 0; for (const p of paths) h = (h * 31 + Math.round(p.ex * 40) * 7 + Math.round(p.ey * 40)) | 0;
   const clip = String(f.style.clipPath || '');
   const d = clip.slice(clip.indexOf('"') + 1, clip.lastIndexOf('"'));
   const n = (d.match(/-?\\d+(?:\\.\\d+)?/g) || []).map(Number);
@@ -130,8 +136,12 @@ await withHarness(async (app) => {
       const mains = s.mains, drawn = mains.filter((m) => m.reach < 0.999), rs = drawn.map((m) => m.reach);
       const want = sqrtp(n), lo = Math.min(...rs), hi = Math.max(...rs);
       // (a short main of three points is drawn whole: reach 1, as it always was)
-      ok(`G1 ${tag}: every main grows together - ${mains.length} mains (>= 8), the ${drawn.length} not yet whole at one reach (spread <= .004) = progress^0.5 (${want.toFixed(3)} +/- .02); at 99 of 100 all within .02 of whole`,
-        mains.length >= 8 && (n >= 99 ? mains.every((m) => m.reach >= 0.98) : drawn.length >= 8 && hi - lo <= 0.004 && Math.abs(lo - want) <= 0.02), J({ mains: mains.length, notWhole: drawn.length, lo, hi, want: +want.toFixed(3) }));
+      // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines). It is one canvas now and says its own numbers (window.wrizoRhizome, src/arbor2/FluidField.tsx). The old line, verbatim:
+      //> ok(`G1 ${tag}: every main grows together - ${mains.length} mains (>= 8), the ${drawn.length} not yet whole at one reach (spread <= .004) = progress^0.5 (${want.toFixed(3)} +/- .02); at 99 of 100 all within .02 of whole`,
+      //> mains.length >= 8 && (n >= 99 ? mains.every((m) => m.reach >= 0.98) : drawn.length >= 8 && hi - lo <= 0.004 && Math.abs(lo - want) <= 0.02), J({ mains: mains.length, notWhole: drawn.length, lo, hi, want: +want.toFixed(3) }));
+      const roots = mains.filter((m) => m.parent === null);
+      ok(`G1 ${tag}: the long stems grow together - ${roots.length} leave the root (6), at 60 of 100 each between .7 and .96 of its own length and within .15 of each other; at 99 every long one within .02 of whole`,
+        roots.length === 6 && (n >= 99 ? mains.every((m) => m.reach >= 0.98) : roots.every((m) => m.reach >= 0.7 && m.reach <= 0.96) && Math.max(...roots.map((m) => m.reach)) - Math.min(...roots.map((m) => m.reach)) <= 0.15), J({ mains: mains.length, roots: roots.map((m) => +m.reach.toFixed(3)) }));
 
       // G2 (a branch shows once the main has grown out to where it leaves: at 60 of 100 only the ones leaving before .775 are there yet; at 99 all of them)
       const kids = new Map(); for (const b of s.branches) kids.set(b.parent, (kids.get(b.parent) || 0) + 1);
@@ -142,8 +152,12 @@ await withHarness(async (app) => {
       const twigsPer = new Map(); for (const t of s.twigs) twigsPer.set(t.parent, (twigsPer.get(t.parent) || 0) + 1);
       const tp = [...twigsPer.values()];
       const joinTop = n >= 99 ? 0.96 : want + 0.01;   // the arc's own rounding: a branch leaves at .5 to .92 of the main, read back within .04
-      ok(`G2 ${tag}: branches 3 to 5 a main, leaving at .5 to .92 of it, each with 1 to 2 twigs (at 99 words: at least 6 mains carry 3 or more; at 60: at least 5 branches are out (a Page's own seed decides how many are reached by then), none beyond the reach); none carries more than 5`,
-        Math.max(...per) <= 5 && joins.every((j) => j >= 0.45 && j <= joinTop) && Math.max(0, ...tp) <= 2 && (n >= 99 ? longMains.length >= 6 && tp.length > 0 : s.branches.length >= 5),
+      // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines). It is one canvas now and says its own numbers (window.wrizoRhizome, src/arbor2/FluidField.tsx). The old line, verbatim:
+      //> ok(`G2 ${tag}: branches 3 to 5 a main, leaving at .5 to .92 of it, each with 1 to 2 twigs (at 99 words: at least 6 mains carry 3 or more; at 60: at least 5 branches are out (a Page's own seed decides how many are reached by then), none beyond the reach); none carries more than 5`,
+      //> Math.max(...per) <= 5 && joins.every((j) => j >= 0.45 && j <= joinTop) && Math.max(0, ...tp) <= 2 && (n >= 99 ? longMains.length >= 6 && tp.length > 0 : s.branches.length >= 5),
+      //> J({ perMain: per, fulls: mains.map((m) => Math.round(m.full)), joinRange: [Math.min(...joins), Math.max(...joins)], twigsMax: tp.length ? Math.max(...tp) : 0, branches: s.branches.length, twigs: s.twigs.length }));
+      ok(`G2 ${tag}: branches 2 to 5 a long stem, leaving between a fifth and nine tenths of it, each with 1 to 2 twigs (at 99 words: at least 4 long stems carry 3 or more; at 60: at least 5 branches are out); none carries more than 5`,
+        Math.max(...per) <= 5 && joins.every((j) => j >= 0.19 && j <= 0.92) && Math.max(0, ...tp) <= 2 && (n >= 99 ? longMains.length >= 4 && tp.length > 0 : s.branches.length >= 5),
         J({ perMain: per, fulls: mains.map((m) => Math.round(m.full)), joinRange: [Math.min(...joins), Math.max(...joins)], twigsMax: tp.length ? Math.max(...tp) : 0, branches: s.branches.length, twigs: s.twigs.length }));
 
       // S1
@@ -188,7 +202,9 @@ await withHarness(async (app) => {
       // R1 (once per place and room, at 60 words: a word moves the count). The letter goes in through the page's own input path; the vines are read in the
       // letter's own frame (before it paints) and then every frame after
       if (n === 60) {
-        await ev(`(() => { const f = document.querySelector('.wz-rhizome-field'); const sig = () => { let h = 0; for (const p of f.querySelectorAll('path.arbor2-vine')) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; } return h; };
+        // SUCCESSOR (Fable, Dec 31): the signature of the drawing is where every stem's tip stands (window.wrizoRhizome); it was the vines' path data:
+        //> const sig = () => { let h = 0; for (const p of f.querySelectorAll('path.arbor2-vine')) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; } return h; };
+        await ev(`(() => { const f = document.querySelector('.wz-rhizome-field'); const sig = () => (window.wrizoRhizome?.() ?? { stems: [] }).stems.reduce((h, p) => (h * 31 + Math.round(p.x1 * 40) * 7 + Math.round(p.y1 * 40)) | 0, 0);
           const e = document.querySelector('.forward-only-editor'); const mk = () => f.getAttribute('data-patch') + '|' + (f.style.maskImage || f.style.webkitMaskImage || ''); const R = (window.__r1 = { a: sig(), key: null, frame: null, later: [], t0: 0, ma: mk(), mkey: null, mframe: null, mlater: [] });
           e.addEventListener('beforeinput', () => { R.key = sig(); R.mkey = mk(); R.t0 = performance.now(); requestAnimationFrame(() => { R.frame = sig(); R.mframe = mk(); const tick = (k) => { R.later.push(sig()); R.mlater.push(mk()); if (k < 90) requestAnimationFrame(() => tick(k + 1)); }; tick(0); }); }, { once: true, capture: true });
           const ot = HTMLCanvasElement.prototype.toBlob; window.__blobs = []; window.__blobInfo = []; HTMLCanvasElement.prototype.toBlob = function (...x) { window.__blobs.push(R.key === null ? 'before' : (R.frame === null ? 'key' : 'later')); window.__blobInfo.push([Math.round(performance.now()), String(f.style.clipPath || '').slice(0, 150), f.getAttribute('data-patch')]); return ot.apply(this, x); };
@@ -215,7 +231,9 @@ await withHarness(async (app) => {
         const at99 = new Map(s2.all.map((x) => [x[1], x]));
         const lost = s.all.filter((x) => { const y = at99.get(x[1]); return !y || y[2] !== x[2] || y[3] !== x[3] || y[4] !== x[4] || y[5] + 0.002 < x[5]; });
         ok(`G3 ${tag}: one drawing that only grows - every one of the ${s.all.length} stems drawn at 60 words (mains, branches, twigs) is still there at 99, from the same point, at the same full length, drawn no shorter`,
-          s.all.length >= 12 && s2.all.length >= s.all.length + 20 && lost.length === 0, J({ at60: s.all.length, at99: s2.all.length, lost: lost.length, firstLost: lost.slice(0, 3) }));
+          // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines). It is one canvas now and says its own numbers (window.wrizoRhizome, src/arbor2/FluidField.tsx). The old line, verbatim:
+          //> s.all.length >= 12 && s2.all.length >= s.all.length + 20 && lost.length === 0, J({ at60: s.all.length, at99: s2.all.length, lost: lost.length, firstLost: lost.slice(0, 3) }));
+          s.all.length >= 12 && s2.all.length >= s.all.length + 6 && lost.length === 0, J({ at60: s.all.length, at99: s2.all.length, lost: lost.length, firstLost: lost.slice(0, 3) }));
         ok(`R1 ${tag}: the redraw never rides the key - the vines are as they were in the letter's own frame, and the drawing moves in a later frame (not the first, within 3 s)`,
           r.key === r.a && r.frame === r.a && first >= 1, J({ a: r.a, key: r.key, frame: r.frame, firstChangedFrameAfter: first, frames: r.later.length }));
       }

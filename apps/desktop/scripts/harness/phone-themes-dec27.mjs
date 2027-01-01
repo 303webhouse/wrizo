@@ -4,6 +4,8 @@
 //   T2  picking one wears it, opens a blank Note and plays its opening; the pick holds after a reload though the desk says another
 //   T3  a touch ends the opening at once; with reduced motion there is none
 //   N1  Minimal View takes Nomad's dunes away, is kept after a reload, and the Menu says it is on
+//   F1  Fugue (Dec 31): what she can press at the foot is a word in capitals between two slashes, with no sign, on one line at 360; each group of the Menu hangs on one slash, a row's half step to the right for every row above its foot
+//   F2  Fugue's own letters are there, and its words read on both tones of its room, by day and by night
 //   S1  Settings: Account, Photos, Log Out, and no row for what is not there
 //   S2  Log Out with a note that has not reached her account holds, and says so
 //   S3  Log Out with everything there signs this phone out
@@ -65,7 +67,7 @@ try {
     const menu = () => tap('[data-row4] [data-menu]');
 
     const rows = {};
-    for (const look of ['machina', 'plateau', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
+    for (const look of ['machina', 'plateau', 'flux', 'nomad', 'volant']) for (const [w, h] of [[360, 780], [412, 892]]) {   // (Fugue with them since Dec 31)
       await size(w, h); await fresh(look); await menu();
       rows[`${look} ${w}`] = await js("[...document.querySelectorAll('[data-menu-row]')].map((e) => { const r = (e.querySelector('.mc-fx') ?? e).getBoundingClientRect(), box = e.getBoundingClientRect(); return { key: e.dataset.menuRow, h: Math.round(Math.max(box.height, r.height)), top: Math.round(box.top), bottom: Math.round(box.bottom), l: Math.round(box.left), rt: Math.round(box.right), vh: innerHeight, vw: innerWidth }; })");
       await frame(`${look}-${w}-menu`);
@@ -73,7 +75,7 @@ try {
     ok('M1 the Menu has Themes, Settings and Minimal View after Search, every row 48 px or more and inside the window', Object.values(rows).every((r) => r.map((x) => x.key).join() === 'new,open,notes,pages,search,themes,settings,minimal' && r.every((x) => x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)), Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, [r.map((x) => x.key).join(), r.filter((x) => !(x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)).map((x) => [x.key, x.h, x.top, x.bottom, x.l, x.rt])]])));
 
     const switches = {};
-    for (const look of ['machina', 'plateau', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
+    for (const look of ['machina', 'plateau', 'flux', 'nomad', 'volant']) for (const [w, h] of [[360, 780], [412, 892]]) {   // (Fugue with them since Dec 31)
       await size(w, h); await fresh(look); await menu(); await tap('[data-menu-row="themes"]', 900);
       const seen = await js("(() => ({ tiles: [...document.querySelectorAll('[data-ph-tile]')].map((e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return { id: e.dataset.phTile, on: e.getAttribute('aria-pressed'), ground: c.backgroundImage !== 'none' || c.backgroundColor !== 'rgba(0, 0, 0, 0)', ring: c.borderTopStyle !== 'none' && parseFloat(c.borderTopWidth) >= 2 && c.borderTopColor !== 'rgba(0, 0, 0, 0)', w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), l: Math.round(r.left), rt: Math.round(r.right) }; }), min: !!document.querySelector('[data-ph-row=\"minimal\"]'), rows: [...document.querySelectorAll('[data-phone-themes] [data-ph-row]')].map((e) => e.dataset.phRow).join(), vw: innerWidth }))()");
       await frame(`${look}-${w}-themes`);
@@ -82,14 +84,16 @@ try {
       const off = await sw(); await tap('[data-ph-row="minimal"]', 500); const on = await sw(); await tap('[data-ph-row="minimal"]', 500);
       switches[`${look} ${w}`] = { off, on };
       await menu(); await tap('[data-menu-row="settings"]', 700); await frame(`${look}-${w}-settings`);
-      const two = seen.tiles.length === 4 && seen.tiles[0].top === seen.tiles[1].top && seen.tiles[2].top === seen.tiles[3].top && seen.tiles[2].top > seen.tiles[0].top;
-      ok(`T1 [${look} ${w}] four tiles two by two, hers marked, Minimal View under them, no Page row`, two && seen.tiles.every((t) => t.w >= 48 && t.h >= 48 && t.l >= 0 && t.rt <= seen.vw && t.on === String(t.id === look) && t.ground && t.ring === (t.id === look)) && seen.tiles[1].rt - seen.tiles[0].l >= Math.min(seen.vw, 560) - 60 && seen.rows === 'minimal', seen);
+      // SUCCESSOR (Fable, Dec 31: Fugue is the fifth, under the four). The old line, verbatim:
+//>       const two = seen.tiles.length === 4 && seen.tiles[0].top === seen.tiles[1].top && seen.tiles[2].top === seen.tiles[3].top && seen.tiles[2].top > seen.tiles[0].top;
+      const two = seen.tiles.length === 5 && seen.tiles[4].top > seen.tiles[2].top && seen.tiles[4].l === seen.tiles[0].l && seen.tiles[0].top === seen.tiles[1].top && seen.tiles[2].top === seen.tiles[3].top && seen.tiles[2].top > seen.tiles[0].top;
+      ok(`T1 [${look} ${w}] the tiles two by two, Fugue's under them, hers marked, Minimal View at the foot, no Page row`, two && seen.tiles.every((t) => t.w >= 48 && t.h >= 48 && t.l >= 0 && t.rt <= seen.vw && t.on === String(t.id === look) && t.ground && t.ring === (t.id === look)) && seen.tiles[1].rt - seen.tiles[0].l >= Math.min(seen.vw, 560) - 60 && seen.rows === 'minimal', seen);
     }
 
     const rooms = {};
     for (const scheme of ['dark', 'light']) {
       await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
-      for (const look of ['plateau', 'machina', 'flux']) {
+      for (const look of ['plateau', 'machina', 'flux', 'volant']) {
         await size(412, 892); await fresh(look); await sleep(400);
         rooms[`${look} ${scheme}`] = await js("(() => { const r = document.querySelector('.ph-room'); if (!r) return null; const seen = [...r.children].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getAttribute('class')); const s = getComputedStyle(r); const wall = document.querySelector('.mc-body'); return { seen, z: s.zIndex, press: s.pointerEvents, wall: wall ? getComputedStyle(wall).backgroundColor : null }; })()");
         await frame(`room-${look}-${scheme}`);
@@ -111,8 +115,25 @@ try {
     }), Object.fromEntries(Object.entries(switches).map(([k, { off, on }]) => [k, [off.left, off.knob, on.left, on.knob]])));
 
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
-    const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
+    // SUCCESSOR (Fable, Dec 31: Fugue's room is two folds of light). The old line, verbatim:
+//>     const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
+    const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux', volant: 'ph-room-fugue' };
     ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.onScreen && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), Object.fromEntries(Object.entries(rooms).map(([k, r]) => [k, r && [r.seen.length, r.onScreen, r.minimal, r.wall]])));
+
+    await size(360, 780); await fresh('volant'); await sleep(500);
+    const foot = await js("[...document.querySelectorAll('[data-row4] .mc-b4')].map((b) => { const r = b.getBoundingClientRect(), w = b.querySelector('.mc-wd'), s = getComputedStyle(b, '::before'), z = getComputedStyle(b, '::after'); return { word: w.textContent, caps: getComputedStyle(w).textTransform, sign: getComputedStyle(b.querySelector('.mc-fx')).display, h: Math.round(r.height), w: Math.round(r.width), top: Math.round(r.top), l: Math.round(r.left), rt: Math.round(r.right), before: s.content !== 'none' && parseFloat(s.width) > 1, after: z.content !== 'none' && parseFloat(z.width) > 1, lean: s.transform }; })");
+    await menu();
+    const hung = await js("[...document.querySelectorAll('[data-menu-row]')].map((e) => { const z = getComputedStyle(e, '::after'); return { key: e.dataset.menuRow, rt: Math.round(e.getBoundingClientRect().right), gap: e.classList.contains('mc-gap'), slash: z.content !== 'none' && Math.round(parseFloat(z.height)) === 48, sign: getComputedStyle(e.querySelector('.mc-fx')).display }; })");
+    const stands = hung.every((r, i) => r.slash && r.sign === 'none' && (i === 0 || r.gap || hung[i - 1].rt - r.rt === 24)) && hung.filter((r, i) => i === hung.length - 1 || hung[i + 1].gap).every((r, _, all) => r.rt === all[0].rt);
+    ok('F1 in Fugue a press at the foot is a word in capitals between two slashes, and each group of the Menu hangs on one', foot.length >= 3 && foot.every((b, i) => b.caps === 'uppercase' && b.sign === 'none' && b.h >= 48 && b.w >= 48 && b.top === foot[0].top && b.l >= 0 && b.rt <= 360 && b.before && b.lean !== 'none' && (i < foot.length - 1 || b.after)) && stands, { foot, hung });
+    const reads = {};
+    for (const scheme of ['dark', 'light']) {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] }); await sleep(300);
+      reads[scheme] = await js("(() => { const v = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return Math.round(((x + 0.05) / (y + 0.05)) * 10) / 10; }; return ['--mc-tx', '--mc-dim', '--ph-act'].flatMap((w) => ['--mc-room', '--pf-light'].map((g) => [w, g, ratio(v(w), v(g))])); })()");
+    }
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+    const jost = await js("document.fonts.ready.then(() => [...document.fonts].some((f) => /Fugue Jost/.test(f.family) && f.status === 'loaded') && getComputedStyle(document.querySelector('[data-row4] .mc-wd')).fontFamily.includes('Fugue Jost'))");
+    ok('F2 Fugue has its own letters, and its words read on both tones of its room, by day and by night', jost === true && Object.values(reads).every((r) => r.length === 6 && r.every(([, , n]) => n >= 4.5)), { jost, reads });
 
     await size(412, 892); await fresh('machina'); await menu(); await tap('[data-menu-row="themes"]', 900);
     await tap('[data-ph-tile="flux"]', 150);
@@ -124,7 +145,7 @@ try {
     const held = await dress();
     ok('T2 picking one wears it, opens a blank Note and plays its opening, and holds after a reload though the desk says another', playing.hash.startsWith('#/note') && playing.look === 'flux' && playing.shown && playing.words === '' && after.look === null && after.caret === '' && worn === 'flux' && held === 'flux', { playing, after, worn, held });
 
-    for (const look of ['plateau', 'machina', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
+    for (const look of ['plateau', 'machina', 'flux', 'nomad', 'volant']) for (const [w, h] of [[360, 780], [412, 892]]) {
       await size(w, h); await fresh(look === 'machina' ? 'plateau' : 'machina'); await menu(); await tap('[data-menu-row="themes"]', 900); await tap(`[data-ph-tile="${look}"]`, 420);
       await frame(`${look}-${w}-opening`);
     }

@@ -104,6 +104,29 @@
 /* an empty link's mark is inside its fill, as a filled one's is (Fable, Dec 22, 7:32 pm) */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .board-popup--face .wz-cf-empty{ display:inline-flex; align-items:center; gap:8px; min-width:0; max-width:100%; padding-left:8px; background:color-mix(in srgb, var(--ink-on-card) 7%, transparent); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .board-popup--face .wz-cf-row[data-card-field] .wz-cf-empty > .wz-cf-value{ background:transparent; padding-left:0; }
-/* a Source beside her Paper (components/LinkDockReader.tsx): its boxes on the Card's own stock and ink, the Kind row left to the Board (TRUST; Fable, Dec 25, 4:13 pm) */
-.wz-link-dock--source [data-kind-row]{ display:none; }
-.wz-link-dock--source .wz-cf-facts{ flex:1 1 auto; min-height:0; max-height:none; padding:8px 10px; background:var(--card-stock); }
+/* A SOURCE BESIDE HER PAPER (reorg/backMenu/SourcePane.tsx; Fable, Dec 31): on the menu's own ground and in its own words, no card in a card. What it is in four words, each box under its name and the menu wide, the line as it
+ * will print, and Cite. The drawn look's own tokens (58-drawn-look.css), so every theme's boxes and chosen color are its own. The Kind row is left to the Board. */
+:root:not(#_) .wz-link-dock--source{ gap:10px; padding:14px max(12px, var(--back-in, 8px)); background:var(--desk-ground); border:0; overflow:hidden; }   /* (the boxes scroll where they don't fit: what it is, the line and Cite stay in sight) */
+:root:not(#_) .wz-link-dock--source > .wz-link-dock-head{ flex:none; justify-content:flex-start; gap:6px; padding-right:44px; }
+:root:not(#_) .wz-link-dock--source .wz-src-back{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:var(--drawn-h, 30px); height:var(--drawn-h, 30px); margin-left:-8px; padding:0; border:0; color:var(--drawn-ink); }
+:root:not(#_) .wz-link-dock--source .wz-src-back:is(:hover, :focus-visible){ background:var(--drawn-fill); }
+.wz-src-name{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-family:var(--font-ui); font-size:calc(var(--drawn-words, 13px) + 3px); font-weight:600; color:var(--drawn-ink); }
+.wz-src-types{ display:grid; grid-template-columns:repeat(4, auto); gap:2px; flex:none; }
+:root:not(#_) .wz-link-dock--source .wz-src-types .drawn-btn{ min-width:0; min-height:var(--drawn-h, 30px); padding:0 4px; background:var(--drawn-fill); border:0; color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); white-space:nowrap; cursor:pointer; }
+:root:not(#_) .wz-link-dock--source .wz-src-types .drawn-btn[aria-pressed='true']{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
+:root:not(#_) .wz-link-dock--source .wz-cf-facts{ display:flex; flex-direction:column; gap:10px; flex:0 1 auto; min-height:120px; max-height:none; margin:0; padding:0; overflow:hidden auto; background:none; }
+:root:not(#_) .wz-link-dock--source .wz-cf-row{ flex:none; }
+:root:not(#_) .wz-link-dock--source .wz-cf-row{ display:block; padding:0; border:0; }
+:root:not(#_) .wz-link-dock--source .wz-cf-row[data-kind-row]{ display:none; }
+:root:not(#_) .wz-link-dock--source .wz-cf-row dt{ margin:0 0 3px; padding:0; font-family:var(--font-ui); font-size:max(12px, calc(var(--drawn-words, 13px) - 1px)); font-weight:400; line-height:1.3; letter-spacing:0; text-transform:none; font-variant-caps:normal; color:var(--text-mid); }
+:root:not(#_) .wz-link-dock--source .wz-cf-row dd{ margin:0; }
+:root:not(#_) .wz-link-dock--source .wz-cf-row .wz-cf-value{ display:block; box-sizing:border-box; width:100%; height:var(--drawn-h, 30px); margin:0; padding:0 10px; background:var(--drawn-fill); border:0; border-radius:0; outline:none; box-shadow:none; color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); }
+:root:not(#_) .wz-link-dock--source .wz-cf-row .wz-cf-value:focus{ box-shadow:inset 0 -2px 0 var(--drawn-line); }
+.wz-src-more{ display:flex; align-items:center; justify-content:space-between; flex:none; min-height:var(--drawn-h, 30px); padding:0; background:none; border:0; border-top:1px solid var(--ink-border); color:var(--text-mid); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); text-align:left; cursor:pointer; }
+.wz-src-more:is(:hover, :focus-visible){ color:var(--drawn-ink); }
+.wz-src-foot{ display:flex; flex:none; flex-direction:column; gap:10px; margin-top:auto; padding-top:6px; }
+.wz-src-foot:empty{ display:none; }
+.wz-src-line{ margin:0; color:var(--drawn-ink); font-family:var(--font-prose); font-size:calc(var(--drawn-words, 13px) + 1px); line-height:1.45; overflow-wrap:anywhere; user-select:text; }
+.wz-src-guide{ display:block; margin-bottom:2px; font-family:var(--font-ui); font-size:max(12px, calc(var(--drawn-words, 13px) - 1px)); color:var(--text-mid); }
+:root:not(#_) .wz-link-dock--source .drawn-btn.wz-src-cite{ min-height:var(--drawn-h, 30px); background:var(--drawn-tint); border:0; box-shadow:inset 0 -2px 0 var(--drawn-line); color:var(--drawn-chosen-ink); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); font-weight:600; cursor:pointer; }
+:root:not(#_) .wz-link-dock--source .drawn-btn.wz-src-cite[aria-disabled='true']{ background:var(--drawn-fill); box-shadow:none; color:var(--drawn-quiet); cursor:default; }

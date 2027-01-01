@@ -8,10 +8,10 @@ import { GLOW_DEFAULT, GLOW_RGB_DEFAULT } from '../store/fluxGlow';
 import { ACCOUNT_POINTER_KEY, PHONE_THEME_KEY } from './noteQueue';
 import { wearLetters } from './letters';
 
-export type Dress = 'plateau' | 'flux' | 'machina';
+export type Dress = 'plateau' | 'flux' | 'machina' | 'volant';   // volant is Fugue (phone-fugue.css; Dec 31: a phone whose desk wears Fugue had stood in Machina's clothes)
 export type DressFaces = Partial<Record<Dress | 'nomad', () => Promise<unknown>>>;
 
-const dressOf = (id: unknown): Dress | null => (id === 'plateau' || id === 'flux' ? id : id === 'machina' || id === 'nomad' ? 'machina' : null);
+const dressOf = (id: unknown): Dress | null => (id === 'plateau' || id === 'flux' || id === 'volant' ? id : id === 'machina' || id === 'nomad' ? 'machina' : null);
 
 let faces: DressFaces = {};
 const fetched = new Set<Dress | 'nomad'>();

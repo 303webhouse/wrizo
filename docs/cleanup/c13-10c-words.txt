@@ -292,3 +292,12 @@ helpHShape@none=the outline, then I’ll write
 helpHShape@plateau=the outline, then I’ll write
 helpHShape@flux=the outline, then I’ll write
 helpHShape@machina=the outline, then I’ll write
+# a Card beside her Page: the way back is said, not "Undock" (Fable, Dec 31)
+linkDockUndock@none=Back
+linkDockCloseAria@none=Back to the list
+linkDockUndock@plateau=Back
+linkDockCloseAria@plateau=Back to the list
+linkDockUndock@flux=Back
+linkDockCloseAria@flux=Back to the list
+linkDockUndock@machina=Back
+linkDockCloseAria@machina=Back to the list

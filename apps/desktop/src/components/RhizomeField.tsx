@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useWritingSettings } from '../store/writingSettings';
 import { useWritingGoal, goalCount, type WritingGoal } from '../store/writingGoal';
 import { useTheme } from '../store/theme';
-import { lapPlan, segmentsFor, geometryKey, pickSurvivor, hashSeed, type GrowthGeometry, type GrowthSegment, type Rect } from '../store/rhizomeGrowth';
+import { lapPlan, segmentsFor, geometryKey, pickSurvivor, hashSeed, type GrowthGeometry, type GrowthSegment, type LapPlan, type Rect } from '../store/rhizomeGrowth';
 import { variationOn, pacedFrac, shootClass } from '../arbor2/shoots';   // ARBOR v2 mockup, item 7: drawn only under ?arbor2=1
 import { isArbor2 } from '../arbor2/flag';
-import { lifeOf, effective, lifePlan, tipOf, segKey, setCurrentRhizome, subscribeLife } from '../arbor2/rhizomeLife';   // ARBOR v2 mockup, r5 §8b: only under ?arbor2=1
-import { ArborVines, branchesFor, type Room } from '../arbor2/vines';   // ARBOR v2 mockup r19: the rhizome drawn as vines (Arbor's presentation; the growth is this file's)
+import { lifeOf, effective, tipOf, segKey, setCurrentRhizome, subscribeLife } from '../arbor2/rhizomeLife';   // ARBOR v2 mockup, r5 §8b: only under ?arbor2=1
+import { FluidField, branchesFor } from '../arbor2/FluidField';   // Arbor's rhizome, drawn as the splash draws it (Nick, Dec 31)
 import { liveQueryAll, registerLiveSite } from '../store/liveDom';
 import { useFlourish } from '../store/flourish';
 
@@ -163,11 +163,6 @@ function pathOf(segs: GrowthSegment[], thick: boolean): string {
   return d;
 }
 
-// ARBOR v2 mockup r21 (Fable, Nov 4): under the flag the vines are PLANNED in fixed page-relative units - the page a 620 x 560 band at the centre of
-// a 2000 x 1300 field - so the plan is the seed and the words only: no window, menu, drawer or receding chrome can reshape it (the measured
-// geometry counted the chrome only while it showed, so its recede and return re-planned the drawing). The vines module places it on the screen.
-const CANON: GrowthGeometry = { width: 2000, height: 1300, origin: { x: 1000, y: 650 }, hidden: [{ left: 690, top: 370, right: 1310, bottom: 930 }] };
-
 export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   text: string;
   seedKey: string;
@@ -276,26 +271,14 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   const shownLap = flashLap ?? lap;
   const shownVisit = Math.max(0, shownLap - (eff ? eff.baseLap : opened.current.lap));
   const lifeOn = !!eff;
-  const plan = useMemo(() => (lifeOn ? lifePlan(CANON, lifeSeed, shownVisit) : m ? lapPlan(m.geo, pageSeed, shownVisit) : null), [m, pageSeed, lifeSeed, lifeOn, shownVisit]);
+  // (Arbor's own, arbor2/fluid.ts, has a shape of its own: none of the plans below is made for it)
+  const plan = useMemo(() => (lifeOn ? null : m ? lapPlan(m.geo, pageSeed, shownVisit) : null), [m, pageSeed, lifeOn, shownVisit]);
   // ARBOR v2 mockup (item 7): under the flag each lap keeps its own pace and shoot widths (src/arbor2/shoots.ts). Off the flag: unchanged.
   const variation = variationOn();
   const drawFrac = eff ? eff.frac : frac;
   const k = plan ? (flashLap != null ? plan.segments.length : segmentsFor(plan, variation ? pacedFrac(pageSeed, shownLap, drawFrac) : drawFrac)) : 0;
   // r5 §8b: the laps before this one (from the base lap), whole - the kept history, and where this lap's first segment came from (the tip)
-  const pastPlans = useMemo(() => (lifeOn ? Array.from({ length: shownVisit }, (_, v) => lifePlan(CANON, lifeSeed, v)) : []), [lifeOn, lifeSeed, shownVisit]);
-  // r21: the room the vines reach into (svg coordinates): the page's centre, the rail's right edge, the bar's bottom, the field's own size - read
-  // from their rects whatever their opacity (the chrome's recede must not move a stem's end), only when the field is measured again
-  const room = useMemo<Room | null>(() => {
-    const svg = svgRef.current; if (!m || !svg) return null;
-    const st = svg.getBoundingClientRect();
-    const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect(), bar = [...document.querySelectorAll('.chrome-top.sprint-nav')].map((b) => b.getBoundingClientRect()).find((r) => r.height > 0);
-    // (r21: and the page's own edges - the kept band less its clearance - so a stem knows whether it can leave through the top or the bottom)
-    const pg = m.geo.hidden[0];
-    return { cx: m.root.x, cy: m.root.y, left: rail && rail.width > 0 ? Math.max(0, rail.right - st.left) : 0, right: m.geo.width, top: bar ? Math.max(0, bar.bottom - st.top) : 0, bottom: m.geo.height,
-      pl: pg.left + PAGE_CLEAR, pt: pg.top + PAGE_CLEAR, pr: pg.right - PAGE_CLEAR, pb: pg.bottom - PAGE_CLEAR };
-  }, [m]);
-  const roomKey = room ? [room.cx, room.cy, room.left, room.right, room.top, room.bottom, room.pl, room.pt, room.pr, room.pb].map((v) => Math.round(v)).join(',') : '';
-  const roomStable = useMemo(() => room, [roomKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const pastPlans = useMemo<LapPlan[]>(() => [], []);
   const baseLap = eff ? eff.baseLap : 0;
   const pastPaths = useMemo(() => {
     const out: { key: string; thick: boolean; w?: number; d: string }[] = [];
@@ -354,8 +337,9 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   // D4: with a writing column measured, the page's hard hole gives way to the soft patch (the column's box, blurred): the bitmap holds it, and the live field wears the bitmap too
   const maskHoles = m ? (m.patch ? m.hard : m.holes) : [];
   const rk = (r: Rect) => [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',');
-  const maskKey = active && lifeOn && !!m && !!roomStable && fh > 60 ? `${fw}x${fh}|${maskHoles.map(rk).join(';')}|${m && m.patch ? rk(m.patch) : ''}|${m ? m.extra.map(rk).join(';') : ''}` : '';
+  const maskKey = active && lifeOn && !!m && fh > 60 ? `${fw}x${fh}|${maskHoles.map(rk).join(';')}|${m && m.patch ? rk(m.patch) : ''}|${m ? m.extra.map(rk).join(';') : ''}` : '';
   const maskUrl = useRef<string | null>(null);
+  const builtFor = useRef<Rect | null>(null);   // the place of her words the bitmap on hand was made for
   useEffect(() => () => { if (maskUrl.current) URL.revokeObjectURL(maskUrl.current); }, []);
   useEffect(() => {
     if (!maskKey || !m) return undefined;
@@ -385,7 +369,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     c.toBlob((b) => {
       if (!b || gone) return;
       const url = URL.createObjectURL(b), was = maskUrl.current;
-      maskUrl.current = url; setFlashMask(url);
+      maskUrl.current = url; builtFor.current = m.patch; setFlashMask(url);
       if (was) window.setTimeout(() => URL.revokeObjectURL(was), 1500);   // the old bitmap stays on until the new one is wearing: a menu opening never leaves the field unmasked
     }, 'image/png');
     return () => { gone = true; };
@@ -396,41 +380,26 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); inner?.(); };
   }, [maskKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  // D4 (Fable, Dec 6, condition 1): THE REDRAW NEVER RIDES HER KEY. The denser drawing is redrawn at every word, so what the vines show catches up to the words two frames after the
-  // key that wrote them has painted (the same plan, so a new page or lap draws at once; the flash draws whole at once): a Space costs what a letter does
+  // what her words have earned of this lap (the flash shows the finished one whole). It is grown in time, and never on her key, by FluidField
   const wantP = flashLap != null ? 1 : Math.max(0, Math.min(1, drawFrac));
-  const [painted, setPainted] = useState<{ plan: typeof plan; p: number }>({ plan, p: wantP });
-  useEffect(() => {
-    if (painted.plan === plan && painted.p === wantP) return undefined;
-    let a = 0, b = 0;
-    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setPainted({ plan, p: wantP })); });
-    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
-  }, [plan, wantP, painted]);
-  const vineP = painted.plan === plan ? painted.p : wantP;
-  const branches = branchesFor(n);
+  const more = branchesFor(n);
 
   if (!active) return null;
 
   const w = m?.geo.width ?? 0, h = m?.geo.height ?? 0;
   // ARBOR v2 mockup r19 (spec draft 35 §18.1 F; Fable: Arbor's own presentation behind this seam): under the flag the same plan, the same k and
-  // the same kept laps are drawn as filled, tapered vines (src/arbor2/vines.tsx). Off the flag (lifeOn false) nothing below changes.
-  const vines = lifeOn && !!m && !!roomStable;
+  // Arbor's own rhizome is the splash's, grown by src/arbor2/FluidField.tsx (Nick, Dec 31). Off the flag (lifeOn false) nothing below changes.
+  const vines = lifeOn && !!m;
   // D4: the vines wear the soft patch's bitmap as their mask (the page's hard hole is gone from the clip); until the bitmap is made they stay hidden, so nothing shows the hard edge
   const soft = vines && !!m?.patch && !!flashMask;
+  // HER WORDS HAVE MOVED (Draft to Free Write, a second page beside hers): the bitmap on hand still keeps its hole where they were, and the stems would run under them until the new one is made. The rhizome steps back for that moment and comes up again
+  const moved = vines && !!m?.patch && !!builtFor.current && (Math.abs(builtFor.current.left - m.patch.left) > 60 || Math.abs(builtFor.current.top - m.patch.top) > 220 || Math.abs(builtFor.current.right - m.patch.right) > 60);
   const softWait = vines && !!m?.patch && !flashMask;
   const clipD = m ? groundClipPath(w, h, soft || softWait ? m.hard : m.holes) : '';
 
-  // ARBOR v2 mockup r20: the flash as a brass copy of the vines in its own layer (styles/arbor-v2.css: opacity only, composited) - the field
-  // itself never changes while it flashes, so typing in the flash costs what typing at rest does
-  const flashState = flashLap != null ? (flashFading ? 'fading' : 'true') : null;
-  const flashCopy = vines && flashState && m ? (
-    <svg className="arbor2-vines-flash" aria-hidden="true" focusable="false" data-flash={flashState} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none"
-      style={{ clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined,
-        ...(flashMask ? { maskImage: `url("${flashMask}")`, WebkitMaskImage: `url("${flashMask}")`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskMode: 'alpha' } : {}) }}
-      data-mask={flashMask ? 'bitmap' : 'svg'}>
-      <g mask={flashMask ? undefined : 'url(#wz-rhizome-mask)'}><ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} branches={branches} /></g>
-    </svg>
-  ) : null;
+  const flashState = flashLap != null ? (flashFading ? 'fading' as const : 'true' as const) : null;
+  const over = { clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined,
+    ...(flashMask ? { maskImage: `url("${flashMask}")`, WebkitMaskImage: `url("${flashMask}")`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskMode: 'alpha' } : {}) };
 
   return (
     <>
@@ -475,7 +444,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
         </>
       )}
       <g clipPath={m ? 'url(#wz-rhizome-ground)' : undefined} mask={m && !soft ? 'url(#wz-rhizome-mask)' : undefined} style={softWait ? { visibility: 'hidden' } : undefined}>
-        {vines ? <ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} branches={branches} /> : (<>
+        {vines ? null : (<>
         {pastPaths.length > 0 && (
           <g className="wz-rhizome-past">
             {pastPaths.map((p) => <path key={p.key} className="wz-rhizome-old" data-thick={p.thick ? 'true' : undefined} data-w={p.w} d={p.d} />)}
@@ -505,7 +474,8 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
         </>)}
       </g>
     </svg>
-    {flashCopy}
+    {/* while the brass goes, the lap under it is already the next one: the piece left behind, and what her newest words have grown from it */}
+    {vines && <FluidField seed={lifeSeed} visit={shownVisit + (flashFading ? 1 : 0)} p={flashFading ? Math.max(0, Math.min(1, lap > shownLap ? frac : 0)) : wantP} more={more} flash={flashState ? { state: flashState, visit: shownVisit } : null} style={over} waits={softWait || moved} />}
     </>
   );
 }

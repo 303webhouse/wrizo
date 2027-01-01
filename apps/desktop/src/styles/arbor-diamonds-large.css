@@ -1,0 +1,28 @@
+/* ARBOR'S DIAMONDS ON A LARGE SCREEN (Nick, Dec 31: "The diamond grid in Arbor still looks a bit small on my large desktop monitor"; his window is 2046 x 1003 to the app). Every length of 36-arbor-diamonds.css and of the foot's
+   group times 1.32: a diamond is 58 px point to point, her Project's 69, a sign 24. The lines keep their width; the whole stands 7 px nearer the window's edge, so that its right-hand points end where a menu begins. 24 rules. */
+@media (min-width:1880px) and (min-height:860px){
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola]{ padding:16px 0 18.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot{ padding-top:24px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item, .wz-reorg-pin){ width:41px; height:41px; margin:-6px 0; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item){ margin-left:13.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[data-zig='r']{ margin-left:42.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors, .wz-strip-foot .wz-strip-section){ padding:14.5px 0; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-rail-break{ height:29px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-glyph{ font-size:24px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-glyph svg{ width:24px; height:24px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ max-width:174px; transform:rotate(-45deg) translate(var(--dia-x, 63.5px), -50%); font-size:14.5px; line-height:18.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item[data-zig='r']{ --dia-x:34.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where-item{ --dia-x:49px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola][data-names-away] .wz-strip-item > .wz-strip-label, :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-grid:has(> .desk-frame-stagecol > .desk-frame-stage > .wz-part-failed--front) .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ width:1.5px; height:1.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where{ padding:0 0 13px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where > .wz-reorg-where-item{ width:49px; height:49px; margin:10.5px 0 10.5px 24px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where-item > .wz-reorg-box{ width:66px; height:66px; font-size:16px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin > .wz-reorg-box{ width:54px; height:54px; font-size:14.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] > .wz-reorg-pins{ margin-top:-29px; padding:14.5px 0; min-height:87px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell{ width:58px; height:29px; margin-left:5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r']{ margin-left:34px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell > .wz-reorg-pin{ margin:-6px 0 0 8.5px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more{ top:4.5px; left:-11px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r'] > .wz-reorg-pin-more{ left:44px; }
+  :root:root:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot > .wz-rail-foot-group{ margin-top:18.5px; }
+}

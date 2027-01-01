@@ -16,6 +16,12 @@ export const DRESS_FACES: DressFaces = {
     import('@fontsource-variable/crimson-pro/wght.css'),
     import('@fontsource-variable/crimson-pro/wght-italic.css'),
   ]),
+  // Fugue's letters are named apart, as on the desk (store/themeFontFaces.ts)
+  volant: () => Promise.all([
+    import('@fontsource-variable/crimson-pro/wght.css'),
+    import('@fontsource-variable/crimson-pro/wght-italic.css'),
+    import('@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url').then((m) => { const f = new FontFace('Fugue Jost', `url(${m.default}) format('woff2')`, { weight: '300 600', display: 'swap' }); document.fonts.add(f); return f.load(); }),
+  ]),
   nomad: () => Promise.all([
     import('@fontsource-variable/figtree/wght.css'),
     import('@fontsource-variable/figtree/wght-italic.css'),

@@ -18,6 +18,8 @@
 .wz-source-group{ border-top:1px solid var(--ink-border-strong); }
 .wz-source-head{ display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:0 4px; background:none; border:0; text-align:left; font-family:var(--font-ui); font-size:13px; color:var(--text-hi); cursor:pointer; }
 .wz-source-head:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
+.wz-source-headline{ display:flex; align-items:center; gap:2px; }   /* a paper's Boards row, with its "+" on it */
+.wz-source-headline > .wz-source-head{ flex:1 1 auto; min-width:0; }
 .wz-source-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-source-count{ flex:1 1 auto; font-size:11.5px; color:var(--text-mid); }
 .wz-source-fold{ flex:none; font-size:10px; color:var(--text-mid); }
@@ -100,7 +102,6 @@
 .wz-fig.wz-cast-entry .wz-cast-picture img{ width:100%; height:100%; object-fit:cover; }
 .wz-built-title{ text-align:center; font-size:1.5em; margin:0 0 1em; }
 .wz-built-none{ text-align:center; color:var(--ink-on-paper-low, #525A62); }
-.reorg-parts-list .reorg-parts-builds{ text-transform:uppercase; letter-spacing:.06em; border:1px solid currentColor; padding:0 5px; }
 .reorg-dockind-world{ font-family:var(--font-chromeLabel, monospace); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-mid); padding:8px 0 2px; border-top:1px solid var(--ink-border-strong); margin-top:4px; }
 .reorg-dockind-count{ margin-left:auto; padding-left:12px; color:var(--text-mid); }
 /* WHAT SHOWS (reorg/WhatShows.tsx): the chosen Section's own tools in the Sections tab */

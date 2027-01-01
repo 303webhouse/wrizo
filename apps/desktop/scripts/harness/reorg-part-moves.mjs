@@ -205,8 +205,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a Part reads Section in the top rail's line): the original, verbatim:
   //   ok('A4-B typed, then the foot\'s Next at once: her words are stored on Budget two and Budget three opens ("Part 3 of 3"), with no Part arrow on it (#128)',
   //   moved && /pm-g-3/.test(a4.hash) && /few more words/.test(stored2) && a4.line && a4.line.text === 'Part 3 of 3' && a4.gone === true, a4);
-  ok('A4-B typed, then the foot\'s Next at once: her words are stored on Budget two and Budget three opens ("Section 3 of 3"), with no Part arrow on it (#128)',
-    moved && /pm-g-3/.test(a4.hash) && /few more words/.test(stored2) && a4.line && a4.line.text === 'Section 3 of 3' && a4.gone === true, a4);
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('A4-B typed, then the foot\'s Next at once: her words are stored on Budget two and Budget three opens ("Section 3 of 3"), with no Part arrow on it (#128)',
+  //>   moved && /pm-g-3/.test(a4.hash) && /few more words/.test(stored2) && a4.line && a4.line.text === 'Section 3 of 3' && a4.gone === true, a4);
+  ok('A4-B typed, then the foot\'s Next at once: her words are stored on Budget two and Budget three opens ("Sec 3/3"), with no Part arrow on it (#128)',
+    moved && /pm-g-3/.test(a4.hash) && /few more words/.test(stored2) && a4.line && a4.line.text === 'Sec 3/3' && a4.gone === true, a4);
 
   await open(app, 'machina', true, 'pm-g-1');
   // SUPERSEDED (#128 (Fable, Nov 24 11:28 am: our own up/down controls on the page's scrollbar go, unless one is the only way to do something - they are not: the Part's foot and the Parts list move between Parts): the Part arrows are no longer mounted (PageEditor; PartArrows kept, unmounted, in PartMoves.tsx). Fix run 45468457970 read these red). A5 and its driver, verbatim:
@@ -258,15 +261,20 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the line reads "Section n of m"): the original, verbatim:
   //   ok('D1 the Part line is a button that drops the Parts list: three rows in her order, Part 2 marked; Escape closes it',
   //   line0 && line0.button && line0.text === 'Part 2 of 3' && line1 && line1.expanded === 'true' && !!drop && drop.map((r) => r[0]).join(',') === 'pm-g-1,pm-g-2,pm-g-3' && drop.map((r) => r[1]).join(',') === 'false,true,false' && closed, { line0, line1, drop, closed });
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('D1 the Section line is a button that drops the Sections list: three rows in her order, Section 2 marked; Escape closes it',
+  //>   line0 && line0.button && line0.text === 'Section 2 of 3' && line1 && line1.expanded === 'true' && !!drop && drop.map((r) => r[0]).join(',') === 'pm-g-1,pm-g-2,pm-g-3' && drop.map((r) => r[1]).join(',') === 'false,true,false' && closed, { line0, line1, drop, closed });
   ok('D1 the Section line is a button that drops the Sections list: three rows in her order, Section 2 marked; Escape closes it',
-    line0 && line0.button && line0.text === 'Section 2 of 3' && line1 && line1.expanded === 'true' && !!drop && drop.map((r) => r[0]).join(',') === 'pm-g-1,pm-g-2,pm-g-3' && drop.map((r) => r[1]).join(',') === 'false,true,false' && closed, { line0, line1, drop, closed });
+    line0 && line0.button && line0.text === 'Sec 2/3' && line1 && line1.expanded === 'true' && !!drop && drop.map((r) => r[0]).join(',') === 'pm-g-1,pm-g-2,pm-g-3' && drop.map((r) => r[1]).join(',') === 'false,true,false' && closed, { line0, line1, drop, closed });
 
   await app.evalJs(press('.reorg-top [data-top-part-count]')); await sleep(300);
   const rowGo = await app.evalJs(press('[data-top-parts-drop] [data-part-row="pm-g-1"]'));
   await arrived(app, 'pm-g-1');
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the line reads "Section n of m"): the original, verbatim:
   //   ok('D2 a row in the drop opens that Part', rowGo && /pm-g-1/.test(await app.evalJs('location.hash')) && (await app.evalJs(PARTLINE))?.text === 'Part 1 of 3', { rowGo });
-  ok('D2 a row in the drop opens that Section', rowGo && /pm-g-1/.test(await app.evalJs('location.hash')) && (await app.evalJs(PARTLINE))?.text === 'Section 1 of 3', { rowGo });
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('D2 a row in the drop opens that Section', rowGo && /pm-g-1/.test(await app.evalJs('location.hash')) && (await app.evalJs(PARTLINE))?.text === 'Section 1 of 3', { rowGo });
+  ok('D2 a row in the drop opens that Section', rowGo && /pm-g-1/.test(await app.evalJs('location.hash')) && (await app.evalJs(PARTLINE))?.text === 'Sec 1/3', { rowGo });
 
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null'); await sleep(400);
   const sQ1 = await app.evalJs(ENTRIES);

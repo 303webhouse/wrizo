@@ -144,6 +144,18 @@ const FLASH20 = `(() => { const o = document.querySelector('.arbor2-vines-flash'
   return { flash: o.getAttribute('data-flash'), sibling: !!o.previousElementSibling && o.previousElementSibling.classList.contains('wz-rhizome-field'), paths: ps.length,
     fills: [...new Set(ps.map((p) => getComputedStyle(p).fill))], op: Number(getComputedStyle(o).opacity), anims: o.getAnimations().map((a) => [a.animationName, a.playState]) }; })()`;
 const FINISH_FLASH = "(() => { const o = document.querySelector('.arbor2-vines-flash'); if (o) o.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return !!o; })()";
+// SUCCESSORS (FIX, Dec 31; Nick, 5:41 pm: Arbor's rhizome is the splash's own now, a canvas in .arbor2-fluid, src/arbor2/FluidField.tsx; no path.arbor2-vine is left to read). Read in its place, at the
+// same moments: the ink the layer is given (its computed colour and its twig's), the strength of its canvas, and the pixels really drawn on it ('off' counts those of no allowed ink).
+const FLUID = (sel, want = null) => `((sel, want) => { const h = document.querySelector(sel); const c = h && h.querySelector(':scope > canvas'); if (!c || !c.width) return null;
+  const rgbOf = (s) => { const p = document.createElement('span'); p.style.color = s; document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; };
+  const nums = (s) => (s.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+  const cs = getComputedStyle(h), color = cs.color, twig = rgbOf(cs.getPropertyValue('--arbor2-twig').trim() || color), allow = (want || [color, twig]).map(nums);
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0, off = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; ink += 1; if (!allow.some((a) => Math.max(Math.abs(d[i] - a[0]), Math.abs(d[i + 1] - a[1]), Math.abs(d[i + 2] - a[2])) <= 12)) off += 1; }
+  return { flash: h.getAttribute('data-flash'), color, twig, op: Number(cs.opacity), canvasOp: Number(getComputedStyle(c).opacity), vis: cs.visibility, ink, off, after: h.previousElementSibling ? String(h.previousElementSibling.className) : null, anims: h.getAnimations().map((a) => [a.animationName || a.transitionProperty, a.playState]) }; })(${JSON.stringify(sel)}, ${JSON.stringify(want)})`;
+const FLUID_AT = (color, k, op = null) => `(() => { const h = document.querySelector('.arbor2-fluid'), c = h && h.querySelector(':scope > canvas'); return !!c && getComputedStyle(h).color === ${JSON.stringify(color)} && Math.abs(Number(getComputedStyle(c).opacity) - ${k}) <= 0.02 && (${op == null ? 'true' : `Number(getComputedStyle(h).opacity) === ${op}`}); })()`;
+const BRASS = 'rgb(255, 152, 0)';
+const fluidIs = (s, color, k) => !!s && s.vis !== 'hidden' && s.color === color && Math.abs(s.canvasOp - k) <= 0.02 && s.ink > 0 && s.off === 0;
 
 // WCAG contrast from hex or rgb() strings.
 const rgb = (s) => { s = String(s).trim(); if (s.startsWith('#')) { const h = s.slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); } return (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number); };
@@ -402,11 +414,15 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // ok('H2 night + hidden rhizome, growing: the field is invisible (and has grown roots to hide)', h2rest.field && h2rest.field.vis === 'hidden' && h2rest.field.segs > 0, JSON.stringify(h2rest.field));
   // SUCCESSOR H2b: by night, growing, the field is VISIBLE with its vines barely there - drawn as vines, every one the night brown
   // rgb(107, 81, 57), the vines' group at .75 (the read waits out the room's own 2.2 s colour change from the pick above).
-  await settle(app, VINES_AT(VINE_NIGHT, 0.75), 'night vines settled');
+  //>   await settle(app, VINES_AT(VINE_NIGHT, 0.75), 'night vines settled');
+  await settle(app, FLUID_AT(VINE_NIGHT, 0.75), 'night rhizome settled');
   const h2rest19 = await state19(app);
   const f2r = h2rest19.field;
-  ok('H2b night, growing: the field is visible, its vines barely there (every vine rgb(107, 81, 57), the vines\' group at .75)',
-    !!f2r && f2r.vis !== 'hidden' && f2r.vinesAttr === 'true' && f2r.vines > 0 && f2r.fills.join() === VINE_NIGHT && f2r.groupOp != null && Math.abs(f2r.groupOp - 0.75) <= 0.02, JSON.stringify(f2r));
+  //>   ok('H2b night, growing: the field is visible, its vines barely there (every vine rgb(107, 81, 57), the vines\' group at .75)',
+  //>     !!f2r && f2r.vis !== 'hidden' && f2r.vinesAttr === 'true' && f2r.vines > 0 && f2r.fills.join() === VINE_NIGHT && f2r.groupOp != null && Math.abs(f2r.groupOp - 0.75) <= 0.02, JSON.stringify(f2r));
+  const b2 = await app.evalJs(FLUID('.arbor2-fluid'));
+  ok('H2b [successor] night, growing: the rhizome is visible and barely there - its ink the night brown rgb(107, 81, 57), its canvas at .75, and nothing drawn on it but that brown and the twig\'s',
+    !!f2r && f2r.vis !== 'hidden' && fluidIs(b2, VINE_NIGHT, 0.75), JSON.stringify(b2));
   await snap(app, 'item1-night-hidden-rhizome-rest');
   await crossGoal();
   const h2flash = await state(app);
@@ -426,12 +442,18 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   //   !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && f2f.vines > 0 && f2f.fills.length > 0 && f2f.fills.every(nearBrass) && f2f.groupOp === 1, JSON.stringify(f2f));
   // SUCCESSOR H2e: while data-flash is 'true' the overlay svg.arbor2-vines-flash stands right after the field, every vine in it brass, and once its
   // own rise (arbor2-flash-up) is finished its opacity is 1; the FIELD's vines are still the night brown rgb(107, 81, 57), the field visible.
-  const ov0 = await app.evalJs(FLASH20);
-  await app.evalJs(FINISH_FLASH);
-  const ov1 = await app.evalJs(FLASH20);
-  ok('H2e at the goal: the brass copy (svg.arbor2-vines-flash) stands over the field - every vine in it rgb(255, 152, 0), at opacity 1 once its rise is finished - and the field\'s own vines stay brown',
-    !!ov0 && ov0.flash === 'true' && ov0.sibling && ov0.paths > 0 && ov0.fills.length > 0 && ov0.fills.every(nearBrass) && ov0.anims.some(([n]) => n === 'arbor2-flash-up')
-      && !!ov1 && ov1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && f2f.vines > 0 && f2f.fills.join() === VINE_NIGHT, JSON.stringify({ overlay: ov0, finished: ov1 && { op: ov1.op, anims: ov1.anims }, field: f2f }));
+  //>   const ov0 = await app.evalJs(FLASH20);
+  const br0 = await app.evalJs(FLUID('.arbor2-fluid-flash', [BRASS]));
+  //>   await app.evalJs(FINISH_FLASH);
+  await app.evalJs("(() => { const o = document.querySelector('.arbor2-fluid-flash'); if (o) o.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return !!o; })()");
+  //>   const ov1 = await app.evalJs(FLASH20);
+  const br1 = await app.evalJs(FLUID('.arbor2-fluid-flash', [BRASS])), live1 = await app.evalJs(FLUID('.arbor2-fluid'));
+  //>   ok('H2e at the goal: the brass copy (svg.arbor2-vines-flash) stands over the field - every vine in it rgb(255, 152, 0), at opacity 1 once its rise is finished - and the field\'s own vines stay brown',
+  //>     !!ov0 && ov0.flash === 'true' && ov0.sibling && ov0.paths > 0 && ov0.fills.length > 0 && ov0.fills.every(nearBrass) && ov0.anims.some(([n]) => n === 'arbor2-flash-up')
+  //>       && !!ov1 && ov1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && f2f.vines > 0 && f2f.fills.join() === VINE_NIGHT, JSON.stringify({ overlay: ov0, finished: ov1 && { op: ov1.op, anims: ov1.anims }, field: f2f }));
+  ok('H2e [successor] at the goal: the brass copy stands over the rhizome - all it draws rgb(255, 152, 0), at opacity 1 once its rise is finished - and the rhizome\'s own ink stays brown',
+    !!br0 && br0.flash === 'true' && br0.after === 'arbor2-fluid' && br0.ink > 0 && br0.off === 0 && br0.anims.some(([n]) => n === 'arbor2-flash-up')
+      && !!br1 && br1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && !!live1 && live1.color === VINE_NIGHT, JSON.stringify({ brass: br0, finished: br1 && { op: br1.op }, field: f2f && { vis: f2f.vis, flash: f2f.flash }, rhizome: live1 && { color: live1.color } }));
   // H5 (Fable, Oct 29: "keep it off the prose column"): at the flash, the field's paint clip has a hole covering the whole page rect
   const h5 = await app.evalJs(`(() => {
     const f = document.querySelector('.wz-rhizome-field'), p = document.querySelector('.mode-page');
@@ -479,11 +501,15 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // ok('H2 after the fade: invisible again', h2after.field && h2after.field.vis === 'hidden', JSON.stringify(h2after.field));
   // SUCCESSOR H2d: after the fade the field is still visible and every vine is back to the night brown rgb(107, 81, 57), the vines' group
   // at .75 again (the read waits out the fade's 2.2 s colour change).
-  await settle(app, VINES_AT(VINE_NIGHT, 0.75), 'night vines back');
+  //>   await settle(app, VINES_AT(VINE_NIGHT, 0.75), 'night vines back');
+  await settle(app, FLUID_AT(VINE_NIGHT, 0.75), 'night rhizome back');
   const h2after19 = await state19(app);
   const f2a = h2after19.field;
-  ok('H2d after the fade: the field stays visible, back to brown (every vine rgb(107, 81, 57), the vines\' group at .75)',
-    !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && f2a.vines > 0 && f2a.fills.join() === VINE_NIGHT && f2a.groupOp != null && Math.abs(f2a.groupOp - 0.75) <= 0.02, JSON.stringify(f2a));
+  //>   ok('H2d after the fade: the field stays visible, back to brown (every vine rgb(107, 81, 57), the vines\' group at .75)',
+  //>     !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && f2a.vines > 0 && f2a.fills.join() === VINE_NIGHT && f2a.groupOp != null && Math.abs(f2a.groupOp - 0.75) <= 0.02, JSON.stringify(f2a));
+  const d2 = await app.evalJs(FLUID('.arbor2-fluid')), left = await app.evalJs("!document.querySelector('.arbor2-fluid-flash')");
+  ok('H2d [successor] after the fade: the rhizome stays visible, its ink the night brown rgb(107, 81, 57), its canvas at .75, and the brass copy is gone',
+    !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && fluidIs(d2, VINE_NIGHT, 0.75) && left === true, JSON.stringify({ rhizome: d2, brassGone: left }));
   const perSec = Math.max(0, ...log.map(([t]) => log.filter(([u]) => u >= t && u < t + 1000).length - 1));
   ok('H2 flash budget: the web changes state <= 3 times in any second (true -> fading -> false)', perSec <= 3 && log.map((x) => x[1]).join('>').includes('true>fading>false'), JSON.stringify(log));
 
@@ -507,7 +533,8 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   await crossGoal();
   const h4 = await app.evalJs("(() => { const f = document.querySelector('.wz-rhizome-field'); const seg = f && f.querySelector('.wz-rhizome-seg'); return f ? { flash: f.dataset.flash, vis: getComputedStyle(f).visibility, anim: getComputedStyle(f).animationName, stroke: seg ? getComputedStyle(seg).stroke : null } : null; })()");
   const h4b = (await state19(app)).field;   // (r19: the vines' fills, at the same moment, for H4's successor)
-  const h4c = await app.evalJs(FLASH20);   // (r20: the brass copy, at the same moment, for H4b's successor)
+  //>   const h4c = await app.evalJs(FLASH20);   // (r20: the brass copy, at the same moment, for H4b's successor)
+  const br4 = await app.evalJs(FLUID('.arbor2-fluid-flash', [BRASS]));
   await snap(app, 'item1-night-hidden-rhizome-reduced-motion');
   await app.waitFor("document.querySelector('.wz-rhizome-field')?.dataset.flash === 'false'", { label: 'flash over (reduced)', timeout: 6000 }).catch(() => {});
   const log4 = await app.evalJs('window.__fl');
@@ -533,10 +560,14 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   //   JSON.stringify({ h4, h4b, log4 }));
   // SUCCESSOR H4c: the same still frame and the same cut, the brass read off the copy: while 'true' the overlay is at opacity 1, every vine in it
   // brass, and none of its animations is running.
-  ok('H4c reduced motion: a still frame - the brass copy stands at opacity 1 (every vine in it brass) with no running animation, then cuts (true -> false, never fading)',
-    !!h4 && h4.flash === 'true' && h4.vis === 'visible' && h4.anim === 'none' && !!h4c && h4c.flash === 'true' && h4c.op === 1 && h4c.paths > 0 && h4c.fills.length > 0 && h4c.fills.every(nearBrass) && !h4c.anims.some(([, st]) => st === 'running')
+  //>   ok('H4c reduced motion: a still frame - the brass copy stands at opacity 1 (every vine in it brass) with no running animation, then cuts (true -> false, never fading)',
+  //>     !!h4 && h4.flash === 'true' && h4.vis === 'visible' && h4.anim === 'none' && !!h4c && h4c.flash === 'true' && h4c.op === 1 && h4c.paths > 0 && h4c.fills.length > 0 && h4c.fills.every(nearBrass) && !h4c.anims.some(([, st]) => st === 'running')
+  //>       && Array.isArray(log4) && !log4.some((x) => x[1] === 'fading') && log4.map((x) => x[1]).join('>').includes('true>false'),
+  //>     JSON.stringify({ h4, h4c, log4 }));
+  ok('H4c [successor] reduced motion: a still frame - the brass copy stands at opacity 1 (all it draws brass) with no running animation, then cuts (true -> false, never fading)',
+    !!h4 && h4.flash === 'true' && h4.vis === 'visible' && h4.anim === 'none' && !!br4 && br4.flash === 'true' && br4.op === 1 && br4.ink > 0 && br4.off === 0 && !br4.anims.some(([, st]) => st === 'running')
       && Array.isArray(log4) && !log4.some((x) => x[1] === 'fading') && log4.map((x) => x[1]).join('>').includes('true>false'),
-    JSON.stringify({ h4, h4c, log4 }));
+    JSON.stringify({ h4, brass: br4, log4 }));
 
   // H3: day
   await seedTo(7);
@@ -553,12 +584,16 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // night picked before), its vines drawn beneath; then, writing (one letter, no space: still 7 words of 8, so no flash), <html data-wz-writing>
   // is set and every vine fills the leaf rgb(79, 107, 44). (The field's own 6 s fade-in is not waited for: the fill is the claim.)
   await settle(app, "(() => { const f = document.querySelector('.wz-rhizome-field'); return !!f && Number(getComputedStyle(f).opacity) === 0; })()", 'day field at rest', 5000);
+  //>   const h3rest19 = (await state19(app)).field;
   const h3rest19 = (await state19(app)).field;
+  await settle(app, "(() => { const h = document.querySelector('.arbor2-fluid'); return !!h && Number(getComputedStyle(h).opacity) === 0; })()", 'day rhizome at rest', 5000);
+  const d0 = await app.evalJs(FLUID('.arbor2-fluid'));
   await snap(app, 'item1-day-rhizome');
   await app.evalJs("document.querySelector('.forward-only-editor').focus()");
   await app.typeKeys('s');
   await settle(app, "document.documentElement.getAttribute('data-wz-writing') === 'true'", 'writing');
-  await settle(app, VINES_AT(VINE_DAY, null), 'day vines');
+  //>   await settle(app, VINES_AT(VINE_DAY, null), 'day vines');
+  await settle(app, FLUID_AT(VINE_DAY, 0.6, 1), 'day rhizome up');
   const h3w = await app.evalJs("document.documentElement.getAttribute('data-wz-writing')");
   const h3write19 = (await state19(app)).field;
   // PARKED 2026-12-06 (SUPERSEDED by D4, Fable's plan GO Dec 6 5:30 am, condition 3: the day rhizome is ink-brown, not leaf green; first red: Actions run 47654426418 on visual/42-rhizome-d4). Original, verbatim:
@@ -566,9 +601,12 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   //   !!h3rest19 && h3rest19.op === 0 && h3rest19.vinesAttr === 'true' && h3rest19.vines > 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && h3write19.vines > 0 && h3write19.fills.join() === VINE_DAY_OLD,
   //   JSON.stringify({ rest: h3rest19, writing: h3w, write: h3write19 }));
   // SUCCESSOR H3d: the same claim in D4's day colour: every vine fills ink-brown rgb(94, 74, 46) (#5E4A2E), the group at .6.
-  ok('H3d day: at rest the rhizome is hidden (field opacity 0, its vines drawn beneath); while writing every vine is the ink-brown rgb(94, 74, 46) at group strength .6',
-    !!h3rest19 && h3rest19.op === 0 && h3rest19.vinesAttr === 'true' && h3rest19.vines > 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && h3write19.vines > 0 && h3write19.fills.join() === VINE_DAY && Math.abs(Number(h3write19.groupOp) - 0.6) < 0.01,
-    JSON.stringify({ rest: h3rest19, writing: h3w, write: h3write19 }));
+  //>   ok('H3d day: at rest the rhizome is hidden (field opacity 0, its vines drawn beneath); while writing every vine is the ink-brown rgb(94, 74, 46) at group strength .6',
+  //>     !!h3rest19 && h3rest19.op === 0 && h3rest19.vinesAttr === 'true' && h3rest19.vines > 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && h3write19.vines > 0 && h3write19.fills.join() === VINE_DAY && Math.abs(Number(h3write19.groupOp) - 0.6) < 0.01,
+  //>     JSON.stringify({ rest: h3rest19, writing: h3w, write: h3write19 }));
+  const d1 = await app.evalJs(FLUID('.arbor2-fluid'));
+  ok('H3d [successor] day: at rest the rhizome is hidden (opacity 0); while she writes it is up, its ink the brown rgb(94, 74, 46), its canvas at .6',
+    !!d0 && d0.op === 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && fluidIs(d1, VINE_DAY, 0.6) && d1.op === 1, JSON.stringify({ rest: d0 && { op: d0.op }, writing: h3w, write: d1 }));
 
   // R1: recede while typing
   await app.evalJs("document.querySelector('.forward-only-editor').focus()");
