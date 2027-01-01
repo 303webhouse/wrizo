@@ -168,6 +168,9 @@ import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 import { pageCalled, planName } from './PlanFlag';
+
+/** A builder can still have the die on a Board: localStorage 'wrizo-die' = '1' (the checks of what is in the tray press it there). Read here: studio/dice reaches no storage and no store (studio-dice-unit D5b, D6). */
+const dieBuilders = (): boolean => { try { return localStorage.getItem('wrizo-die') === '1'; } catch { return false; } };
 const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux', 'volant'];
 
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -2253,7 +2256,7 @@ export function BoardEditor({ id }: { id: string }) {
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { if (choice.view === '3d' && mapLifts && (mapTool !== null || inkNow === 'ink')) { takeMapTool(null); penWas.current = false; setBoardInstrument('text'); } void mapLand.see(choice); }} onTry={mapLand.tryLook}
         made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes, ...(atlas && atlasShot.current ? { atlas: atlasShot.current } : {}) })} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
-      {STUDIO_GATE && !isSystemBoard && !atlas && <DiceDoor key={id} host={diceHost} mark={false} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
+      {STUDIO_GATE && !isSystemBoard && !atlas && <DiceDoor key={id} host={diceHost} mark={dieBuilders()} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 
