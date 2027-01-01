@@ -46,12 +46,14 @@ import { atlasLook, atlasOn } from '../../studio/atlas/gate';
 import { darkSheetInk } from '../../store/ink';
 import type { Done } from '../../studio/atlas/board';
 import { planPlaces, signBox } from '../../store/placeSigns';
+import type { InsideKind } from '../../studio/inside/plan';
 import { boardName, fullBoardName } from '../../store/entryText';
 import { ownName } from '../pageHead';
 
 const Atlas = lazy(() => import('../../studio/atlas/Atlas'));   // the new map, here as on its own Board (MAPS)
 const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
+const InsideView = lazy(() => import('../../studio/inside/InsideView'));   // the rooms of an Inside, drawn here as on its own Board
 const PlaceSign = lazy(() => import('../../components/board/PlaceSign'));   // a place on it stands as a sign and a name (PRESETS-B)
 
 // A BOARD IN THE SPLIT (reorg plan v2.1 §3b, ARBOR item 2; stage menus B2, Nick: "A Board in the split keeps its views, pans and zooms"; Fable, Nov 20
@@ -160,6 +162,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
   const atlas = atlasOn() && !plain && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(trueLook(tryLook ?? mapRecord?.look, theme)) : null;
+  const inside = !plain && view === 'open' && editable && namedKindOf(cur) === 'inside', insideMeta = inside ? liveBoxes(cur.boxes ?? []).find((b) => b.kind === 'board-meta')?.inside : undefined;
   const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
@@ -512,7 +515,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       putMap(r.boxes, r.strokes, [...map.gone]);
       return;
     }
-    if (step.back) { write(step.back(storedLive())); setSelected(null); return; }
+    if (step.back) { const next = step.back(storedLive()), hidden = new Set((getJournalEntry(id)?.boxes ?? []).filter((b) => b.deletedAt).map((b) => b.id)); write(next, next.map((b) => b.id).filter((x) => hidden.has(x))); setSelected(null); return; }
     // an added card goes to the Trash, with whatever she has written on it since
     if (did === 'made') { stashDeletedBoxes(id, ids); setSelected(null); bump(); return; }
     const current = storedLive();
@@ -587,9 +590,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const onList = (e: React.MouseEvent<HTMLElement>): void => {
     const on = e.target as Element, el = on.closest<HTMLElement>('[data-split-box], [data-sb-card], [data-outline-row]');
     if (!el || !editable || popupId || on.closest('input, textarea, [contenteditable="true"]')) return;
-    const boxId = el.dataset.splitBox ?? el.dataset.sbCard ?? el.dataset.outlineRow ?? '', all = storedLive(), b = all.find((x) => x.id === boxId);
-    if (!b) return;
-    e.preventDefault(); setSelected(boxId);
+    const boxId = el.dataset.splitBox ?? el.dataset.sbCard ?? el.dataset.outlineRow ?? '';
+    if (listOf(boxId, el, e.clientX, e.clientY)) e.preventDefault();
+  };
+  const listOf = (boxId: string, el: HTMLElement, x0: number, y0: number): boolean => {
+    const all = storedLive(), b = all.find((x) => x.id === boxId);
+    if (!b) return false;
+    setSelected(boxId);
     const top = all.reduce((m, x) => Math.max(m, x.z), 0) + 1, most = BOARD_MAX_Y - 0.02, shut = isLocked(b), words = b.kind === 'text' && !b.sourceEntryId, seqs = all.flatMap((x) => (x.seq !== undefined ? [x.seq] : [])), at = lies(all, [boxId]), lay = (way: Lay) => () => { const z = laid(storedLive(), [boxId], way); if (z.size) change([...z.keys()], ['z'], (L) => L.map((x) => (z.has(x.id) ? { ...x, z: z.get(x.id)!, updatedAt: new Date().toISOString() } : x))); };
     const items: ContextMenuItem[] = [
       ...(words ? [{ label: t('rowActOpen'), onSelect: () => { if (onOpenCard) onOpenCard(boxId); else setPopupId(boxId); } }] : []),
@@ -597,12 +604,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       ...(words ? [{ label: t('menuDuplicateLike'), group_: 'make' as const, icon: 'blank' as const, onSelect: () => putMade((x, L, now) => blankLike(x, generateId(), besideIt(x, L, most), top, x.seq === undefined ? undefined : Math.max(...seqs) + 1, now), boxId) },
         { label: t('menuAddTo'), group_: 'make' as const, icon: 'add' as const, more: [{ label: t('addToPage'), group_: 'make' as const, icon: 'page' as const, onSelect: () => setPickFor({ box: b, el, what: 'pages' }) }, { label: t('addToBoard'), group_: 'make' as const, icon: 'board' as const, onSelect: () => setPickFor({ box: b, el, what: 'boards' }) }] }] : []),
       ...(words && !shut ? [{ ...colourPicks(t, isColourSlot(b.color) ? b.color : null, !b.color, (c) => change([boxId], ['color'], (L) => L.map((x) => { if (x.id !== boxId) return x; const { color: _c, ...rest } = x; void _c; return c ? { ...rest, color: c } : rest; }))), word: t('reorgColour'), icon: 'swatch' as const }] : []),
-      ...(!shut && view === 'open' && !(at.front && at.back) ? [{ label: t('menuArrange'), group_: 'change' as const, icon: 'layers' as const, more: ([['front', 'layFront'], ['forward', 'layForward'], ['backward', 'layBackward'], ['back', 'layBack']] as const).map(([way, word]) => ({ label: t(word), group_: 'change' as const, icon: way, disabled: way === 'front' || way === 'forward' ? at.front : at.back, onSelect: lay(way) })) }] : []),
+      ...(!shut && view === 'open' && !inside && !(at.front && at.back) ? [{ label: t('menuArrange'), group_: 'change' as const, icon: 'layers' as const, more: ([['front', 'layFront'], ['forward', 'layForward'], ['backward', 'layBackward'], ['back', 'layBack']] as const).map(([way, word]) => ({ label: t(word), group_: 'change' as const, icon: way, disabled: way === 'front' || way === 'forward' ? at.front : at.back, onSelect: lay(way) })) }] : []),
       ...(b.kind !== 'page-pin' ? [{ label: t(shut ? 'menuUnlock' : 'menuLock'), group_: 'change' as const, icon: shut ? 'unlock' as const : 'lock' as const, onSelect: () => change([boxId], ['locked'], (L) => withLock(L, [boxId], !shut, new Date().toISOString())) }] : []),
       ...(!shut && ((words && !b.deckStep && (b.text?.trim() || b.strokes?.length || b.file)) || b.kind === 'page-pin') ? [{ label: t('noteOff'), group_: 'trash' as const, icon: 'out' as const, onSelect: () => takeOff(boxId) }] : []),
       ...(!shut && b.kind !== 'page-pin' ? [{ label: t('ctxDelete'), onSelect: () => removeSelected(boxId) }] : []),
     ];
-    openContextMenu(e.clientX, e.clientY, items);
+    openContextMenu(x0, y0, items);
+    return true;
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -682,7 +690,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
             <button key={v} type="button" className="show-as-btn" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} {...tip.names(t(VIEW_WORD[v]))} onClick={() => { tip.hide(); setView(v); }}><ViewIcon view={v} /></button>
           ))}
         </div>}
-        {view === 'open' && !atlas && (
+        {view === 'open' && !atlas && !inside && (
           <div className="wz-split-board-zoom" role="group">
             <button type="button" data-split-zoom="out" aria-label={t('reorgSplitZoomOut')} title={t('reorgSplitZoomOut')} disabled={cam.s <= ZOOM_MIN} onClick={() => zoomMiddle(1 / ZOOM_STEP)}>−</button>
             {mapOnly ? <span className="wz-split-board-scale" data-split-scale="">{Math.round(cam.s * 100)}%</span> : <button type="button" data-split-zoom="fit" onClick={fit}>{t('reorgSplitZoomFit')}</button>}
@@ -697,6 +705,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
             night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => { const at = atlasSpot.current?.(newCardW(storedLive(), W || LEAST_W), NEW_CARD_H); makeCard(at?.x ?? 0.42, at?.y ?? 0.2); }} spot={atlasSpot} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
             title={boardName(cur.text ?? '', '')} flat={false} onSheet={noop} onPicture={(make) => { atlasShot.current = make; }}
             rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) { patchJournalEntry(id, name, {}); bump(); } }} /></Suspense>
+        </div>
+      ) : inside ? (
+        <div className="wz-split-board-wrap wz-split-inside" data-split-inside="">
+          <Suspense fallback={null}><InsideView key={id} boxes={boxes} of={(insideMeta?.of as InsideKind | undefined) ?? null} view={insideMeta?.view ?? '2d'} theme={theme} night={!!darkSheetInk(rootRef.current)} busy={!!popupId} newId={generateId} zTop={1}
+            keep={(next, back) => { flushText(); pushUndo({ before: storedLive(), ids: [], did: [], back }); write(next); }}
+            see={(w) => write(storedLive().map((b) => (b.kind === 'board-meta' ? { ...b, inside: { of: w.of ?? b.inside?.of ?? 'house', ...((w.view ?? (b.inside?.view ? '3d' : '2d')) === '3d' ? { view: '3d' as const } : {}) }, updatedAt: new Date().toISOString() } : b)))}
+            open={(boxId) => { setSelected(boxId); if (onOpenCard) onOpenCard(boxId); else setPopupId(boxId); }} menu={(boxId, x, y) => { const el = rootRef.current?.querySelector<HTMLElement>(`[data-ins-room="${CSS.escape(boxId)}"]`) ?? rootRef.current; if (el) listOf(boxId, el, x, y); }} /></Suspense>
         </div>
       ) : view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}

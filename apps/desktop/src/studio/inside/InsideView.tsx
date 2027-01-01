@@ -9,6 +9,7 @@ import type { Box } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { noteParts } from '../../store/noteParts';
+import { purgeMarker, tombstone } from '../../store/boxTombstones';
 import { ACROSS, KINDS, planOf, type InsideKind, type Plan, type Pt, type Room } from './plan';
 import { rollInside, roomNames } from './roll';
 import { cornerSight, outline, paintModel, paintPlan, wholeSight, type Sight } from './paint';
@@ -75,16 +76,26 @@ export default function InsideView({ boxes, of, view, keep, see, open, menu, the
   const nearer = (by: number) => setCam((c) => { const k = clamp(c.k * by, 0.6, 5), q = k / c.k, x = (size?.w ?? 0) / 2, y = (size?.h ?? 0) / 2; return { k, x: x - (x - c.x) * q, y: y - (y - c.y) * q }; });
 
   // ---- her acts: each is one Undo ----
-  const change = (ids: readonly string[], f: (b: Box) => Box) => { const was = new Map(boxes.filter((b) => ids.includes(b.id)).map((b) => [b.id, b])); keep(boxes.map((b) => (ids.includes(b.id) ? { ...f(b), updatedAt: stamp() } : b)), (later) => later.map((b) => { const w = was.get(b.id); return w ? { ...b, x: w.x, y: w.y, w: w.w, h: w.h, word: w.word, text: b.text === f(w).text ? w.text : b.text, head: w.head, cardShape: w.cardShape, updatedAt: stamp() } : b; })); };
+  const change = (all: readonly string[], f: (b: Box) => Box) => { const ids = all.filter((id) => !boxes.find((b) => b.id === id)?.locked); if (!ids.length) return; const was = new Map(boxes.filter((b) => ids.includes(b.id)).map((b) => [b.id, b])); keep(boxes.map((b) => (ids.includes(b.id) ? { ...f(b), updatedAt: stamp() } : b)), (later) => later.map((b) => { const w = was.get(b.id); return w ? { ...b, x: w.x, y: w.y, w: w.w, h: w.h, word: w.word, text: b.text === f(w).text ? w.text : b.text, head: w.head, cardShape: w.cardShape, updatedAt: stamp() } : b; })); };
   const add = (made: readonly Box[]) => { const ids = new Set(made.map((b) => b.id)); keep([...boxes, ...made], (later) => later.filter((b) => !ids.has(b.id) && !(b.kind === 'connection' && (ids.has(b.connA ?? '') || ids.has(b.connB ?? ''))))); };
   const top = boxes.reduce((m, b) => Math.max(m, b.z), 0) + 1;
   const newRoom = (r: { x: number; y: number; w: number; h: number }) => { const id = newId(), now = stamp(); add([{ id, kind: 'text', x: r.x / ACROSS, y: r.y / ACROSS, w: r.w / ACROSS, h: r.h / ACROSS, z: top, seq: rooms.length, text: '', sizedByHand: true, updatedAt: now, ...(tool === 'round' ? { cardShape: 'circle' as const } : {}) }]); setSel(id); setNaming(id); setTool('hand'); };
   const join = (a: string, b: string) => { const was = boxes.find((q) => q.kind === 'connection' && ((q.connA === a && q.connB === b) || (q.connA === b && q.connB === a))); if (!was) add([{ id: newId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: top, connA: a, connB: b, updatedAt: stamp() }]); };
-  const drop = (ids: readonly string[]) => { const gone = boxes.filter((b) => ids.includes(b.id) || (b.kind === 'connection' && (ids.includes(b.connA ?? '') || ids.includes(b.connB ?? '')))), set = new Set(gone.map((b) => b.id)); keep(boxes.filter((b) => !set.has(b.id)), (later) => [...later, ...gone.map((b) => ({ ...b, updatedAt: stamp() }))]); setSel(null); setWayAt(null); };
+  // a room she deletes goes to the Trash, as a note does anywhere; its doors are not kept by themselves and come back with it
+  const drop = (all: readonly string[]) => {
+    const ids = all.filter((id) => !boxes.find((b) => b.id === id)?.locked); if (!ids.length) return;
+    const gone = boxes.filter((b) => ids.includes(b.id) || (b.kind === 'connection' && (ids.includes(b.connA ?? '') || ids.includes(b.connB ?? '')))), set = new Set(gone.map((b) => b.id)), now = stamp();
+    keep([...boxes.filter((b) => !set.has(b.id)), ...gone.filter((b) => b.kind !== 'connection').map((b) => tombstone(b, now))], (later) => [...later.filter((b) => !set.has(b.id)), ...gone.map((b) => ({ ...b, updatedAt: stamp() }))]); setSel(null); setWayAt(null);
+  };
   const nameIt = (id: string, words: string) => { const said = words.replace(/\s+/g, ' ').trim(); setNaming(null); if (said) change([id], (b) => { const p = noteParts(b.text, true, b.head); return { ...b, text: [said, ...(p.body ? [p.body] : []), ...(p.tags.length ? [p.tags.map((q, i) => (i ? `#${q}` : `\\#${q}`)).join(' ')] : [])].join('\n'), head: 'on' }; }); };
   // a place she picks is laid at once; what stands there with words of hers in it is never touched, so the pictures are offered only while there is none
   const hers = boxes.some((b) => b.kind === 'text' && (noteParts(b.text, true, b.head).body.trim() || b.strokes?.length || b.file));
-  const lay = (k: InsideKind, n: number) => { const old = boxes.filter((b) => b.kind === 'text' || b.kind === 'connection'), made = rolledBoxes(k, n, newId, 1), ids = new Set(made.map((b) => b.id)), was = of; keep([...boxes.filter((b) => !old.includes(b)), ...made], (later) => [...later.filter((b) => !ids.has(b.id)), ...old]); see({ of: k }); void was; setSel(null); setCam({ k: 1, x: 0, y: 0 }); };
+  // the rooms that stood there, with nothing of hers in them, leave a marker each, so that no older copy of the Board puts them back; Undo brings them as new ones
+  const lay = (k: InsideKind, n: number) => {
+    const old = boxes.filter((b) => b.kind === 'text' || b.kind === 'connection'), made = rolledBoxes(k, n, newId, 1), ids = new Set(made.map((b) => b.id)), again = new Map(old.map((b) => [b.id, newId()])), now = stamp();
+    keep([...boxes.filter((b) => !old.includes(b)), ...made, ...old.filter((b) => b.kind === 'text').map((b) => purgeMarker(b, now))], (later) => [...later.filter((b) => !ids.has(b.id)), ...old.map((b) => ({ ...b, id: again.get(b.id)!, updatedAt: stamp(), ...(b.connA ? { connA: again.get(b.connA) ?? b.connA } : {}), ...(b.connB ? { connB: again.get(b.connB) ?? b.connB } : {}) }))]);
+    see({ of: k }); setSel(null); setCam({ k: 1, x: 0, y: 0 });
+  };
 
   // ---- her pointer ----
   const drag = useRef<{ what: 'pan' | 'move' | 'size' | 'room'; id?: string; corner?: number; x: number; y: number; was: Room | null; cam: typeof cam; went: boolean } | null>(null), last = useRef<{ id: string; at: number } | null>(null);
@@ -101,8 +112,9 @@ export default function InsideView({ boxes, of, view, keep, see, open, menu, the
     if (naming) return;
     host.current?.setPointerCapture(e.pointerId);
     if (tool === 'room' || tool === 'round') { drag.current = { what: 'room', x, y, was: null, cam, went: false }; return; }
-    if (corner !== undefined && corner !== null && sel) { drag.current = { what: 'size', id: sel, corner: Number(corner), x, y, was: rooms.find((r) => r.id === sel)!, cam, went: false }; return; }
-    drag.current = { what: room && !model ? 'move' : 'pan', id: room?.id, x, y, was: room, cam, went: false }; setSel(room?.id ?? null);
+    const fast = !!room && !!boxes.find((b) => b.id === room.id)?.locked;   // a locked room is chosen, and stays as it is (store/noteLock.ts)
+    if (corner !== undefined && corner !== null && sel && !boxes.find((b) => b.id === sel)?.locked) { drag.current = { what: 'size', id: sel, corner: Number(corner), x, y, was: rooms.find((r) => r.id === sel)!, cam, went: false }; return; }
+    drag.current = { what: room && !model && !fast ? 'move' : 'pan', id: room?.id, x, y, was: room, cam, went: false }; setSel(room?.id ?? null);
   };
   const move = (e: Press<HTMLDivElement>) => {
     const d = drag.current, [x, y] = here(e); if (tool === 'way' && from) setOver([x, y]); if (!d || !v) return;
@@ -148,7 +160,7 @@ export default function InsideView({ boxes, of, view, keep, see, open, menu, the
         {tool === 'hand' && plan.ways.map((w) => { const q = doorAt(w); return q && <circle key={w.id} data-ins-way={w.id} data-on={w.id === wayAt ? '' : undefined} role="button" aria-label={t('insWay')} cx={q[0]} cy={q[1]} r={Math.max(9, v.s * 0.9)} />; })}
         {ghost}
         {draft && <polygon className="wz-ins-draft" points={(tool === 'round' ? Array.from({ length: 40 }, (_, i): Pt => [draft.x + draft.w / 2 + Math.cos((i / 20) * Math.PI) * draft.w / 2, draft.y + draft.h / 2 + Math.sin((i / 20) * Math.PI) * draft.h / 2]) : ([[draft.x, draft.y], [draft.x + draft.w, draft.y], [draft.x + draft.w, draft.y + draft.h], [draft.x, draft.y + draft.h]] as Pt[])).map(([x, y]) => at(x, y).join(',')).join(' ')} />}
-        {picked && !model && tool === 'hand' && ([[0, 0], [1, 0], [1, 1], [0, 1]] as Pt[]).map(([a, b], i) => { const [x, y] = at(picked.x + picked.w * a, picked.y + picked.h * b); return <rect key={i} className="wz-ins-corner" data-ins-corner={i} x={x - 6} y={y - 6} width={12} height={12} />; })}
+        {picked && !model && tool === 'hand' && !boxes.find((b) => b.id === picked.id)?.locked && ([[0, 0], [1, 0], [1, 1], [0, 1]] as Pt[]).map(([a, b], i) => { const [x, y] = at(picked.x + picked.w * a, picked.y + picked.h * b); return <rect key={i} className="wz-ins-corner" data-ins-corner={i} x={x - 6} y={y - 6} width={12} height={12} />; })}
       </svg>}
       {named && v && <div className="wz-ins-naming" data-ins-ui="" style={{ left: clamp(spot(named)[0] - 130, 8, size!.w - 268), top: clamp(spot(named)[1] - 22, 8, size!.h - 150) }}>
         <input ref={name} data-ins-name="" defaultValue={named.name} maxLength={60} placeholder={t('insName')} aria-label={t('insName')} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') nameIt(named.id, e.currentTarget.value); else if (e.key === 'Escape') setNaming(null); }} onBlur={(e) => { if (!(e.relatedTarget as Element | null)?.closest('.wz-ins-naming')) nameIt(named.id, e.currentTarget.value); }} />

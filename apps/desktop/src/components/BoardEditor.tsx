@@ -1377,6 +1377,7 @@ export function BoardEditor({ id }: { id: string }) {
   const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && sceneAsk === null && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(trueLook(mapLand.tried ?? mapLand.look, theme)) : null;
   // AN INSIDE (studio/inside): the Board's notes as the rooms of one place, over the Board as the map is. What kind of place, and whether it is seen cut away, stand on the Board's own line
   const inside = namedKind === 'inside' && !isSystemBoard && boardMode === 'open', insideMeta = inside ? boxes.find((b) => b.kind === 'board-meta')?.inside : undefined;
+  useEffect(() => { if (inside && !popupBoxId) setSelectedId(null); }, [inside, popupBoxId]);   // its rooms are chosen in the drawing: a window that shuts leaves nothing chosen behind it
   const seeInside = (s: { of?: string; view?: '2d' | '3d' }) => setBoxes((prev) => prev.map((b) => (b.kind === 'board-meta' ? { ...b, inside: { of: s.of ?? b.inside?.of ?? 'house', ...((s.view ?? (b.inside?.view ? '3d' : '2d')) === '3d' ? { view: '3d' as const } : {}) }, updatedAt: new Date().toISOString() } : b)));
   const [atlasSheet, setAtlasSheet] = useState<AtlasSheet | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
   const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
@@ -1596,8 +1597,8 @@ export function BoardEditor({ id }: { id: string }) {
         { label: t('addToBoard'), group_: 'make', icon: 'board', data: { 'data-add-to': 'board' }, onSelect: () => { const el = standOf(box.id) ?? canvasRef.current; if (el) setBoardFor({ box, el }); } }] });
     else items.push(...joinCard.map((j) => (j && 'onSelect' in j ? { ...j, label: t('menuConnectTo'), icon: 'connect' as const } : j)));
     if (worded && !shut) items.push({ ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' });
-    if (worded && !shut && !onMap && boardMode === 'open' && (namedKind as string) !== 'inside') items.push({ label: t('noteSize'), group_: 'change', icon: 'size', more: (['s', 'm', 'l', 'fit'] as const).map((k) => ({ label: t(({ s: 'noteSizeS', m: 'noteSizeM', l: 'noteSizeL', fit: 'noteSizeFit' } as const)[k]), group_: 'change' as const, checked: noteSizeNow(box) === k, onSelect: () => sizeNote(box.id, k) })) });
-    if (!isSystemBoard && !shut && !onMap && boardMode === 'open' && (namedKind as string) !== 'inside') items.push(...layLines([box.id]));
+    if (worded && !shut && !onMap && boardMode === 'open' && namedKind !== 'inside') items.push({ label: t('noteSize'), group_: 'change', icon: 'size', more: (['s', 'm', 'l', 'fit'] as const).map((k) => ({ label: t(({ s: 'noteSizeS', m: 'noteSizeM', l: 'noteSizeL', fit: 'noteSizeFit' } as const)[k]), group_: 'change' as const, checked: noteSizeNow(box) === k, onSelect: () => sizeNote(box.id, k) })) });
+    if (!isSystemBoard && !shut && !onMap && boardMode === 'open' && namedKind !== 'inside') items.push(...layLines([box.id]));
     if (!isSystemBoard && !onMap && box.kind !== 'page-pin') items.push({ label: t(shut ? 'menuUnlock' : 'menuLock'), group_: 'change', icon: shut ? 'unlock' : 'lock', onSelect: () => lockThem([box.id], !shut) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId && !shut) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
