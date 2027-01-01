@@ -49,16 +49,16 @@ function stretch(c: CanvasRenderingContext2D, s: Lap['stems'][number], a: number
   return n;
 }
 /** Lay down for good what has come out of the soil since the last frame, then each growing end on the canvas of ends. Less than what lies there already (words taken back): false, and the whole is drawn again. */
-function draw(base: CanvasRenderingContext2D, ends: CanvasRenderingContext2D | null, lap: Lap, was: number[], now: number[], inks: readonly [string, string], boxes: Box[]): number | false {
+function draw(base: CanvasRenderingContext2D, ends: CanvasRenderingContext2D | null, lap: Lap, was: number[], now: number[], inks: readonly [string, string], wet: Box[]): number | false {
   if (ends && lap.stems.some((s, i) => (was[i] ?? 0) > (now[i] >= s.total - 0.01 ? s.total : Math.max(0, now[i] - tipOf(s) * 0.5)) + 0.01)) return false;
   let strokes = 0;
-  if (ends) for (const b of boxes) ends.clearRect(b[0] - 3, b[1] - 3, b[2] - b[0] + 6, b[3] - b[1] + 6);
-  boxes.length = 0;
+  if (ends) for (const b of wet) ends.clearRect(b[0] - 3, b[1] - 3, b[2] - b[0] + 6, b[3] - b[1] + 6);
+  wet.length = 0;
   lap.stems.forEach((s, i) => {
     const at = now[i]; if (at <= 0) return;
     const grown = at >= s.total - 0.01, to = grown || !ends ? at : Math.max(0, at - tipOf(s)), from = was[i] ?? 0, ink = major(s) ? inks[0] : inks[1];
     if (to > from) { base.strokeStyle = ink; strokes += stretch(base, s, from, to, null); was[i] = to; }
-    if (!grown && ends) { const b: Box = [Infinity, Infinity, -Infinity, -Infinity]; ends.strokeStyle = ink; strokes += stretch(ends, s, was[i] ?? 0, at, at, b); if (b[2] >= b[0]) boxes.push(b); }
+    if (!grown && ends) { const b: Box = [Infinity, Infinity, -Infinity, -Infinity]; ends.strokeStyle = ink; strokes += stretch(ends, s, was[i] ?? 0, at, at, b); if (b[2] >= b[0]) wet.push(b); }
   });
   base.globalAlpha = 1; if (ends) ends.globalAlpha = 1;
   return strokes;
@@ -74,7 +74,7 @@ export const FluidField = memo(function FluidField({ seed, visit, p, more, flash
   /** the hole her words stand in, and whatever lies over it */ style: CSSProperties; /** where it may grow; the same object until the page at rest is another size */ at: Strips;
 }) {
   const host = useRef<HTMLDivElement | null>(null), canvas = useRef<HTMLCanvasElement | null>(null), ends = useRef<HTMLCanvasElement | null>(null), brass = useRef<HTMLCanvasElement | null>(null);
-  const live = useRef({ key: '', lap: null as Lap | null, visit: 0, shown: 0, target: 0, was: [] as number[], boxes: [] as Box[], raf: 0, last: 0, slow: 0, hurry: false, whole: 0, frames: 0, strokes: 0, ms: 0, ground: null as Ground | null, inks: ['', ''] as readonly [string, string] });
+  const live = useRef({ key: '', lap: null as Lap | null, visit: 0, shown: 0, target: 0, was: [] as number[], wet: [] as Box[], raf: 0, last: 0, slow: 0, hurry: false, whole: 0, frames: 0, strokes: 0, ms: 0, ground: null as Ground | null, inks: ['', ''] as readonly [string, string] });
   const act = useRef({ whole: () => {}, go: () => {} });
   act.current = {
     whole: () => {
@@ -84,8 +84,8 @@ export const FluidField = memo(function FluidField({ seed, visit, p, more, flash
       const cs = getComputedStyle(el); L.ground = g; L.inks = [cs.color, cs.getPropertyValue('--arbor2-twig').trim() || cs.color];
       L.lap = growLap(seed, L.visit, more, g.plot);
       for (const x of [c, e]) x.clearRect(0, -g.up, g.W, g.H);
-      L.was = []; L.boxes = []; L.whole += 1;
-      L.strokes = draw(c, e, L.lap, L.was, reaches(L.lap, L.shown), L.inks, L.boxes) || 0;
+      L.was = []; L.wet = []; L.whole += 1;
+      L.strokes = draw(c, e, L.lap, L.was, reaches(L.lap, L.shown), L.inks, L.wet) || 0;
     },
     go: () => {
       const L = live.current; if (L.raf) return;
@@ -98,7 +98,7 @@ export const FluidField = memo(function FluidField({ seed, visit, p, more, flash
         if (L.slow > 2 && sinceALetter() < 70) { L.raf = requestAnimationFrame(step); return; }   // her key first
         const t0 = performance.now(), gap = L.target - L.shown;
         L.shown = Math.abs(gap) < 0.0008 || calm() ? L.target : L.shown + gap * (1 - Math.exp(-Math.min(120, dt) / (L.hurry ? HURRY_MS : GLIDE_MS)));
-        const n = draw(c, e, L.lap, L.was, reaches(L.lap, L.shown), L.inks, L.boxes);
+        const n = draw(c, e, L.lap, L.was, reaches(L.lap, L.shown), L.inks, L.wet);
         if (n === false) { L.shown = L.target; act.current.whole(); } else L.strokes = n;
         L.frames += 1; L.ms = performance.now() - t0;
         if (L.shown !== L.target) L.raf = requestAnimationFrame(step);
