@@ -1646,7 +1646,7 @@ export function BoardEditor({ id }: { id: string }) {
   const copyCards = (ids: readonly string[]) => {
     const before = boxesRef.current, now = new Date().toISOString(), groups = new Map<string, string>(), top = before.reduce((m, x) => Math.max(m, x.z), 0);
     const copies = before.filter((b) => ids.includes(b.id)).sort((a, b) => a.z - b.z).map((b, i) => {
-      const copy: Box = copyOf(b, generateId(), b, top + 1 + i, now);
+      const copy: Box = copyOf(b, generateId(), { x: b.x, y: b.y }, top + 1 + i, now);
       if (b.groupId) { if (!groups.has(b.groupId)) groups.set(b.groupId, generateId()); copy.groupId = groups.get(b.groupId); }
       return copy;
     });

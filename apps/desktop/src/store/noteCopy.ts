@@ -15,11 +15,11 @@ export function besideIt(b: Box, boxes: readonly Box[], most: number): { x: numb
 }
 /** The blank note. */
 export function blankLike(b: Box, id: string, at: { x: number; y: number }, z: number, seq: number | undefined, now: string): Box {
-  const { kind, w, h, color, cardShape, cardTurn, cardKind, fontFace, fontSize, bare, footOff, sizedByHand, laneId, head } = b, out: Box = { id, kind, ...at, w, h, z, text: '', updatedAt: now };
+  const { kind, w, h, color, cardShape, cardTurn, cardKind, fontFace, fontSize, bare, footOff, sizedByHand, laneId, head } = b, out: Box = { id, kind, x: at.x, y: at.y, w, h, z, text: '', updatedAt: now };
   return Object.assign(out, Object.fromEntries(Object.entries({ color, cardShape, cardTurn, cardKind, fontFace, fontSize, bare, footOff, sizedByHand, laneId, ...(seq !== undefined ? { seq } : {}), ...(head === 'hid' || head === 'off' ? { head } : {}) }).filter(([, v]) => v !== undefined)));
 }
 /** The same note again, a note of its own: not locked, not the one that stands on other Boards too, not listed in Notes. */
 export function copyOf(b: Box, id: string, at: { x: number; y: number }, z: number, now: string): Box {
   const { groupId: _g, same: _s, locked: _l, inNotes: _i, ...rest } = structuredClone(b) as Box & { groupId?: string }; void _g; void _s; void _l; void _i;
-  return { ...rest, id, ...at, z, updatedAt: now };
+  return { ...rest, x: at.x, y: at.y, id, z, updatedAt: now };   // (its place, and nothing else of what was handed over: a whole Note brought its id along, and Undo took the original; FIX, Jan 1)
 }

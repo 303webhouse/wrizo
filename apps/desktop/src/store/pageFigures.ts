@@ -29,6 +29,7 @@ function words(tag: string, segs: ReadonlyArray<{ t: string; b?: boolean; i?: bo
 function measure(f: Figure, out: OutFigure, dress: Dress): number {
   const host = el('div', `position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;width:${dress.widthPx * FINE}px;font-size:${dress.sizePx * FINE}px;line-height:${dress.lineHeight};font-kerning:none;font-variant-ligatures:none`);
   host.style.fontFamily = dress.family;
+  host.className = 'wz-letter-measure';   // (her words, in every theme: Nomad's own letters stand wider, and a figure would be measured taller than its file sets it)
   host.setAttribute('aria-hidden', 'true');
   for (const line of out.above) host.appendChild(words('div', line));
   if (out.kind === 'table') {
