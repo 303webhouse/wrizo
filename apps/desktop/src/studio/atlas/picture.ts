@@ -4,7 +4,7 @@ import { AtlasStage, type Shown } from './stage';
 import { ONE } from './measure';
 import './atlas.css';
 
-const TIMES = 2.5;   // dots to each of the picture's own points: one plot is 1200 by 750 of them, so 3000 by 1875 dots; a larger map is as wide, and as high as it is
+let TIMES = 2.5;   // dots to each of the picture's own points: one plot is 1200 by 750 of them, so 3000 by 1875 dots; a larger map is as wide, and as high as it is
 const PAINTS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'paint-order', 'display', 'visibility'];
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -48,6 +48,7 @@ async function lay(to: CanvasRenderingContext2D, over: SVGSVGElement, WIDE: numb
 /** `bare`: the land alone, flat and cut to its own edges, for the 3D file's skin */
 export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, bare = false): Promise<HTMLCanvasElement | null> {
   if (bare) shown = { ...shown, view: '2d', things: [] };
+  TIMES = 2.5 * (((window as unknown as { wrizoAtlasSize?: { ratio?: number } }).wrizoAtlasSize?.ratio) ?? 1);   // (the checks draw it small, as they do the map)
   const S = shown.land?.sheet ?? ONE, WIDE = S.cols > 1 ? 1600 : 1200, HIGH = Math.round((WIDE / S.w) * S.h);
   const host = document.createElement('div'), canvas = document.createElement('canvas'), over = document.createElementNS(NS, 'svg') as SVGSVGElement;
   host.className = 'wz-atlas'; host.dataset.look = shown.look; host.dataset.night = String(shown.night); host.setAttribute('aria-hidden', 'true');
@@ -63,7 +64,7 @@ export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, b
     await new Promise<void>((stood, failed) => {
       const late = window.setTimeout(() => failed(new Error('the picture never stood')), 30000);
       stage = new AtlasStage(host, canvas, over, { act: () => {}, word: () => {}, open: () => {}, choose: () => {}, stands: () => { window.clearTimeout(late); stood(); } },
-        { ...shown, pad: { l: 0, r: 0, t: 0, b: 0 }, may: false, hand: { tool: 'hand', size: .1, around: false, take: 'woods', sign: 'village' } }, { ratio: TIMES, fixed: true });
+        { ...shown, pad: { l: 0, r: 0, t: 0, b: 0 }, may: false, hand: { tool: 'hand', size: .1, around: false, take: 'woods', sign: 'village' } }, { ...(window as unknown as { wrizoAtlasSize?: object }).wrizoAtlasSize, ratio: TIMES, fixed: true });
     });
     const s = stage as unknown as AtlasStage, out = document.createElement('canvas');
     out.width = WIDE * TIMES; out.height = HIGH * TIMES;
