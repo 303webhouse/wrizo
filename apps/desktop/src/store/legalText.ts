@@ -118,6 +118,8 @@ export const PRIVACY: LegalDoc = {
         // WHAT WE KEEP of it: the page's thread (journal_entries.tutor, synced), the Project's story facts (projects.tutor), the kept notes (tutor_notes)
         'Feedback you ask for about your writing is kept with that page, in your account. Other talk with the Tutor is no longer saved, unless you press to save it into your writing. Talks from December 2, 2026 or earlier may still be kept with their pages.',
         'We also keep the story facts you save for a Project, any notes you let the Tutor keep, and a note of how far the Tutor has read each page.',
+        // WRIZO READ (Nick's yes to these words, Jan 1, 2027, 12:35 pm; signerSignIn.ts, readDoors.ts `arrives`). Wrizo calls Read for nobody who only looks at the Workshop
+        'When you join or start a circle, or open Wrizo Read from inside Wrizo, Wrizo gives it your email address, that you are 18 or over, your theme, and an id made just for Read. Read uses the address only for notices about your account. It shows it to no one, and deletes it with your account.',
         // PROMISE (needs Nick's yes): not sold, no ads
         'Nobody else. We do not sell your information, and we do not show ads.',
         // PROMISE (needs Nick's yes): the owner does not read writing
@@ -133,6 +135,8 @@ export const PRIVACY: LegalDoc = {
       body: [
         'Take it with you. In Settings, press "Download Everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
         `Delete your account. In Settings, press "Delete My Account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
+        // WHAT WRIZO READ HEARS OF IT (Nick's yes to these words, Jan 1, 2027, 12:24 pm; signerEvents.ts)
+        'If you press Delete my account, Wrizo tells Wrizo Read straight away that the account is closing, and tells it again if you come back within 14 days. On the fourteenth day, when the account is removed here, Wrizo tells Wrizo Read to delete it too.',
         `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
         // TRUST S7a (Nick's yes, Dec 15, 2:03 pm: sentence 4): users.totals_out_at, legal-pages-unit L10 and L19
         'In Settings, "Leave me out of the totals" takes your account out of every count that is made from accounts, from the next week counted. Weeks already counted stay as they were. The two daily counts hold no account, and the storage total measures our own disk, so those are kept whole.',
