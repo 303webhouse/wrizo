@@ -269,7 +269,9 @@ await withHarness(async (app) => {
     // ok(`@${width}px: dealt cards own NOTHING to their template — zero keys outside the ordinary Box interface (no deckId, no back-reference of any kind)`,
     //   foreignKeys.length === 0, JSON.stringify(foreignKeys));
     // W3: the two fields are the ONLY exceptions, and deckStep is exactly { deck, step } - everything that names a template (deckId, templateId, definitionId, any other back-reference) is still forbidden.
-    const W3_KEYS = new Set(['prompt', 'deckStep']);
+    // SUCCESSOR (FIX, Jan 1: L137 marks a note dealt into a preset's shape (shaped), so its size is left alone; it names no deck). The old line:
+    //> const W3_KEYS = new Set(['prompt', 'deckStep']);
+        const W3_KEYS = new Set(['prompt', 'deckStep', 'shaped']);
     const foreignKeysW3 = dealtTextBoxes.flatMap(b => Object.keys(b).filter(k => !KNOWN_BOX_KEYS.has(k) && !W3_KEYS.has(k)));
     const stepShapeOk = dealtTextBoxes.every(b => typeof b.prompt === 'string' && !!b.deckStep && Object.keys(b.deckStep).sort().join() === 'deck,step');
     ok(`@${width}px: dealt cards own NOTHING to their template [guided-w3 successor] - only the two W3 fields (prompt, deckStep: { deck, step }) beyond the ordinary Box interface, no deckId / back-reference of any other kind`,
@@ -503,7 +505,9 @@ await withHarness(async (app) => {
   ok('S2: Character Study is dealt PRE-THREADED — each of the two relationship cards threads to BOTH characters it names (2 threads x 2 relationship cards = 4 connections), the SAME \'connection\' Box kind the hand-drawn thread gesture mints',
     csConnections.length === 4, String(csConnections.length));
   // ARCHIVED PARK (#13 step 14): archive/b3.mjs.parked.md record 2
-  const W3_KEYS_CS = new Set(['prompt', 'deckStep']);
+  // SUCCESSOR (FIX, Jan 1: L137 marks a note dealt into a preset's shape (shaped), so its size is left alone; it names no deck). The old line:
+  //> const W3_KEYS_CS = new Set(['prompt', 'deckStep']);
+    const W3_KEYS_CS = new Set(['prompt', 'deckStep', 'shaped']);
   const csForeignKeysW3 = csBoxes.flatMap(b => Object.keys(b).filter(k => !KNOWN_BOX_KEYS.has(k) && !W3_KEYS_CS.has(k)));
   const csThreadsClean = csBoxes.filter(b => b.kind === 'connection').every(b => !('prompt' in b) && !('deckStep' in b));
   ok('S2: Character Study\'s own dealt cards AND threads carry zero deck back-reference too [guided-w3 successor] - only the two W3 fields on the CARDS, nothing on a thread', csForeignKeysW3.length === 0 && csThreadsClean, JSON.stringify({ csForeignKeysW3, csThreadsClean }));

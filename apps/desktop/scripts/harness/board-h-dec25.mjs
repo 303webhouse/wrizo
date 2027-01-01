@@ -80,7 +80,9 @@ await withHarness(async (app) => {
   await frame('board-h-names');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600);
   ok('H1 six tools on the left edge, 46 square with a tip, 72 by 66 with their words when Rail Names is on, icons 20',
-    J(bare.map((s) => s.id)) === J(['card', 'line', 'draw', 'picture', 'page', 'preset']) && bare.every((s) => s.w === 46 && s.h === 46 && s.icon === 20 && !s.word) && tip === 'Card' && named.every((s) => s.w === 72 && s.h === 66 && s.word), { bare, tip, named });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> J(bare.map((s) => s.id)) === J(['card', 'line', 'draw', 'picture', 'page', 'preset']) && bare.every((s) => s.w === 46 && s.h === 46 && s.icon === 20 && !s.word) && tip === 'Card' && named.every((s) => s.w === 72 && s.h === 66 && s.word), { bare, tip, named });
+    J(bare.map((s) => s.id)) === J(['card', 'line', 'draw', 'picture', 'page', 'preset']) && bare.every((s) => s.w === 46 && s.h === 46 && s.icon === 20 && !s.word) && tip === 'Note' && named.every((s) => s.w === 72 && s.h === 66 && s.word), { bare, tip, named });
 
   const w2 = await words();
   await press('[data-board-more]', 'More');
@@ -171,10 +173,15 @@ await withHarness(async (app) => {
   // H7 Write This
   await open('bh-plain');
   const q = await centre('[data-box-id="ledger"]'); if (q) await twice(q.x, q.y);
-  await soft("!!document.querySelector('[data-card-write]')", 'Write This'); await frame('board-h-card');
+  // SUCCESSOR (FIX, Jan 1: L137 keeps Write This under the note's ⋯ menu, as Expand). The old line:
+  //> await soft("!!document.querySelector('[data-card-write]')", 'Write This'); await frame('board-h-card');
+  await soft("!!document.querySelector('[data-note-more]')", 'the note\'s menu'); await frame('board-h-card');
+  await press('[data-note-more]', 'the note\'s menu'); await sleep(400);
   await press('[data-card-write]', 'Write This'); await sleep(1200);
   const went = await ev('location.hash');
-  ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  // SUCCESSOR (FIX, Jan 1: the same). The old line:
+  //> ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  ok('H7 Expand, in the menu of an empty dealt note, opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
 
   // H3 words for what a Board holds
   await open('bh-family'); const fam = await words();
@@ -184,7 +191,9 @@ await withHarness(async (app) => {
   await frame('board-h-map');
   // SUPERSEDED (Fable, Dec 26: a Board's Timeline is a view of its own, her events along a line, so its canvas is Cards again; reorg/timeline/), verbatim:
   //> ok('H3 Family, Timeline and Map stand first where the Board holds them; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && !evs.includes('Cards') && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
-  ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Cards; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Cards' && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
+  // SUCCESSOR (FIX, Jan 1: L137 names the view Board). The old line:
+  //> ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Cards; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Cards' && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
+  ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Board; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Board' && mp[0] === 'Map' && !mp.includes('Board') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
 
   // H10 a new Board
   await ev(`window.wrizoCreateJournalPage({ id: 'bh-new', text: 'New One', pageType: 'board', source: 'page', origin: 'loose', createdAt: new Date().toISOString(), boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/bh-new'; null`);
