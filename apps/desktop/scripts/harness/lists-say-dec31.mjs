@@ -36,11 +36,11 @@ await hand('LISTS-SAY-DEC31', 4, async (k) => {
   const sure = await ev("document.querySelector('[data-page-act-title]')?.textContent.trim() ?? null");
   // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
   //> ok('O1 Move offers "Not in a Project", and asks to be sure', picks.includes('Not in a Project') && picks.at(-1) === '+ New Project' && sure === 'Take “The Ninth Boat” and its 2 Sections out of The Salt Road?', { picks, sure });
-  ok('O1 Move offers "Not in a Project", and asks to be sure', picks.includes('Not in Project') && picks.at(-1) === '+ New Project' && sure === 'Take “The Ninth Boat” and its 2 Sections out of The Salt Road?', { picks, sure });
+  ok('O1 Move offers "Not in a Project", and asks to be sure', picks.includes('No Project') && picks.at(-1) === '+ New Project' && sure === 'Take “The Ninth Boat” and its 2 Sections out of The Salt Road?', { picks, sure });
   await k.press('[data-page-act-go]', 900);
   const now = await ev("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'), es = g('writer-studio-journal-entries'), ps = g('writer-studio-projects'), a = es.find((e) => e.id === 'ls-s'), b = es.find((e) => e.id === 'ls-t'), p = ps.find((x) => x.id === a?.projectId); return { one: a?.projectId === b?.projectId && a.orderIndex < b.orderIndex, set: p?.title ?? null, drawer: p?.drawerId ?? null }; })()");
   await dots('The Ninth Boat'); const offers = await ev("[...document.querySelectorAll('[role=menuitem]')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim())"); await item('Move'); const again = await ev("[...document.querySelectorAll('[data-page-act-pick]')].map((b) => b.textContent.trim())");
   // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
   //> ok('O2 the Page and its Sections are in no Project, in their order, and it is not offered the way out again', now.one && now.set === 'The Ninth Boat' && now.drawer === null && !again.includes('Not in a Project'), { now, offers, again });
-  ok('O2 the Page and its Sections are in no Project, in their order, and it is not offered the way out again', now.one && now.set === 'The Ninth Boat' && now.drawer === null && !again.includes('Not in Project'), { now, offers, again });
+  ok('O2 the Page and its Sections are in no Project, in their order, and it is not offered the way out again', now.one && now.set === 'The Ninth Boat' && now.drawer === null && !again.includes('No Project'), { now, offers, again });
 });
