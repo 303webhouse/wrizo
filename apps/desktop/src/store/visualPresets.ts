@@ -8,7 +8,7 @@ import { newSheet } from './inkSheet';
 import { shapeStroke } from './inkShape';
 import type { Box, SheetShape, Stroke, StrokeShapeKind } from '../types';
 
-export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | MorePreset | FigurePreset | GridPreset;
+export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | 'inside' | MorePreset | FigurePreset | GridPreset;
 /** the four more (Fable, Dec 24, next wave two 1c): each an ordinary Board of Sheets and Cards, no new shape of Sheet */
 export type MorePreset = 'character' | 'beats' | 'dummy' | 'spread';
 /** the four of wave three (Fable, Dec 24, 2:30 pm): frames or faint shapes drawn on the Sheets themselves, and a wall of Cards */
@@ -17,9 +17,9 @@ export type FigurePreset = 'ekonte' | 'chart' | 'graphic' | 'loop';
 export type GridPreset = 'splash' | 'manga' | 'yonkoma' | 'scroll';
 
 /** The answers a preset's deal question may give; none = it asks nothing. */
-export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], character: [], beats: [], dummy: [], spread: [], ekonte: [], chart: [], graphic: [], loop: [], splash: ['4', '8', '12'], manga: ['4', '8', '12'], yonkoma: ['4', '8', '12'], scroll: ['4', '8', '12'] };
+export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], inside: [], character: [], beats: [], dummy: [], spread: [], ekonte: [], chart: [], graphic: [], loop: [], splash: ['4', '8', '12'], manga: ['4', '8', '12'], yonkoma: ['4', '8', '12'], scroll: ['4', '8', '12'] };
 
-const SHEETS: Record<Exclude<VisualPreset, 'map' | MorePreset | FigurePreset | GridPreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
+const SHEETS: Record<Exclude<VisualPreset, 'map' | 'inside' | MorePreset | FigurePreset | GridPreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
   thumbnail: { shape: 'page', across: 8, count: 8, prompted: true },
   comic: { shape: 'page', across: 4, count: 4, prompted: false },
   storyboard: { shape: 'frame', across: 4, count: 12, prompted: true },
@@ -68,6 +68,7 @@ export function visualPieces(preset: VisualPreset, answer: string | null, prompt
   const card = (x: number, y: number, w: number, h: number, prompt: string, groupId?: string): Box =>
     ({ id: newId(), kind: 'text', x, y, w, h, z: ++z, text: '', ...(prompt ? { prompt } : {}), ...(groupId ? { groupId } : {}) });
 
+  if (preset === 'inside') return { boxes: [], strokes: [], firstId: '' };   // its rooms are laid by its own view (studio/inside)
   if (preset === 'map') {
     const line = (kind: StrokeShapeKind, ax: number, ay: number, bx: number, by: number): Stroke =>
       shapeStroke({ points: [] }, { kind, a: { x: ax, y: top + ay }, b: { x: bx, y: top + by } }, MAP_SHEET_W);
