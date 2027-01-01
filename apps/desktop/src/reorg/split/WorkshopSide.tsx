@@ -23,6 +23,7 @@ export function WorkshopSide({ onClose }: { onClose: () => void }) {
   const frac = useSplitWidth();
   const [geo, setGeo] = useState<Geo | null>(null);
   const shiftRef = useRef(0);
+  const rest = useRef<{ winW: number; left: number; width: number } | null>(null);   // her Page as it stands with no list of the rail open
   const dragging = useRef(false);
 
   useLayoutEffect(() => {
@@ -35,10 +36,14 @@ export function WorkshopSide({ onClose }: { onClose: () => void }) {
       const pr = paper.getBoundingClientRect();
       const railRight = strip.getBoundingClientRect().right;
       const winW = window.innerWidth;
-      const unshiftedLeft = pr.left - shiftRef.current;   // the shift is only ever a translate, so it is subtracted exactly
-      const g = splitGeometry(railRight, winW, frac, pr.width);
+      // without the shift this side has applied (only ever a translate, so it is subtracted exactly), and without what her Page lends an open list of the rail (components/DeskFrame.tsx), as SplitHost.tsx reads it: read while the loan
+      // stands, each answer undid the last and the page stopped answering (FIX, Dec 31: beside-sizes-dec25 S3)
+      const lent = stage.hasAttribute('data-split-lent') && rest.current?.winW === winW ? rest.current : null;
+      const her = lent ?? { winW, left: pr.left - shiftRef.current, width: pr.width };
+      rest.current = her;
+      const g = splitGeometry(railRight, winW, frac, her.width);
       const target = (railRight + SIDE_GAP + g.assetLeft - PAGE_GAP) / 2;
-      const shift = Math.round((target - (unshiftedLeft + pr.width / 2)) * 100) / 100;
+      const shift = Math.round((target - (her.left + her.width / 2)) * 100) / 100;
       shiftRef.current = shift;
       stage.style.setProperty('--wz-split-shift', `${shift}px`);
       stage.setAttribute('data-split', 'true');
