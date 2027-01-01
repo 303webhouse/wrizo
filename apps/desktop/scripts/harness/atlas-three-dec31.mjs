@@ -34,6 +34,8 @@ await withHarness(async (app) => {
 
   await app.emulateDpr(1, 2048, 1152);
   await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  // the map is drawn small here, before the first load (Fable, Jan 1): what is checked is what happens on it, and every opening of a map draws it over
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.5 }' });
   await app.goto('/');
   await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','plateau'); null");
   await go('#/');
