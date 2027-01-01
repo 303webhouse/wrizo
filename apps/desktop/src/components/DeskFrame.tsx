@@ -517,7 +517,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
                 prop's own comment above for why its anchor spans the
                 stage's full box rather than the paper's own width. */}
             {rhizome && <div className="desk-frame-rhizome-anchor">{rhizome}</div>}
-            {footTool && <div className="desk-frame-foottool">{footTool}</div>}
+            {footTool}
             {/* CD2 S2 — the cascade's panel+survey overlay the stage margin,
                 left-anchored to the strip's own edge (growing rightward,
                 toward the paper — the mirror image of the sliver's own

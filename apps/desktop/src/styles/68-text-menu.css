@@ -71,7 +71,10 @@
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font .wz-type-size .wz-type-step{ flex:none; width:var(--drawn-h); min-width:var(--drawn-h); min-height:var(--drawn-h); padding:0; background:var(--drawn-fill); }
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font > .wz-type > .wz-type-list{ order:2; flex:1 0 100%; min-width:0; border:0; padding:0; margin:0; }   /* no wider than the menu: her first line, a long one, made it as wide as itself, and it was cut with no dots (Fable, Dec 25) */
 :is([data-text-menu], [data-text-lines]) .reorg-tm-font .wz-type-row[data-sample]{ padding-top:6px; padding-bottom:6px; }
-:is([data-text-menu], [data-text-lines]) .reorg-tm-font .wz-type-row[data-sample]::before{ content:attr(data-sample); display:block; font-size:1.3em; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* (Nick, Jan 1: "the name of the font underneath is distracting --- let's make that olive green to darken it. And maybe the lines of text are too big. What if we try 12-point for the samples") her own line at 12 points; its name small under it, in the menu's letters and the quiet ink, olive in Arbor */
+:is([data-text-menu], [data-text-lines]) .reorg-tm-font .wz-type-row[data-sample]::before{ content:attr(data-sample); display:block; font-size:12pt; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+:is([data-text-menu], [data-text-lines]) .reorg-tm-font .wz-type-row[data-sample] > .wz-type-name{ display:block; font-family:var(--font-label, var(--font-ui)); font-size:var(--sz-floor, 12px); font-weight:400; line-height:1.35; color:var(--type-name, var(--text-mid)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-theme='plateau']{ --type-name:#75813F; } [data-theme='plateau'][data-arbor2-room='day']{ --type-name:#5C6832; }
 
 /* the tools the eye brought back, and the ones in More Tools: glyphs as the row of eight is, no boxes (Fable, 2:51); the lists' own box keeps its look */
 [data-text-menu] :is(.reorg-tm-extra, .reorg-tm-tools, .reorg-text-symbols){ display:flex; flex-wrap:wrap; align-items:center; gap:round(nearest, calc(2px + 6px * var(--wz-t, 0)), 1px); }

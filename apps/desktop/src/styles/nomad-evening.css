@@ -9,7 +9,7 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-delete-btn, .reorg-pub-btn, .walk-door, .wz-kind-chip, .reorg-top-connect, .reorg-top .board-door, .board-pair, .wz-pc-mode, .wz-sections-sort, .wz-tagview-bar > button, .action-toast button),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair, .wz-back-to-board),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-fullscreen-toggle, .mode-seg button, .wz-tc-seg button),
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-note-line > button, .wz-note-keep, .wz-name-offer-done button, .wz-dictate-mic, .wz-dictate-hearing, .wz-dictate-ask button, .wz-index-btn, .wz-read select, .wz-ink-three-set, .wz-said-connect),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-note-line > button, .wz-note-keep, .wz-name-offer-done button, .wz-dictate-hearing, .wz-dictate-ask button, .wz-index-btn, .wz-read select, .wz-ink-three-set, .wz-said-connect),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-dice-tray :is(.wz-dice-go, [data-dice-undo]),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus),
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-type-addgo, .wz-type-addlookup, .reorg-dockind-btn, .reorg-parts-tool),
@@ -43,7 +43,7 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tagview, .wz-noteshome) .wz-tag{ font-size:13px; }
 /* these grow with the window and stood under 13 on a laptop */
 @media (max-width:1699px){
-  :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-dictate-mic, .wz-dictate-hearing, .nomad-shape-strip > button, .wz-tagview-count, .wz-noteshome-reach > button, .wz-noteshome-from, .wz-folder b, .wz-folder p, .wz-export-btn, .wz-export-file i, .wz-export :is(.wz-page-setup-chip, .wz-page-setup-value)){ font-size:13px; }
+  :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-dictate-hearing, .nomad-shape-strip > button, .wz-tagview-count, .wz-noteshome-reach > button, .wz-noteshome-from, .wz-folder b, .wz-folder p, .wz-export-btn, .wz-export-file i, .wz-export :is(.wz-page-setup-chip, .wz-page-setup-value)){ font-size:13px; }
 }
 
 /* ---------- 6. Faces: the window and its pictures square, what she presses a pale square, the chosen one in the orange ---------- */

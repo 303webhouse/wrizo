@@ -279,9 +279,11 @@
 .desk-frame-stage:has(.mode-pagecol[data-zoom='true']) :is(.wz-sliver-grip, .wz-tutor-grip, .wz-pgedge){ visibility:hidden; }
 /* while zoomed the column fills the stage: .mode-stage is a content-sized flex item, so a 100% column inside it would stay narrow and the band mask would cut the enlarged page at its sides [desk-frame §13] */
 .desk-frame-stage--prose:has(.mode-pagecol[data-zoom='true']) > .mode-stage{ flex:1 1 auto; width:100%; }
+@property --tw-anchor{ syntax:'<percentage>'; inherits:false; initial-value:39%; }
 .desk-frame-stage--prose .mode-pagecol[data-zoom='true']{
   width:100%;
-  --tw-anchor: 39%;   /* a line or two above the middle (the engine writes the same value from ZOOM_ANCHOR) [desk-frame §14] */
+  --tw-anchor: 39%;   /* the line she is on, from a line or two above the middle down to where it is held (the engine writes it: store/pageScale.ts ZOOM_START, ZOOM_ANCHOR) [desk-frame §14] */
+  transition:--tw-anchor .18s ease-out;
   -webkit-mask-image:linear-gradient(to bottom, transparent 0,
     rgba(0,0,0,.12) calc(var(--tw-anchor) - 6.6 * var(--tw-lh, 43.52px) + var(--tw-lead, 0px)), rgba(0,0,0,.4) calc(var(--tw-anchor) - 4.2 * var(--tw-lh, 43.52px)),
     rgba(0,0,0,.72) calc(var(--tw-anchor) - 2.2 * var(--tw-lh, 43.52px)), #000 calc(var(--tw-anchor) - .15 * var(--tw-lh, 43.52px)),

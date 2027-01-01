@@ -1,43 +1,43 @@
-/* NO CAPITALS IN ARBOR'S MENUS (Nick, Dec 31), GENERATED: do not edit, scripts/arbor-case.mjs writes it and says what stays in capitals. 180 labels; small letters are lower than capitals, so each stands a little larger (font-size-adjust), its box unchanged. */
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .eyebrow{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+/* ARBOR'S CAPITALS (Nick, Dec 31 and Jan 1): a heading and a writing mode have them, a menu's line, a setting and a tag don't. GENERATED: do not edit, scripts/arbor-case.mjs writes it and holds the lists. 192 labels; small letters are lower than capitals, so one in Title Case stands a little larger (font-size-adjust), its box unchanged. */
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .eyebrow{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-pin-badge{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .page-imported-tag{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-tab__sub{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-rail-h{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-rail-h{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-seal-note{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-tlabel{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-pmetric{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-settings h4{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .hb1-ceremony-eyebrow{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .mode-settings h4{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .hb1-ceremony-eyebrow{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .hb1-ceremony-future-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .desk-mode-tab{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .desk-mode-tab{ text-transform:uppercase; letter-spacing:.08em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-drawer-tab{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sliver-h{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sliver-h{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-link-dock-kind{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-h{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-disclosure-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-panel-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-survey-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-ink-group{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-survey-section{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-h{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-disclosure-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-panel-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-survey-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-ink-group{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-survey-section{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-fold-header--journal{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-ts-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .deck-wizard-room-heading{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-ts-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .deck-wizard-room-heading{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-start-here-hint{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-step-pop-k{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .sprint-nav .page-plan-door{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-mode-tab, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-door{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-mode-tab, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-door{ text-transform:uppercase; letter-spacing:.08em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-lane-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-outline-section-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-popup-dock-h{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-popup-dock-h{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-graft-from{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-graft-gh{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-graft-gh{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-switcher-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sections-heading{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sections-heading{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-small{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-actname{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-tabs button{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-pipact{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-menu .wz-walk-drop span{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-walk .wz-walk-back button{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
@@ -46,15 +46,15 @@
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-panel .guide-ahead{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-foot{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-back{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-librarian .help-kicker{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-librarian .help-kicker{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-librarian .help-right .help-browse{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-diagnostic .help-prompt{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-diagnostic .help-opt{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-diagnostic .help-browse{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-plain .help-kicker{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-plain .help-kicker{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-plain .help-stepof{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-plain .help-browse{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-kicker{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-kicker{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-fieldsnote{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-field-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-readout-k{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
@@ -62,67 +62,68 @@
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-blocks{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-foot-intake{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-foot-intake .help-browse, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .help-intake .help-foot-intake .help-back{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .scenes-kicker{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .scenes-kicker{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .walk-sub-readout{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-top-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-top-count{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-plate-bar{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-nothing, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-card-facts, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-said, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-or-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-nothing, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-card-facts, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-said{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-diagnostic .guide-or-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-panel.guide-diagnostic .guide-start{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-back-asset-kind{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-back-plan-group-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-lens-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-lens-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-compare-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-search-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-parts-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-dockind-grouphead{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-search-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-parts-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-dockind-grouphead{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-colour-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-pub-exportlabel{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-where-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-pin-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-rail .wz-strip-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-box-settings-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-box-settings-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-box-settings-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-toggle button{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-top-name[data-top-name='project']{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-top-drop-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-top-drop-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-top-drop-meta{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-note-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-more-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-note-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-more-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-dockind-world{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-shows-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-shows-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .guide-panel .guide-makes-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tc-df-box strong{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pin-menu-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pin-menu-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-rail-tip[data-wood]{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-bp-kicker{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-bp-kicker{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sap-kind{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-mine-main .wz-pfs-colhead{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-mine-main .wz-pfs-colhead{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-mine-asks{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-set-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-set-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-set-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-back-plan[data-plan-drawn] .wz-plan-head-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-room-group-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-room-group-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-room-card-meta{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-story-from{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-newboard-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-kind-chip{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-switch-where{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-switch-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-switch-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-other-book{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cf-row dt{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cf-lost{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cf-setuprow > button.wz-cf-setup{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cf-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cf-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-popup--face [data-kind-row] .wz-cf-value{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-an-over{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-an-over{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-an-top{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-an-yours-top b{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pe-kind, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pe-chip{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-inside-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-inside-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-ct th button{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-h{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-over{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-h{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-over{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-slip-from{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-tag{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-studio-band-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
@@ -130,30 +131,31 @@
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-note-to{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-notes-newest{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pc-under{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pc-strip-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pc-strip-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pc-member .wz-pc-born{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pc-count{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-dice-over{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-dice-over{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-dice-tag{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-dice-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-names-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-rn-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-names-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-rn-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-rn-count{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sb-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-title, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export h3{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sb-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-title, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export h3{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-sum, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-keys{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-lab{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-before--clear{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-bx-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-bx-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-file > span:first-child{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear, .wz-export .reorg-attach-head){ text-transform:none; font-variant-caps:normal; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-sum, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-file > span:first-child, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-before--clear{ text-transform:none; font-variant-caps:normal; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export h3, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-title, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-bx-head, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export .reorg-attach-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-steps{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .reorg-top-word{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-marks-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ text-transform:none; font-variant-caps:normal; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-said-title{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-said-listhead{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-said-grouphead{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-marks-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) .wz-graft-gh, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) .wz-tutor-h, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) .wz-sb-head, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) .wz-marks-title, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) .wz-lens-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-said-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-said-listhead{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-said-grouphead{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cc-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cc-asked{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cc-kind{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
@@ -163,11 +165,14 @@
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cf-rolled{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-index-doc{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-index-bar > span{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-index-section{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-index-section{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-faces-head b{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-who .wz-cf-row > dt{ text-transform:none; font-variant-caps:normal; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .arbor2-bar-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ text-transform:none; font-variant-caps:normal; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .arbor2-bar-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-sliver-h, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-cascade-panel-title, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-drawers-cluster-title{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size-adjust:none; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2 .wz-drawer-tab{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-world-builtin{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-world-host .reorg-top-back.wz-world-pages{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pgedge-word, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-new-head h2, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-export-head b{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.1em; font-size:18px; font-weight:600; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel strong, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-tutor-panel:not(#_) .wz-marks-title:not(#_), :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-reorg-group-head{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size:13px; font-weight:600; font-size-adjust:none; }
+:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pg-list h3, :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-pgs-h{ text-transform:uppercase; font-variant-caps:normal; letter-spacing:.09em; font-size:15px; font-weight:600; font-size-adjust:none; }

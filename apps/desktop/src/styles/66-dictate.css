@@ -1,19 +1,16 @@
-/* DICTATE (TUTOR-B, Dec 24): the microphone in Free Write's foot, outside the page. It dissolves with the rest of the chrome while she types, and stays while it listens. It never takes room from the page. */
-.desk-frame-foottool{ position:absolute; left:50%; bottom:4px; transform:translateX(-50%); width:var(--wz-anchor-w, min(calc(760px * var(--paper-scale, 1)), 60ch)); max-width:100%; z-index:3; pointer-events:none; display:flex; justify-content:flex-start; }
-/* Arbor's word count stands at the left end of its foot row: the microphone comes after it, not on it (the walk, Dec 25). The other looks keep the count or the meter in the middle */
-:root[data-theme='plateau'] .desk-frame-foottool{ box-sizing:border-box; padding-left:104px; }
-/* a padding to the right holds only while the count is short ("103 words · p. 1 of 1" runs past it, a longer one further), and the plain tracker (a look's own tracker turned off) writes its count at the left in every look: where a bar or that tracker is drawn, the microphone stands above it (the walk, Dec 25) */
-.desk-frame-stage:has(.desk-frame-instrument .mode-progress, .plain-tracker) > .desk-frame-foottool{ bottom:40px; }
-.wz-dictate{ pointer-events:auto; display:flex; align-items:center; gap:8px; min-width:0; max-width:48%; color:var(--text-mid, inherit); font-family:var(--font-ui, sans-serif); font-size:round(nearest, calc(12px + 3px * var(--wz-t, 0)), .5px); transition:opacity 240ms ease; }
-.desk-frame[data-writing='true'] .wz-dictate[data-dictate='off']{ opacity:0; pointer-events:none; }
-.wz-dictate-mic{ display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:28px; padding:0 6px; background:transparent; border:1px solid transparent; border-radius:3px; color:inherit; font:inherit; cursor:pointer; }
-.wz-dictate-mic:hover:not(:disabled), .wz-dictate-mic:focus-visible{ border-color:var(--brass, currentColor); outline:none; }
-.wz-dictate[data-dictate='on'] .wz-dictate-mic{ color:var(--text-hi, inherit); border-color:var(--brass, currentColor); }
-.wz-dictate-mic:disabled{ opacity:var(--off-mark); cursor:default; }
+/* DICTATE (TUTOR-B, Dec 24): Free Write's microphone. Nick, Jan 1: an icon beside the other two at the bottom right (26-write-quiet.css and flux3/flux-wirein.css draw the Writing Prompt and the X). The same round button in the same inks, third from the corner; it comes with them when her pointer moves and goes
+   when she types, and it stays while it listens, asks for the speech pack or has something to say. What it hears stands at its left. */
+.wz-dictate{ position:fixed; right:132px; bottom:20px; z-index:70; display:flex; flex-direction:row-reverse; align-items:center; gap:10px; min-width:0; max-width:calc(50vw - 132px); color:var(--wq-ink, var(--f3-room-quiet, #7FA8A0)); font-family:var(--font-ui, sans-serif); font-size:round(nearest, calc(12px + 3px * var(--wz-t, 0)), .5px); pointer-events:none; }
+.wz-dictate-mic{ flex:none; display:grid; place-items:center; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:transparent; color:inherit; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+:is(:root[data-flux3-x] .wz-dictate, .wz-dictate[data-dictate-says]) .wz-dictate-mic{ opacity:1; pointer-events:auto; }
+.wz-dictate-mic svg{ display:block; stroke:currentColor; }
+.wz-dictate-mic circle{ stroke-width:1.5; fill:var(--wq-ground, #020C10); }
+.wz-dictate-mic path{ stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.wz-dictate-mic:hover:not(:disabled), .wz-dictate[data-dictate='on'] .wz-dictate-mic{ color:var(--wq-choice, var(--f3-cyan)); }
+.wz-dictate-mic:focus-visible{ color:var(--wq-choice, var(--f3-cyan)); outline:2px solid var(--wq-choice, var(--f3-cyan)); outline-offset:-1px; }
+.wz-dictate-mic:disabled{ color:color-mix(in srgb, currentColor 60%, transparent); cursor:default; }
 .wz-dictate-hearing{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
 .wz-dictate-status{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.wz-dictate-ask{ position:absolute; bottom:36px; left:0; display:flex; align-items:center; gap:10px; max-width:100%; padding:8px 10px; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); color:var(--text-hi); box-shadow:0 8px 24px rgba(0,0,0,.3); }
-.wz-dictate-ask button{ padding:3px 10px; background:transparent; border:1px solid var(--ink-border-strong); border-radius:2px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap; }
-@media (prefers-reduced-motion: reduce){ .wz-dictate{ transition:none; } }
-/* larger with the screen, as the foot's other marks are (Nomad fixes the menus' own size at a laptop's) */
-.wz-dictate-mic svg{ width:calc(18px + 5px * var(--wz-t, 0)); height:calc(18px + 5px * var(--wz-t, 0)); }
+.wz-dictate-ask{ position:absolute; bottom:60px; right:0; display:flex; align-items:center; gap:10px; width:max-content; max-width:min(560px, calc(100vw - 160px)); padding:10px 12px; background:var(--wq-ground, #0B1822); border:1px solid var(--wq-edge, #1D4A52); color:var(--wq-ink, #E8F6FA); pointer-events:auto; }
+.wz-dictate-ask button{ padding:3px 10px; background:transparent; border:1px solid var(--wq-edge, #1D4A52); border-radius:2px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap; }
+@media (prefers-reduced-motion: reduce){ .wz-dictate-mic{ transition:none; } }

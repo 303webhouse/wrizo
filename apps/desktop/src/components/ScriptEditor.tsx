@@ -50,7 +50,7 @@ import type { EditorMode } from './ForwardOnlyEditor';
 import { useTypewriterFade, CONTAINER_HOLD_BAND } from './useTypewriterFade';
 import { useZoomEntry } from './useZoomEntry';
 import { useSheetZoom } from './script/useSheetZoom';
-import { ZOOM_ANCHOR } from '../store/pageScale';
+import { ZOOM_ANCHOR, ZOOM_START } from '../store/pageScale';
 import { useForwardLock } from '../store/forwardLock';
 import { FluxJackedIn } from '../flux3/FluxJackedIn';
 import { WriteQuiet } from './WriteQuiet';
@@ -171,7 +171,7 @@ export function ScriptEditor({ id }: { id: string }) {
   }, [zoomed]);
   // the Typewriter holds the writing line at the middle of the column, the zoom's anchor (the same engine and the same band as the prose page)
   useTypewriterFade({ enabled: zoomed, containerRef: scrollCapRef, editorSelector: '.script-el-active', holdBand: CONTAINER_HOLD_BAND,
-    zoom: zoomed ? { holdRef: scrollCapRef, anchor: ZOOM_ANCHOR, scrollerOutside: true } : undefined });
+    zoom: zoomed ? { holdRef: scrollCapRef, anchor: ZOOM_ANCHOR, start: ZOOM_START, scrollerOutside: true } : undefined });
   // ITEM 84, TD4 — the selected stretch, read by this surface's owner exactly as
   // PageEditor reads its own, and handed to the Tutor as a plain read-only string.
   // A screenplay page IS a Draft page (this file mounts the Tutor with

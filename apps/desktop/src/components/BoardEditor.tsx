@@ -42,7 +42,6 @@ import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFont
 import { decorateEditorFor, decorateMarkdownForCard, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { placeCaret } from '../store/hiddenMarksDom';
-import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../store/textUndo';
 import { useWayBack } from './useWayBack';
 import { useChromeDissolve } from './useChromeDissolve';
