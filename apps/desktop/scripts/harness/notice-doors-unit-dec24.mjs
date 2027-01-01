@@ -21,8 +21,12 @@ function load(file, stubs = {}) {
   return m.exports;
 }
 const NOTES = 'From My Notes. When you press Ask, the notes in that window go to DeepSeek, a company in China, which reads them and answers with AI. Nothing else goes with them. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the preset you save.';
-const FILE_IT = "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
-const STUDIO = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
+// SUCCESSOR (Nick, Jan 1, 2027: the notice says Notes, as the app does). The old line, verbatim:
+//> const FILE_IT = "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
+const FILE_IT = "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Notes on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Notes you add.";
+// SUCCESSOR (Nick, Jan 1, 2027: the notice says Notes, as the app does). The old line, verbatim:
+//> const STUDIO = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
+const STUDIO = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Notes on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Notes you add.";
 try {
   const F = load('store/legalFacts.ts');
   // the askers' door is shut in N1 to N6 (they are about the other two); N7 opens it
@@ -54,7 +58,9 @@ try {
   E.setTutorDisclosureSeen(true);
   ok('N6 with File It\'s door open the number is 7: whoever agreed at 6 is asked again for the new buttons, and the older doors stay open', J(then) === J([7, true, false]) && store.get('wrizo-tutor-disclosure-seen-version') === '7', then);
   // THE THREE THAT ONLY ASK (TUTOR-B; Nick's words, letter for letter)
-  const ASKERS = "When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions. Who's Missing? also sends the Pages you tick. Interview also sends the answers you have typed in that sitting. This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.";
+  // SUCCESSOR (Nick, Jan 1, 2027: the notice says Notes, as the app does). The old line, verbatim:
+  //> const ASKERS = "When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions. Who's Missing? also sends the Pages you tick. Interview also sends the answers you have typed in that sitting. This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.";
+  const ASKERS = "When you press Who's Missing?, What Will a Reader Ask? or Interview, the Notes you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions. Who's Missing? also sends the Pages you tick. Interview also sends the answers you have typed in that sitting. This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.";
   store.set('wrizo-tutor-disclosure-seen-version', '7');
   const G = load('store/tutorDisclosure.ts', { './fileItDoor': { FILE_IT_ON: true }, ...openAsk });
   const at7 = [G.CURRENT_DISCLOSURE_VERSION, G.getTutorDisclosureSeen(), G.getNewDoorsAgreed?.()];
