@@ -33,7 +33,7 @@
 .wz-srow-frame:not([data-drawn-on]) .wz-head{ padding-right:0; }
 .wz-srow-words{ display:block; white-space:pre-line; overflow-wrap:anywhere; }
 .wz-srow-n{ position:absolute; top:7px; right:10px; font-family:var(--font-ui); font-size:calc(11px + 2px * var(--wz-t, 0)); line-height:1.4; color:color-mix(in srgb, currentColor 62%, transparent); pointer-events:none; }
-.wz-srow-frame:not([data-drawn-on]) .wz-srow-n{ padding:0 5px; top:5px; right:5px; background:var(--card-stock, var(--paper)); }
+.wz-srow-frame:not([data-drawn-on]) .wz-srow-n{ top:7px; right:9px; } .wz-srow-frame:not([data-drawn-on]) > .board-sb-card-label::before{ content:''; float:right; width:calc(14px + 8px * var(--wz-t, 0)); height:1.3em; }   /* (her first line goes round the number: it lay on her words) */
 /* what can be done with it comes up at its foot, under the pointer or with the keyboard */
 :root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-ctl:not(#_){ position:absolute; left:auto; right:0; bottom:0; z-index:2; display:flex; flex:none; align-items:center; gap:0; width:auto; padding:0; background:var(--drawn-ground); opacity:0; pointer-events:none; }
 :root .wz-srow .wz-srow-frame:not(#_):is(:hover, :focus-within) > .board-sb-card-ctl:not(#_){ opacity:1; pointer-events:auto; }
@@ -69,8 +69,8 @@
 .wz-srow-pic-line{ stroke:var(--reorg-tag-c-fill, var(--accent-rest)); stroke-width:1.4; }
 .wz-srow-pic-plus{ stroke:var(--drawn-quiet); stroke-width:1.5; }
 @media (prefers-reduced-motion:no-preference){ .wz-srow-frame:not([data-held]){ transition:box-shadow .12s; } }
-/* beside a Page the view is narrow: two frames a row */
-:root .wz-split-board-list .wz-srow{ --fr:150px; }
+/* beside a Page the view is narrow: two frames a row on a laptop, three on a large screen, her words a step less (150 px wide on a large screen a frame held four lines) */
+:root .wz-split-board-list .wz-srow{ --fr:calc(150px + 80px * var(--wz-t, 0)); } :root .wz-split-board-list .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-label:not(#_):not(#_){ font-size:calc(13px + 2px * var(--wz-t, 0)); }
 
 /* THE OUTLINE: a sheet of lines, each with its number, its name, and how it goes on; the last line is always blank and waiting */
 /* the Outline is a sheet, of the notes' own paper (Nick, Dec 31: "very sparse, text-heavy ... thin") */
