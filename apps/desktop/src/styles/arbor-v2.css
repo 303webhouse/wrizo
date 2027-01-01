@@ -1049,13 +1049,18 @@
    The kept laps sit at ~40% (§8b, unchanged). */
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true']{ visibility:visible !important; }
 /* THE RHIZOME AS THE SPLASH DRAWS IT (arbor2/FluidField.tsx; Nick, Dec 31): one canvas, in the room's ink at the room's strength. By day it comes while she writes and goes when the bars come back, as the field did; the brass is a second canvas that is only raised and let go. */
-:root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash){ position:absolute; inset:0; pointer-events:none; color:var(--arbor2-vine); --arbor2-twig:var(--arbor2-vine); }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .arbor2-fluid{ --arbor2-twig:#7E6044; }
+/* as wide as the window, not the desk's 1720: on a big screen the strips beside her page are where it has room */
+:root[data-arbor2][data-theme='plateau'] .desk-frame-rhizome-anchor > .wz-rhizome-field{ left:calc(50% - 50vw); width:100vw; }
+:root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash){ position:absolute; inset:0 auto 0 calc(50% - 50vw); width:100vw; pointer-events:none; color:var(--arbor2-vine); --arbor2-twig:var(--arbor2-vine); }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .arbor2-fluid{ color:#5A412B; --arbor2-twig:#4E3826; }   /* (Nick, Jan 1: "a darker brown that's visible but not dominate") */
+/* the hole her words stand in (components/RhizomeField.tsx): its two edges glide when she goes from Draft to Free Write */
+@property --rz-l{ syntax:'<length>'; inherits:false; initial-value:0px; }
+@property --rz-r{ syntax:'<length>'; inherits:false; initial-value:0px; }
+:root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash){ transition:--rz-l .3s ease, --rz-r .3s ease; }
 :root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash) > canvas{ position:absolute; inset:0; width:100%; height:100%; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid > canvas{ opacity:var(--arbor2-vine-k, 1); transition:opacity .5s ease; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-fluid[data-waits] > canvas{ opacity:0; transition:none; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .arbor2-fluid{ opacity:0; transition:opacity 3s ease; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] .arbor2-fluid{ opacity:1; transition:opacity 2s ease; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .arbor2-fluid{ opacity:0; transition:opacity 3s ease, --rz-l .3s ease, --rz-r .3s ease; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] .arbor2-fluid{ opacity:1; transition:opacity 2s ease, --rz-l .3s ease, --rz-r .3s ease; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid-flash{ will-change:opacity; opacity:0; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid-flash[data-flash='true']{ animation:arbor2-flash-up 1.2s ease-out forwards; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid-flash[data-flash='fading']{ opacity:1; animation:arbor2-flash-down 2.2s ease-out forwards; }
