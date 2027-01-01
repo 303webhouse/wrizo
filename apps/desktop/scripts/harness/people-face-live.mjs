@@ -107,6 +107,7 @@ await withHarness(async (app) => {
   // SUCCESSOR (FIX, Jan 1: L137, her name stands in the window's own field beside the portrait, and what the note is is asked in Settings). The old line:
   //> left: !!f && !!e && !!k && f.right <= e.left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
   //> name: words.startsWith('Jory') ? [tall('Jory'), tall('Maren')] : null, kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
+  // SUCCESSOR (FIX, Jan 1): beside a chart the Card keeps its side window, which has no name field, so the face is measured left of her words there. Old: left: ... f.right <= [data-note-name].left + 1
   const FACE = () => ev(`(async () => {
     const pop = document.querySelector('.board-popup'); if (!pop) return null;
     const face = pop.querySelector('[data-card-face]'), ed = pop.querySelector('.board-popup-editor'), kind = pop.querySelector('[data-card-kind]');
@@ -121,7 +122,7 @@ await withHarness(async (app) => {
     const f = rect(face), e = rect(ed), k = rect(kind), first = rows[0] && rect(rows[0]), p = rect(pop);
     const words = ed ? ed.textContent : '';
     return { face: f ? [Math.round(f.width), Math.round(f.height)] : null, drawn: !!img && img.naturalWidth > 0, initial: face && !img ? face.textContent.trim() : null,
-      left: !!f && !!pop.querySelector('[data-note-name]') && f.right <= pop.querySelector('[data-note-name]').getBoundingClientRect().left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
+      left: !!f && !!(pop.querySelector('[data-note-name]') || ed) && f.right <= (pop.querySelector('[data-note-name]') || ed).getBoundingClientRect().left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
       name: ((n) => (n && n.value.startsWith('Jory') && ed ? [parseFloat(getComputedStyle(n).fontSize), parseFloat(getComputedStyle(ed).fontSize)] : null))(pop.querySelector('[data-note-name]')), kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
       under: !!f && !!first && first.top >= f.bottom - 1, rows: rows.map((r) => r.dataset.cardField), fills,
       marks: rows.map((r) => r.querySelector('[data-cf-mark]')?.getAttribute('data-cf-mark') || ''), marksIn, hang: nameTop === null || !k ? null : Math.round(nameTop - k.bottom), level: nameTop === null || !f ? null : Math.round(Math.abs(nameTop - f.top)), inside: !!p && !!f && f.left >= p.left && e.right <= p.right + 1 && p.right <= window.innerWidth + 1 };
@@ -198,7 +199,11 @@ await withHarness(async (app) => {
       //>await openCard('varn');
       await openCard('ship');
       const other = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? { face: !!p.querySelector('[data-card-face]'), label: (p.querySelector('.wz-cf-row dt')?.textContent || '').trim(), shown: !!p.querySelector('.wz-cf-row dt') && getComputedStyle(p.querySelector('.wz-cf-row dt')).display !== 'none' && p.querySelector('.wz-cf-row dt').getBoundingClientRect().width > 10 } : null; })()");
-      ok('O: another kind of Card opens as it did: no face, the Kind row with its word', !!other && !other.face && other.label === 'Kind' && other.shown, other);
+      // SUCCESSOR (FIX, Jan 1: L137's note window has no Kind row; its Settings tab says what a note is). The old line:
+      //> ok('O: another kind of Card opens as it did: no face, the Kind row with its word', !!other && !other.face && other.label === 'Kind' && other.shown, other);
+      await press('.board-popup [data-note-tab="settings"]', 700);
+      const says = await ev("document.querySelectorAll('.board-popup [data-note-is]').length");
+      ok('O: another kind of Card has no face, and no Kind row: Settings says what it is', !!other && !other.face && says === 6, { other, says });
       await closeCard();
 
       await openCard('hesper');
@@ -208,7 +213,10 @@ await withHarness(async (app) => {
       await closeCard();
       const typed = await saved('hesper');
       await openCard('hesper');
-      await ev("(() => { const s = document.querySelector('.board-popup [data-card-kind]'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+      // SUCCESSOR (FIX, Jan 1: L137 makes a plain note of it under Settings, not by a Kind row). The old line:
+      //> await ev("(() => { const s = document.querySelector('.board-popup [data-card-kind]'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+      await press('.board-popup [data-note-tab="settings"]', 700);
+      await press('.board-popup [data-note-is="note"]', 700);
       await sleep(900);
       const gone = await ev("!document.querySelector('.board-popup [data-card-face]')");
       await closeCard();
