@@ -181,7 +181,10 @@ await withHarness(async (app) => {
   const went = await ev('location.hash');
   // SUCCESSOR (FIX, Jan 1: the same). The old line:
   //> ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
-  ok('H7 Expand, in the menu of an empty dealt note, opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  // SUCCESSOR (FIX, Jan 1): the Card opened here has words, so L137's Expand makes them the Page at once (only a note with none opens a blank one). The old line:
+  //> ok('H7 Expand, in the menu of an empty dealt note, opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  const made = await ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const id = location.hash.replace(/^#.page./, '').split('?')[0]; return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === id)?.text ?? null; })()");
+  ok('H7 Expand, in a note\'s menu, makes its words a Page and opens it', !/page.new/.test(went) && /The Ledger/.test(made || ''), { went, made });
 
   // H3 words for what a Board holds
   await open('bh-family'); const fam = await words();

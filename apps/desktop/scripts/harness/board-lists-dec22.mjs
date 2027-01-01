@@ -45,11 +45,17 @@ await withHarness(async (app) => {
       ok(`L2 a Note's name is whole, its picker and arrows inside the frame and unseen at rest${tag}`, s.cards.length >= 4 && s.cards.every((c) => (size[0] === 1366 || c.cut <= 0) && c.inside && c.rest), s.cards);
       await show('bl-3', 'outline');
       const o = await ev("(() => { const e = document.querySelector('.board-outline'), r = e.getBoundingClientRect(); return { w: Math.round(r.width), ends: [...document.querySelectorAll('.board-outline-ctl')].map((c) => Math.round(r.right - c.getBoundingClientRect().right)) }; })()");
-      ok(`L3 the Outline is 1100 at most, its arrows inside it${tag}`, o.w <= 1101 && o.w > 500 && o.ends.length >= 4 && o.ends.every((d) => d >= -1 && d < 60), o);
+      // SUCCESSOR (FIX, Jan 1: Fable, Jan 1: the Plan is as wide as its sheet may be, 900 at 1366 and 1320 at 2560). The old line:
+      //> ok(`L3 the Outline is 1100 at most, its arrows inside it${tag}`, o.w <= 1101 && o.w > 500 && o.ends.length >= 4 && o.ends.every((d) => d >= -1 && d < 60), o);
+      ok(`L3 the Plan is as wide as its sheet may be (900, or 1320 on a large screen), its arrows inside it${tag}`, o.w <= (size[0] === 1366 ? 901 : 1321) && o.w > 500 && o.ends.length >= 4 && o.ends.every((d) => d >= -1 && d < 60), o);
     }
     await app.emulateDpr(1, 1366, 768); await show('bl-10', 'storyboard');
-    const many = await ev("(() => { const l = document.querySelector('.board-lanes'), r = l.getBoundingClientRect(); return { lanes: [...document.querySelectorAll('.board-lane')].map((e) => Math.round(e.getBoundingClientRect().width)), scrolls: l.scrollWidth > l.clientWidth + 10, right: r.right, vw: innerWidth }; })()");
-    ok(`L4 ten lanes keep their width and the row scrolls inside the Board [${name}]`, many.lanes.length >= 10 && many.lanes.every((w) => w >= 239) && many.scrolls && many.right <= many.vw + 1, many);
+    // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows down the Board, with no row of lanes to scroll sideways). The old line:
+    //> const many = await ev("(() => { const l = document.querySelector('.board-lanes'), r = l.getBoundingClientRect(); return { lanes: [...document.querySelectorAll('.board-lane')].map((e) => Math.round(e.getBoundingClientRect().width)), scrolls: l.scrollWidth > l.clientWidth + 10, right: r.right, vw: innerWidth }; })()");
+    const many = await ev("(() => { const l = document.querySelector('.wz-srow'), r = l.getBoundingClientRect(); return { lanes: [...document.querySelectorAll('.board-lane')].map((e) => Math.round(e.getBoundingClientRect().width)), scrolls: l.scrollWidth > l.clientWidth + 10, right: r.right, vw: innerWidth }; })()");
+    // SUCCESSOR (FIX, Jan 1: the same). The old line:
+    //> ok(`L4 ten lanes keep their width and the row scrolls inside the Board [${name}]`, many.lanes.length >= 10 && many.lanes.every((w) => w >= 239) && many.scrolls && many.right <= many.vw + 1, many);
+    ok(`L4 ten rows stand across the Board, with nothing to scroll sideways [${name}]`, many.lanes.length >= 10 && many.lanes.every((w) => w >= 239) && !many.scrolls && many.right <= many.vw + 1, many);
     const quiet = before === await saved('bl-3'); await show('bl-3', 'storyboard');
     const moved = await ev("(() => { const c = document.querySelector('[data-sb-card=\"c-b\"] select'); if (!c) return null; const o = [...c.options].find((x) => /Lane 2/.test(x.textContent)); c.value = o.value; c.dispatchEvent(new Event('change', { bubbles: true })); return o.value; })()"); await sleep(3200);   // the Board saves two seconds after her last act (AUTOSAVE_MS)
     ok(`L5 opening saves nothing, and the picker moves a Card [${name}]`, quiet && !!moved && JSON.parse(await saved('bl-3')).find((b) => b.id === 'c-b').laneId === 'l1', { quiet, moved });
