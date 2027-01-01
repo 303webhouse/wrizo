@@ -133,7 +133,9 @@ try {
     const boom = await on(one[1], LAID.boom, F[2], FW, FH);
     ok('BL3 a lettering grouped with a frame but lying on it is drawn there, not written under it', boom > 40 && !written.includes('BOOM'), { boom, written });
     const left = await ev("document.querySelector('[data-export-window] [data-export-left]')?.textContent ?? ''");
-    ok('BL4 only the Card that lies on nothing stays out, and a note under a frame is still written under it', /^1 Card stays out/.test(left.trim()) && written.includes('under it'), { left, written });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('BL4 only the Card that lies on nothing stays out, and a note under a frame is still written under it', /^1 Card stays out/.test(left.trim()) && written.includes('under it'), { left, written });
+    ok('BL4 only the Card that lies on nothing stays out, and a note under a frame is still written under it', /^1 Note stays out/.test(left.trim()) && written.includes('under it'), { left, written });
 
     const word = unzip(await out('docx', 'application/vnd.openxmlformats'));
     const media = Object.entries(word).filter(([n]) => /^word\/media\//.test(n)).map(([, v]) => v);

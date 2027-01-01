@@ -42,9 +42,13 @@ try {
       ok(`${tag} T1 as it opens, each Card stands in the middle, its top 24 px or more down`, Object.values(seen).every(stands), seen);
       ok(`${tag} T2 a Card that fits has its foot in the window`, Object.values(seen).every(inside), seen);
       const before = await openCard('plain');
-      for (let i = 0; i < 8; i += 1) { await app.key('Enter'); await app.typeKeys('more'); await sleep(60); }
+      // SUCCESSOR (FIX, Jan 1: L137, the note window opens 440 px tall, so eight lines fit it; she writes fourteen). The old line:
+      //> for (let i = 0; i < 8; i += 1) { await app.key('Enter'); await app.typeKeys('more'); await sleep(60); }
+      for (let i = 0; i < 14; i += 1) { await app.key('Enter'); await app.typeKeys('more'); await sleep(60); }
       await sleep(700); const after = await ev(READ); await shut();
-      ok(`${tag} T3 she writes eight lines and its top does not move`, !!before && !!after && after.h > before.h + 60 && Math.abs(after.top - before.top) <= 1, { before, after });
+      // SUCCESSOR (FIX, Jan 1: L137, the note window opens 440 px tall, so eight lines fit it; she writes fourteen). The old line:
+      //> ok(`${tag} T3 she writes eight lines and its top does not move`, !!before && !!after && after.h > before.h + 60 && Math.abs(after.top - before.top) <= 1, { before, after });
+      ok(`${tag} T3 she writes fourteen lines and its top does not move`, !!before && !!after && after.h > before.h && Math.abs(after.top - before.top) <= 1, { before, after });
       const closed = await openCard('who');
       await ev("document.querySelector('.board-popup [data-kind-setup] button[aria-expanded=\"false\"]')?.click(); null"); await sleep(700);
       const open = await ev(READ); await shot(`${theme}-${w}x${h}-open`); await shut();

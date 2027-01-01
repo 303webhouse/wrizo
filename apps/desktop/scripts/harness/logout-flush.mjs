@@ -290,8 +290,11 @@ function makeEditor(m, id) {
       callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view + world + who, '');
     if (who) ok('(D3-Who) the Character screen registers its flush and takes it back, flushing, when she leaves',
       /const unregister = registerFlush\(\(\) => flushRef\.current\(\)\); return \(\) => \{ unregister\(\); flushRef\.current\(\); \};/.test(whoSrc), '');
-    if (view) ok('(D3-TagView) the tag view\'s editor registers its save and takes it back, saving, when it closes',
-      /const unregister = registerFlush\(save\);\s*\n\s*return \(\) => \{ unregister\(\);[^\n]*save\(\); flushNow\(\); \};/.test(viewSrc), '');
+    // SUCCESSOR (FIX, Jan 1: L137, the tag view opens a note in the note's window, and NoteAway registers its save). The old line:
+    //> if (view) ok('(D3-TagView) the tag view\'s editor registers its save and takes it back, saving, when it closes',
+    if (view) ok('(D3-TagView) the tag view opens a note in its window, whose host registers its save and takes it back, saving, when it closes',
+      //> /const unregister = registerFlush\(save\);\s*\n\s*return \(\) => \{ unregister\(\);[^\n]*save\(\); flushNow\(\); \};/.test(viewSrc), '');
+      /<NoteAway\b/.test(viewSrc) && /const off = registerFlush\(save\);\s*\n\s*return \(\) => \{ off\(\);[^\n]*save\(\); flushNow\(\); \};/.test(read('components/board/NoteAway.tsx').split('\r\n').join('\n')), '');
     if (world) ok('(D3-World) the World room\'s Card registers its flush and takes it back, flushing, when the room closes',
       /const unregister = registerFlush\(\(\) => flushRef\.current\(\)\);\s*\n\s*return \(\) => \{ unregister\(\); flushRef\.current\(\); \};/.test(worldSrc), '');
     if (extra) {

@@ -108,10 +108,14 @@ await withHarness(async (app) => {
     await show(view);
     const door = '[data-board-projection="' + view + '"] [data-beginning="loadDeck"]';
     const found = await has(door);
-    if (found) await press(door, 700);
+    // SUCCESSOR (FIX, Jan 1: L137: the empty Plan and Storyboard have no Presets button of their own (Fable, Jan 1, for the Plan); the star among the tools is the way). The old line:
+    //> if (found) await press(door, 700);
+    const viaStar = !found && await fromTools();
     const there = await has(PANEL);
     await shut();
-    ok(`E [${view}] an empty Board's own "Presets" door opens the window`, found && there, { found, there });
+    // SUCCESSOR (FIX, Jan 1: L137: the empty Plan and Storyboard have no Presets button of their own (Fable, Jan 1, for the Plan); the star among the tools is the way). The old line:
+    //> ok(`E [${view}] an empty Board's own "Presets" door opens the window`, found && there, { found, there });
+    ok(`E [${view}] an empty Board has no "Presets" button of its own here, and the star among the tools opens the window`, !found && viaStar && there, { found, viaStar, there });
   }
 
   // ---------------------------------------------------------------- what picking does

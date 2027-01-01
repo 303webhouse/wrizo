@@ -282,7 +282,9 @@ async function part2() {
     ok('Y7 the empty board\'s starters read New Card, Templates, Connect Pages - and no New Page', same(starters, ['newCard', 'loadDeck', 'connectPage']), JSON.stringify(starters));
     const labels = await app.evalJs("[...document.querySelectorAll('.wz-beginnings[data-beginnings=board] .wz-beginning-label')].map((b) => b.textContent.trim())");
     // ARCHIVED PARK (#13 step 14): archive/big-projects-2.mjs.parked.md record 3
-    ok('Y7 ...by those words [guided-w3 successor]', same(labels, ['New Card', 'Presets', 'Connect Pages']), JSON.stringify(labels));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('Y7 ...by those words [guided-w3 successor]', same(labels, ['New Card', 'Presets', 'Connect Pages']), JSON.stringify(labels));
+    ok('Y7 ...by those words [guided-w3 successor]', same(labels, ['New Note', 'Presets', 'Connect Pages']), JSON.stringify(labels));
   });
 }
 

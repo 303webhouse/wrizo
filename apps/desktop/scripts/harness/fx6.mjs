@@ -468,7 +468,9 @@ await withHarness(async (app) => {
   const boardToolLabels = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].map(b => b.textContent.trim())");
   // ARCHIVED PARK (#13 step 14): archive/fx6.mjs.parked.md record 3
   ok('S2 (b) [word-diet-layouts successor]: the board sliver carries New Page alongside the existing Add card (a third hand tool)',
-    boardToolLabels.includes('Add card') && boardToolLabels.includes('New Page'), JSON.stringify(boardToolLabels));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> boardToolLabels.includes('Add card') && boardToolLabels.includes('New Page'), JSON.stringify(boardToolLabels));
+    boardToolLabels.some((l) => /^add (card|note)$/i.test(l)) && boardToolLabels.includes('New Page'), JSON.stringify(boardToolLabels));
 
   const boxesBeforePageCard = (await app.evalJs('window.wrizoBoard()')) || [];
   await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'New Page').click()"); // DRIVER: boardNewPageCard (item word-diet-layouts) -> 'New Page'
@@ -503,7 +505,9 @@ await withHarness(async (app) => {
   // line is untouched (b2.mjs still reads it).
   await openSliver(app);
   await sleep(150);
-  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'Add card').click()");
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'Add card').click()");
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => /^add (card|note)$/i.test(b.textContent.trim())).click()");
   await sleep(200);
   if (await app.evalJs("!!document.querySelector('.board-popup')")) {
     await app.evalJs("document.querySelector('.board-popup-done')?.click()");
@@ -699,7 +703,9 @@ if (process.env.HARNESS_PARKED === '1') {
     })`);
     // ARCHIVED PARK (#13 step 14): archive/fx6.mjs.parked.md record 5
     pok('PARKED [big-projects-2 successor] - no `.board-canvas-empty` on an ordinary board, the Beginnings row instead, naming New Card among its three doors (no New Page); live successor: bg1.mjs',
-      emptyBoardNow.oldCopy === false && emptyBoardNow.row === true && emptyBoardNow.doors.includes('New Card') && !emptyBoardNow.doors.includes('New Page'),
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+      //> emptyBoardNow.oldCopy === false && emptyBoardNow.row === true && emptyBoardNow.doors.includes('New Card') && !emptyBoardNow.doors.includes('New Page'),
+      emptyBoardNow.oldCopy === false && emptyBoardNow.row === true && emptyBoardNow.doors.includes('New Note') && !emptyBoardNow.doors.includes('New Page'),
       JSON.stringify(emptyBoardNow));
     return parkedChecks;
   });

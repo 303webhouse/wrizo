@@ -123,7 +123,11 @@ try {
     await press('[data-search-tags]');
     const list = await menu();
     ok('S2 her tags, most Cards first, two lines to a row; no finds, no replace; the field filters tags',
-      J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Cards'], ['#gate', '2 Cards'], ['#warden', '1 Card']])
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+      //> J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Cards'], ['#gate', '2 Cards'], ['#warden', '1 Card']])
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Cards'], ['#gate', '2 Cards'], ['#warden', '1 Note']])
+      J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Notes'], ['#gate', '2 Notes'], ['#warden', '1 Note']])
       && /Drowned Kingdom/.test(list.rows[0].where) && /Research/.test(list.rows[0].where) && list.rows.every((r) => r.lines) && list.finds === 0 && !list.replace && list.field?.[1] === 'Filter tags' && list.field[0] === '', list);
 
     await type('[data-search-q]', 'war');
@@ -147,7 +151,9 @@ try {
     const renamed = await words();
     const after = await menu();
     ok('S5 Rename rewrites every Card that says it, the foot says so, Pages untouched',
-      renamed.a1 === `${B}#thought at the gate` && renamed.a2 === 'a #thought and a #gate' && renamed.b1 === 'late #thought' && renamed['k-page'] === first['k-page'] && after?.said === '#idea is now #thought in 3 Cards.' && after.undo && after.rows.some((r) => r.key === 'thought') && !after.rows.some((r) => r.key === 'idea'),
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> renamed.a1 === `${B}#thought at the gate` && renamed.a2 === 'a #thought and a #gate' && renamed.b1 === 'late #thought' && renamed['k-page'] === first['k-page'] && after?.said === '#idea is now #thought in 3 Cards.' && after.undo && after.rows.some((r) => r.key === 'thought') && !after.rows.some((r) => r.key === 'idea'),
+      renamed.a1 === `${B}#thought at the gate` && renamed.a2 === 'a #thought and a #gate' && renamed.b1 === 'late #thought' && renamed['k-page'] === first['k-page'] && after?.said === '#idea is now #thought in 3 Notes.' && after.undo && after.rows.some((r) => r.key === 'thought') && !after.rows.some((r) => r.key === 'idea'),
       { renamed, said: after?.said, rows: after?.rows.map((r) => r.key) });
 
     fs.mkdirSync(FRAMES, { recursive: true });
@@ -171,7 +177,9 @@ try {
     await sleep(700);
     const merged = await words();
     const mergedMenu = await menu();
-    ok('S7 Merge moves the Cards to the other tag; the tag no Card says is gone', J([...choices].sort()) === J(['gate', 'idea']) && merged.b2 === `${B}#gate` && J(mergedMenu?.rows.map((r) => [r.key, r.count])) === J([['gate', '3 Cards'], ['idea', '3 Cards']]), { choices, b2: merged.b2, rows: mergedMenu?.rows });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('S7 Merge moves the Cards to the other tag; the tag no Card says is gone', J([...choices].sort()) === J(['gate', 'idea']) && merged.b2 === `${B}#gate` && J(mergedMenu?.rows.map((r) => [r.key, r.count])) === J([['gate', '3 Cards'], ['idea', '3 Cards']]), { choices, b2: merged.b2, rows: mergedMenu?.rows });
+    ok('S7 Merge moves the Notes to the other tag; the tag no Card says is gone', J([...choices].sort()) === J(['gate', 'idea']) && merged.b2 === `${B}#gate` && J(mergedMenu?.rows.map((r) => [r.key, r.count])) === J([['gate', '3 Notes'], ['idea', '3 Notes']]), { choices, b2: merged.b2, rows: mergedMenu?.rows });
     await press('[data-tag-undo]');
     await sleep(700);
 

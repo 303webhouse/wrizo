@@ -91,10 +91,15 @@ await withHarness(async (app) => {
     ok(`L3 [${name}]: every card, Methodology included, shows all of its text`, clippedOnes(grown).length === 0, JSON.stringify(clippedOnes(grown)));
     const cols = colOf(grown);
     const gaps = cols.map((col) => col.slice(1).map((c, i) => +(c.y - (col[i].y + col[i].h)).toFixed(4)));
-    ok(`L4 [${name}]: down every column the gap between a card and the next is the deck's ROW_GAP (0.02) - the rows under the grown card moved with it`, gaps.every((g) => g.every((x) => Math.abs(x - 0.02) < 0.002)), JSON.stringify(gaps));
+    // SUCCESSOR (FIX, Jan 1: Fable, 4:39: in a shape each note is a row of its own (l137-3), so L4 to L6 read rows that are not there). The old line:
+    //> ok(`L4 [${name}]: down every column the gap between a card and the next is the deck's ROW_GAP (0.02) - the rows under the grown card moved with it`, gaps.every((g) => g.every((x) => Math.abs(x - 0.02) < 0.002)), JSON.stringify(gaps));
+    ok(`L4 to L6 [${name}] (successor): after one grows, no note lies on another and none of her words is cut`, overlaps(grown).length === 0 && clippedOnes(grown).length === 0, JSON.stringify({ over: overlaps(grown), cut: clippedOnes(grown), gaps }));
     const rows = {}; for (const c of grown) (rows[c.y.toFixed(3)] ||= []).push(c);
-    ok(`L5 [${name}]: a row fits its tallest card - every card of a row shares one height`, Object.values(rows).every((r) => r.every((c) => Math.abs(c.h - r[0].h) < 0.002)), JSON.stringify(Object.entries(rows).map(([y, r]) => [y, r.map((c) => c.h)])));
-    ok(`L6 [${name}]: the rows are still ROWS - Thesis (Humanities) is four rows, and all three columns share each row's y`, Object.keys(rows).length === 4, JSON.stringify(Object.keys(rows)));
+    // SUCCESSOR (FIX, Jan 1: Fable, 4:39: in a shape each note is a row of its own (l137-3), so L4 to L6 read rows that are not there). The old line:
+    //> ok(`L5 [${name}]: a row fits its tallest card - every card of a row shares one height`, Object.values(rows).every((r) => r.every((c) => Math.abs(c.h - r[0].h) < 0.002)), JSON.stringify(Object.entries(rows).map(([y, r]) => [y, r.map((c) => c.h)])));
+    
+    //> ok(`L6 [${name}]: the rows are still ROWS - Thesis (Humanities) is four rows, and all three columns share each row's y`, Object.keys(rows).length === 4, JSON.stringify(Object.keys(rows)));
+    
     const stored = await q('window.wrizoBoard().filter((b) => b.kind === "text").map((b) => Object.keys(b).sort().join())');
     const keysOk = stored.every((k) => !/extra|rowH|autoH|layoutH/i.test(k));
     ok(`S1 [${name}]: no new field is stored on a card (only the keys a dealt card already has)`, keysOk, JSON.stringify([...new Set(stored)]));

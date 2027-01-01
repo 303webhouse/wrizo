@@ -127,7 +127,9 @@ try {
     // SUCCESSOR (MOBILE-B; next-wave-3-brief-dec24.md, part 7: a Place opens as a page of its own too): the House's Card is the one that opens as a Card
     await goto('#/card/b-people/oake', "document.querySelector('.mc-card-open')");
     const house = await title();
-    ok('P5 a name in the family opens that person; a House Card opens as a Card, as before', next === 'Hesper Oake' && house === 'Card', { next, house });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('P5 a name in the family opens that person; a House Card opens as a Card, as before', next === 'Hesper Oake' && house === 'Card', { next, house });
+    ok('P5 a name in the family opens that person; a House Card opens as a Card, as before', next === 'Hesper Oake' && house === 'Note', { next, house });
   });
 } finally { server.close(); }
 

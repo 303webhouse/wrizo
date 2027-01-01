@@ -313,8 +313,10 @@ async function scenario(app) {
   // STORYBOARD: lanes, titles, membership.
   await trustedClick(app, '.board-mode-tab[data-board-mode-tab="storyboard"]');
   await app.waitFor("!!document.querySelector('[data-board-projection=\"storyboard\"]')", { label: 'storyboard' });
+  // SUCCESSOR (FIX, Jan 1: L137: a row's name she can change is a field, so its word is the field's value). The old line:
+  //> const lanes = [...document.querySelectorAll('.board-lane')].map(l => ({ title: l.querySelector('.board-lane-title').textContent, cards: [...l.querySelectorAll('[data-sb-card]')].map(c => c.getAttribute('data-sb-card')) }));
   const sb = await app.evalJs(`(() => {
-    const lanes = [...document.querySelectorAll('.board-lane')].map(l => ({ title: l.querySelector('.board-lane-title').textContent, cards: [...l.querySelectorAll('[data-sb-card]')].map(c => c.getAttribute('data-sb-card')) }));
+    const lanes = [...document.querySelectorAll('.board-lane')].map(l => ({ title: l.querySelector('.board-lane-title').value ?? l.querySelector('.board-lane-title').textContent, cards: [...l.querySelectorAll('[data-sb-card]')].map(c => c.getAttribute('data-sb-card')) }));
     return lanes;
   })()`);
   ok('S6 STORYBOARD: two lanes (Act I / Act II) with the deck-declared structure',

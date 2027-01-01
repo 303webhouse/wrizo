@@ -185,7 +185,9 @@ await withHarness(async (app) => {
 
   const listed = await ev("[...document.querySelectorAll('[data-export-window] [data-export-board]')].map((li) => [li.getAttribute('data-export-board'), li.getAttribute('data-sort'), li.querySelector('[data-export-count]')?.textContent, li.querySelector('input').checked])");
   const sum = await ev("document.querySelector('[data-export-window] .wz-export-sum')?.textContent");
-  ok('WP2 the Boards in order, all ticked, each with its count; the Plan is not among them', J(listed) === J([['map', 'map', '2 Cards', true], ['ppl', 'people', '4 Cards', true], ['spots', 'places', '1 Card', true], ['time', 'timeline', '1 Card', true], ['rules', 'other', '1 Card', true]]) && sum === '9 Cards', { listed, sum });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('WP2 the Boards in order, all ticked, each with its count; the Plan is not among them', J(listed) === J([['map', 'map', '2 Cards', true], ['ppl', 'people', '4 Cards', true], ['spots', 'places', '1 Card', true], ['time', 'timeline', '1 Card', true], ['rules', 'other', '1 Card', true]]) && sum === '9 Cards', { listed, sum });
+  ok('WP2 the Boards in order, all ticked, each with its count; the Plan is not among them', J(listed) === J([['map', 'map', '2 Notes', true], ['ppl', 'people', '4 Notes', true], ['spots', 'places', '1 Note', true], ['time', 'timeline', '1 Note', true], ['rules', 'other', '1 Note', true]]) && sum === '9 Notes', { listed, sum });
   const line = await ev("(() => { const s = document.querySelector('[data-export-window] [data-export-secrets]'), g = document.querySelector('[data-export-window] [data-export-go]'); return s && g ? { text: s.textContent, over: s.getBoundingClientRect().bottom <= g.getBoundingClientRect().top, shown: s.getBoundingClientRect().height > 0 } : null; })()");
   ok('WP3 the one line over the button', line && line.text === 'Everything on these Boards goes in, secrets too.' && line.over && line.shown, line);
   await until("!!document.querySelector('[data-export-window] [data-export-sheet=\"docx\"] img[src]')", 'the sheet', 30000);
@@ -229,7 +231,9 @@ await withHarness(async (app) => {
   await press('[data-export-way="html"] .wz-export-pick', 900);
   await press('[data-export-window] [data-export-go]', 400);
   const fewer = (await written('text/html', 'the web page again'))?.toString('utf8') ?? '';
-  ok('WP7 an unticked Board stays out', after === '8 Cards' && fewer.includes('Timeline') && !fewer.includes('Tithe'), { after, has: fewer.includes('Tithe') });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('WP7 an unticked Board stays out', after === '8 Cards' && fewer.includes('Timeline') && !fewer.includes('Tithe'), { after, has: fewer.includes('Tithe') });
+  ok('WP7 an unticked Board stays out', after === '8 Notes' && fewer.includes('Timeline') && !fewer.includes('Tithe'), { after, has: fewer.includes('Tithe') });
 
   // the folder: rules back in
   await press('[data-export-window] [data-export-board="rules"] input', 700);

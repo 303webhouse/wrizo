@@ -166,9 +166,13 @@ await withHarness(async (app) => {
         return { buttonCount: buttons.length, labels: [...buttons].map(b => b.textContent.trim()) };
       })()`);
       // ARCHIVED PARK (#13 step 14): archive/b3.mjs.parked.md record 1
-      ok('ab4.mjs S5 lineage, generation 9 [word-diet-layouts successor]: the board sliver carries its FOUR hand tools, in order - Add card, New Page, + Filed Pages, From a deck… - and no footer toggle',
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok('ab4.mjs S5 lineage, generation 9 [word-diet-layouts successor]: the board sliver carries its FOUR hand tools, in order - Add card, New Page, + Filed Pages, From a deck… - and no footer toggle',
+      ok('ab4.mjs S5 lineage, generation 9 [word-diet-layouts successor]: the board sliver carries its FOUR hand tools, in order - Add note, New Page, + Filed Pages, From a deck… - and no footer toggle',
         sliverShape.buttonCount === 4
-          && sliverShape.labels[0] === 'Add card' && sliverShape.labels[1] === 'New Page'
+          // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+          //> && sliverShape.labels[0] === 'Add card' && sliverShape.labels[1] === 'New Page'
+          && sliverShape.labels[0] === 'Add note' && sliverShape.labels[1] === 'New Page'
           && sliverShape.labels[2] === '+ Filed Pages' && sliverShape.labels[3] === 'From a deck…'
           && !sliverShape.labels.includes('Show grafts'),
         JSON.stringify(sliverShape));
@@ -225,11 +229,15 @@ await withHarness(async (app) => {
     //> await app.evalJs(openDoorFor('three-act'));
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
     //> const libraryState = await app.evalJs(`(() => ({ open: document.querySelector('.wz-bp [data-door="story"]')?.getAttribute('aria-expanded'), name: document.querySelector('[data-deck-id="three-act"] .wz-bp-name')?.textContent }))()`);
-    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="story"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
+    // SUCCESSOR (FIX, Jan 1: L137 moved preset families: New groups them by what she needs, and Three-Act stands under Shape). The old line:
+    //> const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="story"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
+    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="shape"] [data-deck-id="three-act"] b')?.textContent.trim() ?? null }))()`);
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions): families by name, no doors. The former check, verbatim:
     //> ok(`@${width}px [PRESETS successor]: the library groups Presets behind doors — Story open, Three-Act Structure named on its card`,
     //> libraryState.open === 'true' && libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
-    ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Story family`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
+    // SUCCESSOR (FIX, Jan 1: L137 moved preset families: New groups them by what she needs, and Three-Act stands under Shape). The old line:
+    //> ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Story family`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
+    ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Shape group`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
 
     await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]').click()");
     await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: `Three-Act question step @${width}px` });
@@ -261,7 +269,9 @@ await withHarness(async (app) => {
     // ok(`@${width}px: dealt cards own NOTHING to their template — zero keys outside the ordinary Box interface (no deckId, no back-reference of any kind)`,
     //   foreignKeys.length === 0, JSON.stringify(foreignKeys));
     // W3: the two fields are the ONLY exceptions, and deckStep is exactly { deck, step } - everything that names a template (deckId, templateId, definitionId, any other back-reference) is still forbidden.
-    const W3_KEYS = new Set(['prompt', 'deckStep']);
+    // SUCCESSOR (FIX, Jan 1: L137 marks a note dealt into a preset's shape (shaped), so its size is left alone; it names no deck). The old line:
+    //> const W3_KEYS = new Set(['prompt', 'deckStep']);
+        const W3_KEYS = new Set(['prompt', 'deckStep', 'shaped']);
     const foreignKeysW3 = dealtTextBoxes.flatMap(b => Object.keys(b).filter(k => !KNOWN_BOX_KEYS.has(k) && !W3_KEYS.has(k)));
     const stepShapeOk = dealtTextBoxes.every(b => typeof b.prompt === 'string' && !!b.deckStep && Object.keys(b.deckStep).sort().join() === 'deck,step');
     ok(`@${width}px: dealt cards own NOTHING to their template [guided-w3 successor] - only the two W3 fields (prompt, deckStep: { deck, step }) beyond the ordinary Box interface, no deckId / back-reference of any other kind`,
@@ -332,7 +342,9 @@ await withHarness(async (app) => {
       (climaxAfterEdit?.text ?? '').includes('Rewritten by the writer.'), JSON.stringify(climaxAfterEdit?.text));
 
     // Delete one — no protest, genuinely gone.
-    await selectBox(app, resolutionBox.id);
+    // SUCCESSOR (FIX, Jan 1: L137 writes in the new Preset Guide box; a real press takes the focus off it, as hers does). The old line:
+    //> await selectBox(app, resolutionBox.id);
+    { const at = await app.evalJs(`(() => { const e = document.querySelector('[data-box-id="${resolutionBox.id}"]'); e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(200); }
     // ---- PARKED - SUPERSEDED by board-click-to-create (Nick, Oct 15 1:39am): the "Remove" row is DELETED from the board surface ----
     // DRIVER only - the assertion after it (a dealt card is genuinely deletable) is unchanged.
     // Quoted VERBATIM below. Successor: the Delete key on the selected card (BoardEditor.tsx key handler -> removeSelected, the same snapshot("remove") path); scripts/harness/board-click-create.mjs C10/C11.
@@ -493,7 +505,9 @@ await withHarness(async (app) => {
   ok('S2: Character Study is dealt PRE-THREADED — each of the two relationship cards threads to BOTH characters it names (2 threads x 2 relationship cards = 4 connections), the SAME \'connection\' Box kind the hand-drawn thread gesture mints',
     csConnections.length === 4, String(csConnections.length));
   // ARCHIVED PARK (#13 step 14): archive/b3.mjs.parked.md record 2
-  const W3_KEYS_CS = new Set(['prompt', 'deckStep']);
+  // SUCCESSOR (FIX, Jan 1: L137 marks a note dealt into a preset's shape (shaped), so its size is left alone; it names no deck). The old line:
+  //> const W3_KEYS_CS = new Set(['prompt', 'deckStep']);
+    const W3_KEYS_CS = new Set(['prompt', 'deckStep', 'shaped']);
   const csForeignKeysW3 = csBoxes.flatMap(b => Object.keys(b).filter(k => !KNOWN_BOX_KEYS.has(k) && !W3_KEYS_CS.has(k)));
   const csThreadsClean = csBoxes.filter(b => b.kind === 'connection').every(b => !('prompt' in b) && !('deckStep' in b));
   ok('S2: Character Study\'s own dealt cards AND threads carry zero deck back-reference too [guided-w3 successor] - only the two W3 fields on the CARDS, nothing on a thread', csForeignKeysW3.length === 0 && csThreadsClean, JSON.stringify({ csForeignKeysW3, csThreadsClean }));

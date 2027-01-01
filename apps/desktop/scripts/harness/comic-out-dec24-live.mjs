@@ -101,7 +101,9 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('[data-export-window] img[data-export-comic=\"cbz\"]')", 'the comic preview', 30000);
   const c2 = { pager: await text('[data-export-window] [data-export-pager] span'), rows: await ev("[...document.querySelectorAll('[data-export-window] [data-export-comic-row] b')].map((b) => b.textContent).join(' ')"), left: await text('[data-export-window] [data-export-left]') };
   await shot('export-cbz-2560');
-  ok('C2 Comic Book File shows its pages, numbered, and says what stays out', c2.pager === 'Page 1 of 2' && c2.rows === '1 2' && c2.left === 'Your notes, Cards off the page and blank pages stay out.', c2);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, so one word covers both). The old line:
+  //> ok('C2 Comic Book File shows its pages, numbered, and says what stays out', c2.pager === 'Page 1 of 2' && c2.rows === '1 2' && c2.left === 'Your notes, Cards off the page and blank pages stay out.', c2);
+  ok('C2 Comic Book File shows its pages, numbered, and says what stays out', c2.pager === 'Page 1 of 2' && c2.rows === '1 2' && c2.left === 'Your Notes and blank pages stay out.', c2);
 
   // C3
   const cbz = unzip(await out('cbz', 'application/vnd.comicbook+zip'));

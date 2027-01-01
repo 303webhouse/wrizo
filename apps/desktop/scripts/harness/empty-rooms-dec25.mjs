@@ -61,7 +61,9 @@ await withHarness(async (app) => {
     await away(app);
     const got = await room(app);
     const stored = await kept(app);
-    ok('E3: leaving the field leaves the Card, with her words exactly', !got.blank && got.cards === 1 && stored.texts.join('|') === 'Salt on the sill, again.' && got.words.includes('Salt on the sill, again.'), { got, stored });
+    // SUCCESSOR (FIX, Jan 1: L137, the New Note box stands in Notes whenever nothing is filtered, and empties when she leaves it). The old line:
+    //> ok('E3: leaving the field leaves the Card, with her words exactly', !got.blank && got.cards === 1 && stored.texts.join('|') === 'Salt on the sill, again.' && got.words.includes('Salt on the sill, again.'), { got, stored });
+    ok('E3: leaving the field leaves the Card, with her words exactly', got.blank && got.value === '' && got.cards === 1 && stored.texts.join('|') === 'Salt on the sill, again.' && got.words.includes('Salt on the sill, again.'), { got, stored });
   });
   await one('E4', async () => {
     await fresh(app);
@@ -91,7 +93,9 @@ await withHarness(async (app) => {
     await go(app, '#/page/er-ch1', 1800);
     await go(app, '#/page/er-notes', 2200);
     const got = await room(app);
-    ok('E5: with notes elsewhere and none in this Project, the blank note and the switch stand, and no "0 notes"', got.blank && got.reach && got.count === '' && got.cards === 0 && got.says === '' && !/\byet\b|\b0 /i.test(got.words), got);
+    // SUCCESSOR (FIX, Jan 1: L137, the New Note box stands in Notes whenever nothing is filtered, and empties when she leaves it). The old line:
+    //> ok('E5: with notes elsewhere and none in this Project, the blank note and the switch stand, and no "0 notes"', got.blank && got.reach && got.count === '' && got.cards === 0 && got.says === '' && !/\byet\b|\b0 /i.test(got.words), got);
+    ok('E5: with notes elsewhere and none in this Project, the blank note and the switch stand over the note elsewhere, and no "0 notes"', got.blank && got.reach && got.count === '1 note' && got.cards === 1 && got.says === '' && !/\byet\b|\b0 /i.test(got.words), got);
   });
   await one('E6', async () => {
     await fresh(app);

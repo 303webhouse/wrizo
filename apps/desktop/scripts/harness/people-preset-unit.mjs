@@ -123,7 +123,9 @@ run('K7 [Also Called successor]: Also Called first, then the fields with their p
 run('K8: the preset\'s own row asks nothing, deals no Card, has its words and its small map', () => {
   const p = m.PEOPLE_PRESET;
   const words = [p.nameTerm, p.lineTerm, p.makesTerm].map(say);
-  return [p.id === 'people-and-houses' && p.questions.length === 0 && p.deal({}).length === 0 && J(words) === J(['People and Houses', 'A Person Card and a House Card, linked into a family.', 'Adds two kinds of Card'])
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> return [p.id === 'people-and-houses' && p.questions.length === 0 && p.deal({}).length === 0 && J(words) === J(['People and Houses', 'A Person Card and a House Card, linked into a family.', 'Adds two kinds of Card'])
+  return [p.id === 'people-and-houses' && p.questions.length === 0 && p.deal({}).length === 0 && J(words) === J(['People and Houses', 'A note for a person and one for a house, linked into a family.', 'Adds two kinds of Note'])
     && p.map.boxes.length === 3 && p.map.threads.length >= 2, J({ words, map: p.map })];
 });
 

@@ -71,8 +71,14 @@ await withHarness(async (app) => {
   ok('N3 Board > Map is unborn until she puts something on it, the pen away; then it is a Map', map.rows === 0 && /named=map/.test(map.hash) && map.canvas && !map.pen && (await rows()) - n1 === 1 && mapped.type === 'board' && mapped.kind === 'map', { map, mapped });
 
   await openNew(); await press('[data-new-every]');
-  const every = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => ({ id: g.getAttribute('data-new-group'), head: g.querySelector('h3')?.textContent, names: [...g.querySelectorAll('[data-new-preset] span')].map((e) => e.textContent) }))");
-  const sorted = every.every((g) => g.names.every((n, i) => i === 0 || g.names[i - 1].localeCompare(n) <= 0));
+  // SUCCESSOR (FIX, Jan 1: L137's tiles hold the name in its own line over what it is for). The old line:
+  //> const every = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => ({ id: g.getAttribute('data-new-group'), head: g.querySelector('h3')?.textContent, names: [...g.querySelectorAll('[data-new-preset] span')].map((e) => e.textContent) }))");
+  const every = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => ({ id: g.getAttribute('data-new-group'), head: g.querySelector('h3')?.textContent, names: [...g.querySelectorAll('[data-new-preset] b')].map((e) => e.firstChild?.textContent || '') }))");
+  // SUCCESSOR (FIX, Jan 1: L137's gallery stands a tile's own picks first in their family, then the rest by name (NewWindow.tsx standsAt)). The old line:
+  //> const sorted = every.every((g) => g.names.every((n, i) => i === 0 || g.names[i - 1].localeCompare(n) <= 0));
+  const OWN = { story: ['short-story', 'novel', 'personal-essay', 'memoir', 'fan-fiction'], script: ['screenplay-feature', 'tv-half-hour', 'tv-hour', 'short-film', 'treatment'], poem: ['poem', 'poetry-collection', 'song'], paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'], work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume', 'cover-letter'] };
+  const ids = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => [...g.querySelectorAll('[data-new-preset]')].map((b) => b.getAttribute('data-new-preset')))");
+  const sorted = every.every((g, k) => { const own = (OWN[g.id] || []).filter((id) => ids[k].includes(id)), rest = g.names.slice(own.length); return JSON.stringify(ids[k].slice(0, own.length)) === JSON.stringify(own) && rest.every((n, i) => i === 0 || rest[i - 1].localeCompare(n) <= 0); });
   await ev("(() => { const i = document.querySelector('[data-new-search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'essay'); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()"); await sleep(600);
   const typed = await ev("({ groups: document.querySelectorAll('[data-new-window] [data-new-group]').length, rows: document.querySelectorAll('[data-new-window] [data-new-preset]').length })");
   await ev("(() => { const i = document.querySelector('[data-new-search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()"); await sleep(400);
@@ -116,7 +122,9 @@ await withHarness(async (app) => {
   ok('N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window', esc.every((e) => e.first && e.shut), esc);
   await openNew(); await press('[data-new-every]');
   await ev("(() => { const i = document.querySelector('[data-new-search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'graphic novel'); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()"); await sleep(600);
-  const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent)");
+  // SUCCESSOR (FIX, Jan 1: L137's tiles hold the name in its own line over what it is for). The old line:
+  //> const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent)");
+  const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] b')].map((e) => e.firstChild?.textContent || '')");
   await press('[data-new-window] [data-new-preset="visual-comic"]', 2500);
   const asked = await ev("({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: document.querySelectorAll('.deck-wizard-option-btn').length, shut: !document.querySelector('[data-new-window]') })");
   ok('N11 "graphic novel" typed into Every Preset gives Comic Pages, and its press makes a Board that asks how many pages', hits.includes('Comic Pages') && asked.q === 'How many pages?' && asked.options >= 3 && asked.shut, { hits, asked });
@@ -124,12 +132,19 @@ await withHarness(async (app) => {
   await openNew(); await press('[data-new-more="board"]');
   const tail = await ev("[...document.querySelectorAll('[data-new-list=\"board\"] button')].map((b) => b.textContent.trim())");
   await press('[data-new-further="board"]');
-  const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent), search: !!document.querySelector('[data-new-search]') })");
-  ok('N12 Board\'s list ends in "More…", onto the Board presets alone', tail.length === 7 && tail[6] === 'More…' && JSON.stringify(only.groups) === JSON.stringify(['board']) && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
+  // SUCCESSOR (FIX, Jan 1: L137's tiles hold the name in its own line over what it is for). The old line:
+  //> const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent), search: !!document.querySelector('[data-new-search]') })");
+  // SUCCESSOR (FIX, Jan 1: L137's "More…" opens the whole gallery at the Board's own family). The old line:
+  //> const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] b')].map((e) => e.firstChild?.textContent || ''), search: !!document.querySelector('[data-new-search]') })");
+  const only = await ev("({ at: document.querySelector('[data-new-window] [data-need-door][aria-current=\"true\"]')?.getAttribute('data-need-door') ?? null, groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] b')].map((e) => e.firstChild?.textContent || ''), search: !!document.querySelector('[data-new-search]') })");
+  // SUCCESSOR (FIX, Jan 1: the same). The old line:
+  //> ok('N12 Board\'s list ends in "More…", onto the Board presets alone', tail.length === 7 && tail[6] === 'More…' && JSON.stringify(only.groups) === JSON.stringify(['board']) && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
+  ok('N12 Board\'s list ends in "More…", onto the gallery at the Board presets', tail.length === 7 && tail[6] === 'More…' && only.at === 'board' && only.groups.includes('board') && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
   await press('[data-new-close]');
 
   // every button of what stands in New: scrolled to inside its own box, then the point in its middle must be its own
-  const unreached = (sel = '[data-new-window] button') => ev("[...document.querySelectorAll('" + sel + "')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
+  // SUCCESSOR (FIX, Jan 1: L137's gallery keeps My Presets standing at the foot of its first column, so a button scrolled only to the edge sits behind it; she scrolls on). Old: b.scrollIntoView({ block: 'nearest' })
+  const unreached = (sel = '[data-new-window] button') => ev("[...document.querySelectorAll('" + sel + "')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
   const small = [];
   for (const [w, h] of [[1366, 625], [1280, 590]]) {
     await app.emulateDpr(1, 2560, 1250); await openNew(); await app.emulateDpr(1, w, h); await sleep(700);

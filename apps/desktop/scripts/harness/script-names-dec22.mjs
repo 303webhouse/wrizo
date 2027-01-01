@@ -143,7 +143,9 @@ await withHarness(async (app) => {
   await namesTab();
   await hover('[data-name-row="MARA"] [data-name]');
   await press('[data-name-row="MARA"] [data-mark="card"]', 2500);
-  const there = await ev(`({ page: location.hash.replace('#/page/', ''), card: !!document.querySelector('.board-popup-editor'), words: (document.querySelector('.board-popup-editor')?.textContent || '').slice(0, 40), back: !!document.querySelector('[data-top-back]') })`);
+  // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in its own field). The old line:
+  //> const there = await ev(`({ page: location.hash.replace('#/page/', ''), card: !!document.querySelector('.board-popup-editor'), words: (document.querySelector('.board-popup-editor')?.textContent || '').slice(0, 40), back: !!document.querySelector('[data-top-back]') })`);
+  const there = await ev(`({ page: location.hash.replace('#/page/', ''), card: !!document.querySelector('.board-popup-editor'), words: ((document.querySelector('.board-popup [data-note-name]')?.value || '') + ' ' + (document.querySelector('.board-popup-editor')?.textContent || '')).slice(0, 40), back: !!document.querySelector('[data-top-back]') })`);
   await app.key('Escape'); await sleep(900);   // the Card shut, then the Board's own Back
   await press('[data-top-back]', 2500);
   const back = await where();

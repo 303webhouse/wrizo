@@ -376,8 +376,11 @@ await withHarness(async (app) => {
   await sleep(200);
   const journalSliverButtons = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].map(b => b.textContent.trim())");
   // ARCHIVED PARK (#13 step 14): archive/b1.mjs.parked.md record 3
-  ok('S3 [word-diet-layouts successor]: the Journal Board\'s own sliver carries NO Add control at all — "Add card" and "New Page" are genuinely absent, not merely disabled',
-    !journalSliverButtons.includes('Add card') && !journalSliverButtons.includes('New Page'), JSON.stringify(journalSliverButtons));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('S3 [word-diet-layouts successor]: the Journal Board\'s own sliver carries NO Add control at all — "Add card" and "New Page" are genuinely absent, not merely disabled',
+  ok('S3 [word-diet-layouts successor]: the Journal Board\'s own sliver carries NO Add control at all — "Add note" and "New Page" are genuinely absent, not merely disabled',
+    //> !journalSliverButtons.includes('Add card') && !journalSliverButtons.includes('New Page'), JSON.stringify(journalSliverButtons));
+    !journalSliverButtons.includes('Add note') && !journalSliverButtons.includes('New Page'), JSON.stringify(journalSliverButtons));
   // ARCHIVED PARK (#13 step 14): archive/b1.mjs.parked.md record 4
   ok('S3 [connector-a successor]: the connections-footer toggle is RETIRED on a system Board as on every board - arranging is the full hand, only Add/Delete are restricted, and the footers are simply on', (await app.evalJs("document.querySelectorAll('.wz-sliver-board-footer').length")) === 0, '');
 
@@ -463,7 +466,9 @@ await withHarness(async (app) => {
   const userBoardSliverButtons = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].map(b => b.textContent.trim())");
   // ARCHIVED PARK (#13 step 14): archive/b1.mjs.parked.md record 5
   ok('S3 [word-diet-layouts successor]: an ORDINARY user Board still carries BOTH Add controls — the restriction is scoped to system Boards only',
-    userBoardSliverButtons.includes('Add card') && userBoardSliverButtons.includes('New Page'), JSON.stringify(userBoardSliverButtons));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> userBoardSliverButtons.includes('Add card') && userBoardSliverButtons.includes('New Page'), JSON.stringify(userBoardSliverButtons));
+    userBoardSliverButtons.includes('Add note') && userBoardSliverButtons.includes('New Page'), JSON.stringify(userBoardSliverButtons));
 
   await app.evalJs(POINTER_HELPER);
   await selectBox(app, 'b1-user-card');
@@ -729,7 +734,9 @@ await withHarness(async (app) => {
       JSON.stringify(framedShape));
     await app.evalJs("document.querySelector('.wz-sliver-grip')?.click()");
     await sleep(150);
-    const addAbsentAtWidth = await app.evalJs("![...document.querySelectorAll('.wz-sliver-item-btn')].some(b => b.textContent.trim() === 'Add card')");
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> const addAbsentAtWidth = await app.evalJs("![...document.querySelectorAll('.wz-sliver-item-btn')].some(b => b.textContent.trim() === 'Add card')");
+    const addAbsentAtWidth = await app.evalJs("![...document.querySelectorAll('.wz-sliver-item-btn')].some(b => b.textContent.trim() === 'Add note')");
     ok(`S6 @ ${width}px: Add stays absent from the system Board\'s sliver at this width too`, addAbsentAtWidth === true, String(addAbsentAtWidth));
   }
 

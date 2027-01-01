@@ -30,7 +30,9 @@ const HELD = [card('a', 'Ser Odren', 0.04, { cardKind: 'k1', fields: { f1: 'Guil
 const LOST = [card('a', 'Ser Odren', 0.04, { cardKind: 'gone', fields: { lost: 'Guild captain', home: { e: 'cf-lost', b: 'd' } } }), card('d', 'Greyholm', 0.28, { deletedAt: '2026-05-01T00:00:00.000Z' }), META];
 
 function boxesJs(id) { return `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}) || {}).boxes || []; })()`; }
-const SCREEN = "(() => { const d = document.querySelector('.board-popup'); if (!d) return null; const t = (e) => (e ? (e.textContent || '').trim() : null); return { cls: d.className, eyebrow: t(d.querySelector('.board-popup-eyebrow')), facts: !!d.querySelector('[data-card-facts]'), panel: t(d.querySelector('.wz-cf-head')), note: t(d.querySelector('.wz-cf-note')), kind: d.querySelector('[data-card-kind]') ? d.querySelector('[data-card-kind]').selectedOptions[0].textContent : null, rows: [...d.querySelectorAll('[data-card-field]')].map((r) => { const dt = r.querySelector('dt'); const i = r.querySelector('dd input'); const l = r.querySelector('[data-card-link]'); return { name: dt.querySelector('input') ? dt.querySelector('input').placeholder : t(dt), value: i ? i.value : (l ? t(l) : null), gone: l ? l.hasAttribute('data-gone') : false }; }), list: [...d.querySelectorAll('[data-kind-field]')].map((li) => [li.querySelector('.wz-cf-name').value, t(li.querySelector('.wz-cf-type'))]) }; })()";
+// SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+//> const SCREEN = "(() => { const d = document.querySelector('.board-popup'); if (!d) return null; const t = (e) => (e ? (e.textContent || '').trim() : null); return { cls: d.className, eyebrow: t(d.querySelector('.board-popup-eyebrow')), facts: !!d.querySelector('[data-card-facts]'), panel: t(d.querySelector('.wz-cf-head')), note: t(d.querySelector('.wz-cf-note')), kind: d.querySelector('[data-card-kind]') ? d.querySelector('[data-card-kind]').selectedOptions[0].textContent : null, rows: [...d.querySelectorAll('[data-card-field]')].map((r) => { const dt = r.querySelector('dt'); const i = r.querySelector('dd input'); const l = r.querySelector('[data-card-link]'); return { name: dt.querySelector('input') ? dt.querySelector('input').placeholder : t(dt), value: i ? i.value : (l ? t(l) : null), gone: l ? l.hasAttribute('data-gone') : false }; }), list: [...d.querySelectorAll('[data-kind-field]')].map((li) => [li.querySelector('.wz-cf-name').value, t(li.querySelector('.wz-cf-type'))]) }; })()";
+const SCREEN = "(() => { const d = document.querySelector('.board-popup'); if (!d) return null; const t = (e) => (e ? (e.textContent || '').trim() : null); return { cls: d.className, eyebrow: t(d.querySelector('.board-popup-eyebrow')), where: t(d.querySelector('.wz-nw-where')), facts: !!d.querySelector('[data-card-facts]'), panel: t(d.querySelector('.wz-cf-head')), note: t(d.querySelector('.wz-cf-note')), kind: t(d.querySelector('[data-note-is][aria-checked=true], [data-note-is-own][aria-checked=true]')), rows: [...d.querySelectorAll('[data-card-field]')].map((r) => { const dt = r.querySelector('dt'); const i = r.querySelector('dd input'); const l = r.querySelector('[data-card-link]'); return { name: dt.querySelector('input') ? dt.querySelector('input').placeholder : t(dt), value: i ? i.value : (l ? t(l) : null), gone: l ? l.hasAttribute('data-gone') : false }; }), list: [...d.querySelectorAll('[data-kind-field]')].map((li) => [li.querySelector('.wz-cf-name').value, t(li.querySelector('.wz-cf-type'))]) }; })()";
 const screen = async (app) => (await app.evalJs(SCREEN)) || { closed: true, rows: [], list: [] };
 // the Board saves 2 s after the last change (AUTOSAVE_MS): the store is read after it
 const saved = async (app, id) => { await sleep(2600); return app.evalJs(boxesJs(id)); };
@@ -57,7 +59,13 @@ async function openCard(app, id) {
   if (at && !at.why) { await app.doubleClick(at.x, at.y); await sleep(900); }
   if (!(await app.evalJs("!!document.querySelector('.board-popup')"))) ok(`the Card "${id}" did not open`, false, J(at));
 }
-const closeCard = async (app) => { await press(app, '.board-popup-done'); await sleep(900); };
+// SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+//> const closeCard = async (app) => { await press(app, '.board-popup-done'); await sleep(900); };
+const closeCard = async (app) => { await press(app, '[data-note-save]'); await sleep(900); };
+// SUCCESSOR (FIX, Jan 1: L137's note window asks what a note is in its Settings). Fable's names, 4:57.
+const settings = async (app) => { if (!(await app.evalJs("!!document.querySelector('.wz-nw-set')"))) await press(app, '[data-note-tab="settings"]'); };
+const yourOwn = async (app) => { await settings(app); await press(app, '[data-note-is-new]'); };
+const pickIs = async (app, sel) => { await settings(app); await press(app, sel); await sleep(700); };
 const type = async (app, text) => { for (const ch of text) { await app.typeKeys(ch); await sleep(25); } await sleep(350); };
 const choose = async (app, sel, label) => { const done = await app.evalJs(`(() => { const s = document.querySelector(${J(sel)}); if (!s) return false; const o = [...s.options].find((x) => x.textContent === ${J(label)}); if (!o) return [...s.options].map((x) => x.textContent); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`); await sleep(500); return done; };
 const clear = async (app, sel) => { await press(app, sel); await app.evalJs(`document.querySelector(${J(sel)})?.select(); null`); };
@@ -74,7 +82,9 @@ await withHarness(async (app) => {
   await open(app, 'cf-off', { plans: 0 });
   await openCard(app, 'a');
   const off = await screen(app);
-  ok('O1: switch off: today\'s box, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup' && off.eyebrow === 'Card' && !off.facts && off.panel === null, J(off));
+  // SUCCESSOR (FIX, Jan 1: L137, a note opens in its own window (.wz-nw), which has no eyebrow line). The old line:
+  //> ok('O1: switch off: today\'s box, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup' && off.eyebrow === 'Card' && !off.facts && off.panel === null, J(off));
+  ok('O1: switch off: the note\'s window, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup wz-nw' && off.eyebrow === null && !off.facts && off.panel === null, J(off));
   await open(app, 'cf-off', { theme: 'plateau' });   // Arbor
   await openCard(app, 'a');
   // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.
@@ -82,25 +92,35 @@ await withHarness(async (app) => {
   const arbor = await screen(app);
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor opens a Card with its fields). The former line, verbatim:
   //>ok('O2: Arbor with the switch on: today\'s box', !!arbor && arbor.cls === 'board-popup' && !arbor.facts && arbor.panel === null && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) !== 'machina', J(arbor));
-  ok('O2 [successor]: Arbor with the switch on: a Card opens with its fields, as in Machina', !!arbor && /board-popup--fields/.test(arbor.cls) && arbor.facts === true && arbor.panel === 'Fields for Person' && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) === 'plateau', J(arbor));
+  // SUCCESSOR (FIX, Jan 1: L137 holds the blanks in the window's own width, with no class of their own). The old line:
+  //> ok('O2 [successor]: Arbor with the switch on: a Card opens with its fields, as in Machina', !!arbor && /board-popup--fields/.test(arbor.cls) && arbor.facts === true && arbor.panel === 'Fields for Person' && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) === 'plateau', J(arbor));
+  ok('O2 [successor]: Arbor with the switch on: a Card opens with its fields, as in Machina', !!arbor && /wz-nw/.test(arbor.cls) && arbor.facts === true && arbor.panel === 'Fields for Person' && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) === 'plateau', J(arbor));
 
   await open(app, 'cf-main');
   await openCard(app, 'a');
   const first = await screen(app);
-  ok('F1: "Card · People of Corrow", Kind "None", no field list', !!first && first.eyebrow === 'Card · People of Corrow' && first.kind === 'None' && first.panel === null && first.rows.length === 0, J(first));
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> ok('F1: "Card · People of Corrow", Kind "None", no field list', !!first && first.eyebrow === 'Card · People of Corrow' && first.kind === 'None' && first.panel === null && first.rows.length === 0, J(first));
+  ok('F1: its foot says where it is, no kind is asked on its face, and no field list', !!first && first.where === 'People of Corrow' && first.kind === null && first.panel === null && first.rows.length === 0, J(first));
 
-  await choose(app, '[data-card-kind]', 'New Kind…');
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> await choose(app, '[data-card-kind]', 'New Kind…');
+  await yourOwn(app);
   await type(app, 'zz');
   await app.key('Escape'); await sleep(500);
   const kept = await screen(app);
-  await choose(app, '[data-card-kind]', 'New Kind…');
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> await choose(app, '[data-card-kind]', 'New Kind…');
+  await yourOwn(app);
   await type(app, 'Person');
   await app.key('Enter'); await sleep(900);
   const named = await screen(app);
   let boxes = await saved(app, 'cf-main');
   const person = kindOf(boxes, 'Person');
   ok('F2: Escape in the name box keeps the Card open and makes nothing; Enter saves the kind as a connection with no ends and shows its field list',
-    !!kept && kept.kind === 'None' && !!person && person.kind === 'connection' && !person.connA && !person.connB && boxes.filter((b) => b.cardKindDef).length === 1 && boxes.find((b) => b.id === 'a').cardKind === person.cardKindDef.id
+    // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+    //> !!kept && kept.kind === 'None' && !!person && person.kind === 'connection' && !person.connA && !person.connB && boxes.filter((b) => b.cardKindDef).length === 1 && boxes.find((b) => b.id === 'a').cardKind === person.cardKindDef.id
+    !!kept && kept.kind === 'Plain Note' && !!person && person.kind === 'connection' && !person.connA && !person.connB && boxes.filter((b) => b.cardKindDef).length === 1 && boxes.find((b) => b.id === 'a').cardKind === person.cardKindDef.id
     && !!named && named.panel === 'Fields for Person' && named.note === 'Every Person on this Board has these. Add or rename them once for all.' && named.kind === 'Person', J({ kept, named, person }));
 
   const addField = async (name, typeLabel) => {
@@ -122,7 +142,9 @@ await withHarness(async (app) => {
 
   await closeCard(app);
   await openCard(app, 'c');
-  await choose(app, '[data-card-kind]', 'New Kind…');
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> await choose(app, '[data-card-kind]', 'New Kind…');
+  await yourOwn(app);
   await type(app, 'Place');
   await app.key('Enter'); await sleep(900);
   await closeCard(app);
@@ -136,17 +158,23 @@ await withHarness(async (app) => {
   ok('F4: a link field to Place: she picks Corrow; it is saved as { e, b } and shows the name', offered === true && J(link) === J({ e: 'cf-main', b: 'c' }) && J(linked.rows.map((r) => [r.name, r.value])) === J([['Role', 'Guild captain'], ['Home', 'Corrow']]) && J(linked.list) === J([['Role', 'text'], ['Home', 'link · Place']]), J({ offered, link, linked }));
 
   const geo = await app.evalJs("(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; }; return { box: r('.board-popup'), words: r('.board-popup-editor'), facts: r('[data-card-facts]'), panel: r('[data-card-kind-panel]') }; })()");
-  ok('P1: at 1366×768 the box is inside the screen; the field list is beside the words and the facts and covers neither; the facts are above the words', !!geo.panel && geo.box.l >= 0 && geo.box.r <= 1366 && geo.box.t >= 0 && geo.box.b <= 768 && geo.panel.l >= geo.words.r - 1 && geo.panel.l >= geo.facts.r - 1 && geo.facts.b <= geo.words.t + 1, J(geo));
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> ok('P1: at 1366×768 the box is inside the screen; the field list is beside the words and the facts and covers neither; the facts are above the words', !!geo.panel && geo.box.l >= 0 && geo.box.r <= 1366 && geo.box.t >= 0 && geo.box.b <= 768 && geo.panel.l >= geo.words.r - 1 && geo.panel.l >= geo.facts.r - 1 && geo.facts.b <= geo.words.t + 1, J(geo));
+  ok('P1: at 1366×768 the window is inside the screen\'s width; the field list stands under the blanks, in the note\'s own width', !!geo.panel && geo.box.l >= 0 && geo.box.r <= 1366 && geo.panel.l >= geo.box.l && geo.panel.r <= geo.box.r && geo.panel.t >= geo.facts.b - 1, J(geo));
 
   await closeCard(app);
   await openCard(app, 'b');
-  await choose(app, '[data-card-kind]', 'Person');
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> await choose(app, '[data-card-kind]', 'Person');
+  await pickIs(app, '[data-note-is="person"]');
   const second = await screen(app);
   ok('F5: another Person has the same fields, empty', J(second.rows.map((r) => [r.name, r.value])) === J([['Role', ''], ['Home', null]]), J(second.rows));
   await closeCard(app);
 
   await openCard(app, 'c');
-  await press(app, '.board-popup-editor');
+  // SUCCESSOR (FIX, Jan 1: L137 puts a note's name in its own field). The old line:
+  //> await press(app, '.board-popup-editor');
+  await press(app, '[data-note-name]');
   await app.key('End'); await type(app, ' Town');
   await closeCard(app);
   await openCard(app, 'a');
@@ -172,7 +200,9 @@ await withHarness(async (app) => {
 
   await open(app, 'cf-main');
   await openCard(app, 'a');
-  const reloaded = await screen(app);
+  // SUCCESSOR (FIX, Jan 1: L137 opens a note in its own window). The old line:
+  //> const reloaded = await screen(app);
+  await settings(app); const reloaded = await screen(app);
   ok('F9: it is all there after a reload', !!reloaded && reloaded.kind === 'Person' && J(reloaded.rows.map((r) => [r.name, r.value])) === J([['Home', 'Corrow Town'], ['Wants', '']]), J(reloaded));
 
   await open(app, 'cf-lost');

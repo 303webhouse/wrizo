@@ -144,7 +144,9 @@ await withHarness(async (app) => {
       && !!rowPress.pressed && !!later && later.line === 'Project' && later.foot === null && later.tip === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
       && J(lc('pages').map((c) => c.name)) === J(PAGE_NAMES) && J(lc('boards').map((c) => c.name)) === J(BOARD_NAMES)
       && J(lc('pages').map((c) => c.count)) === J(['6 Sections', '1 Section', '3 Sections', '4 Sections'])
-      && lc('boards')[2]?.count === '0 Cards' && lc('boards')[3]?.count === '3 Cards' && lc('boards')[4]?.count === '4 Cards'
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> && lc('boards')[2]?.count === '0 Cards' && lc('boards')[3]?.count === '3 Cards' && lc('boards')[4]?.count === '4 Cards'
+      && lc('boards')[2]?.count === '0 Notes' && lc('boards')[3]?.count === '3 Notes' && lc('boards')[4]?.count === '4 Notes'
       && J(lc('pages')[0]?.list.slice(0, 3)) === J(['The Pitch', 'Tone and Lines', 'The World in Brief']) && J(lc('boards')[3]?.list) === J(['Open Plots', 'Promises Made', 'Clocks Ticking']),
     { doors, rowPress, room: later && { ...later, all: undefined } });
   await app.key('Escape'); await sleep(500);

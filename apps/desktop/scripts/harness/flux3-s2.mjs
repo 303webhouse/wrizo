@@ -94,6 +94,7 @@ const BUILD = buildIdentity();
 console.log(`BUILD: tree=${BUILD.head} bundle=${BUILD.bundle} builtAt=${BUILD.builtAt} lastSrcCommit=${BUILD.srcCommitAt} dirtySrcFiles=${BUILD.dirtySrc} stale=${BUILD.stale} machine=${ON_BOX ? 'box' : 'actions'}`);
 
 // ---- the outside instrument + page-side readers (on every document, before any page script) --------------------------------------------------------
+// SUCCESSOR (FIX, Jan 1: Fable, Jan 1: Flux's Stack walks the rows' notes in the view's order, then the loose ones, though the Storyboard shows the loose first): I.seq also reads which notes are loose.
 const INSTRUMENT = `(() => {
   if (window.__f3) return;
   const I = window.__f3 = { log: [], frames: [], keys: [], wheels: [], centres: [], trace: false, drawers: [] };
@@ -170,7 +171,7 @@ const INSTRUMENT = `(() => {
     const lanes = [...document.querySelectorAll('.board-storyboard .board-lane')], cards = [...document.querySelectorAll('.board-storyboard .board-sb-card')];
     const pe = (e, p) => getComputedStyle(e, p);
     return {
-      on: !!document.querySelector('.board-storyboard'), order: cards.map((c) => c.dataset.sbCard),
+      on: !!document.querySelector('.board-storyboard'), order: cards.map((c) => c.dataset.sbCard), loose: [...document.querySelectorAll('.board-storyboard [data-lane-id="__default"] .board-sb-card')].map((c) => c.dataset.sbCard),
       frame: document.querySelector('.board-storyboard') ? rr(document.querySelector('.board-storyboard').getBoundingClientRect()) : null,
       lanes: lanes.map((l) => rr(l.getBoundingClientRect())), cards: cards.map((c) => rr(c.getBoundingClientRect())),
       laneDress: lanes.length ? pe(lanes[0], '::before').content : null, cardDress: cards.length ? pe(cards[0], '::before').content : null,
@@ -312,7 +313,9 @@ try { await withHarness(async (app) => {
         seqReads[`${flagOn ? 'on' : 'off'}|${tone}|${view[0]}`] = await ev('window.__f3.seq()');
         if (flagOn && view[0] === 1920) await snap(`s2-${tone}-1920-sequence`);
       }
-      if (!seqOrder && !flagOn) seqOrder = seqReads[`off|${tone}|1920`].order;
+      // SUCCESSOR (FIX, Jan 1: Fable, Jan 1: Flux's Stack walks the rows' notes in the view's order, then the loose ones, though the Storyboard shows the loose first). The old line:
+      //> if (!seqOrder && !flagOn) seqOrder = seqReads[`off|${tone}|1920`].order;
+      if (!seqOrder && !flagOn) { const r = seqReads[`off|${tone}|1920`]; seqOrder = [...r.order.filter((x) => !r.loose.includes(x)), ...r.order.filter((x) => r.loose.includes(x))]; }
       await app.emulateDpr(1, 1920, 1080);
       await toLive();
     }
@@ -338,8 +341,11 @@ try { await withHarness(async (app) => {
     //>  JSON.stringify({ frame: [a.frame, b.frame], lanes: [al, bl], cards: ac.map((r, i) => (same(r, bc[i]) ? null : [a.order[i], r, bc[i]])).filter(Boolean) }));
     // successor: the same lanes and cards in the same order, each lane level with the others and right of the one before, 240 to 400 wide and all one width, each card at the height it had and inside its lane
     const flat = (p, q) => p.length === q.length && p.every((r, k) => Math.abs(r[1] - q[k][1]) <= 1 && Math.abs(r[3] - q[k][3]) <= 1), wide = (s) => s.length > 1 && s.every((r, k) => r[2] >= 239 && r[2] <= 401 && Math.abs(r[2] - s[0][2]) <= 1 && (k === 0 || r[0] >= s[k - 1][0] + s[k - 1][2]));
-    ok(`SEQ [${tone} ${w}] every lane (${a.lanes.length}) and card (${a.cards.length}) keeps its order and its height, the lanes sharing the wider view [Dec 22 successor]`,
-      a.cards.length === 9 && a.lanes.length >= 2 && flat(al, bl) && flat(ac, bc) && wide(al) && wide(bl) && bc.every((c) => bl.some((l) => c[0] >= l[0] && c[0] + c[2] <= l[0] + l[2] + 1)) && same(a.order, b.order) && !!a.frame && !!b.frame && b.frame.w >= a.frame.w - 1,
+    // SUCCESSOR (FIX, Jan 1: L137 draws Sequence as rows, each the view's width, so a wider view holds more to a line). The old line:
+    //> ok(`SEQ [${tone} ${w}] every lane (${a.lanes.length}) and card (${a.cards.length}) keeps its order and its height, the lanes sharing the wider view [Dec 22 successor]`,
+    ok(`SEQ [${tone} ${w}] every lane (${a.lanes.length}) and card (${a.cards.length}) keeps its order, each row taking the view's width [Jan 1 successor]`,
+      //> a.cards.length === 9 && a.lanes.length >= 2 && flat(al, bl) && flat(ac, bc) && wide(al) && wide(bl) && bc.every((c) => bl.some((l) => c[0] >= l[0] && c[0] + c[2] <= l[0] + l[2] + 1)) && same(a.order, b.order) && !!a.frame && !!b.frame && b.frame.w >= a.frame.w - 1,
+      a.cards.length === 9 && a.lanes.length >= 2 && [al, bl].every((s) => s.every((r) => Math.abs(r[2] - s[0][2]) <= 1 && Math.abs(r[0] - s[0][0]) <= 1)) && bc.every((c) => bl.some((l) => c[0] >= l[0] && c[0] + c[2] <= l[0] + l[2] + 1)) && same(a.order, b.order) && !!a.frame && !!b.frame && b.frame.w >= a.frame.w - 1,
       JSON.stringify({ frame: [a.frame, b.frame], lanes: [al, bl] }));
   }
   ok(`SEQ coverage: ${seqCells}/4 cells compared`, seqCells === 4);
@@ -365,7 +371,9 @@ try { await withHarness(async (app) => {
   await ev('window.__f3.watch()');
   for (let i = 0; i < 8; i += 1) await key('ArrowRight');
   const walked = [s1.centre, ...(await ev('window.__f3.centres.map((c) => c[1])'))];
-  ok(`ORDER the arrow keys walk the Stack in exactly the order Sequence shows (${(seqOrder || []).join(' ')})`, !!seqOrder && same(walked, seqOrder), JSON.stringify({ walked, seqOrder }));
+  // SUCCESSOR (FIX, Jan 1: Fable, Jan 1: Flux's Stack walks the rows' notes in the view's order, then the loose ones, though the Storyboard shows the loose first). The old line:
+  //> ok(`ORDER the arrow keys walk the Stack in exactly the order Sequence shows (${(seqOrder || []).join(' ')})`, !!seqOrder && same(walked, seqOrder), JSON.stringify({ walked, seqOrder }));
+  ok(`ORDER the arrow keys walk the Stack through the rows' notes in the view's order, then the loose ones (${(seqOrder || []).join(' ')})`, !!seqOrder && same(walked, seqOrder), JSON.stringify({ walked, seqOrder }));
   for (let i = 0; i < 8; i += 1) await key('ArrowLeft', 360);
   await sleep(500);
   const s2c = await st();

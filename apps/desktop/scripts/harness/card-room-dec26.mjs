@@ -15,9 +15,11 @@ const CARDS = [['person-face', card('cr-face', 'Maren Oake\nHarbormaster of Varn
   ['event', card('cr-event', 'The flood\nLow Hallow goes under. Varn takes its people in.', 3, { cardKind: 'event', fields: { when: 'Ledger 398' } })],
   ['words', card('cr-words', 'The Ledger\nTwo numbers a night, one of them hers.', 4)],
   ['picture', card('cr-picture', 'The quay in the rain, from the third stair.', 5, { file: 'file:none', w: 0.2 })]];
+// SUCCESSOR (FIX, Jan 1: L137, the note window's tabs stand outside its left edge on purpose). The old line:
+//> const out = [...d.querySelectorAll('button, input, select, dt, dd, .wz-cf-panel li')].filter((x) => x.offsetWidth && (x.getBoundingClientRect().right > b.right + 1 || x.getBoundingClientRect().left < b.left - 1)).slice(0, 4).map((x) => x.className.toString().slice(0, 40) + ':' + Math.round(x.getBoundingClientRect().right - b.right));
 const READ = `(() => { const e = document.querySelector('.board-popup-editor'); if (!e) return null; const d = e.closest('[role=dialog]'), r = e.getBoundingClientRect(), b = d.getBoundingClientRect(), s = getComputedStyle(e);
   const g = document.createRange(); g.selectNodeContents(e); const tops = new Set([...g.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top)));
-  const out = [...d.querySelectorAll('button, input, select, dt, dd, .wz-cf-panel li')].filter((x) => x.offsetWidth && (x.getBoundingClientRect().right > b.right + 1 || x.getBoundingClientRect().left < b.left - 1)).slice(0, 4).map((x) => x.className.toString().slice(0, 40) + ':' + Math.round(x.getBoundingClientRect().right - b.right));
+  const out = [...d.querySelectorAll('button, input, select, dt, dd, .wz-cf-panel li')].filter((x) => x.offsetWidth && !x.closest('.wz-nw-tabs') && (x.getBoundingClientRect().right > b.right + 1 || x.getBoundingClientRect().left < b.left - 1)).slice(0, 4).map((x) => x.className.toString().slice(0, 40) + ':' + Math.round(x.getBoundingClientRect().right - b.right));
   return { words: Math.round(r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), card: Math.round(b.width), lines: tops.size, letters: e.innerText.replace(/\\s/g, '').length, out }; })()`;
 try {
   await withHarness(async (app) => {
@@ -35,7 +37,9 @@ try {
         if (at) { await app.doubleClick(at.x, at.y); await sleep(900); }
         got[name] = await ev(READ); await app.key('Escape'); await sleep(700);
       }
-      const bad = Object.entries(got).filter(([k, g]) => !g || g.words < 260 || g.letters / Math.max(1, g.lines) < 9 || g.out.length || (k === 'picture' && g.card < 900));
+      // SUCCESSOR (FIX, Jan 1: L137 draws the note window at one width, 720, picture or not). The old line:
+      //> const bad = Object.entries(got).filter(([k, g]) => !g || g.words < 260 || g.letters / Math.max(1, g.lines) < 9 || g.out.length || (k === 'picture' && g.card < 900));
+      const bad = Object.entries(got).filter(([k, g]) => !g || g.words < 260 || g.letters / Math.max(1, g.lines) < 9 || g.out.length || (k === 'picture' && g.card < 720));
       ok(`[${theme} ${w}] CR her words have their room on every kind of Card`, bad.length === 0, { bad, got });
     }
   });

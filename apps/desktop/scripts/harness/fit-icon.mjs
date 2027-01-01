@@ -126,7 +126,9 @@ await withHarness(async (app) => {
 
     // I8 - click: fits and clears
     const before = await q("window.wrizoBoard().find((b) => b.id === 'fi-hand').h");
-    const target = await q(`(() => { const el = document.querySelector('.board-box[data-box-id="fi-hand"] .board-text'); const cv = document.querySelector('.board-canvas'); const W = cv.getBoundingClientRect().width; const keep = el.style.height; el.style.height = 'auto'; const nat = el.offsetHeight; el.style.height = keep; return { fit: Math.max(nat, 0.045 * W) / W, W }; })()`);
+    // SUCCESSOR (FIX, Jan 1: L137 keeps a note a notecard: its least height is 0.42 of its width, up to 0.275 (geometry.ts noteLeast)). The old line:
+    //> const target = await q(`(() => { const el = document.querySelector('.board-box[data-box-id="fi-hand"] .board-text'); const cv = document.querySelector('.board-canvas'); const W = cv.getBoundingClientRect().width; const keep = el.style.height; el.style.height = 'auto'; const nat = el.offsetHeight; el.style.height = keep; return { fit: Math.max(nat, 0.045 * W) / W, W }; })()`);
+    const target = await q(`(() => { const el = document.querySelector('.board-box[data-box-id="fi-hand"] .board-text'); const cv = document.querySelector('.board-canvas'); const W = cv.getBoundingClientRect().width; const keep = el.style.height; el.style.height = 'auto'; const nat = el.offsetHeight; el.style.height = keep; const w = el.closest('.board-box').getBoundingClientRect().width / W; return { fit: Math.max(nat, 0.045 * W, Math.min(w, 0.275) * 0.42 * W) / W, W }; })()`);
     await app.mouseMove(fx, fy); await sleep(300);
     await app.mouseDown(fx, fy); await app.mouseUp(fx, fy);
     await sleep(600);

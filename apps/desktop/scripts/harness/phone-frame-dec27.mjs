@@ -103,7 +103,9 @@ try {
     const board = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-bigname')?.textContent.trim(), toggle: !!document.querySelector('.mc-showas'), ground: getComputedStyle(document.querySelector('.mc-boardcards')).backgroundColor, cols: new Set([...document.querySelectorAll('.mc-boardcards [data-card]')].map((e) => Math.round(e.getBoundingClientRect().left))).size })");
     await shot('board');
     const boardRoom = await room();
-    ok('F4 a Board in the same frame: back to its Project, its name large, its Cards two across on the room', board.back === 'The Ferry Letters' && board.title === 'People' && !board.toggle && board.ground === 'rgba(0, 0, 0, 0)' && board.cols === 2 && boardRoom.left === 24 && boardRoom.air >= 12 && (await row()) === 'New Card,Photo,Menu', { board, boardRoom });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('F4 a Board in the same frame: back to its Project, its name large, its Cards two across on the room', board.back === 'The Ferry Letters' && board.title === 'People' && !board.toggle && board.ground === 'rgba(0, 0, 0, 0)' && board.cols === 2 && boardRoom.left === 24 && boardRoom.air >= 12 && (await row()) === 'New Card,Photo,Menu', { board, boardRoom });
+    ok('F4 a Board in the same frame: back to its Project, its name large, its Cards two across on the room', board.back === 'The Ferry Letters' && board.title === 'People' && !board.toggle && board.ground === 'rgba(0, 0, 0, 0)' && board.cols === 2 && boardRoom.left === 24 && boardRoom.air >= 12 && (await row()) === 'New Note,Photo,Menu', { board, boardRoom });
 
     const boards = () => [...A.rows.journalEntries.values()].map((v) => v.row).filter((e) => e.pageType === 'board' && !e.deletedAt).length;
     const local = () => js("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && !e.deletedAt).map((e) => ({ id: e.id, cards: (e.boxes || []).map((b) => b.text) }))");
@@ -118,7 +120,9 @@ try {
     const offered = await row();
     await js("location.hash = '#/note'; null"); await sleep(3000);
     const after = await local();
-    ok('F5 New > Board opens blank with one Card ready to type, and is kept only when something is on it', ready && untouched === before && after.length === before + 1 && after.some((b) => b.cards.join() === 'A first card') && /New Card/.test(offered), { ready, before, untouched, after, offered });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('F5 New > Board opens blank with one Card ready to type, and is kept only when something is on it', ready && untouched === before && after.length === before + 1 && after.some((b) => b.cards.join() === 'A first card') && /New Card/.test(offered), { ready, before, untouched, after, offered });
+    ok('F5 New > Board opens blank with one Card ready to type, and is kept only when something is on it', ready && untouched === before && after.length === before + 1 && after.some((b) => b.cards.join() === 'A first card') && /New Note/.test(offered), { ready, before, untouched, after, offered });
 
     await open('#/notes', "document.querySelector('.mc-noteswall')");
     const head = await js("(() => { const h = document.querySelector('.mc-head'), t = h.querySelector('.mc-h'), r = t.getBoundingClientRect(); return { left: Math.round(r.left), size: parseFloat(getComputedStyle(t).fontSize), band: getComputedStyle(h).backgroundColor, back: !!h.querySelector('.mc-back') }; })()");

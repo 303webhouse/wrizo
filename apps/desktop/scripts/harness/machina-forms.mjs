@@ -23,8 +23,14 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FRAMES = process.env.MF_FRAMES || null;
 const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { recursive: true }); writeFileSync(join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
-const FAMILIES = ['story', 'script', 'paper', 'work', 'visual'];
+// SUCCESSOR (FIX, Jan 1: L137 groups a Board's presets by what she needs). The old line:
+//> const FAMILIES = ['story', 'script', 'paper', 'work', 'visual'];
+const FAMILIES = ['start', 'shape', 'people', 'world', 'case', 'win', 'sort', 'draw'];
 const DECKS = 'three-act,hero-journey,story-circle,character-study,scene-sequel,relationship-map,timeline,memory-map,image-bank,worldbuilding,feature-screenplay,thesis,argument-essay,research-paper,literature-map,narrow-my-question,grant,business-proposal,pitch-story,logic-model,comparable-books,stakeholder-map,feature-story,interview-notes,source-map,fact-check-ledger'.split(',');
+// SUCCESSOR (FIX, Jan 1: L137 groups a Board's presets by what she needs). The old line:
+//> const NAMES = '[data-deck-id] span, [data-visual-id] span, [data-kinds-preset] span, .wz-new-head h2, .deck-wizard-question, .deck-wizard-option-btn';
+//> for (const el of d.querySelectorAll('*')) { const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) continue; const col = rgb(getComputedStyle(el).color); if (!col) continue;
+//> return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, radius: cs.borderRadius, shadow: cs.boxShadow, border: cs.borderTopWidth + ' ' + cs.borderLeftWidth, flow: cs.overflowY,
 const WIN = '[data-new-window][data-view="board"]';
 
 const SCAN = (sel) => `(() => { const d = document.querySelector(${JSON.stringify(sel)}); if (!d) return null;
@@ -34,13 +40,13 @@ const SCAN = (sel) => `(() => { const d = document.querySelector(${JSON.stringif
   const ground = (el) => { for (let n = el; n; n = n.parentElement) { const bg = rgb(getComputedStyle(n).backgroundColor); if (bg && bg.a > 0.5) return bg.c; } return [0, 0, 0]; };
   const probe = (v) => { const i = document.createElement('i'); i.style.color = 'var(' + v + ')'; document.body.appendChild(i); const c = rgb(getComputedStyle(i).color).c; i.remove(); return c; };
   const choice = probe('--choice');
-  const NAMES = '[data-deck-id] span, [data-visual-id] span, [data-kinds-preset] span, .wz-new-head h2, .deck-wizard-question, .deck-wizard-option-btn';
+  const NAMES = '[data-deck-id] b, [data-visual-id] b, [data-kinds-preset] b, .wz-new-head h2, .deck-wizard-question, .deck-wizard-option-btn';
   const rows = [];
-  for (const el of d.querySelectorAll('*')) { const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) continue; const col = rgb(getComputedStyle(el).color); if (!col) continue;
+  for (const el of d.querySelectorAll('*')) { const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own || el.closest('svg, .wz-pg-big, .wz-pg-tile > :first-child:not(b)')) continue; const col = rgb(getComputedStyle(el).color); if (!col) continue;
     rows.push({ cls: String(el.className || el.tagName).slice(0, 36), kind: el.matches(NAMES) ? 'name' : 'label', ratio: Math.round(ratio(col.c, ground(el)) * 100) / 100, carrier: col.c.join() === choice.join() }); }
   const cs = getComputedStyle(d); const r = d.getBoundingClientRect();
   const motion = [...d.querySelectorAll('*'), d].map((el) => { const s = getComputedStyle(el); return Math.max(...s.transitionDuration.split(',').map((x) => parseFloat(x) || 0), ...s.animationDuration.split(',').map((x) => parseFloat(x) || 0)); });
-  return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, radius: cs.borderRadius, shadow: cs.boxShadow, border: cs.borderTopWidth + ' ' + cs.borderLeftWidth, flow: cs.overflowY,
+  return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, radius: cs.borderRadius, shadow: cs.boxShadow, border: cs.borderTopWidth + ' ' + cs.borderLeftWidth, flow: getComputedStyle(d.querySelector('.wz-pg-list') || d).overflowY,
     names: rows.filter((x) => x.kind === 'name'), labels: rows.filter((x) => x.kind === 'label'), carrierText: rows.filter((x) => x.carrier).length,
     minName: rows.filter((x) => x.kind === 'name').reduce((m, x) => Math.min(m, x.ratio), 99), minLabel: rows.filter((x) => x.kind === 'label').reduce((m, x) => Math.min(m, x.ratio), 99), maxMotion: Math.max(...motion), movers: [...d.querySelectorAll('*'), d].filter((el, i) => motion[i] > 0).map((el) => el.tagName + '.' + String(el.className && el.className.baseVal === undefined ? el.className : '').slice(0, 40)).slice(0, 4), choice }; })()`;
 

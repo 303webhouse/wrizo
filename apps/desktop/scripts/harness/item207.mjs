@@ -293,13 +293,18 @@ await withHarness(async (app) => {
     faceButton: !!t.querySelector('.wz-type-face'), scopes: [...t.querySelectorAll('.wz-type-scope')].map(b => b.textContent), rows: t.querySelectorAll('.wz-type-list-inline .wz-type-row').length }; })()`);
     i207Parks.cardForm = csScoped;
     // ARCHIVED PARK (#13 step 14): archive/item207.mjs.parked.md record 12
-    ok('CARD [size-box successor]: the dock carries the scoped small form - "Selection" / "Whole card", a face button (Default + the eleven faces COLLAPSED behind it), `-` [number] `+` (TOOLS #14)',
-      !!csScoped && csScoped.buttons === 5 && csScoped.inputs === 1 && csScoped.faceButton && JSON.stringify(csScoped.scopes) === JSON.stringify(['Selection', 'Whole card']) && csScoped.rows === 12, JSON.stringify(csScoped));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('CARD [size-box successor]: the dock carries the scoped small form - "Selection" / "Whole card", a face button (Default + the eleven faces COLLAPSED behind it), `-` [number] `+` (TOOLS #14)',
+    ok('CARD [size-box successor]: the dock carries the scoped small form - "Selection" / "Whole note", a face button (Default + the eleven faces COLLAPSED behind it), `-` [number] `+` (TOOLS #14)',
+      //> !!csScoped && csScoped.buttons === 5 && csScoped.inputs === 1 && csScoped.faceButton && JSON.stringify(csScoped.scopes) === JSON.stringify(['Selection', 'Whole card']) && csScoped.rows === 12, JSON.stringify(csScoped));
+      !!csScoped && csScoped.buttons === 5 && csScoped.inputs === 1 && csScoped.faceButton && JSON.stringify(csScoped.scopes) === JSON.stringify(['Selection', 'Whole note']) && csScoped.rows === 12, JSON.stringify(csScoped));
     await press(app, "document.querySelectorAll('.board-popup-dock .wz-type-step')[1]", "the card's `+`");
     await sleep(300);
     await pickFace(app, 'Atkinson Hyperlegible');
     const popupFs = await app.evalJs("parseFloat(getComputedStyle(document.querySelector('.board-popup-editor')).fontSize)");
-    ok('CARD: the popup editor renders 16 x 12/11 px after one `+`', Math.abs(popupFs - 16 * (12 / 11)) < 0.06, String(popupFs));
+    // SUCCESSOR (FIX, Jan 1: L137's note is written at 17 px, times her size). The old line:
+    //> ok('CARD: the popup editor renders 16 x 12/11 px after one `+`', Math.abs(popupFs - 16 * (12 / 11)) < 0.06, String(popupFs));
+    ok('CARD: the popup editor renders 17 x 12/11 px after one `+`', Math.abs(popupFs - 17 * (12 / 11)) < 0.06, String(popupFs));
     await press(app, "document.querySelector('.board-popup-done')", 'Close the card popup');
     // The board editor saves on its own debounce and flushNow does not save the editor: poll the STORED row for the write.
     let row = null;

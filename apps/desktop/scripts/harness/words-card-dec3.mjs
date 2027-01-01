@@ -13,7 +13,9 @@ import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
-const CASED = { walkPrev: 'Previous Card', walkNext: 'Next Card', walkResize: 'Resize Card', boardAddCard: 'Add Card', mobileAddCard: 'Add Card', graftPlanCardsOne: '1 Card', graftPlanCardsMany: '{n} Cards', helpBlocksN: '{n} Cards' };
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+//> const CASED = { walkPrev: 'Previous Card', walkNext: 'Next Card', walkResize: 'Resize Card', boardAddCard: 'Add Card', mobileAddCard: 'Add Card', graftPlanCardsOne: '1 Card', graftPlanCardsMany: '{n} Cards', helpBlocksN: '{n} Cards' };
+const CASED = { walkPrev: 'Previous Note', walkNext: 'Next Note', walkResize: 'Resize Note', boardAddCard: 'Add Note', mobileAddCard: 'Add Note', graftPlanCardsOne: '1 Note', graftPlanCardsMany: '{n} Notes', helpBlocksN: '{n} Notes' };
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 // "block" that is not a card: a block of text, or a quotation set off as a block
@@ -38,7 +40,9 @@ await withHarness(async (app) => {
     const card = read.card.filter(([k]) => !NOT_A_CARD[k]);
     ok(`C1 [${name}]: no word says "node" or "block" for a card (${read.count} words read)`, read.count > 1000 && card.length === 0, card);
     ok(`C2 [${name}]: no word says "port"`, read.count > 1000 && read.port.length === 0, read.port);
-    ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on a Card…' && read.copy === 'Copy to a Board…', { place: read.place, copy: read.copy });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on a Card…' && read.copy === 'Copy to a Board…', { place: read.place, copy: read.copy });
+    ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on a Note…' && read.copy === 'Copy to a Board…', { place: read.place, copy: read.copy });
     const cased = await app.evalJs(`(() => ({ worn: document.documentElement.getAttribute('data-theme'), said: Object.fromEntries(${JSON.stringify(Object.keys(CASED))}.map((k) => [k, String(window.wrizoDeskLexicon.t(k, '${theme}') ?? '')])) }))()`);
     const off = Object.entries(CASED).filter(([k, v]) => cased.said[k] !== v).map(([k]) => [k, cased.said[k]]);
     ok(`C5 [${name}]: the labels that name a card are in Title Case`, cased.worn === theme && off.length === 0, { worn: cased.worn, off });
