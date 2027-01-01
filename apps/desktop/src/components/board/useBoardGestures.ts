@@ -4,7 +4,7 @@ import { isArrow } from './Arrows';
 import { type Box } from '../../types';
 import { getBoardScale } from '../../flux3/boardZoom';
 import { getJournalEntryIncludingDeleted, livePinFor, isCardLinkedToEntry, generateId, toggleEntryLink, pinAspectFor } from '../../store/persistence';
-import { MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, MEASURE_TOLERANCE_PX, groupMembers, resizedAsDrawn, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
+import { MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, noteLeast, MEASURE_TOLERANCE_PX, groupMembers, resizedAsDrawn, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
 import { CARD_H } from '../../decks/layout';
 import { drawnShape, drawnTurn, handlePoint, keptOnBoard, lowestEdge, pointOn, rightPoint, roomOf, straighten, withCardTurn, type Point } from '../../store/cardShape';
 import { type BoardView } from '../../store/boardKind';
@@ -548,7 +548,7 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
           const cur = boxesRef.current.find(b => b.id === resizedId);
           const el = measureEls.current.get(resizedId);
           if (cur && cur.sizedByHand) touchedRef.current.add(resizedId);   // only a resize that really moved the card (its first frame set the mark) counts as acting on it - a press on the handle that went nowhere touches nothing
-          if (cur && cur.sizedByHand && el && !drawnShape(cur)) clear = Math.abs(cur.h * pageWidthPx - Math.max(naturalPx(el), (cur.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx)) <= MEASURE_TOLERANCE_PX;
+          if (cur && cur.sizedByHand && el && !drawnShape(cur)) clear = Math.abs(cur.h * pageWidthPx - Math.max(naturalPx(el), (cur.shaped ? MIN_TEXT_H : cur.deckStep ? CARD_H : noteLeast(cur.w)) * pageWidthPx)) <= MEASURE_TOLERANCE_PX;
         }
         if (clear) setBoxes(prev => prev.map(b => { if (b.id !== resizedId) return b; const { sizedByHand: _s, ...rest } = b; void _s; return rest; }));
         else setBoxes(prev => prev.slice());
