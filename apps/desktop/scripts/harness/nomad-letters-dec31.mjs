@@ -2,13 +2,13 @@
 // Every word of hers here has "QZ" in it. The check walks the app as she would and reads every word on the screen:
 //   L1  a word of hers is never turned into small letters, in no list, head, row, window or card
 //   L2  a word of the app's is always in small letters (the privacy notice, the tiles' own marks and what is typed by a key are kept apart, each with its reason)
-//   L3  the face is there (not a stand-in), and her words stand in hers
+//   L3  the face is there (not a stand-in); what she wrote stands in her own letters, and a name she gave in the face, with her own capitals (his pick, Dec 31, 11:42 pm: "leave the User's naming in whatever capitalization they use")
 //   L4  the other themes are as they were
 // RED on L137: L2, L3. Run (from apps/desktop; dist-web built): node scripts/harness/nomad-letters-dec31.mjs.
 import fs from 'node:fs';
 const { hand, sleep } = await import('../nomad-hand.mjs');
 // the sheet's two lists: what stands there is hers, whoever named it first ("My Project", "People")
-const SHEET = fs.readFileSync(new URL('../../src/styles/nomad-letters.css', import.meta.url), 'utf8'), HERS = [...SHEET.matchAll(/body :is\((.*)\) \*\{/g)].map((m) => m[1]).join(', ');
+const SHEET = fs.readFileSync(new URL('../../src/styles/nomad-letters.css', import.meta.url), 'utf8'), LISTS = [...SHEET.matchAll(/body :is\((.*)\) \*\{/g)].map((m) => m[1]), TEXT = LISTS[0], HERS = LISTS.join(', ');
 await hand('NOMAD-LETTERS-DEC31', 5, async (k) => { const { app, ev, ok } = k; await k.window(2046, 1003); await k.fresh();
   const AT = '2026-04-01T00:00:00.000Z', J = JSON.stringify;
   await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The QZ Road'), set = W.wrizoCreateProject('The QZ Boat', 'creative'), own = { createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id }; W.wrizoSetProjectDrawer(set.id, d.id); W.__qz = { d: d.id, set: set.id };
@@ -22,7 +22,7 @@ await hand('NOMAD-LETTERS-DEC31', 5, async (k) => { const { app, ev, ok } = k; a
     W.wrizoNotes?.add('A QZ Note\\nAbout the QZ tide.\\n\\\\#QZharbor'); W.wrizoFlushNow(); return null; })()`);
   const READ = `((tag) => { const hers = [], apps = [], face = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.data.replace(/\\s+/g, ' ').trim(); if (!/[A-Z]/.test(t)) continue; const e = n.parentElement; if (!e || e.closest('style, script, svg, [aria-hidden=true]')) continue;
       const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.left > innerWidth) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden') continue; const small = c.textTransform === 'lowercase', where = (x) => x ? x.tagName.toLowerCase() + '.' + String(x.className?.baseVal ?? x.className).trim().split(/\\s+/).slice(0, 2).join('.') : ''; const at = where(e) + ' < ' + where(e.parentElement) + ' :: ' + t.slice(0, 44);
-      if (/QZ/.test(t)) { if (small) hers.push(tag + ' | ' + at); else if (/Nomad Letters/.test(c.fontFamily.split(',').slice(0, 2).join())) face.push(tag + ' | ' + at); } else if (!small && !e.closest(${J(HERS)}) && !e.closest('[data-legal], .wz-legal, [class*=wz-theme-wm], [class*=wz-theme-card], .forward-only-editor, .reorg-pub-scroll, .board-text, [contenteditable], textarea, kbd')) apps.push(tag + ' | ' + at); } return { hers, apps, face }; })`;
+      if (/QZ/.test(t)) { const said = /Nomad Letters/.test(c.fontFamily.split(',').slice(0, 2).join()); if (small) hers.push(tag + ' | ' + at); else if (said === !!e.closest(${J(TEXT)})) face.push(tag + ' | ' + (said ? 'writing in the face ' : 'a name not in the face ') + at); } else if (!small && !e.closest(${J(HERS)}) && !e.closest('[data-legal], .wz-legal, [class*=wz-theme-wm], [class*=wz-theme-card], .forward-only-editor, .reorg-pub-scroll, .board-text, [contenteditable], textarea, kbd')) apps.push(tag + ' | ' + at); } return { hers, apps, face }; })`;
   const hers = new Map(), apps = new Map(), face = new Map(), places = [];
   const read = async (tag) => { places.push(tag); const r = await ev(`${READ}(${J(tag)})`); const put = (m, L) => L.forEach((l) => { const key = l.split(' | ')[1].split(' :: ')[0]; if (!m.has(key)) m.set(key, l); }); put(hers, r.hers); put(apps, r.apps); put(face, r.face); };
   const click = (sel, i = 0) => ev(`(() => { const e = document.querySelectorAll(${J(sel)})[${i}]; e?.click(); return !!e; })()`), esc = async () => { await app.key('Escape'); await sleep(220); };
@@ -40,7 +40,7 @@ await hand('NOMAD-LETTERS-DEC31', 5, async (k) => { const { app, ev, ok } = k; a
   await page('qz-1'); await k.key('k', 'KeyK', 75, 2, 700); await app.typeKeys('QZ'); await sleep(1300); await read('search'); await esc(); await esc();
   const list = (m) => [...m.values()].slice(0, 60).map((l) => l.replace(/^(.*?) \| /, '$1|').slice(0, 130));
   if (process.env.NL_LIST) fs.writeFileSync(process.env.NL_LIST, JSON.stringify({ hers: list(hers), apps: list(apps), face: list(face) }, null, 1));   // all of them, for whoever mends it
-  ok(`L1 no word of hers is turned into small letters (${places.length} places)`, hers.size === 0, list(hers)); ok('L2 every word of the app\u2019s is in small letters', apps.size === 0, list(apps)); ok('L3 her words stand in her own letters', face.size === 0, list(face));
+  ok(`L1 no word of hers is turned into small letters (${places.length} places)`, hers.size === 0, list(hers)); ok('L2 every word of the app\u2019s is in small letters', apps.size === 0, list(apps)); ok('L3 what she wrote stands in her own letters, and a name of hers in the face', face.size === 0, list(face));
   ok('L3 the face is there, not a stand-in', await ev("document.fonts.check(\"400 15px 'Nomad Letters'\", 'abc') && [...document.fonts].filter((f) => f.family.replace(/[\"']/g, '') === 'Nomad Letters' && f.status === 'loaded').length >= 1"), {});
   await k.go('qz-1', { theme: 'plateau', tone: 'light' }); await click('.wz-strip-item', 1); await sleep(700); ok('L4 Arbor is as it was', await ev("[...document.querySelectorAll('.wz-cascade-panel *')].every((e) => getComputedStyle(e).textTransform !== 'lowercase' && !/Nomad Letters/.test(getComputedStyle(e).fontFamily))"), {});
 });
