@@ -35,7 +35,10 @@ const api = {
 const P = run(read('../../src/reorg/parts.ts'), {
   '../types': { PAGE_SETTINGS_FALLBACK: {} }, '../store/markRuns': run(read('../../src/store/markRuns.ts')), './footnotes': run(read('../../src/reorg/footnotes.ts')),
   '../store/boxTombstones': { liveBoxes: (b) => b ?? [] }, '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api,
+  // SUCCESSOR (FIX, Jan 1: parts.ts reads store/ownKeys.ts and store/fontSize.ts now; the real modules). The old line:
+  //> '../store/wordCount': { wordCount: (t) => { counted.push(t); return count(t); } },
   '../store/wordCount': { wordCount: (t) => { counted.push(t); return count(t); } },
+  '../store/ownKeys': run(read('../../src/store/ownKeys.ts')), '../store/fontSize': run(read('../../src/store/fontSize.ts')),
   './docSettings': { carryStyleGuide: () => {} },
   '../store/scriptMetrics': run(read('../../src/store/scriptMetrics.ts'), {}),   // a script's layout, a screenplay's or a play's (L119): the real module
   '../store/track': run(read('../../src/store/track.ts'), { './markRuns': run(read('../../src/store/markRuns.ts')) }),   // Track Changes' kept copy (L118): the real module
