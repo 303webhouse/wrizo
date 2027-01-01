@@ -210,7 +210,9 @@ await withHarness(async (app) => {
 
         // G - geometry: the card grows with its text to 520, then scrolls INSIDE; the page / stage never moves when a drawer opens (the K-style check)
         await app.typeKeys(' and she waits and she waits and she waits '.repeat(60)); await sleep(800);
-        const grown = await q("(() => { const c = document.querySelector('.walk-card'); const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); return { h: Math.round(r.height), overflow: cs.overflowY, scrolls: c.scrollHeight > c.clientHeight }; })()");
+        // SUCCESSOR (FIX, Jan 1: L137 draws the Walk larger on a big window; 520 is the card's own height, before the stage's zoom). The old line:
+        //> const grown = await q("(() => { const c = document.querySelector('.walk-card'); const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); return { h: Math.round(r.height), overflow: cs.overflowY, scrolls: c.scrollHeight > c.clientHeight }; })()");
+        const grown = await q("(() => { const c = document.querySelector('.walk-card'); const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); return { h: Math.round(r.height / (parseFloat(getComputedStyle(c.closest('.walk-stage')).zoom) || 1)), overflow: cs.overflowY, scrolls: c.scrollHeight > c.clientHeight }; })()");
         ok(`[${T}] the card grows with its text up to 520 and then scrolls INSIDE`, grown.h <= 521 && grown.h >= 500 && /auto|scroll/.test(grown.overflow) && grown.scrolls, JSON.stringify(grown));
         await q("(() => { const c = document.querySelector('.walk-card'); c.scrollTop = 0; })()"); await sleep(400);   // typing leaves the card scrolled to the caret (the end), where the fade is correctly off
         const fadeOn = await q("(() => { const f = document.querySelector('.walk-fade'); return f ? [f.getAttribute('data-on'), parseFloat(getComputedStyle(f).opacity)] : null; })()");
