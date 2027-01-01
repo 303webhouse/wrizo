@@ -45,7 +45,9 @@ try {
         await sleep(2600);
         const w = await where();
         if (lands) ok(`[${name}] ${preset} opens on ${lands}, her caret in it`, open && pressed && w.crumb.includes(lands) && w.caret, w);
-        else ok(`[${name}] ${preset}, with nothing before her words, opens on its first Section`, open && pressed && /Section 1 of/.test(w.crumb) && w.caret, w);
+        // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sec 2/3"; the whole words stay on its title). The old line:
+        //> else ok(`[${name}] ${preset}, with nothing before her words, opens on its first Section`, open && pressed && /Section 1 of/.test(w.crumb) && w.caret, w);
+        else ok(`[${name}] ${preset}, with nothing before her words, opens on its first Section`, open && pressed && /Sec 1\/\d/.test(w.crumb) && w.caret, w);
       }
       // Not Sure?: a Story, a Book, a person who changes
       for (const guided of [false, true]) {

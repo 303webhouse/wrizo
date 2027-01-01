@@ -55,13 +55,17 @@ await withHarness(async (app) => {
   const a = await boardOf('pb-in', 'a Page of a Project');
   // SUPERSEDED (Dec 25, Fable's long-book patch: a Page that leads a whole is called by the whole's name, its Plan too), verbatim:
   //> ok('P1 the Board made from a Page of a Project is in that Project, and the top row calls it by the Page\'s name', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && /^The ferry house /.test(a.shown.name || ''), a);
-  ok('P1 the Board made from a Page of a Project is in that Project, and the top row calls it by what her lists call the Page', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && /^The Novel /.test(a.shown.name || ''), a);
+  //> ok('P1 the Board made from a Page of a Project is in that Project, and the top row calls it by what her lists call the Page', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && /^The Novel /.test(a.shown.name || ''), a);
+  // SUCCESSOR (FIX, Dec 31; Nick: the top row condensed, the same words once): the name stands alone and the place beside it says which it is; a Page's own unnamed Board says Plan.
+  const placeSaid = await ev("document.querySelector('.reorg-top [data-top-place]')?.textContent.trim() ?? null");
+  ok('P1 [successor] the Board made from a Page of a Project is in that Project; the top row names it by what her lists call the Page, and its place says Plan', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && a.shown.name === 'The Novel' && placeSaid === 'Plan', { ...a, place: placeSaid });
   const parts = await ev(`JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.projectId === ${J(doc)} && !e.deletedAt && e.pageType !== 'board').map((e) => e.id)`);
   const again = await boardOf('pb-in', 'the same Page again');
   ok('P2 it is no Part of the Doc, and a second press opens the same Board', J(parts) === J(['pb-in']) && !!a.board && again.board?.id === a.board.id && again.shown.hash === `#/page/${a.board.id}`, { parts, first: a.board?.id, second: again.board?.id, shown: again.shown });
 
   const b = await boardOf('pb-loose', 'a loose Page');
-  ok('P3 a Page in no Project keeps its Board in none, and the top row still calls it by the Page\'s name', b.board?.pageType === 'board' && b.board.projectId === null && /^Low water /.test(b.shown.name || ''), b);
+  //> ok('P3 a Page in no Project keeps its Board in none, and the top row still calls it by the Page\'s name', b.board?.pageType === 'board' && b.board.projectId === null && /^Low water /.test(b.shown.name || ''), b);
+  ok('P3 [successor] a Page in no Project keeps its Board in none, and the top row still names it by the Page\'s name', b.board?.pageType === 'board' && b.board.projectId === null && b.shown.name === 'Low water', b);
   const lid = b.board?.id || 'none';
   await go('pb-loose');
   await ev(`window.wrizoSetPageHome('pb-loose', ${J(doc)}); null`); await sleep(500);

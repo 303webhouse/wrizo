@@ -59,7 +59,9 @@ try {
 
     const list1 = await menuOn('Mother called.'); await shut();   // (d26, the newest of them)
     await board('#/page/bd'); const inProject = await ev("(() => { const b = document.querySelector('.board-box .board-pin'); return [b?.querySelector('.board-pin-badge')?.textContent, b?.querySelector('.board-pin-title')?.textContent]; })()");
-    ok('SD2 on a Board in a Project a Page says it is one', J(inProject) === J(['Page', 'Low Water']), { inProject });
+    // SUCCESSOR (FIX, Jan 1: Fable, Dec 31, the first Section of a Page stands on a Board by the Page's own name). The old line:
+    //> ok('SD2 on a Board in a Project a Page says it is one', J(inProject) === J(['Page', 'Low Water']), { inProject });
+    ok('SD2 on a Board in a Project a Page says it is one', J(inProject) === J(['Page', 'The Ninth Boat']), { inProject });
 
     await board('#/shelf-board'); await press('[data-category="reorg-unfiled"]', 1200);
     const row = await press('[data-row-more="d26"]', 100); await sleep(500);
