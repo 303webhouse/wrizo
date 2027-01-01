@@ -467,20 +467,7 @@
    headings in the drawers and pop-outs: EB GARAMOND small caps, 12 px (the app's own bundled face), lettered in --text-mid (olive as a text
    colour fails 4.5:1 on both grounds). Handwriting: none here (Nick letters it; §11b).
    ========================================================================================================================================== */
-@font-face{ font-family:'Alegreya Sans'; font-style:normal; font-weight:400; font-display:swap;
-  src:url('/fonts/arbor2/alegreya-sans-latin-400-normal.woff2') format('woff2');
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face{ font-family:'Alegreya Sans'; font-style:normal; font-weight:400; font-display:swap;
-  src:url('/fonts/arbor2/alegreya-sans-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-/* FABLE RULED (Nov 10, 3:45 pm, item 8): the rail's ACTIVE label at weight 500, as the crumb's current page - a REAL 500 cut (the font strategy forbids
-   synthesized bold), vendored from @fontsource/alegreya-sans 5.2.5 like the 400s (whose files are byte-identical to that package's); OFL as above. */
-@font-face{ font-family:'Alegreya Sans'; font-style:normal; font-weight:500; font-display:swap;
-  src:url('/fonts/arbor2/alegreya-sans-latin-500-normal.woff2') format('woff2');
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face{ font-family:'Alegreya Sans'; font-style:normal; font-weight:500; font-display:swap;
-  src:url('/fonts/arbor2/alegreya-sans-latin-ext-500-normal.woff2') format('woff2');
-  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+/* (Alegreya Sans 400 and 500 stood here; Afacad Flux took their place on Jan 1, below. Their files stay: the map's hex look is lettered in them, studio/map/looks/map-looks.css) */
 /* ONE VOICE (Nick, Nov 8: the serif leads in Arbor's menus, its rail and its top bar, a sans used sparingly; claude/wrizors/font-strategy.md, approved that day and not built till Dec 26: three faces stood side by side).
    The chrome's own cut of EB Garamond is the very file her page reads, drawn 8% larger: its small letters are lower than a sans's, so a row stands as tall as it did and no size table changes. The page's own face is untouched.
    Alegreya Sans stays for key names alone. */
@@ -492,22 +479,18 @@
   src:url('@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-italic.woff2') format('woff2-variations'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face{ font-family:'Arbor Garamond'; font-style:italic; font-weight:400 800; font-display:swap; size-adjust:108%;
   src:url('@fontsource-variable/eb-garamond/files/eb-garamond-latin-ext-wght-italic.woff2') format('woff2-variations'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-/* A SANS FOR THE MENUS (Nick, Dec 31: "I don't like the all-caps font in Arbor for menus/headings. Let's go with a sans serif that will compliment the serif text on the page and for title case menu/settings options"). It takes the lead from the serif of
-   Nov 8 in the rail, the top row, the menus and every small window; what she writes keeps the page's own letter (--font-prose, and the fields of 72-signs.css). Alegreya Sans, drawn with a pen's turn as EB Garamond is, already here for key names and already
-   Arbor's on the phone; 6% larger, to stand as tall as the letters it takes over from. The capitals go in arbor-case.css. */
-@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:400; font-display:swap; size-adjust:106%; src:url('/fonts/arbor2/alegreya-sans-latin-400-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:400; font-display:swap; size-adjust:106%; src:url('/fonts/arbor2/alegreya-sans-latin-ext-400-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:500; font-display:swap; size-adjust:106%; src:url('/fonts/arbor2/alegreya-sans-latin-500-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:500; font-display:swap; size-adjust:106%; src:url('/fonts/arbor2/alegreya-sans-latin-ext-500-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:700; font-display:swap; size-adjust:106%; src:url('/fonts/arbor2/alegreya-sans-latin-700-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:700; font-display:swap; size-adjust:106%; src:url('/fonts/arbor2/alegreya-sans-latin-ext-700-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-:root[data-arbor2][data-theme='plateau']{ --arbor2-chrome-face:'Arbor Sans', 'Alegreya Sans', 'Figtree Variable', system-ui, sans-serif; --font-chromeLabel:var(--arbor2-chrome-face); --font-contentLabel:var(--arbor2-chrome-face); --arbor2-key-face:'Alegreya Sans', system-ui, sans-serif; }
+/* A SANS FOR THE MENUS (Nick, Dec 31: "I don't like the all-caps font in Arbor for menus/headings. Let's go with a sans serif that will compliment the serif text on the page and for title case menu/settings options"; and of three he named himself, Jan 1, 1:48 pm: "Let's go
+   with Afacad Flux. I'm kind of digging a bit more stylized sans serif for Arbor"). It takes the lead from the serif of Nov 8 in the rail, the top row, the menus, key names and every small window; what she writes keeps the page's own letter (--font-prose, and the fields of 72-signs.css).
+   AFACAD FLUX (SIL OFL 1.1, public/fonts/arbor2/OFL-afacad-flux.txt; the two files are @fontsource-variable/afacad-flux's own, one file for every weight), 16% larger: its small letters are low, and a row stands as tall as it did. Which labels are in capitals: arbor-case.css. */
+@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:100 1000; font-display:swap; size-adjust:116%; src:url('/fonts/arbor2/afacad-flux-latin-wght-normal.woff2') format('woff2'); unicode-range:U+D,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+1FA-1FB,U+22A-22D,U+2C6,U+2DA,U+2DC,U+300-304,U+308-30A,U+323,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2002,U+2009,U+2010,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215; }
+@font-face{ font-family:'Arbor Sans'; font-style:normal; font-weight:100 1000; font-display:swap; size-adjust:116%; src:url('/fonts/arbor2/afacad-flux-latin-ext-wght-normal.woff2') format('woff2'); unicode-range:U+D,U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1B7,U+1C4-1CC,U+1E4-1EB,U+1EE-1EF,U+1FA-21B,U+22A-22D,U+230-233,U+237,U+259,U+292,U+2C7,U+2DD,U+300-301,U+303-304,U+306-309,U+30B-30C,U+30F,U+311,U+31B,U+323,U+326-328,U+1E80-1E85,U+1E9E,U+1EF2-1EF9,U+2020,U+20A1,U+20A6,U+20A8-20AB,U+20AD-20AE,U+20B1-20B2,U+20B4-20B5,U+20B8-20BA,U+20BC-20BF,U+2113; }
+:root[data-arbor2][data-theme='plateau']{ --arbor2-chrome-face:'Arbor Sans', 'Figtree Variable', system-ui, sans-serif; --font-chromeLabel:var(--arbor2-chrome-face); --font-contentLabel:var(--arbor2-chrome-face); --arbor2-key-face:'Arbor Sans', system-ui, sans-serif; }
 :root[data-arbor2][data-theme='plateau'] kbd{ font-family:var(--arbor2-key-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.desk-frame-strip .wz-strip-label, .desk-rail-label),
 :root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav :is(.sprint-crumb, .btn-quiet){ font-family:var(--arbor2-chrome-face); font-weight:400; font-size:13px; letter-spacing:.04em; }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)){ font-family:var(--arbor2-chrome-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)) :is(button, input, select, label):not([style*='font-family']){ font-family:var(--arbor2-chrome-face); }
-:root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ font-family:var(--font-proseSerif); font-variant-caps:small-caps;
+:root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ font-family:var(--arbor2-chrome-face); font-variant-caps:small-caps;
   text-transform:none; letter-spacing:.06em; font-size:12px; color:var(--text-mid); }
 /* the drawer tabs (the cloths) keep the chrome face too */
 :root[data-arbor2][data-theme='plateau'] .wz-drawer-tab{ font-family:var(--arbor2-chrome-face); }
@@ -551,12 +534,12 @@
 /* ==========================================================================================================================================
    r7 · §2d - ARBOR'S DARK PAGE (Fable, Oct 31). The EXISTING Page: Dark preference (data-page='dark'; no new data) now darkens the PAGE in
    Arbor, in BOTH rooms (the room still follows the tone until the mockup's Room switch overrides it, so a dark page by day is that switch):
-     paper #1A1510 · paper-dim #150F0B · border #3A2D22 · ink #EFE4CB (14.35:1) · low ink #B9AA8C · caret brass · selection a brass outline.
+     paper #1A1510 · paper-dim #150F0B · border #3A2D22 · ink #EFE4CB (14.35:1) · low ink #B9AA8C · caret brass · selection a brass wash.
    PAGE ONLY: boards and cards keep their cream stock - the board canvas paints itself with --paper and the card ink is derived from
    --ink-on-paper at the root, so both are given back their light values here. Typewriter stays unframed: paper.ts's hard sheet reads the
    page's own --paper, so the zoomed page is the dark paper with no edge.
-   THE SELECTION "BRASS OUTLINE": ::selection can only paint colour, background and text decoration (no outline, no border), so the outline is
-   drawn as a brass rule ABOVE and BELOW each selected line (overline + underline, 1.5 px) over a faint brass wash; the text keeps its own ink.
+   WHAT SHE SELECTS (Nick, Jan 1: "Highlighting in dark mode hides the text and creates weird orange lines"): a brass wash, and the words in the page's brightest ink. It was a brass rule above and below each line, with color:inherit, which takes
+   the color of the selection round it (the dark ink that stands on full brass everywhere else), not the word's own: dark words on a dark page.
    ========================================================================================================================================== */
 :root[data-arbor2][data-theme='plateau'][data-page='dark']{
   --paper:#1A1510; --paper-dim:#150F0B; --paper-border:#3A2D22;
@@ -573,8 +556,7 @@
 /* (the editor sets its caret INLINE from the pen ink in Free Write, so the brass caret needs !important - run 41246620757 measured it cream; the ink
    instrument's own transparent caret is left alone) */
 :root[data-arbor2][data-theme='plateau'][data-page='dark'] .mode-page:not([data-instrument='ink']) .forward-only-editor{ caret-color:var(--brass) !important; }
-:root[data-arbor2][data-theme='plateau'][data-page='dark'] .mode-page ::selection{ background:rgba(255, 152, 0, .16); color:inherit;
-  text-decoration-line:underline overline; text-decoration-color:var(--brass); text-decoration-thickness:1.5px; }
+:root[data-arbor2][data-theme='plateau'][data-page='dark'] .mode-page ::selection{ background:rgba(255, 152, 0, .34); color:#FFF8E8; }
 /* §19.2 - THE LIGHT PAGE'S CARET. NICK RULED (Nov 14, 8:15 pm, via Fable): the drawn caret is SCRAPPED - the browser's own caret, brass on the dark
    page (the rule above), ink #241A10 on the light page. (Was, Nov 9: brass with a 1 px ink edge, drawn over the native caret by
    src/arbor2/edgedCaret.tsx and re-placed at every key - box A/B, Nov 15: it cost 3 steady keys over 40 ms against none without it.) The light page
@@ -1050,13 +1032,18 @@
    The kept laps sit at ~40% (§8b, unchanged). */
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true']{ visibility:visible !important; }
 /* THE RHIZOME AS THE SPLASH DRAWS IT (arbor2/FluidField.tsx; Nick, Dec 31): one canvas, in the room's ink at the room's strength. By day it comes while she writes and goes when the bars come back, as the field did; the brass is a second canvas that is only raised and let go. */
-:root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash){ position:absolute; inset:0; pointer-events:none; color:var(--arbor2-vine); --arbor2-twig:var(--arbor2-vine); }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .arbor2-fluid{ --arbor2-twig:#7E6044; }
+/* as wide as the window, not the desk's 1720: on a big screen the strips beside her page are where it has room */
+:root[data-arbor2][data-theme='plateau'] .desk-frame-rhizome-anchor > .wz-rhizome-field{ left:calc(50% - 50vw); width:100vw; }
+:root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash){ position:absolute; inset:0 auto 0 calc(50% - 50vw); width:100vw; pointer-events:none; color:var(--arbor2-vine); --arbor2-twig:var(--arbor2-vine); }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .arbor2-fluid{ color:#5A412B; --arbor2-twig:#4E3826; }   /* (Nick, Jan 1: "a darker brown that's visible but not dominate") */
+/* the hole her words stand in (components/RhizomeField.tsx): its two edges glide when she goes from Draft to Free Write */
+@property --rz-l{ syntax:'<length>'; inherits:false; initial-value:0px; }
+@property --rz-r{ syntax:'<length>'; inherits:false; initial-value:0px; }
+:root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash){ transition:--rz-l .3s ease, --rz-r .3s ease; }
 :root[data-arbor2][data-theme='plateau'] :is(.arbor2-fluid, .arbor2-fluid-flash) > canvas{ position:absolute; inset:0; width:100%; height:100%; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid > canvas{ opacity:var(--arbor2-vine-k, 1); transition:opacity .5s ease; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-fluid[data-waits] > canvas{ opacity:0; transition:none; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .arbor2-fluid{ opacity:0; transition:opacity 3s ease; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] .arbor2-fluid{ opacity:1; transition:opacity 2s ease; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .arbor2-fluid{ opacity:0; transition:opacity 3s ease, --rz-l .3s ease, --rz-r .3s ease; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] .arbor2-fluid{ opacity:1; transition:opacity 2s ease, --rz-l .3s ease, --rz-r .3s ease; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid-flash{ will-change:opacity; opacity:0; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid-flash[data-flash='true']{ animation:arbor2-flash-up 1.2s ease-out forwards; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-fluid-flash[data-flash='fading']{ opacity:1; animation:arbor2-flash-down 2.2s ease-out forwards; }

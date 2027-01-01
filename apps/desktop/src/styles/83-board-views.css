@@ -35,13 +35,13 @@
 .wz-srow-n{ position:absolute; top:7px; right:10px; font-family:var(--font-ui); font-size:calc(11px + 2px * var(--wz-t, 0)); line-height:1.4; color:color-mix(in srgb, currentColor 62%, transparent); pointer-events:none; }
 .wz-srow-frame:not([data-drawn-on]) .wz-srow-n{ top:7px; right:9px; } .wz-srow-frame:not([data-drawn-on]) > .board-sb-card-label::before{ content:''; float:right; width:calc(14px + 8px * var(--wz-t, 0)); height:1.3em; }   /* (her first line goes round the number: it lay on her words) */
 /* what can be done with it comes up at its foot, under the pointer or with the keyboard */
-:root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-ctl:not(#_){ position:absolute; left:auto; right:0; bottom:0; z-index:2; display:flex; flex:none; align-items:center; gap:0; width:auto; padding:0; background:var(--drawn-ground); opacity:0; pointer-events:none; }
+:root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-ctl:not(#_){ position:absolute; left:auto; right:0; bottom:0; z-index:2; display:flex; flex:none; align-items:center; gap:0; width:auto; max-width:100%; padding:0; background:var(--drawn-ground); opacity:0; pointer-events:none; }
 :root .wz-srow .wz-srow-frame:not(#_):is(:hover, :focus-within) > .board-sb-card-ctl:not(#_){ opacity:1; pointer-events:auto; }
 :root .wz-srow .board-sb-card-ctl:not(#_) > button{ display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--drawn-ink); cursor:pointer; }
 :root .wz-srow .board-sb-card-ctl:not(#_) > button:is(:hover, :focus-visible):not(:disabled){ background:var(--drawn-fill); outline:none; }
 :root .wz-srow .board-sb-card-ctl:not(#_) > button:disabled{ color:var(--off-mark, var(--drawn-quiet)); cursor:default; }
 .wz-srow .board-sb-card-ctl svg{ width:17px; height:17px; }
-:root[data-theme] .wz-srow .board-sb-lane:not(#_){ height:30px; max-width:150px; padding:0 8px; border:0; border-radius:0; background-color:var(--drawn-ground); color:var(--drawn-ink); font-size:13px; }
+:root[data-theme] .wz-srow .board-sb-lane:not(#_){ flex:0 1 auto; min-width:0; height:30px; max-width:150px; padding:0 8px; border:0; border-radius:0; background-color:var(--drawn-ground); color:var(--drawn-ink); font-size:13px; }
 @media (hover:none) and (pointer:coarse){ :root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-ctl:not(#_){ opacity:1; pointer-events:auto; } }
 /* carried: the frame goes with the pointer, and a line says where it would stand */
 :root .wz-srow .wz-srow-frame[data-held]:not(#_):not(#_){ z-index:5; pointer-events:none; cursor:grabbing; box-shadow:0 10px 26px rgb(0 0 0 / .4); }

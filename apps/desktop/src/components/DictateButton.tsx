@@ -1,7 +1,8 @@
-// THE MICROPHONE IN FREE WRITE'S FOOT (TUTOR-B; Fable, Dec 24, 7:46 am). On a computer, and only where the browser can listen on the machine itself (store/dictate.ts). What it hears shows beside it and nowhere else;
+// THE MICROPHONE OF FREE WRITE (TUTOR-B; Fable, Dec 24, 7:46 am). Nick, Jan 1: "let's move that over to being an icon next to the other two in the bottom right corner": the third round button there, in their look, coming and going with them (flux3/FluxJackedHints.tsx LeaveX); while it listens it stays. On a computer, and only where the browser can listen on the machine itself (store/dictate.ts). What it hears shows beside it and nowhere else;
 // a finished phrase goes onto the page as typed words do, once, with one space. The first press, where the speech pack is not there yet, says so in one line with one button. Escape, the button, leaving the page or
 // the window stops it. The page never moves and the editor is never touched but by the phrase.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { availability, getPack, listen, speechLang, type Availability, type Listener } from '../store/dictate';
 
 export interface DictateWords { name: string; listening: string; hearing: string; pack: string; get: string; close: string; getting: string; failed: string }
@@ -17,7 +18,7 @@ export function useNoDictate(): boolean {
   return none;
 }
 
-export default function DictateButton({ words, asWord, onPhrase }: { words: DictateWords; /** Nomad says the word until Nick draws the sign */ asWord: boolean; onPhrase: (phrase: string) => void }) {
+export default function DictateButton({ words, onPhrase }: { words: DictateWords; onPhrase: (phrase: string) => void }) {
   const [can, setCan] = useState<Availability>('none');
   const [ask, setAsk] = useState(false);
   const [on, setOn] = useState(false);
@@ -70,8 +71,8 @@ export default function DictateButton({ words, asWord, onPhrase }: { words: Dict
   }, [can, lang]);
   const note = can === 'downloading' ? words.getting : failed && !on ? words.failed : '';
   if (can === 'none') return null;
-  return (
-    <div className="wz-dictate" data-dictate={on ? 'on' : 'off'}>
+  return createPortal(
+    <div className="wz-dictate" data-dictate={on ? 'on' : 'off'} data-dictate-says={on || ask || note ? '' : undefined}>
       {ask && can === 'downloadable' && (
         <div className="wz-dictate-ask" data-dictate-ask="" role="group" aria-label={words.name}>
           <span>{words.pack}</span>
@@ -80,16 +81,13 @@ export default function DictateButton({ words, asWord, onPhrase }: { words: Dict
         </div>
       )}
       <button type="button" className="wz-dictate-mic" data-dictate-button="" aria-label={words.name} title={words.name} aria-pressed={on} disabled={can === 'downloading'} onMouseDown={(e) => e.preventDefault()} onClick={press}>
-        {asWord ? words.name : (
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-            {on ? <><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" /><path d="M2.5 8v4M21.5 8v4" /></>
-              : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" /></>}
-          </svg>
-        )}
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" />
+          <path d="M17 14a3 3 0 0 1 6 0v5a3 3 0 0 1 -6 0Z" fill={on ? 'currentColor' : 'none'} /><path d="M13.5 18.5a6.5 6.5 0 0 0 13 0M20 25v3.5M16.5 28.5h7" fill="none" />{on && <path d="M10 16.5v4M30 16.5v4" fill="none" />}</svg>
       </button>
       {on && <span className="wz-dictate-hearing" data-dictate-hearing="">{hearing ? `${words.hearing} ${hearing}` : words.listening}</span>}
       {!on && note && <span className="wz-dictate-hearing" data-dictate-note="">{note}</span>}
       <span role="status" className="wz-dictate-status">{on ? words.listening : note}</span>
-    </div>
+    </div>,
+    document.body,
   );
 }

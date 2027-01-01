@@ -162,7 +162,7 @@ export function NewNoteBox() {
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </div>
-            <textarea ref={field} className="wz-note-field" rows={5} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')} onChange={(e) => setWords(e.target.value)} />
+            <textarea data-curls="" ref={field} className="wz-note-field" rows={5} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')} onChange={(e) => setWords(e.target.value)} />
             <NoteTagList field={field} words={words} onPick={(next, caret) => { caretTo.current = caret; setWords(next); }} />
             <div className="wz-note-foot">
               {from ? (

@@ -60,7 +60,9 @@ interface Options {
   // PAGE-SIZE - the ZOOM (ModeStage, framed prose with Typewriter on): the page is transformed, and the writing line is held at `anchor` of
   // `holdRef`'s box (the page column the band mask is drawn in) instead of `holdBand` of the scroller. Omitted everywhere else - unchanged.
   // `scrollerOutside`: the scroller is NOT inside the scaled box (a screenplay's scroll cap holds the scaled sheets), so its scrollTop and clientHeight are painted pixels and no screen distance is divided by the zoom before it meets the scroller; the writing line is still `zoomScale` times its layout height on screen.
-  zoom?: { holdRef: React.RefObject<HTMLElement>; anchor: number; scrollerOutside?: boolean };
+  // `start`: where a fresh page's first line stands; her line goes down the screen from there, line by line, until it stands at `anchor`, and only then does the page rise under it (Nick, Jan 1: "so that the line I'm writing isn't the middle of the screen once I have a certain amount of lines
+  // written"). The band mask goes with her line. Omitted: it starts where it is held.
+  zoom?: { holdRef: React.RefObject<HTMLElement>; anchor: number; start?: number; scrollerOutside?: boolean };
 }
 
 
@@ -93,12 +95,12 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
   // its engaged state - on every keystroke)
   const zoomOn = !!zoomOpt;
   const zoomHoldRef = zoomOpt?.holdRef;
-  const zoomAnchor = zoomOpt?.anchor ?? 0;
+  const zoomAnchor = zoomOpt?.anchor ?? 0, zoomStart = zoomOpt?.start ?? zoomAnchor;
   const zoomOutside = !!zoomOpt?.scrollerOutside;
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !enabled) return;
-    const zoom = zoomOn && zoomHoldRef ? { holdRef: zoomHoldRef, anchor: zoomAnchor, scrollerOutside: zoomOutside } : undefined;
+    const zoom = zoomOn && zoomHoldRef ? { holdRef: zoomHoldRef, anchor: zoomAnchor, start: zoomStart, scrollerOutside: zoomOutside } : undefined;
     const holdBandValue = holdBand ?? TYPEWRITER_BAND;
     const scrolledEl = scrolledTarget?.current ?? container;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -238,15 +240,20 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
         const sc = zoomScale();
         const h = zoom.holdRef.current.getBoundingClientRect();
         setVar(zoom.holdRef.current, '--tw-lh', `${(lineHeight() * sc).toFixed(2)}px`);
-        setVar(zoom.holdRef.current, '--tw-anchor', `${zoom.anchor * 100}%`);   // the ONE anchor: the hold below and the mask read it
-        // the band's first (.12) stop is 6.6 lines above the anchor: at a 50% anchor on a short column that is within a few px of the top, and the top rows
-        // then keep a sliver of the page instead of ending in the theme's ground (polish10-ground G1 at 1366). The stop never sits nearer than TOP_STOP_MIN.
-        setVar(zoom.holdRef.current, '--tw-lead', `${Math.max(0, TOP_STOP_MIN - (h.height * zoom.anchor - 6.6 * lineHeight() * sc)).toFixed(1)}px`);
-        const startPx = (h.top + h.height * zoom.anchor - container.getBoundingClientRect().top) / scrollScale();
+        if (!zoom.holdRef.current.style.getPropertyValue('--tw-anchor')) lineAt(zoom.start);   // (nothing measured yet: a fresh page's)
+        const startPx = (h.top + h.height * zoom.start - container.getBoundingClientRect().top) / scrollScale();
         setVar(scrolledEl, '--tw-start-offset', `${Math.max(0, Math.round(startPx))}px`);
         // room below the last line, so it can rise to the anchor: the column's own height in layout px [useTypewriterFade §11]
         setVar(scrolledEl, '--tw-end-pad', `${Math.round(h.height / scrollScale())}px`);   // the column's own height in layout px (never the scroller's clientHeight: the padding counts in it, so it fed itself - A3 saw 463,400px)
       }
+    };
+    // THE BAND GOES WITH HER LINE: its anchor is the top of the line she is on, between where a page starts and where it is held. (The first (.12) stop is 6.6 lines above it: on a short column that is within a few px of the top, and the top rows then keep a sliver of the page
+    // instead of ending in the theme's ground (polish10-ground G1 at 1366). The stop never sits nearer than TOP_STOP_MIN.)
+    const lineAt = (top: number) => {
+      const col = zoom?.holdRef.current; if (!zoom || !col) return;
+      const a = Math.round(Math.max(zoom.start, Math.min(zoom.anchor, top)) * 1000) / 1000;
+      setVar(col, '--tw-anchor', `${+(a * 100).toFixed(1)}%`);
+      setVar(col, '--tw-lead', `${Math.max(0, TOP_STOP_MIN - (col.getBoundingClientRect().height * a - 6.6 * lineHeight() * zoomScale())).toFixed(1)}px`);
     };
     const band = () => {
       // TYPING COST: while the last glide is still travelling the call can only wait for it (see `gliding`, below) - and a call that waits has paid, first, for
@@ -339,6 +346,7 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
         caretBottom = last ? last.getBoundingClientRect().bottom : ed.getBoundingClientRect().top;
       }
       if (caretBottom === null) { if (trace) trace.push({ d: 'no-caret' }); return; }
+      if (zoom?.holdRef.current && zoom.start !== zoom.anchor) { const h = zoom.holdRef.current.getBoundingClientRect(); if (h.height > 0) lineAt((caretBottom - lineHeight() * zoomScale() - h.top) / h.height); }
       const box = readBox(!!useWindowScroll, container);
       // PAGE-SIZE - zoomed, the page is TRANSFORMED: rects are screen pixels, the scroller's scrollTop and clientHeight are layout pixels. Every
       // screen distance is divided by the zoom before it meets the scroller, so one line of advance is still one LAYOUT line.

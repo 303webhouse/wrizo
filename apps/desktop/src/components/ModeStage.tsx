@@ -29,7 +29,7 @@ import { setCaretOffset } from '../store/caretOffset';
 import { isArbor2 } from '../arbor2/flag';   // ARBOR v2 mockup r7: the dark page's pen inks (below), only under ?arbor2=1
 import { editorPlainText, rowsFor, rowsOffsetOf } from '../store/lineRows';
 import { useZoomEntry } from './useZoomEntry';
-import { ZOOM_ANCHOR } from '../store/pageScale';
+import { ZOOM_ANCHOR, ZOOM_START } from '../store/pageScale';
 import { usePageBreaks } from './usePageBreaks';
 import { PageCount } from './PageCount';
 import { useRunningSheet } from './useRunningSheet';
@@ -358,7 +358,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   // useTypewriterFade.ts's own comment).
   useTypewriterFade({ enabled: typewriterRun, containerRef: scrollRef, editorSelector: '.forward-only-editor', holdBand: CONTAINER_HOLD_BAND,
     // zoomed, the writing line is held at ZOOM_ANCHOR of the page column, the anchor the band mask is drawn against [ModeStage §13]
-    zoom: zoomed ? { holdRef: pagecolRef, anchor: ZOOM_ANCHOR } : undefined });
+    zoom: zoomed ? { holdRef: pagecolRef, anchor: ZOOM_ANCHOR, start: ZOOM_START } : undefined });
 
   // PAGE BREAKS (Fable, Nov 19; the Wrizors' spec draft 3): a page is a US Letter page at the Doc's Page setup, from the laid-out lines of the clean
   // text in a hidden letter page, never the window and never stored (components/usePageBreaks.ts, store/pageBreaks.ts). It replaces the sheet-height

@@ -46,7 +46,7 @@ const LOOKS = [
   ['nomad', "[data-nomad][data-nomad-land][data-theme='nomad']", 'Nomad Marks', 56, 1.1, "'Figtree Variable', system-ui, sans-serif", "'Figtree Variable', system-ui, sans-serif"],
   ['machina', "[data-theme='machina']", 'Machina Signs', 72, 1.1, "'IBM Plex Mono', monospace", "'IBM Plex Sans', sans-serif"],
   // (Nick, Dec 31: a sans in Arbor's menus beside the page's serif. The fields she writes in keep the serif: the third letter)
-  ['arbor', "[data-arbor2][data-theme='plateau']", 'Arbor Signs', 60, 1.1, "'Arbor Sans', 'Alegreya Sans', 'Figtree Variable', system-ui, sans-serif", "'Arbor Sans', 'Alegreya Sans', 'Figtree Variable', system-ui, sans-serif", "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif"],
+  ['arbor', "[data-arbor2][data-theme='plateau']", 'Arbor Signs', 60, 1.1, "'Arbor Sans', 'Figtree Variable', system-ui, sans-serif", "'Arbor Sans', 'Figtree Variable', system-ui, sans-serif", "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif"],
   ['flux', "[data-theme='flux']", 'Flux Signs', 72, 1.1, "'Rajdhani', sans-serif", "'Chakra Petch', sans-serif"],
 ];
 const range = MAP.map(([ch]) => `U+${ch.toString(16).toUpperCase().padStart(4, '0')}`).join(', '), WRITES = ':is(.wz-note-box, .wz-notes-here-blank, .wz-who-bio, .wz-who-name, .board-popup-editor, .board-text, .wz-tagview-text, .wz-noteshome-text, .wz-read-rate, .wz-anim-speed)';

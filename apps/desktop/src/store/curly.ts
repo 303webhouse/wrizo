@@ -26,7 +26,7 @@ function seenBefore(text: string, at: number): string {
 }
 
 /** Whether a mark at `at` stands where nothing is curled: a fenced or inline code, a web or mail address, a tag. */
-function leftAsTyped(text: string, at: number): boolean {
+export function leftAsTyped(text: string, at: number): boolean {
   const lineStart = text.lastIndexOf('\n', at - 1) + 1, line = text.slice(lineStart, at);
   if ((line.match(/`/g)?.length ?? 0) % 2 === 1 || line.startsWith('```')) return true;
   // a fenced block: an odd count of fence lines above this one
@@ -34,7 +34,7 @@ function leftAsTyped(text: string, at: number): boolean {
   for (let i = text.indexOf('```'); i >= 0 && i < lineStart; i = text.indexOf('```', i + 3)) if (i === 0 || text[i - 1] === '\n') fences += 1;
   if (fences % 2 === 1) return true;
   const token = /\S*$/.exec(line)![0];
-  return token.includes('://') || /^www\./i.test(token) || token.includes('@') || /^#[^#\s]/.test(token);
+  return token.includes('://') || /^www\./i.test(token) || token.includes('@') || /^\\?#[^#\s]/.test(token);   // (at a line's start the # has the unseen \ before it)
 }
 
 /** Two or three hyphens right before a closing mark she just typed are the em dash ("But I--" closed): the text and how many characters it lost; null where there are none. */

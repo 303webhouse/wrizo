@@ -44,7 +44,7 @@
 :root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-an-card{ background:var(--drawn-fill); border-color:transparent; }
 /* ONE KIND OF HEAD (one Feedback tab in Arbor had four): the size table's label, wide, in the middle ink. In Arbor it is the Front menu's own: small capitals in the serif */
 :root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-weight:400; font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; color:var(--text-mid); }
-:root[data-theme='plateau'] .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-family:var(--font-proseSerif); font-variant-caps:small-caps; text-transform:none; letter-spacing:.06em; }
+:root[data-theme='plateau'] .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-family:var(--arbor2-chrome-face); font-variant-caps:small-caps; text-transform:none; letter-spacing:.06em; }
 @media (max-width:1366px){ :root[data-theme='plateau'] .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-size:12px; } }   /* a laptop keeps the Front menu's 12 (53-size-s2b starts at 1367) */
 :root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-lens-head:is(:hover, :focus-visible){ color:var(--text-hi); }
 /* a head's count is quiet */

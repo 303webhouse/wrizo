@@ -54,7 +54,7 @@ export function BlankNote({ at, onMade, onLeave, waits }: { at: NoteAt | null; o
 
   return (
     <div className="wz-tagview-card wz-noteshome-note wz-noteshome-blank" data-note-blank="">
-      <textarea ref={field} autoFocus={!waits} rows={3} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
+      <textarea data-curls="" ref={field} autoFocus={!waits} rows={3} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
         onChange={(e) => type(e.target.value)} onBlur={leave} onPaste={wall} onDrop={wall}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing) return;

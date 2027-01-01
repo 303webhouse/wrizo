@@ -1,6 +1,7 @@
 // CURLY QUOTES IN A BOX THAT PRINTS (Fable, Dec 26, 11:58: "every place whose words are printed"). A field marked data-curls (a title, a Page's or Project's name, a caption, a cell, a Card's title and
 // fields) takes her marks curled as she types. The mark is swapped through the browser's own edit, so one Ctrl+Z gives the straight one back and it stays. One listener, for every marked field.
 import { curlTyped, curls, dashBefore } from './curly';
+import { hyphensBefore } from './emDash';
 import { peekJournalEntry } from './persistence';
 
 type Box = HTMLInputElement | HTMLTextAreaElement;
@@ -11,7 +12,14 @@ const aScript = (): boolean => { const id = /#\/page\/([^/?]+)/.exec(window.loca
 export function installCurlyFields(doc: Document = document): () => void {
   let busy = false;
   const turn = (el: Box, at: number): void => {
-    const was = el.value, next = curlTyped(was, at);
+    const was = el.value, typed = was[at] ?? '', cut = hyphensBefore(was.slice(0, at), typed);
+    if (cut) {   // the long dash (store/emDash.ts), by the browser's own edit too
+      busy = true;
+      el.setSelectionRange(at - cut, typed === '-' ? at + 1 : at); doc.execCommand('insertText', false, '—');
+      const to = at - cut + (typed === '-' ? 1 : 2); el.setSelectionRange(to, to);
+      busy = false; return;
+    }
+    const next = curlTyped(was, at);
     if (!next) return;
     const start = el.selectionStart, end = el.selectionEnd;
     busy = true;
