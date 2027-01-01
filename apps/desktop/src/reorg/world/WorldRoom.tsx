@@ -539,7 +539,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             : <div key="p" className="wz-world-cell" hidden={shown === 'map'}>{panel(shown === 'map' ? side : shown, ['map', ...LISTS], pickNarrow)}</div>,
       ]}
       {width > 0 && chose.current && <Suspense fallback={null}><WorldFollow onStands={setRoadStands} room={table} boards={boards} people={peopleBoard?.id ?? null} map={mapBoard?.id ?? null} timeline={timelineBoard?.id ?? null}
-        chosen={aged} asked={asked} onStart={() => shutRef.current()} /></Suspense>}
+        chosen={aged} asked={asked} onStart={() => shutRef.current()} onPlay={tier === 'mid' ? () => setSide('timeline') : undefined} /></Suspense>}
       {open && openBox && seat && (
         <BoardCardPopup key={`${open.card}:${stamp}`} scoped={inSplit} beside={seat}
           initialText={openBox.text ?? ''}

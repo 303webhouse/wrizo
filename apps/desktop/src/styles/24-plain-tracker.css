@@ -14,7 +14,8 @@
 .plain-tracker-time{ margin-left:auto; }
 :root[data-theme='plateau'] .plain-tracker{ --pt:#6B5F4E; background:var(--paper); padding:4px 10px; }
 :root[data-theme='plateau'] .plain-tracker-tick{ border:1px solid #23272B; margin-left:-2px; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .plain-tracker{ --pt:#B9AA8C; }
+/* by night the count stands on the dark room itself: the plate took the paper's cream, and pale words on cream could not be read (Fable, Jan 1) */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .plain-tracker{ --pt:#B9AA8C; background:none; }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .plain-tracker-tick{ border:0; margin-left:-1px; }
 [data-theme='flux'] .plain-tracker{ --pt:#7EB4C4; }
 [data-theme='machina'] .plain-tracker{ --pt:#878E9C; font-family:var(--font-chromeLabel, monospace); }

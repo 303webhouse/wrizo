@@ -73,7 +73,8 @@ async function startRun({ index, ssync, csync, cnotice } = {}) {
   writeFileSync(join(dir, 'migrate.cjs'), `exports.runMigrations = async () => {};`);
   writeFileSync(join(dir, 'session.cjs'), `exports.sessionMiddleware = (req, _res, next) => { req.session = req.headers['x-anon'] ? {} : { userId: 'u1' }; next(); };`);
   writeFileSync(join(dir, 'auth.cjs'), `const express = require(${JSON.stringify(expressPath)}); exports.authRouter = express.Router(); exports.requireAuth = (req, res, next) => (req.session && req.session.userId ? next() : res.status(401).json({ error: 'Not authenticated' }));`);
-  writeFileSync(join(dir, 'tutor.cjs'), `const express = require(${JSON.stringify(expressPath)}); exports.tutorRouter = express.Router();`);
+  // the boot file hands the Tutor its count writer since the dashboard went live (Dec 30), so the stand-in takes it
+  writeFileSync(join(dir, 'tutor.cjs'), `const express = require(${JSON.stringify(expressPath)}); exports.tutorRouter = express.Router(); exports.setTutorCounter = () => {};`);
   writeFileSync(join(dir, 'db.cjs'), `globalThis.__db = globalThis.__db || {};
 const st = globalThis.__db[${port}] = { upserts: [], pulls: 0 };
 exports.pool = { query: async (sql, params) => {

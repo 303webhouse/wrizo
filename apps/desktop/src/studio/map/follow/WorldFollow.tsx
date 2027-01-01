@@ -62,9 +62,10 @@ interface Props {
   /** the person she last opened in the room, by their Card */ chosen: string | null;
   /** she came from a person's own screen asking for their road */ asked?: { board: string; card: string };
   /** a road begins: an open Card is put away, so that the Timeline shows */ onStart: () => void;
+  /** Play begins: where one list stands at a time, the Timeline's comes forward, for its events are lit as the line goes (Fable, Jan 1) */ onPlay?: () => void;
   /** a road stands, or is gone again: the Map under it is today's drawing while it stands (the new one cannot draw it yet) */ onStands?: (stands: boolean) => void;
 }
-export default function WorldFollow({ room, boards, people, map, timeline, chosen, asked, onStart, onStands }: Props) {
+export default function WorldFollow({ room, boards, people, map, timeline, chosen, asked, onStart, onPlay, onStands }: Props) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [following, setFollowing] = useState<string[]>([]);
@@ -109,7 +110,7 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
     return () => room.removeEventListener('click', press, true);
   }, [room, people, standing]);
 
-  const toggle = () => setPlay((was) => (was?.running ? { ...was, running: false } : { step: was && was.step < steps.length - 1 ? was.step : 0, running: true }));
+  const toggle = () => { if (!play?.running) onPlay?.(); setPlay((was) => (was?.running ? { ...was, running: false } : { step: was && was.step < steps.length - 1 ? was.step : 0, running: true })); };
   const toggleRef = useRef(toggle);
   toggleRef.current = toggle;
   useEffect(() => {
