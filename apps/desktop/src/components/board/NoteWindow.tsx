@@ -193,7 +193,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, ac
   );
 }
 
-type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords'>;
+type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'start' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords'>;
 /** An opened Card: a note's own window, or the plain box where it is not hers to dress (beside the people chart, a copy of a Page's words). */
 export function CardBox({ note, ...rest }: ComponentProps<typeof BoardCardPopup> & { note?: NoteBits }) {
   if (!note) return <BoardCardPopup {...rest} />;

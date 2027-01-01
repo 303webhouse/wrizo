@@ -257,7 +257,7 @@ export type DeskTermId =
   // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
   | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; reorg/character/; character-screen-brief-dec24.md)
-  | 'worldPlaces' | 'worldNoPlaces'
+  | 'rowsActs' | 'rowsAct1' | 'rowsAct2' | 'rowsAct3' | 'rowsTurns' | 'rowsTurn1' | 'rowsTurn2' | 'rowsTurn3' | 'rowsTurn4' | 'rowsChapters' | 'rowsChapter' | 'rowsDays' | 'rowsDay' | 'rowsThreads' | 'rowsThread1' | 'rowsThread2' | 'rowsSetOut' | 'rowsAdd' | 'rowsNew' | 'rowsName' | 'rowsTakeOff' | 'rowsLoose' | 'rowsFrame' | 'rowsEarlier' | 'rowsLater' | 'rowsDraw' | 'rowsPut' | 'rowsAddNote' | 'outlineNext' | 'worldPlaces' | 'worldNoPlaces'
   | 'stepGuideHead' | 'stepGuideShut' | 'stepGuideBack' | 'stepGuideExample' | 'stepGuideAnswer' | 'stepGuideOpen' | 'stepGuideNext'
   | 'needsHead' | 'needStart' | 'needStartLine' | 'needShape' | 'needShapeLine' | 'needPeople' | 'needPeopleLine' | 'needWorld' | 'needWorldLine' | 'needCase' | 'needCaseLine' | 'needWin' | 'needWinLine' | 'needSort' | 'needSortLine' | 'needDraw' | 'needDrawLine' | 'needElse' | 'needElseLine' | 'needAsks' | 'needAsksOne' | 'needGo'
   | 'shapeKnown' | 'shapeUnknown' | 'shapeActOne' | 'shapeActTwo' | 'shapeActThree' | 'shapeScene' | 'shapeSequel' | 'shapeStory' | 'shapeDecides'

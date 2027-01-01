@@ -10,6 +10,7 @@ import { editShownLine, shownLine, shownText } from '../store/shownWords';
 import { ScenesDoor } from './ScenesPopover';
 import type { ChildWord } from '../decks/types';
 import { StoryRows } from './board/StoryRows';
+import '../styles/83-board-views.css';
 
 // BM1 S6/S7 — the STORYBOARD and OUTLINE projections. Both are renderers of the
 // ONE structure description (store/boardStructure.ts) derived from the board's
@@ -203,9 +204,9 @@ export function OutlineProjection({ boxes, setBoxes, labelFor, onEditText, readO
   }
   return (
     <div className="board-projection board-outline" data-board-projection="outline">
-      {struct.lanes.map((lane) => (
+      {[...struct.lanes.filter((l) => l.id === ''), ...struct.lanes.filter((l) => l.id !== '')].map((lane) => (
         <section key={lane.id || '__default'} className="board-outline-section" data-outline-section={lane.id || '__default'}>
-          {lane.title && <h3 className="board-outline-section-title">{lane.title}</h3>}
+          {(lane.title || struct.lanes.length > 1) && <h3 className="board-outline-section-title">{lane.title || t('rowsLoose')}</h3>}
           <ul className="board-outline-list">
             {lane.items.map((node, i) => (
               <OutlineRow key={node.boxId} dimmed={dimmed} node={node} laneId={lane.id} boxes={boxes} setBoxes={setBoxes}

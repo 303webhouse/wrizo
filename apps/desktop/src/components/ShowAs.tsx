@@ -69,7 +69,9 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, time, current, o
   if (words) {
     // a word stands only when the Board holds something for it (Fable, Dec 25, 1:58 am): a land names its canvas, events their line (Dec 26), a family its chart, and they stand first
     const named = words.open ? 'open' : null, family = words.family && views.includes('chart') ? 'chart' : null;
-    const front = [named, named ? null : time ? 'time' : null, family, named ? null : 'open', 'storyboard'].filter((v): v is BoardView => !!v && views.includes(v as BoardView)), rest = views.filter((v) => !front.includes(v));
+    const daily = [named, named ? null : time ? 'time' : null, family, named ? null : 'open', 'storyboard'].filter((v): v is BoardView => !!v && views.includes(v as BoardView)),
+      // THE VIEW SHE IS IN SAYS ITS NAME (Nick, Dec 31: an Outline stood under the word "More"): one chosen from More stands in the row, beside it, for as long as it is shown
+      front = views.includes(current) && !daily.includes(current) ? [...daily, current] : daily, rest = views.filter((v) => !front.includes(v));
     // one set of words in every look (Fable, Dec 25, 4:00 am): a look's own name for a view is not used here
     const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : 'boardViewCards') : v === 'time' ? 'boardViewTimeline' : v === 'chart' ? 'boardViewFamily'
       : v === 'storyboard' ? 'boardViewStoryboard' : v === 'outline' ? 'boardViewOutline' : v === 'walk' ? 'boardViewWalk' : v === 'table' ? 'boardViewTable' : v === 'web' ? 'boardViewWeb' : WORD[v]);
