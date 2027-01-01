@@ -45,11 +45,17 @@ await withHarness(async (app) => {
 
   const varn = await where('rc-varn'); if (varn) await rightPress(varn);
   const its = await list(), picked = await q("document.querySelector('[data-atlas-bar], .wz-atlas-bar')?.innerText.replace(/\\s+/g, ' ') ?? null");
-  ok("R1: a right-click on a place opens that Card's own list, without Connect To", !!its && its.includes('Open') && its.includes('Copy') && its.includes('Connect to a Page') && its.some((w) => /Trash/.test(w)) && !its.includes('Connect To'), { varn, its, picked });
+  // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+  //> ok("R1: a right-click on a place opens that Card's own list, without Connect To", !!its && its.includes('Open') && its.includes('Copy') && its.includes('Connect to a Page') && its.some((w) => /Trash/.test(w)) && !its.includes('Connect To'), { varn, its, picked });
+  ok("R1: a right-click on a place opens that Card's own list, without Connect To", !!its && its.includes('Open') && its.includes('Duplicate') && its.some((w) => /^Add to/.test(w)) && its.some((w) => /Trash/.test(w)) && !its.includes('Connect To'), { varn, its, picked });
 
-  const offered = !!its && await line('Connect to a Page');
+  // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+  //> const offered = !!its && await line('Connect to a Page');
+  const offered = !!its && await line('Add to›') && await line('Page');
   const near = await q("(() => { const e = document.querySelector('.wz-graft-picker'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, rows: [...e.querySelectorAll('[data-graft-pick] .wz-graft-title')].map((v) => v.textContent) }; })()");
-  ok('R2: Connect to a Page opens its picker by the place', offered && !!near && Math.hypot(near.x - varn[0], near.y - varn[1]) < 460 && near.rows.includes('The Harbor Book'), { offered, near, varn });
+  // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+  //> ok('R2: Connect to a Page opens its picker by the place', offered && !!near && Math.hypot(near.x - varn[0], near.y - varn[1]) < 460 && near.rows.includes('The Harbor Book'), { offered, near, varn });
+  ok('R2: Add to, Page opens its picker by the place', offered && !!near && Math.hypot(near.x - varn[0], near.y - varn[1]) < 460 && near.rows.includes('The Harbor Book'), { offered, near, varn });
   await app.key('Escape'); await sleep(500);
 
   const c = await q("(() => { const r = document.querySelector('[data-atlas] canvas').getBoundingClientRect(); return [Math.round(r.left + r.width * 0.5), Math.round(r.top + r.height * 0.55)]; })()"), had = await cards();

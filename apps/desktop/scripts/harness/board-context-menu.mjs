@@ -423,7 +423,9 @@ const scrivBypass = (raw) => {
   //> ok('S2: the Delete / Backspace key goes through the gate (removeSelectedRef -> requestDelete), a system board never asks, and the dialog + the menu are mounted ONCE in App',
   //> /removeSelectedRef\.current = \(\) => \{ if \(isSystemBoard\) return; requestDelete\(removeSelected\); \};/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
   ok('S2: the Delete / Backspace key goes through the gate (removeSelectedRef -> requestDelete), a system board never asks, several are asked for once with their number where one holds words, and the dialog + the menu are mounted ONCE in App',
-    /removeSelectedRef\.current = \(\) => \{\s*if \(isSystemBoard\) return;\s*if \(hand\.hand\.length < 2\) \{ requestDelete\(removeSelected\); return; \}/.test(be) && /if \(boxesRef\.current\.some\(\(b\) => selectedIds\.has\(b\.id\) && !!b\.text\?\.trim\(\)\)\) requestDelete\(removeSelected, \{ title: t\('boardHandTrashAsk'\)/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
+    // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am; a note that stands on other Boards too says so). The old line, verbatim:
+    //> /removeSelectedRef\.current = \(\) => \{\s*if \(isSystemBoard\) return;\s*if \(hand\.hand\.length < 2\) \{ requestDelete\(removeSelected\); return; \}/.test(be) && /if \(boxesRef\.current\.some\(\(b\) => selectedIds\.has\(b\.id\) && !!b\.text\?\.trim\(\)\)\) requestDelete\(removeSelected, \{ title: t\('boardHandTrashAsk'\)/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
+    /removeSelectedRef\.current = \(\) => \{\s*if \(isSystemBoard\) return;\s*[^\n]*\n?[\s\S]{0,400}?if \(hand\.hand\.length < 2\) \{ const one = [^\n]*?requestDelete\(removeSelected, also\.length \? [^\n]*? : undefined\); return; \}/.test(be) && /if \(boxesRef\.current\.some\(\(b\) => selectedIds\.has\(b\.id\) && !!b\.text\?\.trim\(\)\)\) requestDelete\(removeSelected, \{ title: t\('boardHandTrashAsk'\)/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
 }
 
 // ---- the box half -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -505,7 +507,9 @@ await withHarness(async (app) => {
     //> JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash'])
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Card', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
-    JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Note', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+    //> JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Note', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    JSON.stringify(m1) === JSON.stringify(['Open', 'Expand Into Page', '---', 'Duplicate', 'Duplicate Settings', 'Add to›', '---', 'Color', 'Size›', 'Arrange›', 'Lock', '---', 'Remove from Board', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
   const canvas1 = await canvasRect(app);
   ok('K4: the menu is an overlay - the canvas rect is identical with it open (page primacy)', JSON.stringify(canvas0) === JSON.stringify(canvas1), JSON.stringify({ canvas0, canvas1 }));
   await app.key('Escape'); await sleep(200);
@@ -536,7 +540,9 @@ await withHarness(async (app) => {
   //> ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Delete', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Delete']), JSON.stringify(mg));
   // PARKED (TRUST, Dec 25; the one right-click, piece G: every menu says each line, Trash at the foot), the old line verbatim:
   //>ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Trash', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Trash']), JSON.stringify(mg));
-  ok('K3 [one right-click]: a GROUPED card\'s menu has Ungroup, and Trash at the foot', mg.includes('Ungroup') && mg.at(-1) === 'Trash' && mg.at(-2) === '---', JSON.stringify(mg));
+  // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+  //> ok('K3 [one right-click]: a GROUPED card\'s menu has Ungroup, and Trash at the foot', mg.includes('Ungroup') && mg.at(-1) === 'Trash' && mg.at(-2) === '---', JSON.stringify(mg));
+  ok('K3 [one right-click]: a GROUPED card\'s menu has Ungroup, and Trash at the foot', mg.includes('Ungroup') && mg.at(-1) === 'Trash' && mg.at(-2) === 'Remove from Board' && mg.at(-3) === '---', JSON.stringify(mg));
   await pick(app, 'Ungroup'); await sleep(300);
   const grouped = (await app.evalJs('window.wrizoBoard()')).filter((b) => b.groupId).length;
   ok('K3: Ungroup does its act - no card is grouped any more', grouped === 0, String(grouped));
@@ -547,7 +553,9 @@ await withHarness(async (app) => {
   //> ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Delete', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Delete']), JSON.stringify(mp));
   // PARKED (TRUST, Dec 25; the one right-click, piece G: every menu says each line, Trash at the foot), the old line verbatim:
   //>ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Trash', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Trash']), JSON.stringify(mp));
-  ok('K3 [one right-click]: a PORTED text card\'s menu has Edit copy, and Trash at the foot', mp.includes('Edit copy') && mp.at(-1) === 'Trash' && mp.at(-2) === '---', JSON.stringify(mp));
+  // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+  //> ok('K3 [one right-click]: a PORTED text card\'s menu has Edit copy, and Trash at the foot', mp.includes('Edit copy') && mp.at(-1) === 'Trash' && mp.at(-2) === '---', JSON.stringify(mp));
+  ok('K3 [one right-click]: a PORTED text card\'s menu has Edit copy, and Trash at the foot', mp.includes('Edit copy') && mp.at(-1) === 'Trash' && mp.at(-2) === 'Remove from Board' && mp.at(-3) === '---', JSON.stringify(mp));
   await app.key('Escape'); await sleep(200);
 
   // ============================================================ K5 / K6 / K7 the dialog, the tombstone, Ctrl+Z

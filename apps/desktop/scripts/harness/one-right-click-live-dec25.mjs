@@ -90,7 +90,9 @@ try {
       //> ok(`[${name}] C5 a Card: Open; Write This, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
       // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
       //> ok(`[${name}] C5 a Card: Open; Write This, Connect to a Card, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Card', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
-      ok(`[${name}] C5 a Note: Open; Write This, Connect to a Note, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Note', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
+      // SUCCESSOR (Fable, Jan 1, 2027: the one list of a Note; Nick, Dec 31, 11:49 pm, and Jan 1, 12:04 am). The old line, verbatim:
+      //> ok(`[${name}] C5 a Note: Open; Write This, Connect to a Note, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Note', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
+      ok(`[${name}] C5 a Note: Open, Expand Into Page; Duplicate, Duplicate Settings, Add to; Color, Size, Arrange, Lock; Remove from Board, Trash`, JSON.stringify(card.map((w) => w.replace(/›$/, '').trim())) === JSON.stringify(['Open', 'Expand Into Page', '|', 'Duplicate', 'Duplicate Settings', 'Add to', '|', 'Color', 'Size', 'Arrange', 'Lock', '|', 'Remove from Board', 'Trash']), card);
       await shut();
       await press("document.querySelector('.board-canvas [data-box-id=\"c2\"]')"); await sleep(600);
       if (await ev("!!document.querySelector('.board-popup')")) await shut();
