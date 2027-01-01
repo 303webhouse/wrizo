@@ -55,7 +55,7 @@
 .wz-srow-blank:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 17%, transparent); outline:none; }
 .wz-srow-blank:focus-visible{ box-shadow:0 0 0 1.5px var(--drawn-line); }
 .wz-srow-blank svg{ width:26px; height:26px; stroke-width:1.2; }
-:root .wz-srow [data-drawn]:not(#_) .board-add-lane.drawn-btn, :root .wz-srow .board-add-lane.drawn-btn:not(#_){ align-self:flex-start; padding:0 16px; }
+:root .wz-srow [data-drawn]:not(#_) .board-add-lane.drawn-btn, :root .wz-srow .board-add-lane.drawn-btn:not(#_){ align-self:flex-start; padding:0 16px; border-style:solid; }
 /* set it out: each way drawn as it will look */
 .wz-srow-set{ margin-top:calc(14px + 10px * var(--wz-t, 0)); }
 .wz-srow-set > h3{ margin:0 0 12px; color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:calc(14px + 4px * var(--wz-t, 0)); font-weight:600; letter-spacing:0; text-transform:none; }
@@ -98,3 +98,6 @@
 /* MORE: each view with its mark, its name, and what it is for */
 :root .wz-view-menu:not(#_){ width:296px; padding:8px; } :root .wz-view-menu > .show-as-btn:has(> .wz-view-say):not(#_){ display:grid; grid-template-columns:34px 1fr; column-gap:10px; align-items:center; width:100%; height:auto; min-height:54px; padding:7px 10px; text-align:left; } .wz-view-menu > .show-as-btn:has(> .wz-view-say) > svg{ grid-row:1 / 3; width:24px; height:24px; justify-self:center; stroke-width:1.1; }
 .wz-view-menu > .show-as-btn:has(> .wz-view-say) > .show-as-word{ align-self:end; font-size:15.5px; line-height:1.25; } :root .wz-view-menu .wz-view-say:not(#_){ text-transform:none; letter-spacing:0; } .wz-view-menu .wz-view-say{ grid-column:2; align-self:start; color:var(--text-mid); font-size:13.5px; line-height:1.3; white-space:normal; }
+/* A BOARD'S NAME IN THE TOP ROW, BEING WRITTEN: the same field as a Page's there (23-reorg-top.css and its siblings). It had none of its own, so the browser's white box stood in the row with pale letters in it (CHAT 1, Jan 1: "looked empty") */
+:root .reorg-top-name[data-top-name='board'] > input.crumb-rename:not(#_){ box-sizing:border-box; height:22px; width:min(240px, 22vw); padding:0 5px; margin:0; font:inherit; letter-spacing:inherit; text-transform:none; color:var(--text-hi); background:transparent; border:1px solid var(--text-mid); border-radius:0; outline:none; }
+:root .reorg-top-name[data-top-name='board'] > input.crumb-rename:focus:not(#_){ border-color:var(--accent-rest); } :root[data-theme='nomad'] .reorg-top-name[data-top-name='board'] > input.crumb-rename:not(#_){ border:0; background:color-mix(in srgb, var(--text-hi) 9%, transparent); }

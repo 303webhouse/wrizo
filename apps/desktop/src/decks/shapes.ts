@@ -132,5 +132,3 @@ const RECIPES: Readonly<Record<string, Recipe>> = {
 export function shapeOf(id: string, n: number): Shape | null { const r = RECIPES[id], spots = r?.spots(n); return r && spots ? { h: r.h, spots } : null; }
 /** What is drawn under them, from where they stand NOW. */
 export function groundOf(id: string, spots: Spot[]): { lines: Ground[]; words: GroundWord[] } | null { const r = RECIPES[id]; return r && r.spots(spots.length) ? { lines: r.ground(spots), words: r.words?.(spots) ?? [] } : null; }
-/** How many notes a preset's small picture shows where its first question decides the number. */
-export const SHAPED: readonly string[] = Object.keys(RECIPES);

@@ -217,3 +217,5 @@
 +   bare?: true;           // no outline and no ground of its own: her words stand on the Board
 +   footOff?: true;        // its tags and ties are not shown at its foot
 +   inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places
++   // This note was dealt into its preset's shape (decks/shapes.ts), not into a row: it keeps its place and the height it got there, and the rows' fit leaves it alone. Written once, by the deal; absent on every other note.
++   shaped?: true;

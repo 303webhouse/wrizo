@@ -5533,3 +5533,4 @@ webStartOne=One tie. One more, and the web stands.
 webStartNone=A web ties notes together. Write two to begin.
 webTieTo=Tie to Another
 webTieNow=Press the Other One
+worldRoll=Roll Names and People

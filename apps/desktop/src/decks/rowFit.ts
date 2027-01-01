@@ -1,5 +1,4 @@
 import type { Box } from '../types';
-import { SHAPED } from './shapes';
 
 // BUG 32 - a dealt deck's rows FIT THEIR CARDS. A deal lays its cards on a fixed lattice (decks/layout.ts); a card whose words need more room grows (BoardEditor's reflow floor), and before this
 // the rows under it stayed where the deal put them, so the grown card ran under the next row and its words were clipped. This is the one rule that closes that, pure and skin-independent
@@ -8,10 +7,11 @@ import { SHAPED } from './shapes';
 //      a card the writer sized by hand (`sizedByHand`) keeps its own height, though it still counts toward the row's height;
 //   2. every dealt card that sat clear below a changed card (starting at or past its old bottom, overlapping it sideways) moves by exactly what the card above it changed - down when it grew, back UP
 //      when it shrank - so each gap the deal drew survives, and the move cascades down the column. A card never moves up past a card that did not move.
+// A PRESET DEALT INTO ITS SHAPE (`shaped`, decks/shapes.ts; Jan 1) has no rows: there each note is a row of its own. It grows alone, what sat clear below it moves down with it and comes back, and the lines follow: no note lies on another, and none of her words is hidden.
 // It acts only on DEALT cards (the ones carrying `deckStep`: the board's own freeform cards are never moved), only on a pass in which a dealt card's height changed, and only ever changes a height or
 // a y: it adds no field, and a pass in which nothing changed returns the same array.
 const EPS = 1e-4;
-const live = (b: Box) => b.kind === 'text' && !!b.deckStep && !SHAPED.includes(b.deckStep.deck) && !b.deletedAt && !b.purgedAt;   // (a preset that stands in a shape has no rows: its notes grow where they are, and the lines follow)
+const live = (b: Box) => b.kind === 'text' && !!b.deckStep && !b.deletedAt && !b.purgedAt;
 const sideways = (a: Box, b: Box) => a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS;
 
 /** `before` is the board as it stood, `grown` the same boxes after the reflow raised (or lowered) some `h`. Returns the boxes with the dealt rows fitted (the same array when no dealt card's height changed). */
@@ -22,7 +22,8 @@ export function fitDealtRows(before: Box[], grown: Box[]): Box[] {
   if (!dealt.some(moved)) return grown;
 
   // 1. the row's height: the tallest of its (old y) row-mates, but only a row with a changed card is touched
-  const rowKey = (b: Box) => Math.round(old.get(b.id)!.y / EPS);
+  const nth = new Map(dealt.map((b, i) => [b.id, b.shaped ? (i + 1) / (dealt.length + 2) : 0]));
+  const rowKey = (b: Box) => Math.round(old.get(b.id)!.y / EPS) + nth.get(b.id)!;
   const rowH = new Map<number, number>();
   const rowMoved = new Set<number>();
   for (const b of dealt) { const k = rowKey(b); rowH.set(k, Math.max(rowH.get(k) ?? 0, b.h)); if (moved(b)) rowMoved.add(k); }

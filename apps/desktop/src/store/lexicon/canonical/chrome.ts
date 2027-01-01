@@ -3786,6 +3786,7 @@ export const CANONICAL_CHROME = {
   cardTableNone: "No Notes match.",
   // STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): the mark at a Board's foot and its tray. PROPOSED, the Wrizors dress them.
   diceDice: "Dice",
+  worldRoll: "Roll Names and People",
   diceRoll: "Roll",
   diceRoom: "Room",
   diceNames: "Names",
