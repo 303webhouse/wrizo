@@ -4,7 +4,7 @@
 //   K1  off by its constant; on, only with a client that names Read's address, which must be https with nothing after the host
 //   K2  the list is exactly the 21 written out below, and the server answers no other: a door nobody listed here turns this red
 //   K3  signed out, nothing is answered and nothing reaches Read
-//   K4  one token a call: signed with the published key, for that writer, that family, that one method and path, a minute long, never used twice; her email address in the two where she arrives (joining a circle, starting one) and in no other
+//   K4  one token a call: signed with the published key, for that writer, that family, that one method and path, a minute long, never used twice; her email address in the one where she arrives (her name in Read, the first step of joining or starting a circle) and in no other
 //   K5  the address Read is called at is the fixed one: an id of any other shape, or a query name not listed, never reaches it
 //   K6  Read is sent the token, the content type and her time zone, and nothing of her browser's: no cookie, no address, no name of her device
 //   K7  what she sends arrives byte for byte; an import may be 8 MB, anything else 256 KB
@@ -170,7 +170,7 @@ try {
   { // K4
     got.length = 0;
     const jwk = signer.published[0];
-    const bad = [], ids = new Set(), ARRIVES = ['POST /guilds', 'POST /join'];
+    const bad = [], ids = new Set(), ARRIVES = ['POST /me/display-name'];
     const before = Math.floor(Date.now() / 1000);
     for (const [ours, theirs, family] of [...LIST, LIST[0]]) {
       const [m, p] = ours.split(' '), [tm, tp] = theirs.split(' ');

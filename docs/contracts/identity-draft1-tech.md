@@ -40,6 +40,6 @@
 - `scope`: one of `read.publish` (destinations, import), `read.circle` (arrive, circles, reading others), `read.writer` (the notes feed, reports);
 - `htm` and `htp`: the one method and the one path (no query) the token is for. Read refuses it anywhere else;
 - `adult`: `true`, as at sign-in, so an arrival by token can make her account.
-- `email` and `email_verified` (`false`): in two calls only, `POST /join/:token` and `POST /guilds`, where Read may make her account (Nick, Jan 1, 2027: for notices about the account only, shown to no one, deleted with the account). In no other call. Wrizo makes no call at all for a writer who only looks at the Workshop.
+- `email` and `email_verified` (`false`): in one call only, `POST /me/display-name` (arrival step 1, where Read makes her account; the first step of joining or starting a circle). Nick, Jan 1, 2027: for notices about the account only, shown to no one, deleted with the account. In no other call. Wrizo makes no call at all for a writer who only looks at the Workshop.
 
 To Read goes the token, her content and her time zone (`Read-Time-Zone`). Nothing of her browser or her address: every writer arrives from Wrizo's one address, so a limit Read counts by address counts them all together.

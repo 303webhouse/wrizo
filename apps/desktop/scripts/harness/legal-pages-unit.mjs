@@ -65,7 +65,7 @@ const NAMES = {
   // SUCCESSOR:
   L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), 7 without its pointer to sentences that are not up (Fable, Dec 15, 6:45 pm), each in its section, and the 30 days is the server\'s own',
   L20: 'L20 sentence 12, Studio, is in the notice word for word as Nick read it (Dec 15, 2:03 pm), before the line that says nothing is sent to DeepSeek if she uses none of these',
-  L21: 'L21 what Wrizo Read is given and what it hears of a deletion are in the notice word for word (Nick, Jan 1, 2027, 12:24 and 12:35 pm), and the code gives her address at the two doors named and at the sign-in, and nowhere else',
+  L21: 'L21 what Wrizo Read is given and what it hears of a deletion are in the notice word for word (Nick, Jan 1, 2027, 12:24 and 12:35 pm), and the code gives her address at the one door where Read makes her account and at the sign-in, and nowhere else',
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
@@ -283,7 +283,7 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const found = { given: lineIn('Who else gets to see it', READ_GIVEN), hears: lineIn('What you can do', READ_HEARS), before: (() => { const b = T.PRIVACY.sections.find((x) => x.heading === 'Who else gets to see it')?.body ?? [], none = b.findIndex((x) => x.startsWith('Nobody else.')); return none > b.indexOf(READ_GIVEN); })() };
     const doors = srcR('apps/server/src/readDoors.ts') || '', signIn = srcR('apps/server/src/signerSignIn.ts') || '', events = srcR('apps/server/src/signerEvents.ts') || '';
     const arrive = [...doors.matchAll(/\{ method: '(\w+)', ours: '([^']+)'[^}]*arrives: true \}/g)].map((m) => `${m[1]} ${m[2]}`);
-    const code = { two: J(arrive) === J(['POST /guilds', 'POST /join']), only: /const email = door\.arrives && /.test(doors), asked: /scope\.split\(' '\)\.includes\('email'\)/.test(signIn), adult: /adult: true/.test(doors) && /adult: true/.test(signIn), moments: ['closing', 'reopened', 'deleted'].every((k) => events.includes(`account.${k}`)), noEmail: !/email:/.test(events), days: READ_HEARS.includes(`within ${F.LEGAL_FACTS.graceDays} days`) };
+    const code = { one: J(arrive) === J(['POST /me/display-name']), only: /const email = door\.arrives && /.test(doors), asked: /scope\.split\(' '\)\.includes\('email'\)/.test(signIn), adult: /adult: true/.test(doors) && /adult: true/.test(signIn), moments: ['closing', 'reopened', 'deleted'].every((k) => events.includes(`account.${k}`)), noEmail: !/email:/.test(events), days: READ_HEARS.includes(`within ${F.LEGAL_FACTS.graceDays} days`) };
     return { pass: Object.values(found).every(Boolean) && Object.values(code).every(Boolean), detail: J({ ...found, arrive, code }) };
   });
   run('L13', () => {

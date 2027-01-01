@@ -15,12 +15,13 @@ import { clientsFromEnv } from './signerSignIn';
 // id of a strict shape and the query names listed go into the address.
 // KEPT AND LOGGED: nothing of the words that pass. A log line names the door's shape ("GET /guilds/:id"), never an id or a token.
 // To Read goes the token, her content and her time zone (Read-Time-Zone, for the days it prints). No cookie, nothing about her device.
-// HER EMAIL ADDRESS goes at two doors only, the two where Read may make her account: joining a circle and starting one (`arrives`). Nick, Jan 1, 2027, 12:34 pm; the notice says "When you join or start a circle".
+// HER EMAIL ADDRESS goes at one door only, the one where Read makes her account: her name there, the first step of joining a circle or starting one (`arrives`; Read's identity/publish.ts, "arrival step 1"). Nick, Jan 1, 2027, 12:34 pm;
+// the notice says "When you join or start a circle", so the Workshop asks for that name only after one of those presses.
 
 export const DOORS_ON = false;
 
 export type Family = 'read.circle' | 'read.publish' | 'read.writer';
-export interface Door { method: 'GET' | 'POST'; ours: string; family: Family; theirs?: string; theirMethod?: 'GET' | 'POST'; query?: readonly string[]; limit?: number; tokenInBody?: true; /** Read may make her account here: this call's token says her email address */ arrives?: true }
+export interface Door { method: 'GET' | 'POST'; ours: string; family: Family; theirs?: string; theirMethod?: 'GET' | 'POST'; query?: readonly string[]; limit?: number; tokenInBody?: true; /** Read makes her account here: this call's token says her email address */ arrives?: true }
 
 const IMPORT_LIMIT = 8 * 1024 * 1024;   // Read's own ceiling for an import
 const BODY_LIMIT = 256 * 1024;
@@ -30,11 +31,11 @@ export const DOORS: readonly Door[] = [
   // A, come in
   { method: 'GET', ours: '/me', family: 'read.circle' },
   { method: 'GET', ours: '/charter', family: 'read.circle' },
-  { method: 'POST', ours: '/me/display-name', family: 'read.circle' },
+  { method: 'POST', ours: '/me/display-name', family: 'read.circle', arrives: true },
   { method: 'POST', ours: '/me/charter-seen', family: 'read.circle' },
   // B, circle
   { method: 'GET', ours: '/home', family: 'read.circle' },
-  { method: 'POST', ours: '/guilds', family: 'read.circle', arrives: true },
+  { method: 'POST', ours: '/guilds', family: 'read.circle' },
   { method: 'GET', ours: '/guilds/:id', family: 'read.circle' },
   { method: 'GET', ours: '/guilds/:id/table', family: 'read.circle' },
   { method: 'GET', ours: '/guilds/:id/invite', family: 'read.circle' },
@@ -42,7 +43,7 @@ export const DOORS: readonly Door[] = [
   { method: 'POST', ours: '/guilds/:id/leave', family: 'read.circle' },
   // an invitation's token stays out of Wrizo's address, and so out of its logs: it comes in the body
   { method: 'POST', ours: '/join/look', theirMethod: 'GET', theirs: '/join/:token', family: 'read.circle', tokenInBody: true },
-  { method: 'POST', ours: '/join', theirs: '/join/:token', family: 'read.circle', tokenInBody: true, arrives: true },
+  { method: 'POST', ours: '/join', theirs: '/join/:token', family: 'read.circle', tokenInBody: true },
   { method: 'GET', ours: '/me/destinations', family: 'read.publish' },
   { method: 'POST', ours: '/import', family: 'read.publish', limit: IMPORT_LIMIT },
   { method: 'GET', ours: '/notes-feed', family: 'read.writer', query: ['writePieceId'] },
@@ -67,7 +68,7 @@ export function readDoorsFromEnv(db: Db, on: boolean = DOORS_ON): ReadDoorDeps |
   return signer && client?.api ? { signer, client: { id: client.id, api: client.api }, db } : null;
 }
 
-/** One call's token: hers, one family, one method and path, a minute, one use. `email`: at the two doors where she arrives, and at no other. */
+/** One call's token: hers, one family, one method and path, a minute, one use. `email`: at the door where she arrives, and at no other. */
 export function readToken({ signer, client }: ReadDoorDeps, userId: string, family: Family, method: string, path: string, email?: string): string {
   const iat = Math.floor(Date.now() / 1000);
   return signJwt(signer, 'wrizo-publish+jwt', { iss: signer.issuer, aud: client.id, sub: pairwiseSub(signer, client.id, userId), scope: family, adult: true, ...(email ? { email, email_verified: false } : {}), htm: method, htp: path, iat, exp: iat + 60, jti: randomUUID() });

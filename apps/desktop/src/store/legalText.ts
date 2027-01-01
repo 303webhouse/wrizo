@@ -118,7 +118,7 @@ export const PRIVACY: LegalDoc = {
         // WHAT WE KEEP of it: the page's thread (journal_entries.tutor, synced), the Project's story facts (projects.tutor), the kept notes (tutor_notes)
         'Feedback you ask for about your writing is kept with that page, in your account. Other talk with the Tutor is no longer saved, unless you press to save it into your writing. Talks from December 2, 2026 or earlier may still be kept with their pages.',
         'We also keep the story facts you save for a Project, any notes you let the Tutor keep, and a note of how far the Tutor has read each page.',
-        // WRIZO READ (Nick's yes to these words, Jan 1, 2027, 12:35 pm; signerSignIn.ts, readDoors.ts `arrives`). Wrizo calls Read for nobody who only looks at the Workshop
+        // WRIZO READ (Nick's yes to these words, Jan 1, 2027, 12:35 pm; signerSignIn.ts; readDoors.ts `arrives`: her name in Read, the first step of both). Wrizo calls Read for nobody who only looks at the Workshop
         'When you join or start a circle, or open Wrizo Read from inside Wrizo, Wrizo gives it your email address, that you are 18 or over, your theme, and an id made just for Read. Read uses the address only for notices about your account. It shows it to no one, and deletes it with your account.',
         // PROMISE (needs Nick's yes): not sold, no ads
         'Nobody else. We do not sell your information, and we do not show ads.',
