@@ -231,7 +231,7 @@ await withHarness(async (app) => {
     //> const libraryState = await app.evalJs(`(() => ({ open: document.querySelector('.wz-bp [data-door="story"]')?.getAttribute('aria-expanded'), name: document.querySelector('[data-deck-id="three-act"] .wz-bp-name')?.textContent }))()`);
     // SUCCESSOR (FIX, Jan 1: L137 moved preset families: New groups them by what she needs, and Three-Act stands under Shape). The old line:
     //> const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="story"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
-    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="shape"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
+    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="shape"] [data-deck-id="three-act"] b')?.textContent.trim() ?? null }))()`);
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions): families by name, no doors. The former check, verbatim:
     //> ok(`@${width}px [PRESETS successor]: the library groups Presets behind doors — Story open, Three-Act Structure named on its card`,
     //> libraryState.open === 'true' && libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));

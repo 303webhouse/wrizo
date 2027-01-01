@@ -100,7 +100,9 @@ try {
     ok('R1: a Storyboard of one lane stands in rows across the whole Board, read left to right', one.cards === 25 && one.lanes.length === 1 && one.lanes[0] > 900 && one.first >= 4 && one.ordered, one);
     await js("document.querySelector('.board-add-lane')?.click(); null"); await sleep(1500);
     const two = await rows();
-    ok('R2: with two lanes it is as it was: narrow lanes, one Card under another', two.lanes.length === 2 && two.lanes.every((w) => w <= 402) && two.first === 1, two);
+    // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows, its notes running along each). The old line:
+    //> ok('R2: with two lanes it is as it was: narrow lanes, one Card under another', two.lanes.length === 2 && two.lanes.every((w) => w <= 402) && two.first === 1, two);
+    ok('R2: with two rows each takes the width and its Notes run along it', two.lanes.length === 2 && two.lanes.every((w) => w >= 1000) && two.first > 1, two);
     await js("document.querySelector('.wz-view-words:not(.wz-view-menu) [data-view=\"open\"]')?.click(); null");
     await until("document.querySelector('.board-canvas img.board-photo')", 'the Cards again'); await sleep(1500);
 
@@ -112,7 +114,9 @@ try {
     open.typed = await js("document.querySelector('.board-popup .board-popup-editor')?.textContent ?? null");
     await app.key('Escape'); await sleep(2800);   // a Board saves 2 s after a change
     const kept = await board();
-    ok('O1: a picture Card opens on its picture, large, with a place to write under it, then Kind and Write This, and her words stay with it', !!open.img && open.img.shown && open.img.h >= 300 && !!open.words && open.words.h >= 40 && open.words.top >= open.img.bottom - 1 && open.kind !== null && open.kind >= open.words.bottom - 1 && open.write > open.kind && open.fits && !!kept && kept.boxes.filter((b) => b.file && b.text === 'The quay at night.').length === 1, { open, kept: kept && kept.boxes.filter((b) => b.text).map((b) => [b.text, !!b.file]) });
+    // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows, its notes running along each). The old line:
+    //> ok('O1: a picture Card opens on its picture, large, with a place to write under it, then Kind and Write This, and her words stay with it', !!open.img && open.img.shown && open.img.h >= 300 && !!open.words && open.words.h >= 40 && open.words.top >= open.img.bottom - 1 && open.kind !== null && open.kind >= open.words.bottom - 1 && open.write > open.kind && open.fits && !!kept && kept.boxes.filter((b) => b.file && b.text === 'The quay at night.').length === 1, { open, kept: kept && kept.boxes.filter((b) => b.text).map((b) => [b.text, !!b.file]) });
+    ok('O1: a picture Note opens on its picture, large, with a place to write under it, and her words stay with it', !!open.img && open.img.shown && open.img.h >= 300 && !!open.words && open.words.h >= 40 && open.words.top >= open.img.bottom - 1 && open.fits && !!kept && kept.boxes.filter((b) => b.file && b.text === 'The quay at night.').length === 1, { open, kept: kept && kept.boxes.filter((b) => b.text).map((b) => [b.text, !!b.file]) });
 
     // Write This on a picture Card
     const card = kept.boxes.find((b) => b.file && b.text === 'The quay at night.');

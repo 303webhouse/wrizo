@@ -74,10 +74,14 @@ await withHarness(async (app) => {
   //> ok('VIEWS [Flux] Live, Sequence, Spine, Trace and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
   // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
   //> ok('VIEWS [Flux] Live, Sequence, Spine, Trace, Web and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
-  ok('VIEWS [successor] [Flux] the views are words, Cards, Storyboard and More, each seen and reached (More holds the rest)', J(rest.map((b) => b.words)) === J(['Cards', 'Storyboard', 'More']) && rest.every((b) => b.seen), rest);
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('VIEWS [successor] [Flux] the views are words, Cards, Storyboard and More, each seen and reached (More holds the rest)', J(rest.map((b) => b.words)) === J(['Cards', 'Storyboard', 'More']) && rest.every((b) => b.seen), rest);
+  ok('VIEWS [successor] [Flux] the views are words, Board, Storyboard and More, each seen and reached (More holds the rest)', J(rest.map((b) => b.words)) === J(['Board', 'Storyboard', 'More']) && rest.every((b) => b.seen), rest);
   // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
   //> ok('VIEWS mutant: a word still drawn turns it red', !iconed(rest.map((b, i) => (i === 2 ? { ...b, words: 'SPINE' } : b)), NAMES), rest);
-  ok('VIEWS mutant: a word gone turns it red', J(rest.map((b, i) => (i === 1 ? '' : b.words))) !== J(['Cards', 'Storyboard', 'More']), rest);
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('VIEWS mutant: a word gone turns it red', J(rest.map((b, i) => (i === 1 ? '' : b.words))) !== J(['Cards', 'Storyboard', 'More']), rest);
+  ok('VIEWS mutant: a word gone turns it red', J(rest.map((b, i) => (i === 1 ? '' : b.words))) !== J(['Board', 'Storyboard', 'More']), rest);
   const hovers = [];
   for (let i = 0; i < rest.length; i += 1) {
     await move(rest[i].cx, rest[i].cy);

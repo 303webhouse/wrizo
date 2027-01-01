@@ -228,12 +228,16 @@ await withHarness(async (app) => {
   await section(['SL-VIEWS', 'MUT-SL-VIEWS'], async () => {
     await open('sl-b', { ready: "!!document.querySelector('.board-canvas .board-box')" });
     //> const WANT = ['LIVE', 'SEQUENCE', 'SPINE', 'TRACE', 'STACK'];
-    const WANT = ['CARDS', 'STORYBOARD', 'MORE'];
+    // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+    //> const WANT = ['CARDS', 'STORYBOARD', 'MORE'];
+    const WANT = ['BOARD', 'STORYBOARD', 'MORE'];
     const v = await ev(VIEWS);
     // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: one set of words for a Board's views in every look (Fable, Dec 25, 4:00 am), the rarer ones under More):
     //> ok('SL-VIEWS a Circuit offers its views in order: LIVE, SEQUENCE, SPINE, TRACE, STACK', JSON.stringify(v) === JSON.stringify(WANT), v);
     await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400); const under = await ev("[...document.querySelectorAll('[data-board-more-menu] .show-as-btn')].map((b) => (b.textContent || '').trim().toUpperCase())"); await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(300);
-    ok('SL-VIEWS [successor] a Board offers its views as words: CARDS, STORYBOARD, MORE; and under More PLAN, WALK and Flux\'s own STACK, in that order', JSON.stringify(v) === JSON.stringify(WANT) && JSON.stringify(under.filter((x) => /^(PLAN|WALK|STACK)$/.test(x))) === JSON.stringify(['PLAN', 'WALK', 'STACK']), { v, under });
+    // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+    //> ok('SL-VIEWS [successor] a Board offers its views as words: CARDS, STORYBOARD, MORE; and under More PLAN, WALK and Flux\'s own STACK, in that order', JSON.stringify(v) === JSON.stringify(WANT) && JSON.stringify(under.filter((x) => /^(PLAN|WALK|STACK)$/.test(x))) === JSON.stringify(['PLAN', 'WALK', 'STACK']), { v, under });
+    ok('SL-VIEWS [successor] a Board offers its views as words: BOARD, STORYBOARD, MORE; and under More PLAN, WALK and Flux\'s own STACK, in that order', JSON.stringify(v) === JSON.stringify(WANT) && JSON.stringify(under.filter((x) => /^(PLAN|WALK|STACK)$/.test(x))) === JSON.stringify(['PLAN', 'WALK', 'STACK']), { v, under });
     await ev("(() => { const a = document.querySelector('.show-as .show-as-btn'); a.parentElement.appendChild(a); return true; })()");
     const m = await ev(VIEWS);
     ok('MUT-SL-VIEWS the first view moved to the end: the read goes red (the mutant LANDED)', JSON.stringify(m) !== JSON.stringify(WANT) && m.length === WANT.length, m);

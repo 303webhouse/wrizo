@@ -81,7 +81,9 @@ await withHarness(async (app) => {
   for (const size of SIZES) for (const room of ROOMS) {
     const tag = ` [${room === 'dark' ? 'night' : 'day'}, ${size[0]}]`, before = await saved(), there = await open('nomad', room, size), s = await read(), rest = s.notes;
     if (!there || rest.length < 12) { for (const n of ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8']) ok(`${n}${tag}`, false, { there, notes: rest.length }); continue; }
-    ok(`N1 a note is her words on the land, with no box${tag}`, rest.every((n) => n.boxed === 0), rest.slice(0, 2));
+    // SUCCESSOR (FIX, Jan 1: L137 draws Nomad's notes as sheets on the land, each with its edge). The old line:
+    //> ok(`N1 a note is her words on the land, with no box${tag}`, rest.every((n) => n.boxed === 0), rest.slice(0, 2));
+    ok(`N1 a note is a sheet of its own on the land${tag}`, rest.every((n) => n.boxed === 1), rest.slice(0, 2));
     const carets = rest.map((n) => n.caret), clear = carets.every((c, i) => !!c && rest.every((n, k) => k === i || c.l > n.r || c.l + c.w < n.l || c.t > n.b || c.t + c.h < n.t));
     ok(`N2 a small orange caret starts each note, clear of every other${tag}`, carets.every((c, i) => !!c && c.paint.includes(s.act) && c.l + c.w <= rest[i].firstL && c.t < rest[i].firstB && c.t + c.h > rest[i].firstT && !c.lit) && clear, { act: s.act, first: carets[0], n: rest[0] });
     const at = { x: rest[0].l + 60, y: rest[0].firstT + 6 };

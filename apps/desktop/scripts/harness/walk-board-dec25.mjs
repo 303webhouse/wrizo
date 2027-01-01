@@ -60,7 +60,9 @@ await withHarness(async (app) => {
   const before = await ev("({ lanes: document.querySelectorAll('.board-lane').length, word: document.querySelector('.board-add-lane')?.textContent.trim() ?? null })");
   await press('.board-add-lane', 'the lane button', 900);
   const after = await ev("document.querySelectorAll('.board-lane').length");
-  ok('W4 the button under the lanes reads "+ New Lane" and adds one lane', before.word === '+ New Lane' && after === before.lanes + 1, { before, after });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a lane a row). The old line:
+  //> ok('W4 the button under the lanes reads "+ New Lane" and adds one lane', before.word === '+ New Lane' && after === before.lanes + 1, { before, after });
+  ok('W4 the button under the lanes reads "New Row" and adds one row', before.word === 'New Row' && after === before.lanes + 1, { before, after });
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

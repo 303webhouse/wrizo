@@ -35,7 +35,9 @@ await withHarness(async (app) => {
   const got = await read();
   const order = got.all.map((x) => x.page || x.card);
   const ink = got.all.find((x) => x.page === 'np-ink'), pic = got.all.find((x) => x.page === 'np-pic');
-  ok('D1 the drawn note and the pictured one stand among her Cards, newest first, with their words, the picture and the drawing small', J(order) === J(['np-new', 'np-pic', 'np-ink', 'np-old']) && /causeway/.test(ink?.words || '') && ink?.ink?.n > 20 && ink.ink.w <= 160 && pic?.picture && /print of the harbour/.test(pic.words) && !/file:/.test(pic.words), { order, ink, pic });
+  // SUCCESSOR (FIX, Jan 1: L137 puts + New Note first among the sheets, with no note of its own). The old line:
+  //> ok('D1 the drawn note and the pictured one stand among her Cards, newest first, with their words, the picture and the drawing small', J(order) === J(['np-new', 'np-pic', 'np-ink', 'np-old']) && /causeway/.test(ink?.words || '') && ink?.ink?.n > 20 && ink.ink.w <= 160 && pic?.picture && /print of the harbour/.test(pic.words) && !/file:/.test(pic.words), { order, ink, pic });
+  ok('D1 the drawn note and the pictured one stand among her Notes, newest first, with their words, the picture and the drawing small', J(order.filter(Boolean)) === J(['np-new', 'np-pic', 'np-ink', 'np-old']) && /causeway/.test(ink?.words || '') && ink?.ink?.n > 20 && ink.ink.w <= 160 && pic?.picture && /print of the harbour/.test(pic.words) && !/file:/.test(pic.words), { order, ink, pic });
   ok('D2 they are counted among her notes, and her Cards are as they were', /\b4\b/.test(got.count) && got.all.filter((x) => x.card).length === 2, { count: got.count });
   const box = await ev("(() => { const e = document.querySelector('[data-note-page=\"np-ink\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 12) }; })()");
   let opened = false, gone = null, back = null;

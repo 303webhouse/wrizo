@@ -135,7 +135,9 @@ await withHarness(async (app) => {
   await open(app, 'ct-one');
   await view(app, 'table');
   const one = await screen(app);
-  ok('V2: one kind: the Table opens with it chosen', one.table && one.chips.join() === 'Kind: Person' && one.heads.join() === 'Name,Kind,Role,Home' && one.rows.join() === 'a' && one.count === '1 of 1 Card · sorted by Name', J(one));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('V2: one kind: the Table opens with it chosen', one.table && one.chips.join() === 'Kind: Person' && one.heads.join() === 'Name,Kind,Role,Home' && one.rows.join() === 'a' && one.count === '1 of 1 Card · sorted by Name', J(one));
+  ok('V2: one kind: the Table opens with it chosen', one.table && one.chips.join() === 'Kind: Person' && one.heads.join() === 'Name,Kind,Role,Home' && one.rows.join() === 'a' && one.count === '1 of 1 Note · sorted by Name', J(one));
 
   await open(app, 'ct-main');
   const beforeLook = J(await app.evalJs(boxesJs('ct-main')));
@@ -145,13 +147,19 @@ await withHarness(async (app) => {
   // PARKED (PRESETS-B, Dec 22: a Board with the Person kind also offers Lineage, after Table). The former line's opening, verbatim:
   //>ok('V3: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views[offered.views.length - 1] === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
   //> ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views.filter((v) => v !== 'chart').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas   // PARKED (Fable, Dec 24, L115: the Web comes after the Chart)
-  ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views.filter((v) => v !== 'chart' && v !== 'web').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
-    && all.heads.join() === 'Name,Kind' && all.rows.join() === 'loose,anon,brea,corrow,greyholm,ilse,odren' && all.chips.length === 0 && all.count === '7 of 7 Cards · sorted by Name'
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views.filter((v) => v !== 'chart' && v !== 'web').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
+  ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Note by name, "7 of 7 Notes · sorted by Name"', offered.views.filter((v) => v !== 'chart' && v !== 'web').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> && all.heads.join() === 'Name,Kind' && all.rows.join() === 'loose,anon,brea,corrow,greyholm,ilse,odren' && all.chips.length === 0 && all.count === '7 of 7 Cards · sorted by Name'
+    && all.heads.join() === 'Name,Kind' && all.rows.join() === 'loose,anon,brea,corrow,greyholm,ilse,odren' && all.chips.length === 0 && all.count === '7 of 7 Notes · sorted by Name'
     && J(all.cells.corrow) === J(['Corrow', 'Place']) && J(all.cells.loose) === J(['A loose thought', '—']) && all.offer.join() === 'Kind:Person/Place', J({ offered: offered.views, all }));
 
   await choose(app, 'Person');
   const people = await screen(app);
-  ok('F1: + Filter, Kind Person: the chip, its fields as columns, 4 of 7', people.chips.join() === 'Kind: Person' && people.heads.join() === 'Name,Kind,Role,Home' && people.rows.join() === 'anon,brea,ilse,odren' && people.count === '4 of 7 Cards · sorted by Name'
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('F1: + Filter, Kind Person: the chip, its fields as columns, 4 of 7', people.chips.join() === 'Kind: Person' && people.heads.join() === 'Name,Kind,Role,Home' && people.rows.join() === 'anon,brea,ilse,odren' && people.count === '4 of 7 Cards · sorted by Name'
+  ok('F1: + Filter, Kind Person: the chip, its fields as columns, 4 of 7', people.chips.join() === 'Kind: Person' && people.heads.join() === 'Name,Kind,Role,Home' && people.rows.join() === 'anon,brea,ilse,odren' && people.count === '4 of 7 Notes · sorted by Name'
     && J(people.cells.odren) === J(['Ser Odren', 'Person', 'Guild captain', 'Greyholm']) && J(people.cells.anon) === J(['A stranger', 'Person', '—', '—']), J(people));
 
   await press(app, '[data-table-sort="home"]');

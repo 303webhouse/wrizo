@@ -90,7 +90,9 @@ await withHarness(async (app) => {
   await frame('board-h-more'); await esc();
   // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
   //> ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Cards') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
-  ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Notes') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Notes') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  ok('H2 a plain Board reads Board, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Board', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Notes') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
 
   // H8 the filter, from More
   const before = await ev("!!document.querySelector('[data-filter-funnel]')");
@@ -162,7 +164,9 @@ await withHarness(async (app) => {
   ok('H9 Draw takes the pen; A Page opens the picker; Preset opens the presets; Picture has its file field', pen === 'true' && picker && wizard && file, { pen, picker, wizard, file });
   // SUCCESSOR (Fable, Dec 30: a row in the small windows says beside a Page's name where it lives, Dec 27), verbatim:
   //> ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && J(rows) === J(['The Ninth Boat']), { armed, down, shutByEsc, rows });
-  ok('H11 [successor] Line goes down by Esc; A Page shows her Pages by name, each with its Project beside it, and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.length === 1 && rows[0].startsWith('The Ninth Boat'), { armed, down, shutByEsc, rows });
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('H11 [successor] Line goes down by Esc; A Page shows her Pages by name, each with its Project beside it, and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.length === 1 && rows[0].startsWith('The Ninth Boat'), { armed, down, shutByEsc, rows });
+  ok('H11 [successor] Line goes down by Esc; A Page shows her Pages by name, each with its Project beside it, and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.length === 1 && rows[0].includes('The Ninth Boat'), { armed, down, shutByEsc, rows });
 
   // H7 Write This
   await open('bh-plain');

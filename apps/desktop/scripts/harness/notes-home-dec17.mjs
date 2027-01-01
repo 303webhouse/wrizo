@@ -102,7 +102,9 @@ await withHarness(async (app) => {
     ok('H5: none of the Board\'s doors: no Start Pages, From a Deck, + Filed Pages, New Page or Add card', got.home && got.bad.length === 0 && !got.pair && !got.door, got);
   });
   await one('H6', async () => {
-    const named = await js(app, "(() => { const b = document.querySelector('[data-notes-home] [data-notes-add]'); return b ? b.getAttribute('aria-label') : null; })()");
+    // SUCCESSOR (FIX, Jan 1: L137 writes the button's name on it, New Note, so it needs no other label). The old line:
+    //> const named = await js(app, "(() => { const b = document.querySelector('[data-notes-home] [data-notes-add]'); return b ? b.getAttribute('aria-label') : null; })()");
+    const named = await js(app, "(() => { const b = document.querySelector('[data-notes-home] [data-notes-add]'); return b ? (b.getAttribute('aria-label') ?? b.textContent.trim()) : null; })()");
     await click(app, '[data-notes-home] [data-notes-add]');
     await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'the box', timeout: 4000 }).catch(() => {});
     await sleep(300);

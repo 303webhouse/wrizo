@@ -239,8 +239,11 @@ await withHarness(async (app) => {
   //> ok('T10-2 [successor] on a Board with no Page: "Board · no page yet", Connect Pages before the views, the views are words (Cards, Storyboard, More), the Page\'s bar height on one row',
   //> !!v0 && v0.place === 'Board · no page yet' && v0.connect === 'Connect Pages' && v0.connectRight <= v0.views[0].l && JSON.stringify(v0.views.map((x) => x.drawn.toUpperCase())) === JSON.stringify(['CARDS', 'STORYBOARD', 'MORE']) && v0.views.every((x) => x.w > 20)
   //> && !!cTop && !!cTop.bar && !!doc && !!doc.bar && Math.abs(cTop.bar.h - doc.bar.h) <= 0.5 && oneRow({ ...cTop, namesBox: cTop.namesBox }), { v0: v0 && { place: v0.place, connect: v0.connect, words: v0.views.map((x) => x.drawn) }, bar: cTop && cTop.bar, docBar: doc && doc.bar });
-  ok('T10-3 [successor] on a Board with no Page: "Board · no page yet", Connect Page before the views, the views are words (Cards, Storyboard, More), the Page\'s bar height on one row',
-    !!v0 && v0.place === 'Board · no page yet' && v0.connect === 'Connect Page' && v0.connectRight <= v0.views[0].l && JSON.stringify(v0.views.map((x) => x.drawn.toUpperCase())) === JSON.stringify(['CARDS', 'STORYBOARD', 'MORE']) && v0.views.every((x) => x.w > 20)
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('T10-3 [successor] on a Board with no Page: "Board · no page yet", Connect Page before the views, the views are words (Cards, Storyboard, More), the Page\'s bar height on one row',
+  ok('T10-3 [successor] on a Board with no Page: "Board · no page yet", Connect Page before the views, the views are words (Board, Storyboard, More), the Page\'s bar height on one row',
+    //> !!v0 && v0.place === 'Board · no page yet' && v0.connect === 'Connect Page' && v0.connectRight <= v0.views[0].l && JSON.stringify(v0.views.map((x) => x.drawn.toUpperCase())) === JSON.stringify(['CARDS', 'STORYBOARD', 'MORE']) && v0.views.every((x) => x.w > 20)
+    !!v0 && v0.place === 'Board · no page yet' && v0.connect === 'Connect Page' && v0.connectRight <= v0.views[0].l && JSON.stringify(v0.views.map((x) => x.drawn.toUpperCase())) === JSON.stringify(['BOARD', 'STORYBOARD', 'MORE']) && v0.views.every((x) => x.w > 20)
       && !!cTop && !!cTop.bar && !!doc && !!doc.bar && Math.abs(cTop.bar.h - doc.bar.h) <= 0.5 && oneRow({ ...cTop, namesBox: cTop.namesBox }), { v0: v0 && { place: v0.place, connect: v0.connect, words: v0.views.map((x) => x.drawn) }, bar: cTop && cTop.bar, docBar: doc && doc.bar });
   const chosen = v0 && v0.views.find((x) => x.on), other = v0 && v0.views.find((x) => !x.on);
   if (other) { await app.mouseMove(other.cx, other.cy); await sleep(450); }
