@@ -90,13 +90,15 @@ export interface NoteActs {
 }
 type Editor = Omit<ComponentProps<typeof BoardCardPopup>, 'initialText' | 'onCommit' | 'chrome' | 'whole' | 'where' | 'onWrite'>;
 
-export function NoteWindow({ box, named, where, isNow, sizeNow, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, ...editor }: Editor & {
+export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, ...editor }: Editor & {
   box: Box;
   /** a person, a place, a dealt step: its first line is a name whatever stands under it */
   named: boolean;
   where: string;
   isNow: NoteIs | null;
   sizeNow: NoteSize | null;
+  /** the tab it opens on */
+  start?: NoteTab | null;
   acts: NoteActs;
   pen: InkPen; onPick: (next: Partial<InkPen>) => void; eraserArmed: boolean; onToggleEraser: () => void;
   boardId: string;
@@ -105,7 +107,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, acts, pen, onPic
   const { t } = useDeskLexicon();
   const [first] = useState(() => noteParts(box.text, named, box.head));
   const [name, setName] = useState(first.name), [tags, setTags] = useState(first.tags), [body, setBody] = useState(first.body);
-  const [tab, setTab] = useState<NoteTab | null>(null), [more, setMore] = useState(false);
+  const [tab, setTab] = useState<NoteTab | null>(start), [more, setMore] = useState(false);
   const now = useRef({ name, tags, body }), hold = useRef<HTMLDivElement | null>(null), nameRef = useRef<HTMLTextAreaElement | null>(null), foot = useRef<HTMLDivElement | null>(null);
   const say = (next: Partial<typeof now.current>, head?: 'on' | 'off') => { now.current = { ...now.current, ...next }; onWords(noteWords(now.current), head); };
   const among = tagsIn(body).map((x) => x.tag);

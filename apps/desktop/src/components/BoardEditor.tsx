@@ -1042,6 +1042,16 @@ export function BoardEditor({ id }: { id: string }) {
     if (!free && boardMode === 'open') showFrom(box.id);
   };
 
+  // A NOTE MADE FROM THE STORYBOARD OR THE OUTLINE (components/board/StoryRows.tsx): last in its row. On the Board it stands beside the one before it, and begins a new line of notes where that one has no room left
+  const addNoteIn = (laneId: string, text = ''): string => {
+    const w = newCardW(boxesRef.current, pageWidthPx), now = boxesRef.current, maxZ = now.reduce((m, b) => Math.max(m, b.z), 0), placement = addPlacement('storyboard', now);
+    const last = now.filter((b) => b.kind === 'text').reduce<Box | null>((m, b) => (!m || (b.seq ?? 0) >= (m.seq ?? 0) ? b : m), null), x = last ? last.x + last.w + ADD_CARD_GAP : 0;
+    const clear = !!last && x + w <= 0.97 && !now.some((b) => b.w > 0 && b.x < x + w && b.x + b.w > x && b.y < last.y + NEW_CARD_H && b.y + b.h > last.y);
+    const box: Box = { id: generateId(), kind: 'text', x: clear ? x : clearOfMenu(w), y: clear ? last!.y : maxBottom(now) + ADD_CARD_GAP, w, h: NEW_CARD_H, z: maxZ + 1, text, ...(placement.mode === 'append' ? { seq: placement.seq } : {}), ...(laneId ? { laneId } : {}) };
+    setBoxes((prev) => [...prev, box]);
+    return box.id;
+  };
+
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
   const onAddPageCard = () => {
     const page = createLooseHomePage();
@@ -1089,6 +1099,7 @@ export function BoardEditor({ id }: { id: string }) {
   // passed DOWN to the projection so exactly one lane-append exists in the
   // codebase rather than two that can drift. Written through the functional
   // updater so it reads the live boxes, matching every other mutation here.
+  const inkFirst = useRef<string | null>(null);
   const onAddLane = () => {
     setBoxes(prev => {
       const lanes = prev.find(b => b.kind === 'board-meta')?.lanes ?? [];
@@ -2298,6 +2309,8 @@ export function BoardEditor({ id }: { id: string }) {
   const openNote = !!popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId && !beside && !isSystemBoard ? popupBox : null;
   const setNote = (boxId: string, patch: Partial<Box>) => setBoxes((prev) => prev.map((b) => { if (b.id !== boxId) return b; const next = { ...b, ...patch, updatedAt: new Date().toISOString() }; for (const k of Object.keys(patch) as (keyof Box)[]) if (patch[k] === undefined) delete next[k]; return next; }));
   const shutNote = (then: () => void) => { setSelectedId(openNote!.id); setPopupBoxId(null); requestAnimationFrame(() => then()); };
+  // opened from a frame's pencil, a note opens on Ink (components/board/StoryRows.tsx)
+  const noteStart = openNote && inkFirst.current === openNote.id ? 'ink' as const : null;
   const noteActs: NoteActs | null = openNote && {
     is: (what) => setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())),
     size: (s) => { const px = NOTE_SIZES[s as 's']; if (!px) { touchedRef.current.add(openNote.id); setNote(openNote.id, { sizedByHand: undefined }); requestAnimationFrame(() => fitCard(openNote.id)); return; } setNote(openNote.id, { w: px[0] / pageWidthPx, h: px[1] / pageWidthPx, sizedByHand: true }); },
@@ -2311,7 +2324,7 @@ export function BoardEditor({ id }: { id: string }) {
   const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <CardBox
-      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), sizeNow: noteSizeNow(openNote), acts: noteActs,
+      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
         pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
         onWords: (text: string, head?: 'on' | 'off') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
@@ -2661,10 +2674,9 @@ export function BoardEditor({ id }: { id: string }) {
     )
     : boardMode === 'storyboard'
       ? <><StoryboardProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
-          sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
-          onAddLane={onAddLane} onOpen={(cardId) => { const b = boxesRef.current.find((x) => x.id === cardId); if (!b) return; if (b.sourceEntryId) travelToEntry(b.sourceEntryId); else setPopupBoxId(b.id); }}
-          beginnings={<BeginningsRow surface="projection" doors={beginningDoors} />} />{cardBox}</>
-      : <OutlineProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
+          sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes} onAddIn={(lane) => { const made = addNoteIn(lane); setSelectedId(made); setPopupBoxId(made); }}
+          onOpen={(cardId, ink) => { const b = boxesRef.current.find((x) => x.id === cardId); if (!b) return; if (b.sourceEntryId) travelToEntry(b.sourceEntryId); else if (b.kind === 'page-pin' && b.entryId) travelToEntry(b.entryId); else { inkFirst.current = ink ? b.id : null; setPopupBoxId(b.id); } }} />{cardBox}</>
+      : <OutlineProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText} onAddLine={(lane, words) => { addNoteIn(lane, words); }}
           sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
           presets={planPresets ? <PresetsMenu t={t} onPick={(p) => setBoxes((prev) => presetBoxes(prev, p, (k) => t(k), generateId).next)} /> : undefined}
           rowHint={planPresets ? planRowHint : undefined}

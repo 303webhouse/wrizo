@@ -1,19 +1,15 @@
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { useFileUrl } from '../store/useFileUrl';
+import { useRef, useState, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import {
-  boardStructure, flattenLane, withSeqOrder, withLane, withParent, withLanes,
-  type OutlineNode, type StructureLane,
+  boardStructure, withSeqOrder, withParent,
+  type OutlineNode,
 } from '../store/boardStructure';
 import type { Box } from '../types';
-import { generateId } from '../store/persistence';
 import { splitOutlineText, outlineTitleEdit, outlineNumber } from '../store/outlineRow';
 import { editShownLine, shownLine, shownText } from '../store/shownWords';
 import { ScenesDoor } from './ScenesPopover';
-import { plainLines } from '../store/entryText';
 import type { ChildWord } from '../decks/types';
-import { hasHead } from '../store/cardHead';
-import { faceKind } from '../reorg/CardFields';
+import { StoryRows } from './board/StoryRows';
 
 // BM1 S6/S7 — the STORYBOARD and OUTLINE projections. Both are renderers of the
 // ONE structure description (store/boardStructure.ts) derived from the board's
@@ -79,107 +75,11 @@ function move(boxes: Box[], laneId: string, cardId: string, dir: -1 | 1): Box[] 
 
 // --- STORYBOARD ------------------------------------------------------------
 
-// A CARD SHOWS HER WORDS (Fable, Dec 23, 1:11 pm: "A Card shows all its words up to eight lines, then fades"): it showed the first line alone, cut. styles/60-board-cards.css holds the eight lines; data-more says there are others.
-function CardWords({ words, head, onOpen }: { head?: boolean; words: string; /** a press, or Enter, opens the Card, as in every other view (Fable, Dec 25) */ onOpen?: () => void }) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const look = () => { el.toggleAttribute('data-more', el.scrollHeight - el.clientHeight > 2); };
-    look();
-    const ro = new ResizeObserver(look);   // a lane drawn narrower, or a face that arrives late, makes other lines of the same words
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [words]);
-  return <span ref={ref} className="board-sb-card-label" {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {})}>{head ? <><span className="wz-head">{words.split('\n')[0]}</span>{words.slice(words.split('\n')[0].length)}</> : words}</span>;
-}
-// A picture Card with words is read by its words, so its picture says nothing. One with none is read by the picture: it carries the word a wordless Card has, and is the way in by keyboard.
-function CardPicture({ file, word, onOpen }: { file: string; word?: string; onOpen?: () => void }) {
-  const url = useFileUrl(file);
-  const door = word && onOpen ? { role: 'button', tabIndex: 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {};
-  return url ? <img className="board-sb-photo" src={url} alt={word ?? ''} {...door} draggable={false} onClick={onOpen} style={{ display: 'block', maxWidth: '100%', maxHeight: 120, cursor: onOpen ? 'pointer' : undefined }} /> : null;
-}
-const wordsOf = (b: Box, name: string): string => (b.kind === 'text' ? plainLines(b.text ?? '').join('\n') || name : name);
-
-function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sceneWord, onAddScenes, dimmed, onOpen }: { onOpen?: (cardId: string) => void;
-  lane: StructureLane; boxes: Box[]; setBoxes: BoardMutator; labelFor: (b: Box) => string;
-  laneOptions: { id: string; title: string }[]; readOnly?: boolean;
-} & Pick<ProjectionProps, 'sceneWord' | 'onAddScenes' | 'dimmed'>) {
-  const { t } = useDeskLexicon();
-  const map = byId(boxes);
-  const flat = flattenLane(lane); // one ordered column; nesting is OUTLINE's concern
-  return (
-    <div className="board-lane" data-lane-id={lane.id || '__default'}>
-      <div className="board-lane-title">{lane.title || t('boardLaneDefault')}</div>
-      {flat.map((boxId, idx) => {
-        const b = map.get(boxId);
-        if (!b) return null;
-        return (
-          <div key={boxId} className="board-sb-card" data-sb-card={boxId} data-filtered-out={dimmed?.has(boxId) ? 'true' : undefined}>
-            {/* a picture Card shows its picture, not the word for a Card with no words (the comic walk, Dec 26) */}
-            {b.kind === 'text' && b.file && <CardPicture file={b.file} word={b.text?.trim() ? undefined : labelFor(b)} onOpen={onOpen && (() => onOpen(boxId))} />}
-            {!(b.kind === 'text' && b.file && !b.text?.trim()) && <CardWords words={wordsOf(b, labelFor(b))} head={b.kind === 'text' && hasHead(b.text, !!b.cardKind && !!faceKind(boxes, b))} onOpen={onOpen && (() => onOpen(boxId))} />}
-            {!readOnly && (
-              <span className="board-sb-card-ctl">
-                <button type="button" className="btn-quiet board-sb-up" aria-label="Move up" disabled={idx === 0}
-                  onClick={() => setBoxes((prev) => move(prev, lane.id, boxId, -1))}>↑</button>
-                <button type="button" className="btn-quiet board-sb-down" aria-label="Move down" disabled={idx === flat.length - 1}
-                  onClick={() => setBoxes((prev) => move(prev, lane.id, boxId, 1))}>↓</button>
-                {laneOptions.length > 0 && (
-                  <select className="board-sb-lane" aria-label="Lane" value={lane.id}
-                    onChange={(e) => setBoxes((prev) => withLane(prev, boxId, e.target.value || undefined))}>
-                    <option value="">{t('boardLaneDefault')}</option>
-                    {laneOptions.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
-                  </select>
-                )}
-                {sceneWord?.(b) && onAddScenes && <ScenesDoor box={b} word={sceneWord(b)!} onAdd={onAddScenes} />}
-              </span>
-            )}
-          </div>
-        );
-      })}
-      {flat.length === 0 && <div className="board-lane-empty" />}
-    </div>
-  );
-}
-
-export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, beginnings, onAddLane, sceneWord, onAddScenes, dimmed, onOpen }: ProjectionProps & { onAddLane?: () => void; onOpen?: (cardId: string) => void }) {
-  const { t } = useDeskLexicon();
-  const struct = boardStructure(boxes);
-  const hasCards = struct.lanes.some((l) => l.items.length > 0);
-  const meta = boxes.find((b) => b.kind === 'board-meta');
-  const laneOptions = (meta?.lanes ?? []);
-
-  // BG1 S1 — the lane-append lifted to BoardEditor (its own `onAddLane`), so
-  // the row's New Lane door and this button drive ONE mechanism rather than two
-  // copies that can drift. The fallback keeps this component honest on its own
-  // if it is ever mounted without the prop.
-  const addLane = onAddLane ?? (() => {
-    const next = [...laneOptions, { id: generateId(), title: `${t('boardLaneDefault')} ${laneOptions.length + 1}` }];
-    setBoxes((prev) => withLanes(prev, next, generateId));
-  });
-
-  if (!hasCards) {
-    // BG1 S1 — the row where the empty line stood. Same gate as OPEN's
-    // (`hasCards`, cards only — a lane registry with no cards is not furniture),
-    // same "gone the instant there is furniture." A board with lanes but no
-    // cards keeps the row, which is what lets New Lane be followed by New Card.
-    return <div className="board-projection board-storyboard" data-board-projection="storyboard">
-      {beginnings ?? <p className="board-projection-empty">{t('boardStoryboardEmpty')}</p>}
-    </div>;
-  }
+// The Storyboard's own file is components/board/StoryRows.tsx (Nick, Dec 31): frames in rows. What was here drew her first lines in small boxes.
+export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, sceneWord, onAddScenes, dimmed, onOpen, onAddIn }: ProjectionProps & { onOpen?: (cardId: string, ink?: boolean) => void; onAddIn?: (laneId: string) => void }) {
   return (
     <div className="board-projection board-storyboard" data-board-projection="storyboard">
-      {/* one lane: its Cards stand in rows across the whole Board, small panels, read left to right (Fable, Dec 26, the comic walk) */}
-      <div className={struct.lanes.length === 1 ? 'board-lanes board-lanes--one' : 'board-lanes'}>
-        {struct.lanes.map((lane) => (
-          <LaneColumn key={lane.id || '__default'} lane={lane} boxes={boxes} setBoxes={setBoxes}
-            labelFor={labelFor} laneOptions={laneOptions} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} dimmed={dimmed} onOpen={onOpen} />
-        ))}
-      </div>
-      {!readOnly && (
-        <button type="button" className="btn-quiet board-add-lane" onClick={addLane}>+ {t('beginNewLane')}</button>
-      )}
+      <StoryRows boxes={boxes} setBoxes={setBoxes} labelFor={labelFor} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} dimmed={dimmed} onOpen={onOpen} onAddIn={onAddIn} />
     </div>
   );
 }
@@ -235,6 +135,7 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
         <>
           <input data-curls=""
             className="board-outline-text"
+            data-has-body={rowBody.trim() ? '' : undefined}
             data-outline-input={node.boxId}
             defaultValue={title}
             readOnly={readOnly}
@@ -275,13 +176,27 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
   );
 }
 
-export function OutlineProjection({ boxes, setBoxes, labelFor, onEditText, readOnly, beginnings, sceneWord, onAddScenes, presets, rowHint, dimmed }: ProjectionProps) {
+/** THE LAST LINE IS BLANK AND WAITING (Nick, Dec 31: an Outline was two bullets on an empty desk): what she types on it is a note of its own at Enter, or when she leaves it, and the next blank line is already there. */
+function NextLine({ n, onAdd }: { n: number; onAdd: (words: string) => void }) {
+  const { t } = useDeskLexicon();
+  const [words, setWords] = useState('');
+  const keep = () => { const said = words.trim(); setWords(''); if (said) onAdd(said); };
+  return (
+    <li className="board-outline-new">
+      <span className="board-outline-bullet board-outline-num" aria-hidden="true">{n}</span>
+      <input data-curls="" data-outline-new="" value={words} placeholder={t('outlineNext')} aria-label={t('outlineNext')} onChange={(e) => setWords(e.target.value)} onBlur={keep} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); keep(); } }} />
+    </li>
+  );
+}
+
+export function OutlineProjection({ boxes, setBoxes, labelFor, onEditText, readOnly, beginnings, sceneWord, onAddScenes, presets, rowHint, dimmed, onAddLine }: ProjectionProps & { /** a new note at the end of this part, of these words */ onAddLine?: (laneId: string, words: string) => void }) {
   const { t } = useDeskLexicon();
   const struct = boardStructure(boxes);
   const hasCards = struct.lanes.some((l) => l.items.length > 0);
   if (!hasCards) {
     // BG1 S1 — the row where the empty line stood (see StoryboardProjection).
     return <div className="board-projection board-outline" data-board-projection="outline">
+      {!readOnly && onAddLine ? <ul className="board-outline-list"><NextLine n={1} onAdd={(words) => onAddLine('', words)} /></ul> : null}
       {beginnings ?? <p className="board-projection-empty">{t('boardOutlineEmpty')}</p>}
       {presets}
     </div>;
@@ -295,8 +210,9 @@ export function OutlineProjection({ boxes, setBoxes, labelFor, onEditText, readO
             {lane.items.map((node, i) => (
               <OutlineRow key={node.boxId} dimmed={dimmed} node={node} laneId={lane.id} boxes={boxes} setBoxes={setBoxes}
                 labelFor={labelFor} onEditText={onEditText} depth={0}
-                siblings={lane.items.map((n) => n.boxId)} index={i} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} path={[i]} numbered={!!sceneWord} rowHint={rowHint} />
+                siblings={lane.items.map((n) => n.boxId)} index={i} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} path={[i]} numbered rowHint={rowHint} />
             ))}
+            {!readOnly && onAddLine && <NextLine n={lane.items.length + 1} onAdd={(words) => onAddLine(lane.id, words)} />}
           </ul>
         </section>
       ))}
