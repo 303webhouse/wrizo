@@ -34,7 +34,9 @@ const pointOf = (app, expr) => app.evalJs(`(() => { const el = ${expr}; if (!el)
 const k5Park = [];   // the park record: each skin's K5 observation
 // ---- PARKED - SUPERSEDED by Machina's File to Doc word (Nick, Nov 11; the Wrizors' list, Fable): the original, verbatim, no longer runs; its successor follows.
 // const THEMES = [{ id: 'plateau', name: 'Arbor', card: 'Card', page: 'Page' }, { id: 'flux', name: 'Flux', card: 'Node', page: 'Doc' }, { id: 'machina', name: 'Machina', card: 'Block', page: 'File' }];   // the theme's own card / page words (themeLexicon)
-const THEMES = [{ id: 'plateau', name: 'Arbor', card: 'Card', page: 'Page' }, { id: 'flux', name: 'Flux', card: 'Node', page: 'Doc' }, { id: 'machina', name: 'Machina', card: 'Block', page: 'Doc' }];   // the theme's own card / page words (themeLexicon)
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note in Arbor). The old line:
+//> const THEMES = [{ id: 'plateau', name: 'Arbor', card: 'Card', page: 'Page' }, { id: 'flux', name: 'Flux', card: 'Node', page: 'Doc' }, { id: 'machina', name: 'Machina', card: 'Block', page: 'Doc' }];   // the theme's own card / page words (themeLexicon)
+const THEMES = [{ id: 'plateau', name: 'Arbor', card: 'Note', page: 'Page' }, { id: 'flux', name: 'Flux', card: 'Node', page: 'Doc' }, { id: 'machina', name: 'Machina', card: 'Block', page: 'Doc' }];   // the theme's own card / page words (themeLexicon)
 const CARD = 'Ada Lovelace\nCartographer of the Well. Fears deep water, keeps the map.';
 const SOURCE = 'Smith, J. (2020). The Well Under the Harbour. Harbour Press.';
 const PAGE = 'The rope was already there, and the well took the bucket back colder still.';

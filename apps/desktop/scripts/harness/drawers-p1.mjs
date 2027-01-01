@@ -754,11 +754,15 @@ await mutant('Arbor\'s word changes', async () => partK(mutate(lexSrc, "  drawer
 //   await mutant('the note\'s copy is edited', async () => partK(mutate(lexSrc, 'so your ideas can grow together.', 'so ideas grow.')), (k) => k.arborNote !== NICK_NOTE);
 // Successor: the same claim against helpGrafts's own Arbor sentence.
 await mutant('Arbor\'s helpGrafts copy is edited [help-buttons successor]', async () => {
-  const mutated = mutate(lexSrc, 'Grafts join pages, cards and boards.', 'Grafts join pages.');
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note: the shipped sentence the mutant edits). The old line:
+  //> const mutated = mutate(lexSrc, 'Grafts join pages, cards and boards.', 'Grafts join pages.');
+  const mutated = mutate(lexSrc, 'Grafts join pages, notes and boards.', 'Grafts join pages.');
   const canon = mutated.slice(0, mutated.indexOf('const OVERRIDES'));
   const arborVal = (new RegExp("helpGrafts:\\s*'([^']*)'").exec(canon) || [])[1] ?? null;
   return { arborVal };
-}, (r) => r.arborVal !== 'Grafts join pages, cards and boards.');
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note: the shipped sentence the mutant edits). The old line:
+//> }, (r) => r.arborVal !== 'Grafts join pages, cards and boards.');
+}, (r) => r.arborVal !== 'Grafts join pages, notes and boards.');
 await mutant('the right drawer gains a third tab', async () => partL(mutate(setText, "['tutor', 'links'] as const", "['tutor', 'links', 'more'] as const")), (l) => l.tabs.length !== 2);
 await mutant('the Tutor opens on the links tab', async () => partM(mutate(tutorSrc, "useState<RightTab>('tutor')", "useState<RightTab>('links')")), (m) => m.defaultTutor === false);
 // SUPERSEDED (Dec 16, CHAT 1 for TUTOR-B's Studio `966d56c04`, cleared by Fable 4:14 am: the Tutor's body keeps its place inside `rightTab === 'tutor'` and takes one more class while a Studio step is open, so its className is an expression). The original, verbatim:

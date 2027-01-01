@@ -42,7 +42,9 @@ try {
 
       await board('#/shelf-board'); await take(three); const held = await hand();
       await press(await find(three[1]), { right: true }); const said = await list();
-      ok(`${tag} SS1 on the Shelf "3 Cards" heads a list of what several Pages can do, and is no press`, held === '3' && said[0]?.[0] === '3 Cards' && said[0][1] === true && J(said.slice(1)) === J([['Add to a Project…', false], ['Copy To…', false], ['Trash', false]]), { held, said });
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok(`${tag} SS1 on the Shelf "3 Cards" heads a list of what several Pages can do, and is no press`, held === '3' && said[0]?.[0] === '3 Cards' && said[0][1] === true && J(said.slice(1)) === J([['Add to a Project…', false], ['Copy To…', false], ['Trash', false]]), { held, said });
+      ok(`${tag} SS1 on the Shelf "3 Notes" heads a list of what several Pages can do, and is no press`, held === '3' && said[0]?.[0] === '3 Notes' && said[0][1] === true && J(said.slice(1)) === J([['Add to a Project…', false], ['Copy To…', false], ['Trash', false]]), { held, said });
 
       await press(await line('Trash'), { wait: 500 }); const first = await ask(); await press(first?.no ?? null, { wait: 500 }); const kept = [await hand(), (await cards()).length];
       await press(await find(three[1]), { right: true }); await press(await line('Trash'), { wait: 500 }); const second = await ask(); await esc(); const kept2 = [await ask(), await hand(), (await cards()).length];
@@ -51,7 +53,9 @@ try {
 
       await press(await find(PAGES[3][1]), { right: true }); await press(await line('Trash'), { wait: 500 }); if (await ask()) await press((await ask()).go, { wait: 1200 }); await sleep(1800);   // a fourth, by itself
       await board('#/trash'); await take(three); await press(await find(three[0]), { right: true }); const bin = await list();
-      ok(`${tag} SS3 in the Trash "3 Cards" heads Restore and Delete for Good`, J(bin) === J([['3 Cards', true], ['Restore', false], ['Delete for Good', false]]), bin);
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok(`${tag} SS3 in the Trash "3 Cards" heads Restore and Delete for Good`, J(bin) === J([['3 Cards', true], ['Restore', false], ['Delete for Good', false]]), bin);
+      ok(`${tag} SS3 in the Trash "3 Notes" heads Restore and Delete for Good`, J(bin) === J([['3 Notes', true], ['Restore', false], ['Delete for Good', false]]), bin);
 
       await press(await line('Delete for Good'), { wait: 500 }); const last = await ask(); await esc(); const still = [await hand(), (await cards()).length];
       // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: an ask that is for good says what goes, by kind). As it stood:

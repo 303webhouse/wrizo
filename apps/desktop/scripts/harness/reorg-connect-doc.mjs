@@ -215,7 +215,9 @@ await withHarness(async (app) => {
   const said8 = await app.evalJs(said);
   const s8b = await app.evalJs(COLLECTIONS);
   ok('X8 a Board not yet kept (no card) is not born by a side door: a pick writes nothing and says to add a card first',
-    hasConnect && picked8 && !!said8 && /card/i.test(said8) && diffStores(s8a, s8b).length === 0, { hasConnect, picked8, said8, d: diffStores(s8a, s8b) });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> hasConnect && picked8 && !!said8 && /card/i.test(said8) && diffStores(s8a, s8b).length === 0, { hasConnect, picked8, said8, d: diffStores(s8a, s8b) });
+    hasConnect && picked8 && !!said8 && /note/i.test(said8) && diffStores(s8a, s8b).length === 0, { hasConnect, picked8, said8, d: diffStores(s8a, s8b) });
 
   // ---- OFF -------------------------------------------------------------------------------------------------------------------------------
   await open(app, false, '/page/cd-m-b');

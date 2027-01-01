@@ -88,12 +88,17 @@ try {
       await soft("!!document.querySelector('[data-story-names] [data-name-row=\"Maren Oake\"]')", 9000);
       await right('[data-story-names] [data-name-row="Maren Oake"] [data-name]');
       const person = await said();
-      ok(`[${name}] N1 a right-click on a person says Next Place, Her Card, Where Did I Say That? and Rename Everywhere, each with its sign`,
-        ['Next Place', 'Her Card', 'Where Did I Say That?', 'Rename Everywhere'].every((w) => words(person).includes(w)) && person.every((r) => r.sign), person);
+      // SUCCESSOR (FIX, Jan 1: L137, the row that opens a person's or place's note reads Open Note). The old line:
+      //> ok(`[${name}] N1 a right-click on a person says Next Place, Her Card, Where Did I Say That? and Rename Everywhere, each with its sign`,
+      ok(`[${name}] N1 a right-click on a person says Next Place, Open Note, Where Did I Say That? and Rename Everywhere, each with its sign`,
+        //> ['Next Place', 'Her Card', 'Where Did I Say That?', 'Rename Everywhere'].every((w) => words(person).includes(w)) && person.every((r) => r.sign), person);
+        ['Next Place', 'Open Note', 'Where Did I Say That?', 'Rename Everywhere'].every((w) => words(person).includes(w)) && person.every((r) => r.sign), person);
       await esc();
       await right('[data-story-names] [data-name-row="The Anchor"] [data-name]');
       const place = await said();
-      ok(`[${name}] N2 a right-click on a place says Her Card among them`, words(place).includes('Her Card'), place);
+      // SUCCESSOR (FIX, Jan 1: L137, the row that opens a person's or place's note reads Open Note). The old line:
+      //> ok(`[${name}] N2 a right-click on a place says Her Card among them`, words(place).includes('Her Card'), place);
+      ok(`[${name}] N2 a right-click on a place says Open Note among them`, words(place).includes('Open Note'), place);
       await esc();
       await right('[data-story-names] [data-name-row="Maren Oake"] [data-name]');
       await pick('Rename Everywhere');

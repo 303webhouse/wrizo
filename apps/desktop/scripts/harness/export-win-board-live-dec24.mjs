@@ -124,7 +124,9 @@ await withHarness(async (app) => {
   const w1 = { sum: await text('[data-export-window] [data-export-sum]'), rows: await ev("[...document.querySelectorAll('[data-export-window] [data-export-sheet-row] b')].map((b) => b.textContent).join(' ')"),
     left: await text('[data-export-window] [data-export-left]'), images: await ev("document.querySelectorAll('[data-export-window] [data-export-sheet=\"pdf\"] image').length"), pager: await text('[data-export-window] [data-export-pager] span') };
   await frame('export-board-machina-2560');
-  ok('W1', open && w1.sum === '9 Sheets' && w1.rows === '1 2 3 4 5 6 7 8 9' && w1.left === '2 Cards stay out: they belong to no Sheet.' && w1.images === 6 && w1.pager.includes('1') && w1.pager.includes('3'), w1);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('W1', open && w1.sum === '9 Sheets' && w1.rows === '1 2 3 4 5 6 7 8 9' && w1.left === '2 Cards stay out: they belong to no Sheet.' && w1.images === 6 && w1.pager.includes('1') && w1.pager.includes('3'), w1);
+  ok('W1', open && w1.sum === '9 Sheets' && w1.rows === '1 2 3 4 5 6 7 8 9' && w1.left === '2 Notes stay out: they belong to no Sheet.' && w1.images === 6 && w1.pager.includes('1') && w1.pager.includes('3'), w1);
 
   // W2
   const pdfBytes = await out('pdf', 'application/pdf');

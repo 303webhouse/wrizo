@@ -100,7 +100,9 @@ await withHarness(async (app) => {
 
     // ---- the Board ----
     const wall = await read('[data-as="wall"]'), list = await read('[data-as="list"]');
-    const addName = theme === 'flux' ? 'Add node' : 'Add Card';
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> const addName = theme === 'flux' ? 'Add node' : 'Add Card';
+    const addName = theme === 'flux' ? 'Add node' : 'Add Note';
     const add = await read('[data-add-card]');
     const tips = [];
     tips.push(await tipOf('[data-as="wall"]', 'Wall'));

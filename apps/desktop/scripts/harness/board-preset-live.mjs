@@ -140,8 +140,11 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- My Presets
   await openMine(app);
   const m1 = await app.evalJs(BOX);
-  ok('M1: New Page, My Presets: a Board card, "Board · 3 Cards", "Make Board", with Rename, Duplicate and Delete',
-    !!m1 && m1.cards.length === 1 && J(m1.cards[0].slice(0, 3)) === J(['Kingdom Starter', 'Board · 3 Cards', true]) && m1.use === 'Make Board'
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('M1: New Page, My Presets: a Board card, "Board · 3 Cards", "Make Board", with Rename, Duplicate and Delete',
+  ok('M1: New Page, My Presets: a Board card, "Board · 3 Notes", "Make Board", with Rename, Duplicate and Delete',
+    //> !!m1 && m1.cards.length === 1 && J(m1.cards[0].slice(0, 3)) === J(['Kingdom Starter', 'Board · 3 Cards', true]) && m1.use === 'Make Board'
+    !!m1 && m1.cards.length === 1 && J(m1.cards[0].slice(0, 3)) === J(['Kingdom Starter', 'Board · 3 Notes', true]) && m1.use === 'Make Board'
     // [WHAT'S IN IT, Fable Dec 10 11:29 pm: a fourth button; SUCCESSOR below] && J(m1.acts) === J(['Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && /1 first line of yours/.test(m1.sum || ''), J(m1));
     // PARKED (PRESETS-B, Dec 24: Save as File beside Duplicate on a preset card; Fable, wave four 5.3). The former line, verbatim:
     //>&& J(m1.acts) === J(['What’s in “Kingdom Starter”', 'Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && /1 first line of yours/.test(m1.sum || ''), J(m1));

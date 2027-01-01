@@ -168,7 +168,9 @@ const SENTENCES = {
     recedeHint: 'Type and the menus fade; pause, reach an edge, or press Esc to bring them back.',
     helpFreeWrite: 'Write forward only. No going back to edit.',
     helpPublish: 'Share a page as a link or a file.',
-    helpGrafts: 'Grafts join pages, cards and boards.',
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> helpGrafts: 'Grafts join pages, cards and boards.',
+    helpGrafts: 'Grafts join pages, notes and boards.',
   },
   flux: {
     helpTemplates: 'Ready-made doc layouts.',

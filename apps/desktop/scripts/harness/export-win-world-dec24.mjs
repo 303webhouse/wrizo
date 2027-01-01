@@ -31,7 +31,9 @@ const EVENTS = [event('flood', 0, 'The flood'), event('hook', 1, 'The hook is mo
 const inIt = (line, v) => ({ who: { in: true, at: AT }, held: { line: { mine: line, at: AT } }, place: { v, at: AT } });
 const CAST = { kind: 'characters', board: { id: 'ppl', at: AT }, cards: { maren: { show: { line: { on: true, at: AT } }, held: { line: { mine: 'Harbourmaster of Varn.', at: AT } } } } };
 const TIMES = { kind: 'timeline', board: { id: 'times', at: AT }, cards: { flood: inIt('The flood', 0), hook: inIt('The hook is moved', 1) } };
-const LINE = 'From Your World: 3 People, 2 Events. 1 Card Has Changed.';
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+//> const LINE = 'From Your World: 3 People, 2 Events. 1 Card Has Changed.';
+const LINE = 'From Your World: 3 People, 2 Events. 1 Note Has Changed.';
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -111,7 +113,9 @@ await withHarness(async (app) => {
   await goto('ch-2');
   await open();
   const d = await goes('changed', 'cast');
-  ok('L6 "1 Card Has Changed" goes to the Section that holds the Card', d.window === false && d.title === 'Characters' && d.open === true, d);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('L6 "1 Card Has Changed" goes to the Section that holds the Card', d.window === false && d.title === 'Characters' && d.open === true, d);
+  ok('L6 "1 Note Has Changed" goes to the Section that holds the Card', d.window === false && d.title === 'Characters' && d.open === true, d);
 
   await goto('ch-1');
   await open();
@@ -119,7 +123,9 @@ await withHarness(async (app) => {
   const less = await line();
   await press('[data-export-window] [data-export-part="cast"] input');
   const none = await ev("[!!document.querySelector('[data-export-window] [data-bx-line=\"world\"]'), !!document.querySelector('[data-export-window] [data-export-before]')]");
-  ok('L7 a Section ticked out takes its count with it, and with neither there is no line', less === 'From Your World: 3 People. 1 Card Has Changed.' && J(none) === J([false, true]), [less, none]);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('L7 a Section ticked out takes its count with it, and with neither there is no line', less === 'From Your World: 3 People. 1 Card Has Changed.' && J(none) === J([false, true]), [less, none]);
+  ok('L7 a Section ticked out takes its count with it, and with neither there is no line', less === 'From Your World: 3 People. 1 Note Has Changed.' && J(none) === J([false, true]), [less, none]);
   // her words in every room: the line, and the green words against what stands behind them
   const reads = () => ev(`(() => { const b = document.querySelector('[data-export-window] [data-bx-world="changed"]'); if (!b) return null;
     const rgb = (c) => { const n = (c.match(/-?[\\d.]+/g) || []).map(Number); return c.startsWith('color(') ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : [n[0], n[1], n[2], n[3] ?? 1]; };

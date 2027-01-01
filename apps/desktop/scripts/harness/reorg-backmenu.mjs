@@ -207,7 +207,9 @@ await withHarness(async (app) => {
   // ok("A1-S [successor] Sources lists by kind: Boards (X board and Y board, never the Plan Board), then the cards (the Plan Board's three in order, then X's linked card), then the linked Page; kinds in Machina's words; each board has its Open",
   // Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Block') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
   ok("A1-S [successor 2] Sources lists by kind: Boards (X board and Y board, never the Plan Board), then the cards (the Plan Board's three in order, then X's linked card), then the linked Page; a card's kind said as Card; each board has its Open",
-    Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Card') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Card') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
+    Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Note') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
   const mutated = Array.isArray(kinds) && kinds.length ? [[kinds[0][0], ['bm-own', ...kinds[0][1]], kinds[0][2]], ...kinds.slice(1)] : [];
   ok("A1-M-S [successor] the same read with the Plan Board listed under Boards goes red (the mutant is read by A1-S's own predicate)", Array.isArray(kinds) && shapeK(mutated) !== want, shapeK(mutated));
 

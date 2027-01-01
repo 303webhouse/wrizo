@@ -148,7 +148,9 @@ try {
     const removeName = await ev("document.querySelector('[data-view-act=\"remove\"]')?.getAttribute('aria-label') ?? null");
     await press('[data-view-act="tag"]');
     const asks = await ev("(() => { const i = document.querySelector('[data-view-newtag]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
-    ok('W7 "Add a Tag" asks for "Tag"; the remove act reads "Remove #ch3 From These Cards"', J(asks) === J(['Tag', 'Tag']) && removeName === 'Remove #ch3 From These Cards', { asks, removeName });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('W7 "Add a Tag" asks for "Tag"; the remove act reads "Remove #ch3 From These Cards"', J(asks) === J(['Tag', 'Tag']) && removeName === 'Remove #ch3 From These Cards', { asks, removeName });
+    ok('W7 "Add a Tag" asks for "Tag"; the remove act reads "Remove #ch3 From These Notes"', J(asks) === J(['Tag', 'Tag']) && removeName === 'Remove #ch3 From These Notes', { asks, removeName });
 
     const worn = {};
     for (const page of ['light', 'dark']) {

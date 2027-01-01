@@ -166,9 +166,13 @@ await withHarness(async (app) => {
         return { buttonCount: buttons.length, labels: [...buttons].map(b => b.textContent.trim()) };
       })()`);
       // ARCHIVED PARK (#13 step 14): archive/b3.mjs.parked.md record 1
-      ok('ab4.mjs S5 lineage, generation 9 [word-diet-layouts successor]: the board sliver carries its FOUR hand tools, in order - Add card, New Page, + Filed Pages, From a deck… - and no footer toggle',
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok('ab4.mjs S5 lineage, generation 9 [word-diet-layouts successor]: the board sliver carries its FOUR hand tools, in order - Add card, New Page, + Filed Pages, From a deck… - and no footer toggle',
+      ok('ab4.mjs S5 lineage, generation 9 [word-diet-layouts successor]: the board sliver carries its FOUR hand tools, in order - Add note, New Page, + Filed Pages, From a deck… - and no footer toggle',
         sliverShape.buttonCount === 4
-          && sliverShape.labels[0] === 'Add card' && sliverShape.labels[1] === 'New Page'
+          // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+          //> && sliverShape.labels[0] === 'Add card' && sliverShape.labels[1] === 'New Page'
+          && sliverShape.labels[0] === 'Add note' && sliverShape.labels[1] === 'New Page'
           && sliverShape.labels[2] === '+ Filed Pages' && sliverShape.labels[3] === 'From a deck…'
           && !sliverShape.labels.includes('Show grafts'),
         JSON.stringify(sliverShape));

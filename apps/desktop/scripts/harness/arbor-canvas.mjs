@@ -23,14 +23,20 @@ const LIST = {
   walkReadoutPlan: ['Board', 'Canvas'], boardRenameLabel: ['Rename this board', 'Rename this canvas'], pageFacePortToBoard: ['Port to a Board…', 'Port to a Canvas…'],
   pageFacePin: ['Pin to a Board…', 'Pin to a Canvas…'], stripPlan: ['Boards', 'Canvases'], cascadePlanBoardsConnected: ['Boards grafted', 'Canvases grafted'],
   cascadePlanRelationOwn: ['its own plan board', 'its own plan canvas'], cascadeCardCopyTo: ['Copy to a board…', 'Copy to a canvas…'], cascadeCardCopyTitle: ['Copy to Board', 'Copy to Canvas'],
-  cascadeCardCopyNote: ['A copy is a new card owned by the board it lands on. Its threads do not come with it, and edits do not follow.', 'A copy is a new card owned by the canvas it lands on. Its threads do not come with it, and edits do not follow.'],
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> cascadeCardCopyNote: ['A copy is a new card owned by the board it lands on. Its threads do not come with it, and edits do not follow.', 'A copy is a new card owned by the canvas it lands on. Its threads do not come with it, and edits do not follow.'],
+  cascadeCardCopyNote: ['A copy is a new note owned by the board it lands on. Its threads do not come with it, and edits do not follow.', 'A copy is a new note owned by the canvas it lands on. Its threads do not come with it, and edits do not follow.'],
   cascadeCardRemove: ['Remove from this board', 'Remove from this canvas'], cascadeCardOnlyBoard: ['its only board', 'its only canvas'], cascadeOpenBoard: ['Open the board', 'Open the canvas'],
   cascadePlanSectionBoards: ['Boards', 'Canvases'], cascadePlanLinkedHeading: ['Linked to this board', 'Linked to this canvas'], cascadePinDisplay: ['Display on Board', 'Display on Canvas'],
   cascadePinHide: ['Hide from the board', 'Hide from the canvas'], railBoard: ['Board', 'Canvas'], ctxDeleteBoard: ['Delete board', 'Delete canvas'], linksKindBoard: ['Board', 'Canvas'],
-  graftSearch: ['Search cards, pages, boards…', 'Search cards, pages, canvases…'], graftGroupBoards: ['Boards', 'Canvases'], graftPlanBoard: ['Plan board', 'Plan canvas'],
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> graftSearch: ['Search cards, pages, boards…', 'Search cards, pages, canvases…'], graftGroupBoards: ['Boards', 'Canvases'], graftPlanBoard: ['Plan board', 'Plan canvas'],
+  graftSearch: ['Search notes, pages, boards…', 'Search notes, pages, canvases…'], graftGroupBoards: ['Boards', 'Canvases'], graftPlanBoard: ['Plan board', 'Plan canvas'],
   openPagesPlace: ['Place on this board', 'Place on this canvas'], sectionsNewBoard: ['New Board', 'New Canvas'], sectionsEmptyBoards: ['No boards here yet.', 'No canvases here yet.'],
   placesBoardsZoneLabel: ['Boards this page can join', 'Canvases this page can join'], placesBoardsEmpty: ['No boards yet.', 'No canvases yet.'],
-  helpGrafts: ['Grafts join pages, cards and boards.', 'Grafts join pages, cards and canvases.'],
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> helpGrafts: ['Grafts join pages, cards and boards.', 'Grafts join pages, cards and canvases.'],
+  helpGrafts: ['Grafts join pages, notes and boards.', 'Grafts join pages, notes and canvases.'],
 };
 const KEYS = Object.keys(LIST);
 const READ = `(() => { const d = window.wrizoDeskLexicon, l = window.wrizoLexicon; if (!d || !l) return null; const keys = ${J(KEYS)}; const out = {};

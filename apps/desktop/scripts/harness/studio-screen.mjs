@@ -290,7 +290,9 @@ async function run(app, part) {
   // ok('SC6c Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey tucks inside Varn (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y > 0.4 && inside.y < 0.52, { west, north, inside });
   ok('SC6c [successor] Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey under Varn\'s bottom edge (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y >= 0.5195, { west, north, inside });
   const added = await ev("document.querySelector('[data-studio-added]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
-  ok('SC6d the panel says "3 Cards added · Undo"', /^3 Cards added · Undo$/.test(added ?? ''), added);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('SC6d the panel says "3 Cards added · Undo"', /^3 Cards added · Undo$/.test(added ?? ''), added);
+  ok('SC6d the panel says "3 Notes added · Undo"', /^3 Notes added · Undo$/.test(added ?? ''), added);
   const north1 = await northMark();
   // SC17 the north mark at another zoom
   const northSize = () => ev("(() => { const n = document.querySelector('.board-canvas [data-studio-north]'); if (!n) return null; const r = n.getBoundingClientRect(); return { h: Math.round(r.height * 10) / 10, w: Math.round(r.width * 10) / 10, zoom: Number(document.querySelector('.board-canvas').style.getPropertyValue('--f3-zoom') || 1) }; })()");
@@ -471,7 +473,9 @@ async function run(app, part) {
   await openBoard();
   await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1300);
   const list22 = await ev("({ names: [...document.querySelectorAll('[data-studio] .wz-studio-row .wz-studio-slip-name')].map((e) => e.textContent), people: [...document.querySelectorAll('[data-studio-group=people] .wz-studio-slip-name')].map((e) => e.textContent), near: [...document.querySelectorAll('[data-studio-near]')].map((e) => e.textContent), had: document.querySelector('[data-studio-had]')?.textContent.trim() ?? '' })");
-  ok('SC22 a Card of hers names a place by the app\'s rule ("the glass abbey" is the Glass Abbey); a name that is one word of a Card\'s is offered last and says so', !list22.names.includes('Glass Abbey') && list22.had === '2 already have a Card.' && J(list22.people) === J(['Ash', 'Orrin']) && J(list22.near) === J(['Orrin Vale has a Card.']), list22);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('SC22 a Card of hers names a place by the app\'s rule ("the glass abbey" is the Glass Abbey); a name that is one word of a Card\'s is offered last and says so', !list22.names.includes('Glass Abbey') && list22.had === '2 already have a Card.' && J(list22.people) === J(['Ash', 'Orrin']) && J(list22.near) === J(['Orrin Vale has a Card.']), list22);
+  ok('SC22 a Card of hers names a place by the app\'s rule ("the glass abbey" is the Glass Abbey); a name that is one word of a Card\'s is offered last and says so', !list22.names.includes('Glass Abbey') && list22.had === '2 already have a Note.' && J(list22.people) === J(['Ash', 'Orrin']) && J(list22.near) === J(['Orrin Vale has a Note.']), list22);
 
   ok('SC0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }

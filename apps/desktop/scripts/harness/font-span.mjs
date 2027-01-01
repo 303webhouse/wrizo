@@ -160,8 +160,11 @@ await withHarness(async (app) => {
     await highlight(app, CE, 'counted gulls');
     await sleep(300);
     const c0 = await scopeState(app, '.board-popup-dock');
-    ok(`${T} CARD: the dock's scopes read "Selection" / "Whole card", and the highlight puts it on Selection`,
-      !!c0 && c0.scopes.length === 2 && c0.scopes[0].text === 'Selection' && c0.scopes[1].text === 'Whole card' && c0.scopes[0].on === 'true', JSON.stringify(c0));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok(`${T} CARD: the dock's scopes read "Selection" / "Whole card", and the highlight puts it on Selection`,
+    ok(`${T} CARD: the dock's scopes read "Selection" / "Whole note", and the highlight puts it on Selection`,
+      //> !!c0 && c0.scopes.length === 2 && c0.scopes[0].text === 'Selection' && c0.scopes[1].text === 'Whole card' && c0.scopes[0].on === 'true', JSON.stringify(c0));
+      !!c0 && c0.scopes.length === 2 && c0.scopes[0].text === 'Selection' && c0.scopes[1].text === 'Whole note' && c0.scopes[0].on === 'true', JSON.stringify(c0));
     ok(`${T} CARD: both scope labels FIT at the dock's width - neither is clipped, and both sit inside the Typeface section`,
       !!c0 && c0.scopes.length === 2 && c0.scopes.every((b) => !b.clipped && b.inside), JSON.stringify(c0 && c0.scopes));
     await openFaceList(app, '.board-popup-dock'); await press(app, rowExpr('.board-popup-dock', 'Courier Prime'), "the card's Courier Prime row");
