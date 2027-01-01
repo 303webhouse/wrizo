@@ -11,7 +11,7 @@ import { registerFlush } from '../../store/flushRegistry';
 import { liveBoxes } from '../../store/boxTombstones';
 import { boardName } from '../../store/entryText';
 import { planWriteThis } from '../../store/writePlace';
-import { noteIsNow, withNoteIs } from '../../store/noteIs';
+import { noteIsNow, ownKinds, withNoteIs } from '../../store/noteIs';
 import { requestDelete } from '../../store/deleteGate';
 import { withCardText } from '../../store/textMarks';
 import { putInNotes } from '../../store/noteMoves';
@@ -67,7 +67,7 @@ export function NoteAway({ at, onClose, onPlace, scoped }: { at: { boardId: stri
       note={{
         ...pen, box, boardId: at.boardId, named: !!box.deckStep || (!!box.cardKind && !!faceKind(boxes, box)),
         where: inNotes ? t('drawerPlaceNotes') : boardName(board?.text ?? '', '') || t('noteThisBoard'), loose: inNotes,
-        isNow: inNotes ? undefined : noteIsNow(boxes, box, t), sizeNow: undefined,
+        isNow: inNotes ? undefined : noteIsNow(boxes, box, t), kinds: ownKinds(boxes, t), sizeNow: undefined,
         onWords: (text, head) => { pending.current = { text, head: head ?? pending.current?.head }; window.clearTimeout(timer.current); timer.current = window.setTimeout(save, 700); },
         acts: {
           is: (what) => write((all) => withNoteIs(all, box.id, what, t, new Date().toISOString())),

@@ -18,7 +18,7 @@ import {
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
 import { CardBox, type NoteBits } from '../../components/board/NoteWindow';
 import { useNotePen } from '../../components/board/NoteAway';
-import { noteIsNow, withNoteIs } from '../../store/noteIs';
+import { noteIsNow, ownKinds, withNoteIs } from '../../store/noteIs';
 import { putInNotes } from '../../store/noteMoves';
 import { faceKind } from '../CardFields';
 import { OutlineProjection, StoryboardProjection } from '../../components/BoardProjection';
@@ -608,7 +608,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const patchNote = (boxId: string, p: Partial<Box>): void => { flushText(); if (!inStore(boxId)) return; write(storedLive().map((b) => { if (b.id !== boxId) return b; const next = { ...b, ...p, updatedAt: new Date().toISOString() }; for (const k of Object.keys(p) as (keyof Box)[]) if (p[k] === undefined) delete next[k]; return next; })); };
   const noteHere: NoteBits | undefined = popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId ? {
     ...notePen, box: popupBox, boardId: id, named: !!popupBox.deckStep || (!!popupBox.cardKind && !!faceKind(boxes, popupBox)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'),
-    isNow: noteIsNow(boxes, popupBox, t), sizeNow: undefined, onWords: (text, head) => { popupRef.current.onText(popupBox.id, text); if (head && popupBox.head !== head) patchNote(popupBox.id, { head }); },
+    isNow: noteIsNow(boxes, popupBox, t), kinds: ownKinds(boxes, t), sizeNow: undefined, onWords: (text, head) => { popupRef.current.onText(popupBox.id, text); if (head && popupBox.head !== head) patchNote(popupBox.id, { head }); },
     acts: {
       is: (what) => { flushText(); if (inStore(popupBox.id)) write(withNoteIs(storedLive(), popupBox.id, what, t, new Date().toISOString())); }, size: () => undefined,
       color: (c) => patchNote(popupBox.id, { color: c ?? undefined }), set: (p) => patchNote(popupBox.id, p), strokes: (next) => patchNote(popupBox.id, { strokes: next.length ? next : undefined }),

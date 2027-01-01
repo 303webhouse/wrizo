@@ -5534,3 +5534,5 @@ webStartNone=A web ties notes together. Write two to begin.
 webTieTo=Tie to Another
 webTieNow=Press the Other One
 worldRoll=Roll Names and People
+noteIsOwn=Your Own
+noteIsOwnEg=Ship, spell, song…

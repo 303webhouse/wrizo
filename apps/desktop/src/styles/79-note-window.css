@@ -30,7 +30,7 @@
 .wz-nw-near{ display:inline-flex; gap:2px; }
 
 /* her words */
-:root .board-popup.wz-nw > .board-popup-editor{ flex:1 1 auto; min-height:170px; margin:0; padding:20px var(--nw-side) 24px; border:0; font-size:17px; line-height:1.55; }
+:root .board-popup.wz-nw > .board-popup-editor{ flex:1 1 auto; min-height:170px; margin:0; padding:20px var(--nw-side) 24px; border:0; font-size:calc(17px * var(--card-type-k, 1)); line-height:1.55; }
 :root .board-popup.wz-nw > .board-popup-picture{ width:100%; max-height:44vh; object-fit:contain; margin-top:18px; }
 .wz-nw-draw{ position:relative; flex:none; margin:0 var(--nw-side) 22px; overflow:hidden; }
 .wz-nw-draw[data-live]{ background:color-mix(in srgb, var(--ink-on-card) 5%, transparent); }
@@ -61,7 +61,7 @@
 :root:root[data-theme] .board-popup.wz-nw > .board-popup-dock{ position:absolute; right:calc(100% + var(--nw-tab)); left:auto; top:26px; bottom:auto; transform:none; box-sizing:border-box; width:min(336px, calc(50vw - var(--wz-card-half) - var(--nw-tab) - 10px)); max-width:none; max-height:calc(100vh - 80px); overflow-y:auto; margin:0; padding:18px; border:0; border-radius:0; background:var(--drawn-ground); color:var(--drawn-ink); box-shadow:0 10px 34px rgba(0,0,0,.28); }
 .wz-nw-set > h4{ margin:20px 0 8px; font:600 14px/1.2 var(--font-contentLabel); letter-spacing:0; text-transform:none; color:var(--drawn-ink); } .wz-nw-set > h4:first-child{ margin-top:0; }
 .wz-nw-kinds{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; }
-:root .wz-nw-set:not(#_) .wz-nw-kinds > .drawn-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; height:78px; padding:0 4px; border:0; font:500 13.5px/1.1 var(--font-contentLabel); cursor:pointer; }
+:root .wz-nw-set:not(#_) .wz-nw-kinds > .drawn-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:70px; padding:0 4px; border:0; font:500 13.5px/1.1 var(--font-contentLabel); cursor:pointer; }
 .wz-nw-sizes{ display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; }
 :root .wz-nw-set:not(#_) .wz-nw-sizes > .drawn-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; height:60px; padding:0 2px; border:0; font:500 13px/1.1 var(--font-contentLabel); cursor:pointer; }
 .wz-nw-colors{ display:flex; gap:6px; }
@@ -84,11 +84,12 @@
 /* A PERSON, A PLACE, A GROUP: the portrait beside the name, the words under both, then the blanks in two columns, each as wide as its column, then what can be asked of them */
 :root:root:root[data-theme] .board-popup.wz-nw.board-popup--face:not(#_){ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto; align-content:start; }
 :root:root[data-theme] .board-popup.wz-nw.board-popup--face > .wz-cf-face:not(#_){ position:relative; grid-area:1 / 1; display:block; align-self:start; width:112px; height:134px; margin:26px 0 0 var(--nw-side); padding:0; }
+:root:root[data-theme] .board-popup.wz-nw.board-popup--face > .wz-cf-face[data-face-kind='house']:not(#_){ height:112px; }   /* a crest and a sign are square */
 :root:root[data-theme] .board-popup.wz-nw.board-popup--face > .wz-cf-face:not(#_) > .wz-cf-face-open{ position:static; width:100%; height:100%; margin:0; }
 :root:root[data-theme] .board-popup.wz-nw.board-popup--face > .wz-cf-face:not(#_) > .wz-cf-full{ position:absolute; inset:5px 5px auto auto; margin:0; opacity:0; }
 .board-popup.wz-nw.board-popup--face > .wz-cf-face:is(:hover, :focus-within) > .wz-cf-full{ opacity:1 !important; }
 .board-popup.wz-nw.board-popup--face > .wz-nw-head{ grid-area:1 / 2; align-content:start; padding-left:20px; }
-:root:root[data-theme] .board-popup.wz-nw.board-popup--face > .board-popup-editor:not(#_){ grid-area:2 / 1 / 3 / -1; width:auto; min-height:104px; padding:20px var(--nw-side) 18px; font-family:var(--font-prose); font-size:17px; font-weight:400; line-height:1.55; }
+:root:root[data-theme] .board-popup.wz-nw.board-popup--face > .board-popup-editor:not(#_){ grid-area:2 / 1 / 3 / -1; width:auto; min-height:104px; padding:20px var(--nw-side) 18px; font-family:var(--font-prose); font-size:calc(17px * var(--card-type-k, 1)); font-weight:400; line-height:1.55; }
 .board-popup.wz-nw.board-popup--face > :is(.board-popup-picture, .wz-nw-draw, .wz-said, .wz-nw-foot, .wz-cf-panel){ grid-column:1 / -1; }
 :root:root:root[data-theme] .board-popup.wz-nw > .wz-cf-facts:not(#_){ grid-column:1 / -1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 30px; margin:0 var(--nw-side) 18px; padding:0; }
 :root:root:root[data-theme] .board-popup.wz-nw > .wz-cf-facts:not(#_) > .wz-cf-row{ display:grid; grid-template-columns:96px minmax(0, 1fr); align-items:center; gap:10px; min-height:36px; margin:0; padding:0; border:0; grid-column:auto; }
@@ -100,4 +101,11 @@
 .board-popup.wz-nw > .wz-said{ margin:0 var(--nw-side) 8px !important; }
 .board-popup.wz-nw > .wz-said:last-of-type{ margin-bottom:20px !important; }
 @media (max-width:820px){ :root:root:root[data-theme] .board-popup.wz-nw > .wz-cf-facts:not(#_){ grid-template-columns:1fr; } }
-:root:root[data-theme] .board-popup.wz-nw.board-popup--face > .board-popup-editor:not(#_)::first-line{ font-size:17px; font-weight:400; line-height:1.55; letter-spacing:0; }   /* (her name for it has a field of its own, so her first line here is her first words) */
+:root:root[data-theme] .board-popup.wz-nw.board-popup--face > .board-popup-editor:not(#_)::first-line{ font-size:calc(17px * var(--card-type-k, 1)); font-weight:400; line-height:1.55; letter-spacing:0; }   /* (her name for it has a field of its own, so her first line here is her first words) */
+/* THE LIST OF A KIND'S BLANKS stands under the blanks, in the window's own width (FIX, Jan 1: it lay over her name and her picture, or pushed the head and the foot into the left half) */
+:root:root:root[data-theme] .board-popup.wz-nw > .wz-cf-panel:not(#_){ grid-column:1 / -1; grid-row:auto; align-self:auto; contain:none; overflow:visible; margin:0 var(--nw-side) 18px; padding:16px 18px 14px; border:0; background:color-mix(in srgb, var(--ink-on-card) 5%, transparent); }
+:root .board-popup.wz-nw > .wz-cf-panel:not(#_) :is(.wz-cf-head, .wz-cf-note, .wz-cf-name, .wz-cf-type, .wz-cf-add){ font-family:var(--font-contentLabel); letter-spacing:0; text-transform:none; } :root .board-popup.wz-nw > .wz-cf-panel:not(#_) .wz-cf-head{ margin:0 0 4px; font-size:15px; font-weight:600; } :root .board-popup.wz-nw > .wz-cf-panel:not(#_) .wz-cf-note{ margin:0 0 10px; font-size:13.5px; } :root .board-popup.wz-nw > .wz-cf-panel:not(#_) :is(.wz-cf-name, .wz-cf-add){ font-size:14.5px; } :root .board-popup.wz-nw > .wz-cf-panel:not(#_) .wz-cf-type{ font-size:13px; }
+/* a shape tried on from the tray says so on the portrait's foot */
+.board-popup.wz-nw > .wz-cf-facts > .wz-cf-tag{ position:absolute; left:calc(var(--nw-side) + 6px); top:130px; margin:0; }
+/* a kind of her own, by the name she types */
+:root .wz-nw-set:not(#_) .wz-nw-kindin{ grid-column:1 / -1; height:40px; box-sizing:border-box; padding:0 12px; border:0; border-bottom:2px solid var(--brass); background:var(--drawn-fill); color:var(--drawn-ink); font:500 15px/1 var(--font-contentLabel); outline:none; } .wz-nw-kinds > .drawn-btn > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.25; }
