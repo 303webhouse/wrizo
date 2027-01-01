@@ -13,7 +13,9 @@ await hand('ATLAS-SHARP-DEC31', 10, async (k) => { const { app, ev, ok } = k; aw
   const there = (js, label) => app.waitFor(js, { label, timeout: 60000 }).then(() => true, () => false), stands = () => there("!!document.querySelector('[data-split-atlas] [data-atlas][data-stands]')", 'the map stands');
   await k.go('as-page', { theme: 'plateau', tone: 'light' });
   // a small land to work out, so that a machine with no graphics chip can keep up; the dots to a pixel are the screen's own
-  await ev(`window.wrizoAtlasSize = { tw: 512, jw: 256 }; [...document.querySelectorAll('.wz-strip-item')].find((e) => e.getAttribute('aria-label') === 'World')?.click(); null`);
+  // SUCCESSOR (FIX, Jan 1: vw1 check 7, a rail button is named by its data-category or its own door, never by the class alone). The old line:
+  //> await ev(`window.wrizoAtlasSize = { tw: 512, jw: 256 }; [...document.querySelectorAll('.wz-strip-item')].find((e) => e.getAttribute('aria-label') === 'World')?.click(); null`);
+  await ev(`window.wrizoAtlasSize = { tw: 512, jw: 256 }; document.querySelector('[data-world-door]')?.click(); null`);
   await there("!!document.querySelector('.wz-world [data-atlas][data-stands]')", 'her World');
   await ev("(() => { const b = [...document.querySelectorAll('button')].find((e) => /beside/i.test(e.getAttribute('aria-label') || '')); b?.click(); return !!b; })()"); await there("!!document.querySelector('.wz-split-grip')", 'the divider');
   const up = await stands(), S = 'window.wrizoAtlas.stage'; await sleep(1200);

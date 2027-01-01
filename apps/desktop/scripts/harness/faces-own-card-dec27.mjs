@@ -32,7 +32,9 @@ await withHarness(async (app) => {
     const at = await ev(`(() => { const e = document.querySelector('[data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + 8]; })()`);
     if (!at) return false;
     await press(at[0], at[1]);
-    await app.keyCombo('k'); if (!(await until("!!document.querySelector('[data-find-q]')", 'Find', 8000))) return false;
+    // SUCCESSOR (FIX, Dec 31): a reopened Find holds her last search for one paint, and this typed into it ("facesfaces", nothing found, on the third Card). It waits for the empty box. The old line:
+    //> await app.keyCombo('k'); if (!(await until("!!document.querySelector('[data-find-q]')", 'Find', 8000))) return false;
+    await app.keyCombo('k'); if (!(await until("document.querySelector('[data-find-q]')?.value === ''", 'Find', 8000))) return false;
     await app.cdp('Input.insertText', { text: 'faces' }); await sleep(600);
     await app.key('Enter');
     const up = await until("!!document.querySelector('[data-faces-window] [data-faces-person]')", 'the window', 20000);

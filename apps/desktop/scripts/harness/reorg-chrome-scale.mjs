@@ -225,7 +225,9 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the crumb reads "Section n of m"; MUT-K10 reads through k10, so it follows. The original two lines, verbatim:
   // const k10 = (p) => !!p && !!p.part && /Part \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
   // ok('K10 the crumb\'s current Part ("Part n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
-  const k10 = (p) => !!p && !!p.part && /Section \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sec 2/3"; the whole words stay on its title). The old line:
+  //> const k10 = (p) => !!p && !!p.part && /Section \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
+  const k10 = (p) => !!p && !!p.part && /Sec \d+\/\d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
   ok('K10 the crumb\'s current Section ("Section n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
     SIZES.map(([w]) => ({ w, part: read[w].pass2 && read[w].pass2.part, bar: read[w].pass2 && read[w].pass2.bar, ratio: read[w].pass2 ? +contrast(read[w].pass2.part, read[w].pass2.bar).toFixed(2) : null })));
   const b2 = b.pass2 || {};
