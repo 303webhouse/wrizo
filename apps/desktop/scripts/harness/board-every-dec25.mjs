@@ -85,6 +85,15 @@ await withHarness(async (app) => {
   await esc();
   const gone = await see();
   ok('E5 Not Sure? opens the Guide; Esc comes back to this window, and the next Esc shuts it', guide.open && guide.asks && back.open && !back.old && !gone.open && !gone.old, { guide, back: { open: back.open, old: back.old }, gone: { open: gone.open, old: gone.old } });
+  // Jan 1 (FIX, Fable's line): the keyboard is in the window again once the Guide is shut.
+  await openWin();
+  await press(`${WIN} [data-preset="help-me-choose"]`, 'Not Sure?', 900);
+  await esc();
+  await app.typeKeys('pl'); await sleep(300);
+  const typed = await ev("document.querySelector('[data-bp-search]')?.value ?? null");
+  ok('E5b what she types after the Guide is shut lands in the search', typed === 'pl', { typed });
+  await app.key('Backspace'); await app.key('Backspace'); await sleep(200);
+  await esc();
 
   await openWin();
   await app.cdp('Input.insertText', { text: 'comic' });
