@@ -1,9 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { CardMap, deckMap, visualMap } from '../../components/CardMap';
-import { DOOR_ROOMS } from '../../components/boardDoorRooms';
 import { FORMS_GROUPS, cardRange, coverTermKey } from '../../decks/formCounts';
-import type { DeckDefinition, DeckRoom } from '../../decks/types';
+import type { DeckDefinition } from '../../decks/types';
 import type { VisualRow } from '../../decks/visual';
 import type { KindsRow } from '../../decks/people';
 import type { GuideNode } from '../presetGuide';
@@ -12,6 +11,7 @@ import { projectType } from '../projects/projectTypes';
 import { presetBar } from './myPresets';
 import { GENRE_SETS, type PlanPreset } from './planPresets';
 import { presetsFor } from './PresetsMenu';
+import { NEEDS } from '../newWindow/needs';
 
 // THE BUILT-INS BESIDE MY PRESETS (PRESETS-B, Dec 15; mockup A1: "the built-in doors down the left, My Presets under them, in one picker"). Each place that opens PresetPicker.tsx hands it its own doors from here:
 // the Plan tab its structures and sets, a Board the doors of its Presets window (all but the Guide, which opens only from its own door in that window), the New Project guide its first answers. (The New Page box's doors are the picker's own.)
@@ -52,38 +52,24 @@ export function planDoors(t: Say, fill: (preset: PlanPreset) => void, kind = '')
   ];
 }
 
-const BOARD_DOORS: [keyof typeof DOOR_ROOMS, DeskTermId, string][] = [
-  ['story', 'doorStory', 'M3 1.5h5.5L11 4v8.5H3zM5 7h4M5 9.5h3'],
-  ['script', 'doorScript', 'M3 1.5h8v11H3zM5.5 4.5h3M5.5 7h3M5.5 9.5h3'],
-  ['paper', 'doorPaper', 'M3.5 1.5h7v11h-7zM5 4h4M5 6h4M5 8h4M5 10h2'],
-  ['work', 'doorWork', 'M2 4.5h10v8H2zM5 4.5v-2h4v2'],
-];
-
-export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual?: readonly VisualRow[]; people?: KindsRow; places?: KindsRow; world?: readonly KindsRow[]; leadRoom?: DeckRoom; use: (deckId: string) => void }): BuiltInDoor[] {
-  // the window's own groups and order, a Board's kind's group first (components/BoardPresets.tsx)
-  const behind = (door: keyof typeof DOOR_ROOMS): DeckDefinition[] => {
-    const own = DOOR_ROOMS[door];
-    const rooms = o.leadRoom && own.includes(o.leadRoom) ? [o.leadRoom, ...own.filter((r) => r !== o.leadRoom)] : own;
-    return rooms.flatMap((room) => (FORMS_GROUPS.find((g) => g.room === room)?.decks ?? []).map((id) => o.decks.find((d) => d.id === id)).filter((d): d is DeckDefinition => !!d));
-  };
+/** A Board's own: the parts of its Presets window, in its order, each named for what she needs (reorg/newWindow/needs.ts); what none of them names stands last, as there. */
+export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual?: readonly VisualRow[]; kinds?: readonly KindsRow[]; use: (deckId: string) => void }): BuiltInDoor[] {
   const makes = (deck: DeckDefinition): string => {
     const range = cardRange(deck);
     if (!range) return t('boardPresetsMakesPages');
     const [a, b] = range;
     return a === b ? t('boardPresetsMakes').replace('{n}', String(a)) : t('boardPresetsMakesRange').replace('{a}', String(a)).replace('{b}', String(b));
   };
-  const act = { action: 'myPresetUseDeck' as const, use: o.use };
-  return [
-    ...BOARD_DOORS.filter(([d]) => behind(d).length > 0).map(([d, word, path]): BuiltInDoor => ({
-      id: d, word: t(word), path, ...act,
-      cards: () => [...behind(d).map((deck) => ({ id: deck.id, name: t(deck.nameTerm), kind: makes(deck), sum: t(coverTermKey(deck.id) as DeskTermId), map: <CardMap shape={deckMap(deck)} /> })),
-        ...(d === 'story' ? [o.people, o.places, ...(o.world ?? [])].filter((r): r is KindsRow => !!r).map((r) => ({ id: r.id, name: t(r.nameTerm), kind: t(r.makesTerm), sum: t(r.lineTerm), map: <CardMap shape={r.map} /> })) : [])],
-    })),
-    ...(o.visual ? [{
-      id: 'visual', word: t('visualHeading'), path: 'M2 2.5h10v9H2z', ...act,
-      cards: () => (o.visual ?? []).map((v) => ({ id: v.id, name: t(v.nameTerm), kind: t(v.makesTerm), sum: t(v.note.line), map: <CardMap shape={visualMap(v, t)} /> })),
-    }] : []),
-  ];
+  const known = new Set(FORMS_GROUPS.flatMap((g) => g.decks as readonly string[]));
+  const all = new Map<string, () => BuiltInCard>([
+    ...o.decks.filter((d) => known.has(d.id)).map((d): [string, () => BuiltInCard] => [d.id, () => ({ id: d.id, name: t(d.nameTerm), kind: makes(d), sum: t(coverTermKey(d.id) as DeskTermId), map: <CardMap shape={deckMap(d)} /> })]),
+    ...(o.kinds ?? []).map((r): [string, () => BuiltInCard] => [r.id, () => ({ id: r.id, name: t(r.nameTerm), kind: t(r.makesTerm), sum: t(r.lineTerm), map: <CardMap shape={r.map} /> })]),
+    ...(o.visual ?? []).map((v): [string, () => BuiltInCard] => [v.id, () => ({ id: v.id, name: t(v.nameTerm), kind: t(v.makesTerm), sum: t(v.note.line), map: <CardMap shape={visualMap(v, t)} /> })]),
+  ]);
+  const named = new Set(NEEDS.flatMap((n) => n.of));
+  return [...NEEDS.map((n) => ({ id: n.id, word: n.word, of: n.of.filter((x) => all.has(x)) })), { id: 'else', word: 'needElse' as DeskTermId, of: [...all.keys()].filter((x) => !named.has(x)) }]
+    .filter((n) => n.of.length > 0)
+    .map((n): BuiltInDoor => ({ id: n.id, word: t(n.word), action: 'myPresetUseDeck', use: o.use, cards: () => n.of.map((x) => all.get(x)!()) }));
 }
 
 export function projectDoors(t: Say, o: { start: (typeId: string, pilot: string | null) => void; guide: () => void }): BuiltInDoor[] {

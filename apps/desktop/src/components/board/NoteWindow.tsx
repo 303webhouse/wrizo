@@ -143,8 +143,18 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   useLayoutEffect(() => {
     const el = nameRef.current?.closest('.wz-nw')?.querySelector<HTMLElement>(':scope > .board-popup-dock'); if (!el) return;
     el.style.removeProperty('top'); const r = el.getBoundingClientRect(), over = r.bottom - (window.innerHeight - 12);
-    if (over > 0) el.style.top = `${26 - Math.min(over, Math.max(0, r.top - 12))}px`;
+    const up = Math.min(Math.max(0, over), Math.max(0, r.top - 12));
+    if (up) el.style.top = `${26 - up}px`;
+    el.style.maxHeight = `${Math.round(window.innerHeight - 12 - (r.top - up))}px`;   // what opens in it later (the list of typefaces) scrolls inside: the pane never moves under her hand
   }, [tab, naming, kinds.length, isNow]);
+  // ITS TOP NEVER MOVES WHILE SHE WRITES (Nick's #73). It grows downward; where it would run past the foot of her screen her words scroll inside it, so its name and Save stay in sight. Short of 170 px for them (many blanks, a drawing), the ground scrolls
+  useLayoutEffect(() => {
+    const el = nameRef.current?.closest<HTMLElement>('.wz-nw'), back = el?.parentElement, words = el?.querySelector<HTMLElement>(':scope > .board-popup-editor');
+    if (!el || !words || !back || back.classList.contains('wz-pc-beside')) return undefined;
+    const fit = () => { const top = parseFloat(back.style.paddingTop) || 24; words.style.maxHeight = `${Math.max(170, Math.round(window.innerHeight - top - 16 - (el.offsetHeight - words.offsetHeight)))}px`; };
+    const seen = new ResizeObserver(fit); seen.observe(el); window.addEventListener('resize', fit);
+    return () => { seen.disconnect(); window.removeEventListener('resize', fit); };
+  }, []);
   const keepKind = (): void => { const v = (naming ?? '').trim(); setNaming(null); if (v) acts.is({ name: v }); };
   const strokes = box.strokes ?? [], act = (f: () => void) => () => { setMore(false); f(); };
   const row = (word: DeskTermId, on: boolean, flip: () => void, key: string): ReactNode => (

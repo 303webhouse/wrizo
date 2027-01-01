@@ -266,8 +266,8 @@ export function PresetPicker({ bring, title, action, onUse, onDoor, onMakeBuiltI
             <ul className="wz-mine-doors">
               {column.map((d) => <li key={d.id}><button type="button" className="wz-mine-door" data-mine-door={d.id} aria-current={door?.id === d.id ? 'true' : undefined} onClick={() => pressDoor(d)}>{d.path ? <Glyph d={d.path} /> : <i className="wz-mine-noglyph" aria-hidden="true" />}<span>{d.word}</span></button></li>)}
               {door
-                ? <li className="wz-mine-mine"><button type="button" className="wz-mine-door" data-mine-back="" onClick={() => goTo(null)}><MineGlyph /><span>{t('myPresets')}</span><span>{all.length}</span></button></li>
-                : <li className="wz-mine-here" data-mine-here="" aria-current="true"><MineGlyph /><span>{t('myPresets')}</span><span data-mine-total="">{all.length}</span></li>}
+                ? <li className="wz-mine-mine"><button type="button" className="wz-mine-door" data-mine-back="" onClick={() => goTo(null)}><MineGlyph /><span>{t('myPresets')}</span>{all.length > 0 && <span>{all.length}</span>}</button></li>
+                : <li className="wz-mine-here" data-mine-here="" aria-current="true"><MineGlyph /><span>{t('myPresets')}</span>{all.length > 0 && <span data-mine-total="">{all.length}</span>}</li>}
             </ul>
           )}
           {door ? (
