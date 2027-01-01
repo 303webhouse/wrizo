@@ -126,6 +126,8 @@ try {
     const onBoard = await dress(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`);
     await js(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')?.scrollIntoView({ block: 'center' }); null`); await sleep(600);
     await tap(await spot(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`), 2);
+    // SUCCESSOR (FIX, Jan 1: L137 keeps Write This in the note's own menu, as Expand): the menu is opened first.
+    await until("document.querySelector('.board-popup [data-note-more]')", 'the note menu'); await sleep(300); await tap(await spot("document.querySelector('.board-popup [data-note-more]')")); await sleep(400);
     await until("document.querySelector('.board-popup [data-card-write]')", 'Write This'); await sleep(500);
     await tap(await spot("document.querySelector('.board-popup [data-card-write]')"));
     await until("location.hash.startsWith('#/page/') && !document.querySelector('.board-canvas-wrap')", 'the Page'); await sleep(3000);
@@ -140,6 +142,8 @@ try {
     await js(`location.hash = '#/page/${kept.id}'; null`); await until("document.querySelector('.board-canvas [data-box-id]')", 'the Board once more'); await sleep(2000);
     await js(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')?.scrollIntoView({ block: 'center' }); null`); await sleep(500);
     await tap(await spot(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`), 2);
+    // SUCCESSOR (FIX, Jan 1: L137 keeps Write This in the note's own menu, as Expand): the menu is opened first.
+    await until("document.querySelector('.board-popup [data-note-more]')", 'the note menu'); await sleep(300); await tap(await spot("document.querySelector('.board-popup [data-note-more]')")); await sleep(400);
     await until("document.querySelector('.board-popup [data-card-write]')", 'Write This again'); await sleep(500);
     await tap(await spot("document.querySelector('.board-popup [data-card-write]')"));
     await until("location.hash.startsWith('#/page/') && !!document.querySelector('[data-split-asset]')", 'the new Page with the Board beside'); await sleep(1500);
@@ -153,6 +157,8 @@ try {
     await until("document.querySelector('.board-canvas [data-box-id]')", 'the Board again'); await sleep(2000);
     await js("document.querySelector('[data-board-edge=card]')?.click(); null"); await sleep(1200);
     await app.typeKeys('A scene in words'); await sleep(600);
+    // SUCCESSOR (FIX, Jan 1: L137 keeps Write This in the note's own menu, as Expand): the menu is opened first.
+    await until("document.querySelector('.board-popup [data-note-more]')", 'the note menu'); await sleep(300); await tap(await spot("document.querySelector('.board-popup [data-note-more]')")); await sleep(400);
     await until("document.querySelector('.board-popup [data-card-write]')", 'the words Card'); await sleep(300);
     await tap(await spot("document.querySelector('.board-popup [data-card-write]')"));
     await until("location.hash.startsWith('#/page/') && !document.querySelector('.board-canvas-wrap')", 'the second Page'); await sleep(3000);
