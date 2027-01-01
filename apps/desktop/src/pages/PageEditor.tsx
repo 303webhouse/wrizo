@@ -122,6 +122,7 @@ import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { FluxPageRoom } from '../flux3/FluxPageRoom';
 import { ModeStrip } from '../components/ModeStrip';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
+import { entryName } from '../reorg/pins';
 import { isJournalPage } from '../reorg/railData';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { closeSplit, openSplit, splitBlocked } from '../reorg/split/splitStore';
@@ -2245,7 +2246,7 @@ function PageEditorView({ id }: { id: string }) {
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
-        {reorgTop && workshop === 'side' && !publishing && <WorkshopSide onClose={() => setWorkshop('in')} />}
+        {reorgTop && workshop === 'side' && !publishing && <WorkshopSide onClose={() => setWorkshop('in')} title={entryName(entry, dt('reorgUntitled'))} text={text} />}
       </div>
     );
   }

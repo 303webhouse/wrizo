@@ -1,4 +1,4 @@
-/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 478 of those). */
+/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 493 of those). */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-fugue] .wz-reorg-where, :root[data-fugue] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-fugue] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -798,6 +798,13 @@
 :root[data-fugue]:not(#_) select:not([multiple], [size]){ -webkit-appearance: none; appearance: none; text-indent: 4px; padding-right: 28px; background-image: linear-gradient(45deg, transparent calc(50% - 1px), currentColor calc(50% - .45px), currentColor calc(50% + .45px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), currentColor calc(50% - .45px), currentColor calc(50% + .45px), transparent calc(50% + 1px)); background-repeat: no-repeat; background-size: 5px 5px; background-position: right 13px center, right 9px center; }
 /* ---- from 78-profile.css ---- */
 :root[data-fugue] .wz-you{ --y-theme: #3B6E98; --y-own: var(--you-own, #3B6E98); --y-ground: var(--ink-800); }
+/* ---- from 79-circle.css ---- */
+:root[data-fugue] .wz-circle{ --c-own: #3B6E98; --c-paper: #FFFFFF; --c-paper-ink: #262B30; --c-paper-mid: #5C646C; --c-pop: var(--paper); --c-field: var(--paper); }
+:root[data-fugue] .wz-sheet{ rotate: none; box-shadow: 0 0 0 1px var(--c-line), 0 5px 14px rgba(30,36,42,.09); }
+:root[data-fugue] button.wz-sheet:hover{ box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-ink) 60%, transparent), 0 8px 20px rgba(30,36,42,.16); }
+:root[data-fugue] .wz-sheet strong{ font-weight: 600; }
+:root[data-fugue] .wz-sheet.is-blank{ box-shadow: none; }
+:root[data-fugue] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-weight: 600; letter-spacing: -.012em; }
 /* ---- from 82-world-room.css ---- */
 :root[data-fugue] .wz-world{ --world-tab: var(--text-hi); }
 /* ---- from 83-board-views.css ---- */
@@ -928,6 +935,16 @@
 :root[data-fugue] .wz-you .wz-you-seals i{ color: var(--y-act); }
 :root[data-fugue] .wz-you .wz-you-seals .is-next i{ color: var(--y-mid); }
 :root[data-fugue] .wz-you .wz-you-week i{ border-radius: 50%; }
+/* ---- from 79-circle.css ---- */
+:root[data-fugue] .wz-circle{ --c-on-act: #FFF8EA; --c-own: var(--text-hi); --c-on: var(--ink-800); --c-paper: #FFFDF5; --c-paper-ink: #262216; --c-paper-mid: #6B5C42; --c-over: #33240F; --c-over-mid: #5F4A2A; --c-pop: var(--ink-900); --c-field: rgba(255,255,255,.4); }
+:root[data-fugue] .wz-initials{ border-radius: 50%; background: none; color: var(--m, currentColor); }
+:root[data-fugue] .wz-table-top{ margin: 0; }
+:root[data-fugue] .wz-table-mid{ flex-direction: row; align-items: baseline; gap: 7px; translate: -50% calc(var(--ring) * 1.44); }
+:root[data-fugue] .wz-table[data-table='bare'] .wz-table-mid{ flex-direction: column; align-items: center; }
+:root[data-fugue] .wz-table-mid :is(span, b){ font-size: clamp(15px, 1.9cqw, 17px); }
+:root[data-fugue] .wz-table-mid b{ font-weight: 600; }
+:root[data-fugue] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-weight: 600; letter-spacing: -.01em; }
+:root[data-fugue] .wz-sheet strong{ font-weight: 600; }
 /* ---- from 85-notes-home.css ---- */
 :root[data-fugue] .wz-noteshome{ --ink-on-card: var(--text-hi); }
 /* ---- what nomad-evening.css takes away ---- */

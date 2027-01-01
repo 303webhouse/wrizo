@@ -5,4 +5,5 @@ import '../styles/fugue-desk.css';
 import '../styles/fugue-panes.css';
 import '../styles/fugue-windows.css';
 import '../styles/fugue-rooms.css';
+import '../styles/fugue-circle.css';
 import '../styles/fugue-splash.css';

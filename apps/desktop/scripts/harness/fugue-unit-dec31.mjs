@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { generate, OUTPUT } from '../fugue-css.mjs';
-const DIR = path.resolve('src', 'styles'), read = (f) => fs.readFileSync(path.join(DIR, f), 'utf8').replace(/\r\n?/g, '\n'), HAND = ['fugue-marks.css', 'fugue-desk.css', 'fugue-panes.css', 'fugue-windows.css', 'fugue-rooms.css', 'fugue-splash.css'];
+const DIR = path.resolve('src', 'styles'), read = (f) => fs.readFileSync(path.join(DIR, f), 'utf8').replace(/\r\n?/g, '\n'), HAND = ['fugue-marks.css', 'fugue-desk.css', 'fugue-panes.css', 'fugue-windows.css', 'fugue-rooms.css', 'fugue-circle.css', 'fugue-splash.css'];
 let n = 0, bad = 0; const ok = (what, pass, got) => { n += 1; if (!pass) bad += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${what}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 900)}`}`); };
 ok('P1 what Fugue takes from the others is what the script prints', read(OUTPUT) === generate(), { lines: read(OUTPUT).split('\n').length });
 
