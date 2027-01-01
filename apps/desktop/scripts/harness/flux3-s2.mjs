@@ -94,6 +94,7 @@ const BUILD = buildIdentity();
 console.log(`BUILD: tree=${BUILD.head} bundle=${BUILD.bundle} builtAt=${BUILD.builtAt} lastSrcCommit=${BUILD.srcCommitAt} dirtySrcFiles=${BUILD.dirtySrc} stale=${BUILD.stale} machine=${ON_BOX ? 'box' : 'actions'}`);
 
 // ---- the outside instrument + page-side readers (on every document, before any page script) --------------------------------------------------------
+// SUCCESSOR (FIX, Jan 1: Fable, Jan 1: Flux's Stack walks the rows' notes in the view's order, then the loose ones, though the Storyboard shows the loose first): I.seq also reads which notes are loose.
 const INSTRUMENT = `(() => {
   if (window.__f3) return;
   const I = window.__f3 = { log: [], frames: [], keys: [], wheels: [], centres: [], trace: false, drawers: [] };
@@ -170,7 +171,7 @@ const INSTRUMENT = `(() => {
     const lanes = [...document.querySelectorAll('.board-storyboard .board-lane')], cards = [...document.querySelectorAll('.board-storyboard .board-sb-card')];
     const pe = (e, p) => getComputedStyle(e, p);
     return {
-      on: !!document.querySelector('.board-storyboard'), order: cards.map((c) => c.dataset.sbCard),
+      on: !!document.querySelector('.board-storyboard'), order: cards.map((c) => c.dataset.sbCard), loose: [...document.querySelectorAll('.board-storyboard [data-lane-id="__default"] .board-sb-card')].map((c) => c.dataset.sbCard),
       frame: document.querySelector('.board-storyboard') ? rr(document.querySelector('.board-storyboard').getBoundingClientRect()) : null,
       lanes: lanes.map((l) => rr(l.getBoundingClientRect())), cards: cards.map((c) => rr(c.getBoundingClientRect())),
       laneDress: lanes.length ? pe(lanes[0], '::before').content : null, cardDress: cards.length ? pe(cards[0], '::before').content : null,
@@ -312,7 +313,9 @@ try { await withHarness(async (app) => {
         seqReads[`${flagOn ? 'on' : 'off'}|${tone}|${view[0]}`] = await ev('window.__f3.seq()');
         if (flagOn && view[0] === 1920) await snap(`s2-${tone}-1920-sequence`);
       }
-      if (!seqOrder && !flagOn) seqOrder = seqReads[`off|${tone}|1920`].order;
+      // SUCCESSOR (FIX, Jan 1: Fable, Jan 1: Flux's Stack walks the rows' notes in the view's order, then the loose ones, though the Storyboard shows the loose first). The old line:
+      //> if (!seqOrder && !flagOn) seqOrder = seqReads[`off|${tone}|1920`].order;
+      if (!seqOrder && !flagOn) { const r = seqReads[`off|${tone}|1920`]; seqOrder = [...r.order.filter((x) => !r.loose.includes(x)), ...r.order.filter((x) => r.loose.includes(x))]; }
       await app.emulateDpr(1, 1920, 1080);
       await toLive();
     }
@@ -368,7 +371,9 @@ try { await withHarness(async (app) => {
   await ev('window.__f3.watch()');
   for (let i = 0; i < 8; i += 1) await key('ArrowRight');
   const walked = [s1.centre, ...(await ev('window.__f3.centres.map((c) => c[1])'))];
-  ok(`ORDER the arrow keys walk the Stack in exactly the order Sequence shows (${(seqOrder || []).join(' ')})`, !!seqOrder && same(walked, seqOrder), JSON.stringify({ walked, seqOrder }));
+  // SUCCESSOR (FIX, Jan 1: Fable, Jan 1: Flux's Stack walks the rows' notes in the view's order, then the loose ones, though the Storyboard shows the loose first). The old line:
+  //> ok(`ORDER the arrow keys walk the Stack in exactly the order Sequence shows (${(seqOrder || []).join(' ')})`, !!seqOrder && same(walked, seqOrder), JSON.stringify({ walked, seqOrder }));
+  ok(`ORDER the arrow keys walk the Stack through the rows' notes in the view's order, then the loose ones (${(seqOrder || []).join(' ')})`, !!seqOrder && same(walked, seqOrder), JSON.stringify({ walked, seqOrder }));
   for (let i = 0; i < 8; i += 1) await key('ArrowLeft', 360);
   await sleep(500);
   const s2c = await st();
