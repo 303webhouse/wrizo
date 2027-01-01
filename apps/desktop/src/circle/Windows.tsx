@@ -13,13 +13,13 @@ export function useSaid(): (e: unknown) => string {
   const { t } = useDeskLexicon();
   return (e) => (e instanceof Refused ? e.said ?? t(e.why === 'out' ? 'circSlow' : e.why === 'busy' ? 'circBusy' : 'circNoGo') : t('circNoGo'));
 }
-function Window({ name, title, children, act, onAct, onClose, off, shut, say }: { name: string; title: string; children: ReactNode; act?: string; onAct?: () => unknown; onClose: () => void; off?: boolean; shut?: string; say?: string | null }) {
+function Window({ name, title, children, act, onAct, onClose, off, shut, say, named }: { name: string; title: string; children: ReactNode; act?: string; onAct?: () => unknown; onClose: () => void; off?: boolean; shut?: string; say?: string | null; /** the title is hers or a name somebody gave */ named?: boolean }) {
   const { t } = useDeskLexicon(), said = useSaid(), [waits, setWaits] = useState(false), [line, setLine] = useState<string | null>(null);
   const here = useRef(true); useEffect(() => () => { here.current = false; }, []);
   const go = async (): Promise<void> => { setWaits(true); setLine(null); try { await onAct?.(); } catch (e) { if (here.current) { const went = (e as { went?: string[] }).went; setLine(`${said(e)}${went?.length ? ` ${put(t('circWent'), { what: went.join(', ') })}` : ''}`); } } finally { if (here.current) setWaits(false); } };
   return (
     <form className="wz-circle-win" data-circle-win={name} role="dialog" aria-label={title} onSubmit={(e) => { e.preventDefault(); if (!off && !waits) void go(); }}>
-      <h2>{title}</h2>{children}
+      <h2 className={named ? 'wz-circle-named' : undefined}>{title}</h2>{children}
       {(line ?? say) && <p className="wz-circle-win-say" role="status">{line ?? say}</p>}
       <p className="wz-circle-win-acts"><button type="button" onClick={onClose}>{shut ?? t('circNotNow')}</button>{act && <button type="submit" className="is-do" disabled={off || waits}>{act}</button>}</p>
     </form>
@@ -78,8 +78,8 @@ export function Join({ asks, onClose }: { asks: Asks; onClose: () => void }) {
   const { t } = useDeskLexicon(), [raw, setRaw] = useState(''), [seen, setSeen] = useState<{ token: string; g: Glimpse } | null>(null);
   const token = tokenFrom(raw);
   if (seen) return (
-    <Window name="join" title={seen.g.name} act={seen.g.member ? undefined : t('circJoinIt')} onClose={onClose} say={seen.g.member ? t('circAlready') : null} onAct={async () => { await asks.join(seen.token); onClose(); }}>
-      {seen.g.by && <p>{put(t('circInvitedBy'), { who: seen.g.by })}</p>}
+    <Window name="join" named title={seen.g.name} act={seen.g.member ? undefined : t('circJoinIt')} onClose={onClose} say={seen.g.member ? t('circAlready') : null} onAct={async () => { await asks.join(seen.token); onClose(); }}>
+      {seen.g.by && <p className="wz-circle-named">{put(t('circInvitedBy'), { who: seen.g.by })}</p>}
       <p>{t(seen.g.names === 'named' ? 'circNamed' : seen.g.names === 'blind' ? 'circBlind' : 'circChoose')}</p>
       {seen.g.day !== null && <p className="wz-circle-small">{t('circDay')} {t(DAYS[seen.g.day]!)}</p>}
     </Window>
@@ -98,7 +98,7 @@ export function SendTo({ asks, circles, pen, title, sections, onClose }: { asks:
   return (
     <Window name="send" title={put(t('circSendTo'), { circle: circle?.name ?? circles[0]?.name ?? '' })} act={t('circSendIt')} say={not ?? (may && !open.length ? t('circNoPost') : null)} off={!circle} onClose={onClose} onAct={async () => { await asks.send(sections(what), circle!.id, word); onClose(); }}>
       <div className="wz-circle-what" role="radiogroup" aria-label={t('circWhat')}>{(['section', 'page'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={what === k} onClick={() => setWhat(k)}>{t(k === 'section' ? 'circSection' : 'circWholePage')}</button>)}<b>{title}</b></div>
-      {open.length > 1 && <div className="wz-circle-what" role="radiogroup" aria-label={t('circCircle')}>{open.map((c) => <button key={c.id} type="button" role="radio" aria-checked={circle?.id === c.id} onClick={() => setTo(c.id)}>{c.name}</button>)}</div>}
+      {open.length > 1 && <div className="wz-circle-what wz-circle-named" role="radiogroup" aria-label={t('circCircle')}>{open.map((c) => <button key={c.id} type="button" role="radio" aria-checked={circle?.id === c.id} onClick={() => setTo(c.id)}>{c.name}</button>)}</div>}
       <label className="wz-circle-field"><span>{t('circWord')}</span><textarea rows={2} maxLength={500} value={word} onChange={(e) => setWord(e.target.value)} placeholder={t('circWordHint')} /></label>
       {circle && <p className="wz-circle-small">{circle.names === 'blind' ? put(t('circSignedBlind'), { circle: circle.name }) : put(t('circSigned'), { circle: circle.name, name: pen })}</p>}
     </Window>
@@ -109,8 +109,8 @@ export function SendTo({ asks, circles, pen, title, sections, onClose }: { asks:
 export function Elsewhere({ sheet, onClose }: { sheet: Sheet; onClose: () => void }) {
   const { t } = useDeskLexicon();
   return (
-    <Window name="elsewhere" title={sheet.title} onClose={onClose} shut={t('circDoneWord')}>
-      {sheet.word && <p>{sheet.word}</p>}
+    <Window name="elsewhere" named title={sheet.title} onClose={onClose} shut={t('circDoneWord')}>
+      {sheet.word && <p className="wz-circle-word">{sheet.word}</p>}
       {sheet.url && <p><a className="wz-circle-out" href={sheet.url} target="_blank" rel="noreferrer">{t('circOpenRead')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3L7.5 8.5M11.5 9.5v3.5h-9v-9H6" /></svg></a></p>}
     </Window>
   );
