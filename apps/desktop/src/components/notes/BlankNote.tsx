@@ -15,7 +15,8 @@ const write = (at: NoteAt, text: string): void => {
 };
 
 /** `at`: the note this field is writing, once there is one. `onMade` is told of it; `onLeave` when she leaves the field. */
-export function BlankNote({ at, onMade, onLeave }: { at: NoteAt | null; onMade: (at: NoteAt) => void; onLeave: () => void }) {
+/** `waits`: it stands among her notes and waits; with no note anywhere it takes the keys at once. */
+export function BlankNote({ at, onMade, onLeave, waits }: { at: NoteAt | null; onMade: (at: NoteAt) => void; onLeave: () => void; waits?: boolean }) {
   const { t } = useDeskLexicon();
   const [words, setWords] = useState('');
   const made = useRef<NoteAt | null>(at);
@@ -53,7 +54,7 @@ export function BlankNote({ at, onMade, onLeave }: { at: NoteAt | null; onMade: 
 
   return (
     <div className="wz-tagview-card wz-noteshome-note wz-noteshome-blank" data-note-blank="">
-      <textarea ref={field} autoFocus rows={3} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
+      <textarea ref={field} autoFocus={!waits} rows={3} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
         onChange={(e) => type(e.target.value)} onBlur={leave} onPaste={wall} onDrop={wall}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing) return;

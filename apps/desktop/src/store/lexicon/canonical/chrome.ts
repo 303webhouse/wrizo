@@ -296,6 +296,8 @@ export const CANONICAL_CHROME = {
   pageHomeAlso: 'Also in the Journal.', // MOCKUP — stays untouched for now
   drawerPlaceNotes: 'Notes',
   notesNew: 'New Note',
+  notesFindHere: 'Find a note',
+  notesTagsHere: 'Tags on these notes',
   notesKeep: 'Keep',
   notesPlaceholder: 'Write a note',
   notesKept: 'Kept in Notes',
