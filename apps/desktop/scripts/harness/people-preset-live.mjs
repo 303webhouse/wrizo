@@ -102,6 +102,8 @@ await withHarness(async (app) => {
   };
   const closeCard = async () => { await press('.board-popup-done', 900); };
   const choose = async (sel, label) => { const done = await ev(`(() => { const s = document.querySelector(${J(sel)}); if (!s) return false; const o = [...s.options].find((x) => x.textContent === ${J(label)}); if (!o) return [...s.options].map((x) => x.textContent); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`); await sleep(700); return done; };
+  // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list): the helper that stands for choose('[data-card-kind]', ...)
+  const isA = async (kind) => { await press('.board-popup [data-note-tab="settings"]'); const did = await ev(`(() => { const b = document.querySelector('.board-popup [data-note-is="${kind}"]'); if (!b) return false; b.click(); return true; })()`); await sleep(500); await press('.board-popup [data-note-tab="settings"]'); return did; };
   const rows = () => ev("[...document.querySelectorAll('.board-popup [data-card-field] dt')].map((dt) => (dt.querySelector('input') ? dt.querySelector('input').placeholder : dt.textContent).trim())");
 
   let first = true;
@@ -135,14 +137,20 @@ await withHarness(async (app) => {
       first = false;
 
       await openCard('h');
-      const picked = await choose('[data-card-kind]', 'House');
+      // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list). The old line:
+      //> const picked = await choose('[data-card-kind]', 'House');
+      const picked = await isA('house');
       const house = await rows();
       await closeCard();
       await openCard('b');
-      await choose('[data-card-kind]', 'Person');
+      // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list). The old line:
+      //> await choose('[data-card-kind]', 'Person');
+      await isA('person');
       await closeCard();
       await openCard('a');
-      await choose('[data-card-kind]', 'Person');
+      // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list). The old line:
+      //> await choose('[data-card-kind]', 'Person');
+      await isA('person');
       const person = await rows();
       // PARKED (PRESETS-B, B2, Dec 22: the pickers are built, so Portrait, Crest and Seat are drawn). The former line, verbatim:
       //>ok('C1: a House Card shows History only; a Person Card shows Parent, Other Parent, Partner, House, Born, Bio', picked === true && J(house) === J(['History']) && J(person) === J(PERSON_ROWS), { picked, house, person });
