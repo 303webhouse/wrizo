@@ -463,6 +463,10 @@ export function BoardCardPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // a press that makes it a person or a place gives it more rows: it is placed again for them, in the middle where it fits (her typing never moves it)
+  const dressed = useRef(!!face);
+  useLayoutEffect(() => { if (!chrome || dressed.current === !!face) return; dressed.current = !!face; placeCard(); }, [!!face]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   // T2: the "#" list. Here, after the editor's own listeners, so it reads the words and caret they leave; a pick is one undo step, written the editor's own way.
   const tagList = useTagPicker({ elRef, textRef, card: tagCard, host: dialogRef, pick: (at: TagAt, word: string) => {
     const el = elRef.current;
@@ -702,7 +706,7 @@ export function BoardCardPopup({
         </div>
         )}
         {chrome ? chrome.head : <div className="board-popup-strip">
-          <span className="eyebrow board-popup-eyebrow">{where ? `Card · ${where}` : 'Card'}</span>
+          <span className="eyebrow board-popup-eyebrow">{where ? `${dt('boardEdgeCard')} · ${where}` : dt('boardEdgeCard')}</span>
           {inHead && dockGrip}
           {/* the pop-up closes from an X at the strip's right end; it keeps the old Close button's class, board-popup-done, so every driver still finds it; Esc and the backdrop are unchanged [BoardEditor §19] */}
           <button type="button" className="board-popup-close board-popup-done" aria-label={dt('boardPopupClose')} title={dt('boardPopupClose')} onClick={onClose}>

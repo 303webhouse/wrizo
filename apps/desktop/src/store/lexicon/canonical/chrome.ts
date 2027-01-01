@@ -504,6 +504,8 @@ export const CANONICAL_CHROME = {
   menuConnectPage: 'Connect to a Page',
   // the World's third list
   // the Storyboard in rows and the Outline's waiting line (components/board/StoryRows.tsx; Dec 31)
+  worldWhoTheyAre: 'Who are they?',
+  worldWhatItIsLike: 'What is it like there?',
   rowsActs: 'Three Acts',
   rowsAct1: 'Act One',
   rowsAct2: 'Act Two',
@@ -608,6 +610,7 @@ export const CANONICAL_CHROME = {
   noteConnect: 'Connect',
   noteExpand: 'Expand Into a Page',
   noteThisBoard: 'This Board',
+  noteRollName: 'Roll a Name',
   notePlace: 'Put on a Board',
   noteOff: 'Take Off the Board',
   noteOffDone: 'It is in Notes now',

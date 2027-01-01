@@ -541,12 +541,13 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           talk={openBox.talk}
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}
           // a new event's words had no mark at all: she typed what happened into its When (the walk, Dec 24)
-          prompt={promptToShow({ ...openBox, text: '' }) ?? (open.slot === 'timeline' ? t('worldWhatHappened') : open.draft ? t('cardTableName') : undefined)}
+          prompt={promptToShow({ ...openBox, text: '' }) ?? (open.slot === 'timeline' ? t('worldWhatHappened') : open.draft ? t('cardTableName') : t(open.slot === 'people' ? 'worldWhoTheyAre' : 'worldWhatItIsLike'))}
           whole={!openBox.deckStep}
           where={open.board ? boardName(getJournalEntry(open.board)?.text ?? '', '') : undefined}
           {...(open.trial || open.board ? {
             face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={setFact} boardId={open.board ?? ''} unwritten={!!open.draft} /> : undefined,
-            facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board ?? ''} boxes={openBoxes} card={openBox} apply={setFact}
+            // (what it is, its tab says: the list named "Kind" is not asked here; Nick, Dec 31)
+            facts: <><CardFacts key={openBox.id} bare face={!!faceKind(openBoxes, openBox)} boardId={open.board ?? ''} boxes={openBoxes} card={openBox} apply={setFact}
               pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(ownName(e) || e.text) }))}
               boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
               {!open.draft && open.board && <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />}

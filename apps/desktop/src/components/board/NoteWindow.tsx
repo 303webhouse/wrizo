@@ -76,6 +76,9 @@ function NoteTags({ tags, among, onTags }: { tags: string[]; among: string[]; on
   );
 }
 
+/** With fewer than three names of hers to go by, these give a rolled name its sound: no name here is ever offered as it stands (studio/dice/nameForge.ts joins their pieces). */
+const SOUNDS = { person: ['Maren', 'Tavish', 'Orrin', 'Isolde', 'Halden', 'Corin', 'Wenna', 'Bastian', 'Odile', 'Selwyn'], place: ['Harrow', 'Corrowmere', 'Tarnwick', 'Varnhold', 'Elderby', 'Saltmarsh', 'Brennoch', 'Ostergate', 'Lowmoor', 'Carrick'] };
+
 export interface NoteActs {
   /** what it is: a plain note, or a person, a place ... with that kind's own blanks to fill in */
   is: (what: NoteIs) => void;
@@ -92,7 +95,7 @@ export interface NoteActs {
 }
 type Editor = Omit<ComponentProps<typeof BoardCardPopup>, 'initialText' | 'onCommit' | 'chrome' | 'whole' | 'where' | 'onWrite'>;
 
-export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, ...editor }: Editor & {
+export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, names, ...editor }: Editor & {
   box: Box;
   /** a person, a place, a dealt step: its first line is a name whatever stands under it */
   named: boolean;
@@ -109,6 +112,8 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   pen: InkPen; onPick: (next: Partial<InkPen>) => void; eraserArmed: boolean; onToggleEraser: () => void;
   boardId: string;
   onWords: (text: string, head?: 'on' | 'off') => void;
+  /** a name made up at a press, for a person or a place: the dice, where a name is asked for (Nick, Dec 31: it stood at every Board's foot, and nothing said what for). The names on this Board give it its sound */
+  names?: readonly string[];
 }) {
   const { t } = useDeskLexicon();
   const [first] = useState(() => noteParts(box.text, named, box.head));
@@ -128,6 +133,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
     document.addEventListener('pointerdown', away, true); window.addEventListener('keydown', esc, true);
     return () => { document.removeEventListener('pointerdown', away, true); window.removeEventListener('keydown', esc, true); };
   }, [more]);
+  const rollName = (): void => { void import('../../studio/dice/nameForge').then(({ forge, readSamples }) => { const had = now.current.name.trim(), hers = readSamples((names ?? []).filter((n) => n !== had).join(', ')).names, made = forge(hers.length > 2 ? hers : [...hers, ...SOUNDS[isNow === 'place' ? 'place' : 'person']], Math.random).names.find((n) => n !== had); if (made) { setName(made); say({ name: made }, 'on'); } }).catch(() => undefined); };
   const strokes = box.strokes ?? [], act = (f: () => void) => () => { setMore(false); f(); };
   const row = (word: DeskTermId, on: boolean, flip: () => void, key: string): ReactNode => (
     <button type="button" role="switch" aria-checked={on} className="wz-nw-switch" data-note-switch={key} onClick={flip}><span>{t(word)}</span><i aria-hidden="true" /></button>
@@ -179,6 +185,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
           <textarea ref={nameRef} className="wz-nw-name" data-note-name="" data-curls="" rows={1} value={name} maxLength={120} placeholder={t('noteName')} aria-label={t('noteName')}
             onChange={(e) => { const v = e.target.value.replace(/\n/g, ' '); setName(v); say({ name: v }, v.trim() ? 'on' : 'off'); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.closest('.board-popup')?.querySelector<HTMLElement>('.board-popup-editor')?.focus(); } }} />
+          {(isNow === 'person' || isNow === 'place') && <button type="button" className="wz-nw-die" data-note-die="" aria-label={t('noteRollName')} title={t('noteRollName')} onMouseDown={(e) => e.preventDefault()} onClick={rollName}><I d="M4 4h16v16H4zM8.600 8.600h.01M12 12h.01M15.400 15.400h.01" size={20} /></button>}
           <button type="button" className="board-popup-close board-popup-done" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={editor.onClose}><I d="M6 6l12 12M18 6L6 18" size={18} /></button>
           <NoteTags tags={tags} among={among} onTags={(next) => { setTags(next); say({ tags: next }); }} />
         </div>
@@ -207,7 +214,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   );
 }
 
-export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords'>;
+export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords' | 'names'>;
 /** An opened Card: a note's own window, or the plain box where it is not hers to dress (beside the people chart, a copy of a Page's words). */
 export function CardBox({ note, ...rest }: ComponentProps<typeof BoardCardPopup> & { note?: NoteBits }) {
   if (!note) return <BoardCardPopup {...rest} />;

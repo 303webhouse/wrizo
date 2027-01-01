@@ -13,7 +13,7 @@ import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState,
 import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { boardName, fullBoardName, plainLines } from '../store/entryText';
+import { boardName, fullBoardName, plainLines, firstLine } from '../store/entryText';
 import { goneForGood } from './goneForGood';
 import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
@@ -2330,10 +2330,12 @@ export function BoardEditor({ id }: { id: string }) {
     snapshot(boxesRef.current.filter(gone).map((b) => b.id), 'gone'); saveBoardBoxes(id, boxesRef.current); stashDeletedBoxes(id, [boxId]);
     setBoxes((prev) => prev.filter((b) => !gone(b))); setSelectedId(null); actionToast.show(t('noteOffDone'));
   };
+  // the names already on this Board of the same kind, which give a rolled one its sound
+  const namesLike = (all: Box[], b: Box): string[] => (b.cardKind ? all.filter((x) => x.id !== b.id && x.kind === 'text' && x.cardKind === b.cardKind).map((x) => firstLine(x.text ?? '')).filter(Boolean) : []);
   const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <CardBox
-      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
+      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
         pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
         onWords: (text: string, head?: 'on' | 'off') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
