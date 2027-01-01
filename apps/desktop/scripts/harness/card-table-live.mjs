@@ -46,6 +46,8 @@ const boxesJs = (id) => `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow
 // the Board saves 2 s after the last change (AUTOSAVE_MS): the store is read after it
 const saved = async (app, id) => { await sleep(2600); return app.evalJs(boxesJs(id)); };
 const textCards = (boxes) => boxes.filter((b) => b.kind === 'text' && !b.deletedAt && !b.purgedAt);
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+//> box: t(document.querySelector('.board-popup .board-popup-editor')),
 const SCREEN = `(() => {
   const t = (e) => (e ? (e.textContent || '').replace(/\\s+/g, ' ').trim() : null);
   const table = document.querySelector('[data-card-table]');
@@ -67,7 +69,7 @@ const SCREEN = `(() => {
     count: t(document.querySelector('[data-table-count]')),
     offer: add ? [...add.querySelectorAll('optgroup')].map((g) => g.label + ':' + [...g.querySelectorAll('option')].map((o) => o.textContent).join('/')) : [],
     none: t(document.querySelector('[data-table-none]')),
-    box: t(document.querySelector('.board-popup .board-popup-editor')),
+    box: t(document.querySelector('.board-popup .board-popup-editor')), named: document.querySelector('.board-popup [data-note-name]')?.value ?? null,
     open: !!document.querySelector('.board-popup'),
   };
 })()`;
@@ -166,14 +168,18 @@ await withHarness(async (app) => {
   const upHome = await screen(app);
   await press(app, '[data-table-sort="home"]');
   const downHome = await screen(app);
-  ok('S1: a head sorts by its column, again turns it round, the empty cell stays last', upHome.rows.join() === 'ilse,brea,odren,anon' && upHome.count === '4 of 7 Cards · sorted by Home' && downHome.rows.join() === 'brea,odren,ilse,anon', J({ up: upHome.rows, down: downHome.rows, count: upHome.count }));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('S1: a head sorts by its column, again turns it round, the empty cell stays last', upHome.rows.join() === 'ilse,brea,odren,anon' && upHome.count === '4 of 7 Cards · sorted by Home' && downHome.rows.join() === 'brea,odren,ilse,anon', J({ up: upHome.rows, down: downHome.rows, count: upHome.count }));
+  ok('S1: a head sorts by its column, again turns it round, the empty cell stays last', upHome.rows.join() === 'ilse,brea,odren,anon' && upHome.count === '4 of 7 Notes · sorted by Home' && downHome.rows.join() === 'brea,odren,ilse,anon', J({ up: upHome.rows, down: downHome.rows, count: upHome.count }));
   await press(app, '[data-table-sort="name"]');
 
   await choose(app, 'Greyholm');
   const grey = await screen(app);
   await press(app, '[data-table-chip="home"]');
   const ungrey = await screen(app);
-  ok('F2: a value of a field keeps only its rows; pressing the chip takes it off', grey.rows.join() === 'brea,odren' && grey.chips.join() === 'Kind: Person,Home: Greyholm' && grey.count === '2 of 7 Cards · sorted by Name' && ungrey.rows.join() === 'anon,brea,ilse,odren' && ungrey.chips.join() === 'Kind: Person', J({ grey, after: ungrey.rows }));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('F2: a value of a field keeps only its rows; pressing the chip takes it off', grey.rows.join() === 'brea,odren' && grey.chips.join() === 'Kind: Person,Home: Greyholm' && grey.count === '2 of 7 Cards · sorted by Name' && ungrey.rows.join() === 'anon,brea,ilse,odren' && ungrey.chips.join() === 'Kind: Person', J({ grey, after: ungrey.rows }));
+  ok('F2: a value of a field keeps only its rows; pressing the chip takes it off', grey.rows.join() === 'brea,odren' && grey.chips.join() === 'Kind: Person,Home: Greyholm' && grey.count === '2 of 7 Notes · sorted by Name' && ungrey.rows.join() === 'anon,brea,ilse,odren' && ungrey.chips.join() === 'Kind: Person', J({ grey, after: ungrey.rows }));
 
   await press(app, '[data-table-row="ilse"] [data-table-open]');
   const boxOpen = await app.evalJs("!!document.querySelector('.board-popup [data-card-facts]')");
@@ -189,7 +195,9 @@ await withHarness(async (app) => {
   await press(app, '[data-table-row="odren"] [data-table-link]');
   const linked = await screen(app);
   await closeCard(app);
-  ok('L1: a link in a cell opens the Card it names', linked.open && linked.box === 'Greyholm', J({ open: linked.open, box: linked.box }));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('L1: a link in a cell opens the Card it names', linked.open && linked.box === 'Greyholm', J({ open: linked.open, box: linked.box }));
+  ok('L1: a link in a cell opens the Card it names', linked.open && linked.named === 'Greyholm', J({ open: linked.open, box: linked.box, named: linked.named }));
 
   await app.key('Delete'); await sleep(500);
   await view(app, 'open'); await sleep(700);
@@ -225,7 +233,9 @@ await withHarness(async (app) => {
   await press(app, '[data-filter-tag-add]');
   await press(app, '[data-filter-tag="guild"]');
   const tagged = await screen(app);
-  ok('B1: the Board\'s own filter: the Table shows the Cards it lets through', tagged.table && tagged.rows.join() === 'brea' && tagged.count === '1 of 7 Cards · sorted by Name', J(tagged));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('B1: the Board\'s own filter: the Table shows the Cards it lets through', tagged.table && tagged.rows.join() === 'brea' && tagged.count === '1 of 7 Cards · sorted by Name', J(tagged));
+  ok('B1: the Board\'s own filter: the Table shows the Cards it lets through', tagged.table && tagged.rows.join() === 'brea' && tagged.count === '1 of 7 Notes · sorted by Name', J(tagged));
   await choose(app, 'Smith');
   const empty = await screen(app);
   const looked = J(await saved(app, 'ct-notes'));
