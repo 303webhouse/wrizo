@@ -96,7 +96,9 @@ try {
     await js(`window.wrizoPatchEntry('tl', { boxes: ${J([def, TWELVE[0], fresh, TWELVE[2], TWELVE[3], moved, ...TWELVE.slice(4)])} }); window.wrizoFlushNow(); null`);
     await sleep(900);
     const after = { page: await js(ON_PAGE), shows: await js(SHOWS) };
-    ok('P6 OP10: the Page is as it was; What Shows says what changed; the new one waits', J(after.page) === before && !!after.shows && after.shows.count === '13' && /Card Changed|Moved/.test(after.shows.rows.find((r) => r[0] === 'e2')?.[2] || '') && after.shows.rows.filter((r) => r[2]).length === 1 && after.shows.rows.find((r) => r[0] === 'n1')?.[1] === false, after);
+    // SUCCESSOR (FIX, Jan 1: what she calls a card is a Note). The old line:
+    //> ok('P6 OP10: the Page is as it was; What Shows says what changed; the new one waits', J(after.page) === before && !!after.shows && after.shows.count === '13' && /Card Changed|Moved/.test(after.shows.rows.find((r) => r[0] === 'e2')?.[2] || '') && after.shows.rows.filter((r) => r[2]).length === 1 && after.shows.rows.find((r) => r[0] === 'n1')?.[1] === false, after);
+    ok('P6 OP10: the Page is as it was; What Shows says what changed; the new one waits', J(after.page) === before && !!after.shows && after.shows.count === '13' && /Note Changed|Moved/.test(after.shows.rows.find((r) => r[0] === 'e2')?.[2] || '') && after.shows.rows.filter((r) => r[2]).length === 1 && after.shows.rows.find((r) => r[0] === 'n1')?.[1] === false, after);
     await press('.wz-sliver [data-shows-card="e2"] [data-shows-take]');
     const took = await js(ON_PAGE);
     ok('P7 Take It: the new When, at its new place', !!took && J(took.rows.map((r) => [r[0], r[1]])) === J([[YEARS[0], 'Event number 1'], [YEARS[2], 'Event number 3'], [YEARS[3], 'Event number 4'], ['Ledger 500', 'Event number 2']]), took);
