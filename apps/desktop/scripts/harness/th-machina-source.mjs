@@ -383,7 +383,9 @@ const rail = src('components/DeskRail.tsx');
 ok('M16: the way-back chip draws "◂" under Machina and the old "↩" elsewhere; gray under COOL, the one orange under NEUTRAL',
   /\{theme === 'machina' \? '◂' : '↩'\}/.test(rail) && /\[data-theme='machina'\] \.desk-rail-wayback\{ color:var\(--text-mid\); \}/.test(ccss) && /\[data-theme='machina'\]\[data-cast='neutral'\] \.desk-rail-wayback\{ color:var\(--orange\); \}/.test(ccss), '');
 // M17 - the CAST control: ONE row in Controls, Machina only, both options
-const cp = src('components/CascadePanels.tsx');
+// SUCCESSOR (FIX, Dec 31: Settings waits in a file of its own, 254bb0c28, and left the shared panels file; it is read beside it). The old line, verbatim:
+//> const cp = src('components/CascadePanels.tsx');
+const cp = src('components/CascadePanels.tsx') + src('components/cascade/SettingsPanel.tsx');
 // PARKED - SUPERSEDED (Fable, Dec 4, 10:41 pm: one choice, one name - Settings' "Cast" and "Neutral" retire; the row is "Shade", Cool | Warm, as in Themes). The original, verbatim:
 // ok('M17: CAST is ONE Controls row ("Cast": Cool | Neutral), drawn ONLY under Machina, wired to setCast with both options',
 //   (cp.match(/aria-label="Cast"/g) || []).length === 1 && /\{theme === 'machina' && \(\s*<div className="wz-cascade-row wz-cascade-cast"/.test(cp) && /\(\['cool', 'neutral'\] as const\)\.map/.test(cp) && /onClick=\{\(\) => setCast\(c\)\}/.test(cp)
