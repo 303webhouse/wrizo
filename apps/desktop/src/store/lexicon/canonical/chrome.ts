@@ -21,7 +21,7 @@ export const CANONICAL_CHROME = {
   showAsLabel: 'Show as',
   walkNotes: 'Edit',
   walkWrite: 'Write This',
-  walkPlace: 'Place a Page…',
+  walkPlace: 'Place Page…',
   graftPlaceThis: 'Place this…',
   graftPlaceSearchPages: 'Search pages…',
   graftPlaceSearchSteps: 'Search decks and steps…',
@@ -186,8 +186,8 @@ export const CANONICAL_CHROME = {
   inkMineBringAll: 'Import All',
   inkMineBringThese: 'Import',
   inkMineNone: 'No other swatches to import.',
-  inkPictureFrom: 'From a Picture…',
-  inkPictureMake: 'Make a Swatch…',
+  inkPictureFrom: 'From Picture…',
+  inkPictureMake: 'Make Swatch…',
   inkPictureTitle: 'Swatch from Picture',
   inkPictureHint: 'Click the picture to take a color, or press one of its colors below.',
   inkPictureSuggested: 'Colors in this picture',
@@ -337,8 +337,8 @@ export const CANONICAL_CHROME = {
   pageFaceStarred: 'Starred',
   pageFaceAddTag: 'Add tag',
   pageFaceAdd: 'Add',
-  pageFacePortToBoard: 'Port to a Board…',
-  pageFacePin: 'Pin to a Board…',
+  pageFacePortToBoard: 'Port to Board…',
+  pageFacePin: 'Pin to Board…',
   // the Page face's prose line uses the one connecting word ("grafted"): it names the membership, not a card that may not be on the canvas [deskLexicon §31]
   pageFacePinnedTo: 'Also grafted to',
   placeFaceEmpty: 'Nothing here yet.',
@@ -367,7 +367,7 @@ export const CANONICAL_CHROME = {
   // PW2 S2 — the BOARDS CONNECTED zone's caption on a board.
   cascadePlanCaptionIn: 'in',
   // copy only: Move is a different act (an ownership transfer) [deskLexicon §34]
-  cascadeCardCopyTo: 'Copy to a board…',
+  cascadeCardCopyTo: 'Copy to board…',
   // ITEM word-diet.
   cascadeCardCopyTitle: 'Copy to Board',
   // the tray ships only true clauses: a Box has no tags field, so "its tags come with it" waits until cards can be tagged [deskLexicon §35]
@@ -694,7 +694,7 @@ export const CANONICAL_CHROME = {
   rowActMove: 'Move…',
   rowActCopy: 'Copy To…',
   rowActAdd: 'Add to This Project',
-  rowActFile: 'Add to a Project…',
+  rowActFile: 'Add to Project…',
   rowActTrash: 'Trash',
   pageActsHere: 'This Page',
   pageActMoveWord: 'Move',
@@ -800,7 +800,7 @@ export const CANONICAL_CHROME = {
   folderLinkOne: 'Connection',
   folderLinkMany: 'Connections',
   folderLinksWhy: 'from [[links]] between notes',
-  folderLostOne: 'Link to a Note That Doesn’t Exist',
+  folderLostOne: 'Link to Note That Doesn’t Exist',
   folderLostMany: 'Links to Notes That Don’t Exist',
   folderLostWhy: 'kept as your words, nothing lost',
   folderLeftOne: 'File Left in Your Folder',
@@ -2329,7 +2329,7 @@ export const CANONICAL_CHROME = {
   reorgWordsOne: '{n} word',
   reorgWordsMany: '{n} words',
   reorgNoProjectHeading: 'Writing with no project',
-  reorgFile: 'Add {name} to a project…',
+  reorgFile: 'Add {name} to project…',
   reorgFileShort: 'File',   // one act, one word in all three themes (Fable, Dec 5: "Add" reads as making something new)
   reorgTrashOne: 'Trash {name}',
   reorgTrash: 'Trash',
@@ -2930,7 +2930,7 @@ export const CANONICAL_CHROME = {
   chartMadder: "Madder",
   chartHeather: "Heather",
   chartInk: "Ink",
-  chartOwnColour: "A Color of Your Own",
+  chartOwnColour: "Color of Your Own",
   chartName: "Name",
   chartNumber: "Number",
   chartHint: "Type them, or paste two columns from a spreadsheet. The chart draws itself.",
@@ -3037,7 +3037,7 @@ export const CANONICAL_CHROME = {
   // ITEM 83 M7 (PP4) — names the act, not just the object: this is a
   // put-family gesture (create the place AND file here in one move), and it
   // sits among put-family rows. The flow itself is unchanged.
-  placesNewDrawer: 'File to a new drawer…',
+  placesNewDrawer: 'File to new drawer…',
   placesNewDrawerPlaceholder: 'Drawer name',
   placesNewDrawerCreate: 'Create',
   placesNewDrawerCancel: 'Cancel',
@@ -4288,10 +4288,10 @@ export const CANONICAL_CHROME = {
   exportBxHeld: 'Not Written Yet',
   exportAnyway: 'Export Anyway',
   exportBxThe: 'The',
-  exportBxStays: 'Stays Behind: a Manuscript Has Its Own Title Page',
-  exportBxStay: 'Stay Behind: a Manuscript Has Its Own Title Page',
+  exportBxStays: 'Stays Behind: Manuscripts Have Their Own Title Page',
+  exportBxStay: 'Stay Behind: Manuscripts Have Their Own Title Page',
   exportBxAnd: 'and',
-  exportBxStaysOut: 'Stays Behind in a Manuscript',
+  exportBxStaysOut: 'Stays Behind in Manuscript',
   exportBxStayOut: 'Stay Behind in Manuscript',
   formatTitleRow: 'Title',
   formatNamePage: 'Name This Page',

@@ -2,8 +2,8 @@ import type { DeskTermId } from '../terms';
 
 export const CANONICAL_DECKS = {
   // B3 S1 — the deck engine's own chrome.
-  deckWizardStartFromDeck: 'Start from a deck…',
-  deckWizardFromDeck: 'From a deck…',
+  deckWizardStartFromDeck: 'Start from deck…',
+  deckWizardFromDeck: 'From deck…',
   deckWizardChooseTitle: 'Presets',
   deckWizardBack: 'Back',
   deckWizardCancel: 'Cancel',
@@ -412,7 +412,7 @@ export const CANONICAL_DECKS = {
   // THE SOURCES TAB'S CITE LISTS (reorg/backMenu/CiteSources.tsx)
   citeCited: 'Cited', citeNotCited: 'Not Cited Yet', citeDo: 'Cite', citeCheck: 'Check This: {field}', citeDraftOnly: 'Cite works in Draft', citeOpenCard: 'Open Note', citeImport: 'Import',
   citeBoxPage: 'Page', citeBoxName: 'Name', citeBoxBrackets: 'In Brackets', citeBoxSentence: 'In the Sentence',
-  citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add a Source',
+  citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add Source',
   // A SOURCE BESIDE HER PAPER (reorg/backMenu/SourcePane.tsx): what it is, and the boxes such a source seldom has
   sourceTypeBook: 'Book', sourceTypeArticle: 'Article', sourceTypeChapter: 'Chapter', sourceTypeWeb: 'Web Page', sourceMore: 'More Boxes',
   // A SOURCES SECTION THAT BUILDS ITSELF (components/BuiltList.tsx)
@@ -421,7 +421,7 @@ export const CANONICAL_DECKS = {
   worldFrom: 'From Your World', worldCharacters: 'Characters', worldPeopleOne: '{n} Person', worldPeopleMany: '{n} People', worldNoneNamed: 'No one from your People Board is named in this Page yet.',
   worldBuildAsk: 'Replace your words here with the names that build themselves?',
   // HER TIMELINE (store/worldTimeline.ts, reorg/TimelineShows.tsx; Dec 24)
-  worldTimeline: 'Timeline', worldEventsOne: '{n} Event', worldEventsMany: '{n} Events', worldNoEvents: 'No Events Yet. Tick Them in What Shows.', worldHeadLine: 'A Line at Its Head', worldWords: 'Words', worldEvents: 'Events', worldYourOrder: 'In Your Order', worldUpTo: 'Up to Here', worldMoved: 'Moved on the Board', worldCardGone: 'Note in the Trash',
+  worldTimeline: 'Timeline', worldEventsOne: '{n} Event', worldEventsMany: '{n} Events', worldNoEvents: 'No Events Yet. Tick Them in What Shows.', worldHeadLine: 'Line at Its Head', worldWords: 'Words', worldEvents: 'Events', worldYourOrder: 'In Your Order', worldUpTo: 'Up to Here', worldMoved: 'Moved on the Board', worldCardGone: 'Note in the Trash',
   // WHAT SHOWS (reorg/WhatShows.tsx)
   // WHAT SHE LETS IN (store/cast.ts, reorg/WhatShows.tsx)
   worldBorn: 'Born {v}', worldAlsoCalled: 'Also Called {v}', worldWhatShows: 'What Shows', worldPartLines: 'Lines', worldPartLine: 'Line', worldPartPortraits: 'Portraits', worldPartPortrait: 'Portrait', worldCardTrashed: 'This Note is in the Trash', worldPartHouses: 'Houses', worldPartHouse: 'House', worldPartBorn: 'Born', worldPartAlso: 'Also Called', worldPartFullNames: 'Full Names', worldPartFullName: 'Full Name', worldOnPage: 'On the Page', worldTrueOne: 'True on Page One?', worldCardChanged: 'Note Changed', worldOnCardNow: 'On the Note Now', worldTakeIt: 'Take It', worldBio: 'Bio', worldBioWords: '{n} Words', worldAddSection: 'Add Section', worldMore: 'More for {n}',
@@ -612,5 +612,5 @@ export const CANONICAL_DECKS = {
   visualMapDoes: "Randomize Terrain makes you a land. Draw Terrain lets you draw your own coast, rivers and hills. See it flat or standing up, and stand your places on it.",
   visualMapEg: "An island with one harbor, drawn for a story about a ferry that stops running.",
   // her Index (reorg/IndexWindow.tsx, components/IndexSheet.tsx)
-  idxTitle: 'Build Index', idxSheetTitle: 'Index', idxWordOne: '{n} Word', idxWordMany: '{n} Words', idxClose: 'Close', idxFromCards: 'Names From My Notes', idxAddWord: 'Add a Word', idxAddHint: 'A word or a name, as your words say it', idxAdd: 'Add', idxCancel: 'Cancel', idxEntryOne: '{n} Entry', idxEntryMany: '{n} Entries', idxMentionOne: '{n} Mention', idxMentionMany: '{n} Mentions', idxNotSaid: 'Not in your words', idxRename: 'Rename', idxJoin: 'Join', idxUnder: 'Put Under', idxSee: 'See Also', idxOut: 'Take Out', idxJoinWith: 'Join with', idxUnderWhich: 'Put under', idxSeeWhich: 'See also', idxChoose: 'Choose an entry', idxUnderNone: 'Nothing: on its own', idxJoined: '{a} joined {b}.', idxPutUnder: '{a} is under {b}.', idxOnItsOwn: '{a} stands on its own.', idxTookOut: '{a} is out of the Index.', idxSeeAlsoLine: 'see also {v}', idxEmpty: 'Nothing in the Index yet.', idxUndo: 'Undo', idxListNote: 'Everything here is in your Index.', idxPagesNote: 'The page numbers come from the same page breaks as your PDF.', idxAll: 'All Entries', idxDrop: 'Drop', idxDropped: 'Dropped', idxOpen: 'Open', idxNoCardNames: 'No name from your Notes stands in these words.', idxEdit: 'Edit Index', idxPrintSee: 'See', idxPrintSeeAlso: 'See also', idxAddToIndex: 'Add to Index', idxInIndex: 'In Your Index',
+  idxTitle: 'Build Index', idxSheetTitle: 'Index', idxWordOne: '{n} Word', idxWordMany: '{n} Words', idxClose: 'Close', idxFromCards: 'Names From My Notes', idxAddWord: 'Add Word', idxAddHint: 'A word or a name, as your words say it', idxAdd: 'Add', idxCancel: 'Cancel', idxEntryOne: '{n} Entry', idxEntryMany: '{n} Entries', idxMentionOne: '{n} Mention', idxMentionMany: '{n} Mentions', idxNotSaid: 'Not in your words', idxRename: 'Rename', idxJoin: 'Join', idxUnder: 'Put Under', idxSee: 'See Also', idxOut: 'Take Out', idxJoinWith: 'Join with', idxUnderWhich: 'Put under', idxSeeWhich: 'See also', idxChoose: 'Choose an entry', idxUnderNone: 'Nothing: on its own', idxJoined: '{a} joined {b}.', idxPutUnder: '{a} is under {b}.', idxOnItsOwn: '{a} stands on its own.', idxTookOut: '{a} is out of the Index.', idxSeeAlsoLine: 'see also {v}', idxEmpty: 'Nothing in the Index yet.', idxUndo: 'Undo', idxListNote: 'Everything here is in your Index.', idxPagesNote: 'The page numbers come from the same page breaks as your PDF.', idxAll: 'All Entries', idxDrop: 'Drop', idxDropped: 'Dropped', idxOpen: 'Open', idxNoCardNames: 'No name from your Notes stands in these words.', idxEdit: 'Edit Index', idxPrintSee: 'See', idxPrintSeeAlso: 'See also', idxAddToIndex: 'Add to Index', idxInIndex: 'In Your Index',
 } satisfies Partial<Record<DeskTermId, string>>;

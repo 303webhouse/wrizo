@@ -103,7 +103,7 @@ export const ARBOR_REORG_WORDS = {
   reorgSearchMore: '+ {n} more in this Page',
   reorgDefaults: 'Page defaults · every page',
   reorgNoProjectHeading: 'Writing on the Shelf',
-  reorgFile: 'Put {name} in a drawer…',
+  reorgFile: 'Put {name} in drawer…',
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
   reorgTopPartOf: 'Section {n} of {m}',
   reorgTopPlaceNoDoc: 'Canvas · no page yet',

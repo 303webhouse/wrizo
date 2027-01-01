@@ -90,7 +90,7 @@ export const FLUX_REORG_WORDS = {
   reorgTypewriter: 'Wire In',
   reorgProgressBars: 'Show the meter',   // the Wrizors' rail pass 1, NIT 4: it no longer reads as a twin of "Use the skin's meter"
   reorgNoProjectHeading: 'Docs in Orphans',
-  reorgFile: 'File {name} to a drive…',
+  reorgFile: 'File {name} to drive…',
   reorgFileShort: 'File',
   reorgUnfiledEmpty: 'No orphans.',
   reorgTopPartOf: 'TRK {n}/{m}',
@@ -166,7 +166,7 @@ export const FLUX_REORG_WORDS = {
   tutorBibleTitle: 'The canon',
   tutorDisclosureBodyV4: "Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your canon, and your notes on file.",
   tutorBibleEmpty: 'No canon yet.',
-  tutorBibleAddPlaceholder: 'Add a fact…',
+  tutorBibleAddPlaceholder: 'Add fact…',
   tutorFreeWritePrompt: 'Writing prompt',
   reorgPubOnePart: 'One Track: there is nothing to order.',
   reorgPubPartsHint: 'Tick what goes out. Move a Track up or down to put it in order.',

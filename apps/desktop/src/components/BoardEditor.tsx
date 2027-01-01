@@ -1582,7 +1582,7 @@ export function BoardEditor({ id }: { id: string }) {
     // ONE LIST FOR A NOTE (Nick, Dec 31 and Jan 1): open · what is made from it · how it looks and lies · off this Board, or thrown away. What is off for a locked note is not in its list.
     const shut = isLocked(box), worded = box.kind === 'text' && !isSystemBoard, onMap = namedKind === 'map';
     // the line comes out of this Card: a press on another joins them, or the arrows and Enter (board/useCardKeys.ts)
-    const joinCard: ContextMenuItem[] = !atlas && createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('addToNote'), group_: 'make', icon: 'note', data: { 'data-add-to': 'note' }, onSelect: () => lineRef.current.from?.(box.id) }] : [];
+    const joinCard: ContextMenuItem[] = !atlas && boardMode === 'open' && createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('addToNote'), group_: 'make', icon: 'note', data: { 'data-add-to': 'note' }, onSelect: () => lineRef.current.from?.(box.id) }] : [];
     if (worded && !shut) items.push({ label: t('noteExpand'), group_: 'open', icon: 'page', onSelect: () => { const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); expandNote(now); } });
     if (!isSystemBoard) items.push({ label: t('menuDuplicate'), group_: 'make', icon: 'copy', onSelect: () => copyCardHere(box.id) });
     if (worded) items.push(...(onMap ? [] : [{ label: t('menuDuplicateLike'), group_: 'make' as const, icon: 'blank' as const, onSelect: () => newLike(box.id) }]),
@@ -1702,7 +1702,7 @@ export function BoardEditor({ id }: { id: string }) {
     putMade(blankLike(b, generateId(), besideIt(b, boxesRef.current, lowest), topZ(), b.seq === undefined ? undefined : Math.max(...seqs) + 1, new Date().toISOString()));
   };
   /** where a list about this Card hangs */
-  const standOf = (boxId: string): HTMLElement | null => canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(boxId)}"]`) ?? document.querySelector<HTMLElement>(`[data-board-sb-card="${CSS.escape(boxId)}"], [data-id="${CSS.escape(boxId)}"], [data-ins-room="${CSS.escape(boxId)}"]`);
+  const standOf = (boxId: string): HTMLElement | null => canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(boxId)}"]`) ?? document.querySelector<HTMLElement>(['data-sb-card', 'data-outline-row', 'data-web-dot', 'data-id', 'data-ins-room', 'data-box-id'].map((a) => `[${a}="${CSS.escape(boxId)}"]`).join(', '));
   // LOCK (store/noteLock.ts): one Undo each way
   const lockThem = (ids: readonly string[], on: boolean) => { snapshot(ids, ['locked'], undefined, true); putBoxes(withLock(boxesRef.current, ids, on, new Date().toISOString())); };
   // ARRANGE (store/noteOrder.ts): to the front, past the next one up, past the next one down, to the back
@@ -1771,6 +1771,15 @@ export function BoardEditor({ id }: { id: string }) {
     openContextMenu(x, y, items);
   };
   ctxActionsRef.current = { card: openCardMenu, board: openBoardMenu, hand: openHandMenu };
+  // the same list in every view of the Board: a frame of the Storyboard, a row of the Outline, a dot of the Web, the note she walks on. Over words she can type in, the browser's own stays
+  const onViewMenu = (e: React.MouseEvent) => {
+    if (boardMode === 'open' || e.defaultPrevented || isSystemBoard) return;
+    const on = e.target as Element, at = on.closest('[data-sb-card], [data-outline-row], [data-web-dot], .walk-card[data-box-id]');
+    if (!at || on.closest('input, textarea, [contenteditable="true"]')) return;
+    const boxId = at.getAttribute('data-sb-card') ?? at.getAttribute('data-outline-row') ?? at.getAttribute('data-web-dot') ?? at.getAttribute('data-box-id');
+    if (!boxId || !boxesRef.current.some((b) => b.id === boxId)) return;
+    e.preventDefault(); openCardMenu(e.clientX, e.clientY, boxId);
+  };
 
   const boxCx = (b: Box) => (b.x + b.w / 2) * pageWidthPx;
   const boxCy = (b: Box) => (b.y + b.h / 2) * pageWidthPx;
@@ -2917,7 +2926,7 @@ export function BoardEditor({ id }: { id: string }) {
               .board-canvas-wrap rendered at ~2px. legacy's own
               board-page container caps at maxWidth:1100 (board wants more
               room than prose's 720/760 measure); mirrored here. */}
-          <div ref={areaRef} className="board-area" data-lane-strip={boardH && boardMode !== 'open' ? '' : undefined} style={boardBox
+          <div ref={areaRef} className="board-area" onContextMenu={onViewMenu} data-lane-strip={boardH && boardMode !== 'open' ? '' : undefined} style={boardBox
             ? { width: boardBox.w - brushColumnPx, marginLeft: boardBox.l, marginRight: boardBox.r + brushColumnPx, flex: '0 0 auto', display: 'flex', flexDirection: 'column', position: 'relative' }
             : { width: 'min(100%, 1100px)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             {/* W5 - a Deck completes: the theme's existing goal celebration, once (an overlay on the stage's top edge; it takes no room) */}

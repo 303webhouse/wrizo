@@ -48,7 +48,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   exportComicLeft: "Your Notes and blank pages stay out.",
   nwBoard: 'Board', nwBoardLine: 'Notes, a map, a family, a timeline', nwCards: 'Notes', nwPage: 'Page',   // the New window (PRESETS-B)
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
-  walkPlace: 'Place a Page…',   // (Flux had kept its brackets)
+  walkPlace: 'Place Page…',   // (Flux had kept its brackets)
   graftPlaceSearchPages: 'Search pages…',
   walkReadoutPlan: 'Board',
   boardPageDoor: 'Pages',
@@ -93,15 +93,15 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   emptyTrashJournalOne: '1 of them is from your Journal.',
   emptyTrashJournalMany: '{n} of them are from your Journal.',
   drawerPlaceDrawers: 'Projects',
-  // C5 (Nick, Dec 2; Fable, Dec 2, 4:17 pm: "with the one set on, a card is a Card"): the row as it stood: pageFacePortToBoard: 'Port to a Board…',
-  pageFacePortToBoard: 'Copy to a Board…',
+  // C5 (Nick, Dec 2; Fable, Dec 2, 4:17 pm: "with the one set on, a card is a Card"): the row as it stood: pageFacePortToBoard: 'Port to Board…',
+  pageFacePortToBoard: 'Copy to Board…',
   // the Web's words that name a Page or a Card (VISUAL-B, Dec 24)
   webEmpty: 'Connect two Notes, or give one a Parent or a Home, and the Web begins.',
   webNamedNone: 'Named in No Page Yet',
   webNamedOne: 'Named in 1 Page',
   webNamed: 'Named in {n} Pages',
   webOpenCard: 'Open Note',
-  pageFacePin: 'Pin to a Board…',
+  pageFacePin: 'Pin to Board…',
   pageFacePinnedTo: { a: 'Also linked to' },
   stripPlan: 'Boards',
   stripSettings: 'Settings',
@@ -112,7 +112,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   cascadePlanBoardsConnected: { a: 'Boards linked', f: 'Boards connected' },
   cascadePlanRelationOwn: { a: 'its own plan board', f: 'its own board' },
   cascadePlanNoDrawer: 'Not in project',
-  cascadeCardCopyTo: 'Copy to a board…',
+  cascadeCardCopyTo: 'Copy to board…',
   cascadeCardCopyTitle: 'Copy to Board',
   cascadeCardCopyNote: 'A copy is a new note owned by the board it lands on. Its threads do not come with it, and edits do not follow.',
   cascadeCardRemove: 'Remove from this board',
@@ -248,11 +248,11 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgDefaults: 'Page Defaults',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
-  reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
+  reorgFile: { a: 'Put {name} in project…', f: 'File {name} to project…' },
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
   // the row menu's two acts that name a Project (VISUAL-B, Dec 23)
   rowActAdd: 'Add to This Project',
-  rowActFile: 'Add to a Project…',
+  rowActFile: 'Add to Project…',
   // the Export window (SCRIPT, Dec 23)
   exportWeb: { a: 'Web Page', f: 'Web Page', m: 'Web Page' },
   exportSectionsOf: { a: '{n} of {m} Sections', f: '{n} of {m} Sections', m: '{n} of {m} Sections' },
@@ -386,7 +386,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   boardHomeLabelJournal: 'Journal',
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: boardAddExistingPage: { f: '+ Filed Pages', m: '+ Existing Pages' },
   boardAddExistingPage: 'Place Pages…',
-  placesNewDrawer: 'File to a new project…',
+  placesNewDrawer: 'File to new project…',
   placesNewDrawerPlaceholder: 'Project name',
   placesBoardsTitle: { a: 'Also linked to…' },
   placesBoardsZoneLabel: 'Boards this page can join',
@@ -479,7 +479,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesPagePick: { f: 'Page' },
   themesPageTaken: { f: 'The page color in Customize is in use.' },
   // C5 (Nick, Dec 2, 4:17 pm item 5): A CARD IS A CARD in every theme, and the two doors that said "port" say what they do. (Flux's "node" and Machina's "block" stay in their own tables, under this one.)
-  graftPlaceThis: 'Place on a Note…',
+  graftPlaceThis: 'Place on Note…',
   linksKindCard: 'Note',
   scriptHerCard: "Open Note",
   graftGroupCards: 'Notes',
@@ -545,9 +545,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   sectionsPresets: 'Presets',
   railTemplates: 'Presets',
   doorSearch: 'Search Presets…',
-  deckWizardFromDeck: 'From a Preset…',
+  deckWizardFromDeck: 'From Preset…',
   boardPresetsBack: 'Board Menu',   // NOMAD, picture 05: the Presets panel's way back one step (Fable, Dec 17, 10:32 pm, item 3e)
-  deckWizardStartFromDeck: 'Start from a Preset…',
+  deckWizardStartFromDeck: 'Start from Preset…',
   walkReadoutAgenda: 'Preset',
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
   guideHead: 'Guide',
