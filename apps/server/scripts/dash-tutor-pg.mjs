@@ -68,7 +68,9 @@ try {
   if (there) await pool.query('delete from tutor_daily');
   let rows = [];
   if (tc && there) { tc.noteTutorCount('asked'); tc.noteTutorCount('asked'); tc.noteTutorCount('stopped'); tc.noteTutorCount('timed_out'); tc.noteTutorCount(undefined); await new Promise((r) => setTimeout(r, 400)); rows = (await pool.query(`select day::text as day, kind, n::int as n from tutor_daily order by kind`)).rows; }
-  ok('T5 the writer adds one to today\'s total of that word (UTC day): asked twice, stopped once; any other word writes nothing; and it is OFF as shipped', !!tc && /export const TUTOR_COUNT_ON = false\b/.test(read('tutorCount.ts')) && J(rows) === J([{ day: today, kind: 'asked', n: 2 }, { day: today, kind: 'stopped', n: 1 }]), { rows, tc: !!tc });
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('T5 the writer adds one to today\'s total of that word (UTC day): asked twice, stopped once; any other word writes nothing; and it is OFF as shipped', !!tc && /export const TUTOR_COUNT_ON = false\b/.test(read('tutorCount.ts')) && J(rows) === J([{ day: today, kind: 'asked', n: 2 }, { day: today, kind: 'stopped', n: 1 }]), { rows, tc: !!tc });
+  ok('T5 the writer adds one to today\'s total of that word (UTC day): asked twice, stopped once; any other word writes nothing; and it is ON as shipped', !!tc && /export const TUTOR_COUNT_ON = true\b/.test(read('tutorCount.ts')) && J(rows) === J([{ day: today, kind: 'asked', n: 2 }, { day: today, kind: 'stopped', n: 1 }]), { rows, tc: !!tc });
   let threw = null, un = 0;
   if (tc && there) {
     const h = () => { un += 1; }; process.on('unhandledRejection', h);

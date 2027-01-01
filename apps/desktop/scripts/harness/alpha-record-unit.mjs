@@ -152,7 +152,9 @@ function notice(text) {
     never: /never keep your words, a title, the name of anything you make, or anything about your device in this record/.test(said),
     stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
     end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download Everything"') && /removed when your account is removed/.test(said),
-    exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
+    // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+    //   exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
+    exception: /no analytics except those totals and the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
     // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',
     // SUCCESSOR:
@@ -169,9 +171,9 @@ function notice(text) {
   //>dated: T.PRIVACY.updated === 'Last changed: December 16, 2026',
     // SUCCESSOR (CHAT 1, Dec 31, at L134; the old line, verbatim):
     //> dated: T.PRIVACY.updated === 'Last changed: December 24, 2026',
-    // SUCCESSOR (FIX, Jan 1: the notice says Notes where it said Cards, so its date moved (Nick, Jan 1)). The old line:
+    // SUCCESSOR (Fable, Jan 1, L138: the day moves with every release that changes the notice, so the check reads the one place it is written; the old line, verbatim):
     //> dated: T.PRIVACY.updated === 'Last changed: December 31, 2026',
-    dated: T.PRIVACY.updated === 'Last changed: January 1, 2027',
+    dated: /^Last changed: [A-Z][a-z]+ \d{1,2}, 20\d\d$/.test(T.PRIVACY.updated) && new Date(`${T.PRIVACY.updated.slice(14)} 12:00 UTC`).toISOString().slice(0, 10) >= '2026-12-31',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }

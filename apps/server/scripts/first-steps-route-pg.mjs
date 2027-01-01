@@ -62,7 +62,10 @@ try {
   // ---- as shipped: OFF ----
   const off = await serve(s, undefined);
   const a = await off.post({ step: 'started' });
-  ok('S1 as shipped the switch is OFF: the route answers 404 and writes nothing', /export const FIRST_STEPS_ON = false\b/.test(SRC) && a.status === 404 && (await rows()).length === 0, { status: a.status, rows: await rows() });
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('S1 as shipped the switch is OFF: the route answers 404 and writes nothing', /export const FIRST_STEPS_ON = false\b/.test(SRC) && a.status === 404 && (await rows()).length === 0, { status: a.status, rows: await rows() });
+  ok('S1 as shipped the switch is ON (the turn-on): the route the server builds with no options takes a step and adds one', /export const FIRST_STEPS_ON = true\b/.test(SRC) && a.status === 204 && (await rows()).length === 1, { status: a.status, rows: await rows() });
+  await pool.query('delete from first_steps_daily');
 
   // ---- switched on for the check ----
   const on = await serve(s, { on: true, perAddress: 100, cap: 10000 });
@@ -101,8 +104,11 @@ try {
   ok('S8 the route reads no session, cookie, user or address of its own, and the table it writes is first_steps_daily alone',
     SRC.length > 0 && !/req\.session|\.cookies?\b|req\.get\(|req\.headers|req\.ip|remoteAddress|user_id|userId|res\.cookie|set-cookie/i.test(bare) && /first_steps_daily/.test(bare) && !/insert into (?!first_steps_daily)|update (?!set\b|first_steps_daily)/i.test(bare), bare.length);
   const order = (name) => INDEX.indexOf(name);
-  ok('S9 it is mounted in index.ts BEFORE the session middleware (so no session can touch the answer), and the app keeps the switch OFF',
-    order('firstStepsRouter') > 0 && order('app.use(sessionMiddleware)') > 0 && order("app.use('/api', firstStepsRouter") > 0 && order("app.use('/api', firstStepsRouter") < order('app.use(sessionMiddleware)') && /export const FIRST_STEPS_ON = false\b/.test(SRC), { at: order("app.use('/api', firstStepsRouter"), session: order('app.use(sessionMiddleware)') });
+  // PARKED (Dec 30: the dashboard goes live, Nick 4:49 pm), the old line verbatim:
+  //   ok('S9 it is mounted in index.ts BEFORE the session middleware (so no session can touch the answer), and the app keeps the switch OFF',
+  //     order('firstStepsRouter') > 0 && order('app.use(sessionMiddleware)') > 0 && order("app.use('/api', firstStepsRouter") > 0 && order("app.use('/api', firstStepsRouter") < order('app.use(sessionMiddleware)') && /export const FIRST_STEPS_ON = false\b/.test(SRC), { at: order("app.use('/api', firstStepsRouter"), session: order('app.use(sessionMiddleware)') });
+  ok('S9 it is mounted in index.ts BEFORE the session middleware (so no session can touch the answer), and the app keeps the switch ON',
+    order('firstStepsRouter') > 0 && order('app.use(sessionMiddleware)') > 0 && order("app.use('/api', firstStepsRouter") > 0 && order("app.use('/api', firstStepsRouter") < order('app.use(sessionMiddleware)') && /export const FIRST_STEPS_ON = true\b/.test(SRC), { at: order("app.use('/api', firstStepsRouter"), session: order('app.use(sessionMiddleware)') });
 
   // ---- mutants ----
   const mutant = async (name, anchor, to, scenario) => {
