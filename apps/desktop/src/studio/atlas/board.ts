@@ -233,7 +233,8 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
   const push = (b: Box) => { boxes = [...boxes, b]; made.add(b.id); };
 
   if (act.land) {
-    const first = plotOf(act.land, S, 0, 0), older = toHeld(first, land.old ?? undefined), text = hold(older.land), cover = holdCover(older.cover), d = holdFine(first), more = holdMore(act.land, S);
+    // (the older, coarser land is worked out from the finer one as it is kept, not as it was drawn: so the same land is always the same two texts, and an act that changes nothing there changes neither)
+    const first = plotOf(act.land, S, 0, 0), d = holdFine(first), older = toHeld(readFine(d) ?? first, land.old ?? undefined), text = hold(older.land), cover = holdCover(older.cover), more = holdMore(act.land, S);
     if (!was || was.held !== text || was.cover !== cover || was.fine?.d !== d || J(was.more ?? []) !== J(more)) {
       const record: BoardLand = { held: text, ...(was?.look ? { look: was.look } : {}), ...(was?.view ? { view: was.view } : !was && ctx.view ? { view: ctx.view } : {}), cover, fine: { d, of: landSum(text, cover) }, ...(more.length ? { more } : {}), at: after(ctx.now, was?.at) };
       const meta = liveBoxes(boxes).find((b) => b.kind === 'board-meta');

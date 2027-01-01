@@ -1,7 +1,7 @@
 // MORE LAND AT A SIDE OF HER MAP (Fable, Jan 1, 2027; Nick, Dec 31: "start with a map this size but add on additional plots of land as they expand their world"). Pure: no screen, no saving.
 // A new strip lies along the whole side, as many plots as that side is long, so the map stays one whole sheet and has no hole in it. What comes there goes on from what she has: near the old edge the new land is the old
 // one seen in a mirror, and farther out it is a land of its own, rolled from a number; between the two it passes from one to the other. So a coast crosses the edge where it crossed it, and a range goes on.
-import { GH, MOST, sheetOf, type Sheet } from './measure';
+import { GH, GW, MOST, ONE, sheetOf, type Sheet } from './measure';
 import { dice, rivers, type AtlasLand, type AtlasLine, type RollShape } from './roll';
 
 export type Side = 'north' | 'east' | 'south' | 'west';
@@ -12,6 +12,17 @@ export const mayGrow = (S: Sheet, side: Side): boolean => (side === 'east' || si
 export const stripOf = (S: Sheet, side: Side): Sheet => (side === 'east' ? sheetOf(S.i0 + S.cols, S.j0, 1, S.rows) : side === 'west' ? sheetOf(S.i0 - 1, S.j0, 1, S.rows) : side === 'north' ? sheetOf(S.i0, S.j0 + S.rows, S.cols, 1) : sheetOf(S.i0, S.j0 - 1, S.cols, 1));
 /** the whole sheet with it */
 export const grownSheet = (S: Sheet, side: Side): Sheet => (side === 'east' ? sheetOf(S.i0, S.j0, S.cols + 1, S.rows) : side === 'west' ? sheetOf(S.i0 - 1, S.j0, S.cols + 1, S.rows) : side === 'north' ? sheetOf(S.i0, S.j0, S.cols, S.rows + 1) : sheetOf(S.i0, S.j0 - 1, S.cols, S.rows + 1));
+
+/** may the outermost strip there be taken away: one she has added, never the one her first plot lies in */
+export const mayShrink = (S: Sheet, side: Side): boolean => (side === 'east' ? S.i0 + S.cols > 1 : side === 'west' ? S.i0 < 0 : side === 'north' ? S.j0 + S.rows > 1 : S.j0 < 0);
+/** the sheet without it */
+export const lessSheet = (S: Sheet, side: Side): Sheet => { const flat = side === 'east' || side === 'west', cols = S.cols - (flat ? 1 : 0), rows = S.rows - (flat ? 0 : 1); return cols * rows === 1 ? ONE : sheetOf(S.i0 + (side === 'west' ? 1 : 0), S.j0 + (side === 'south' ? 1 : 0), cols, rows); };
+/** the land that is left: not one number of it changes */
+export function withoutStrip(d: Float32Array, S: Sheet, side: Side): { d: Float32Array; sheet: Sheet } {
+  const L = lessSheet(S, side), out = new Float32Array(L.gw * L.gh * 4), x = (L.i0 - S.i0) * GW, y = (L.j0 - S.j0) * GH;
+  for (let j = 0; j < L.gh; j += 1) { const at = ((j + y) * S.gw + x) * 4; out.set(d.subarray(at, at + L.gw * 4), j * L.gw * 4); }
+  return { d: out, sheet: L };
+}
 
 /** how much of the edge is dry, 0 to 1, and how high it runs on the whole */
 function edge(d: Float32Array, S: Sheet, side: Side): { dry: number; high: number } {

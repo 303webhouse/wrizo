@@ -8,7 +8,8 @@ import { blank, dice, reshape, rivers, type AtlasLand, type AtlasLine, type Pt, 
 import { endRolling, keepIn, keepRivers, rollAside, stays } from './lands';
 import { FLAT, SITE, SITES } from './signs';
 import { ONE, toBoard, type Sheet } from './measure';
-import { grownSheet, howNext, mayGrow, SIDES, stripOf, stripRivers, withStrip, type Side } from './more';
+import { cut } from './brushes';
+import { grownSheet, howNext, mayGrow, mayShrink, SIDES, stripOf, stripRivers, withoutStrip, withStrip, type Side } from './more';
 import { isBuilt, STYLED } from './sites';
 import { BUILT } from './towns';
 import { landRecord } from '../../store/boardLand';
@@ -59,7 +60,7 @@ export interface AtlasProps extends MapData {
   /** told how to make her map as a picture, for Save as Picture */
   onPicture: (make: ((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null) => void;
 }
-export interface AtlasSheet { el: HTMLElement; width: number; height: number; /** the place under a point of the screen: How Long takes a press on one (today's map asks its own boxes, which lie elsewhere) */ at: (x: number, y: number) => string | null }
+export interface AtlasSheet { /** lies over her first plot: the Board's places are shares of its width */ el: HTMLElement; width: number; height: number; /** how far the map goes beyond it, in those shares; null: it does not */ over: { x: number; y: number; w: number; h: number } | null; /** the place under a point of the screen: How Long takes a press on one (today's map asks its own boxes, which lie elsewhere) */ at: (x: number, y: number) => string | null }
 
 type Tool = 'hand' | 'land' | 'water' | 'peak' | 'woods' | 'river' | 'road' | 'site' | 'words' | 'rub';
 const TOOLS: readonly Tool[] = ['hand', 'land', 'water', 'peak', 'woods', 'river', 'road', 'site', 'words', 'rub'];
@@ -276,7 +277,7 @@ export default function Atlas(p: AtlasProps) {
     const watch = new ResizeObserver(lay); watch.observe(h);
     return () => watch.disconnect();
   }, [p.flat, wide, showKey]);
-  useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height, at: (x, y) => stage.current?.placeAt(x, y) ?? null } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height, over: landRef.current.sheet === ONE ? null : { x: landRef.current.sheet.i0, y: (1 - landRef.current.sheet.y0 - landRef.current.sheet.h) / ONE.w, w: landRef.current.sheet.cols, h: landRef.current.sheet.h / ONE.w }, at: (x, y) => stage.current?.placeAt(x, y) ?? null } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => props.current.onSheet(null), []);
   useEffect(() => {
     props.current.onPicture(async (bare) => {
@@ -370,12 +371,19 @@ export default function Atlas(p: AtlasProps) {
     };
     if (what === 'sea') put(null); else void rollAside(number, howNext(was.d, was.sheet, side, number), T).then(put);
   };
+  /** the strip at a side taken away again: what stands on it goes off the land, where the legend names it and brings it back onto the map (board.ts offLand); one Undo puts all of it back */
+  const shrink = (side: Side) => {
+    const was = landRef.current; if (!mayShrink(was.sheet, side)) return;
+    const { d, sheet: S } = withoutStrip(was.d, was.sheet, side), off = (x: number, y: number) => x < S.x0 || y < S.y0 || x > S.x0 + S.w || y > S.y0 + S.h;
+    asked.current += 1; stage.current?.pick(null); setAdded(null); base.current = null;
+    act.current({ land: d, sheet: S, lines: cut(was.lines, off) });
+  };
   const edges = useRef(() => {}); edges.current = () => {
     const s = stage.current, h = host.current, el = sides.current; if (!s || !h || !el) return;
     const S = s.extent, { l, r, t: high, b } = clear.current, W = h.clientWidth, H = h.clientHeight, [mx, my] = s.view.mid, on = ([x, y]: Pt) => x > l + 4 && y > Math.max(4, high - 12) && x < W - Math.max(4, r - 12) && y < H - Math.max(4, b - 12);
     SIDES.forEach((side, i) => {
-      const k = el.children[i] as HTMLElement, along = Array.from({ length: 25 }, (_, q): Pt => { const u = (q + 0.5) / 25; return side === 'east' ? [S.x0 + S.w, S.y0 + S.h * u] : side === 'west' ? [S.x0, S.y0 + S.h * u] : side === 'north' ? [S.x0 + S.w * u, S.y0 + S.h] : [S.x0 + S.w * u, S.y0]; }).map(([x, y]) => s.screen(x, y, 0)).filter(on), got = along.length > 2 && mayGrow(S, side);
-      k.hidden = !got; if (!got) return; const [x, y] = along[along.length >> 1], [cx, cy] = s.screen(mx, my, 0), far = Math.hypot(x - cx, y - cy) || 1, out = 3; k.style.transform = `translate(${x + ((x - cx) / far) * out}px,${y + ((y - cy) / far) * out}px)`;
+      const k = el.children[i] as HTMLElement, along = Array.from({ length: 25 }, (_, q): Pt => { const u = (q + 0.5) / 25; return side === 'east' ? [S.x0 + S.w, S.y0 + S.h * u] : side === 'west' ? [S.x0, S.y0 + S.h * u] : side === 'north' ? [S.x0 + S.w * u, S.y0 + S.h] : [S.x0 + S.w * u, S.y0]; }).map(([x, y]) => s.screen(x, y, 0)).filter(on), got = along.length > 2 && (mayGrow(S, side) || mayShrink(S, side));
+      k.hidden = !got; if (!got) return; (k.children[0] as HTMLElement).hidden = !mayGrow(S, side); (k.children[1] as HTMLElement).hidden = !mayShrink(S, side); const [x, y] = along[along.length >> 1], [cx, cy] = s.screen(mx, my, 0), far = Math.hypot(x - cx, y - cy) || 1, out = 3; k.style.transform = `translate(${x + ((x - cx) / far) * out}px,${y + ((y - cy) / far) * out}px) translate(-50%,-50%)`;
     });
   };
 
@@ -482,6 +490,7 @@ export default function Atlas(p: AtlasProps) {
     <div className="wz-atlas-chips" data-atlas-added={added.side}>
       <button type="button" className="wz-atlas-chip go" data-atlas-again="" disabled={added.busy} onClick={() => grow(added.side, 'land', true)}><Icon k="dice" />{t('atlasRandomize')}</button>
       <button type="button" className="wz-atlas-chip" data-atlas-sea="" onClick={() => grow(added.side, 'sea', true)}>{t('atlasOpenSea')}</button>
+      <button type="button" className="wz-atlas-chip" data-atlas-added-less="" onClick={() => shrink(added.side)}>{t('atlasRemoveLand')}</button>
       <button type="button" className="wz-atlas-chip" data-atlas-added-done="" onClick={() => { setAdded(null); base.current = null; }}>{t('atlasDone')}</button>
     </div>
   </>;
@@ -527,7 +536,7 @@ export default function Atlas(p: AtlasProps) {
       {p.flat ? null : <div ref={stopsEl} className="wz-atlas-stops" role="group" aria-label={t('atlasStops')} onBlur={(e) => { const to = e.relatedTarget as Node | null; if (to && !e.currentTarget.contains(to) && !away.current) lastStop.current = null; }}>
         {stops.map((v, i) => <button key={v.id} type="button" data-atlas-stop={v.id} aria-label={said(v)} aria-pressed={v.id === picked} onFocus={() => { away.current = false; lastStop.current = { id: v.id, i }; stage.current?.reach(v.id); }} onKeyDown={(e) => onStop(e, v)} onClick={() => { away.current = true; if (v.is === 'place' || v.is === 'card') p.open(v.id); else retype(); }} />)}
       </div>}
-      {p.flat || dicing || tool !== 'hand' || empty ? null : <div ref={sides} className="wz-atlas-sides" data-atlas-ui="">{SIDES.map((side) => <button key={side} type="button" hidden data-atlas-grow={side} aria-label={t('atlasAddLand')} onClick={() => grow(side)}><Icon k="more" /><span>{t('atlasAddLand')}</span></button>)}</div>}
+      {p.flat || dicing || tool !== 'hand' || empty ? null : <div ref={sides} className="wz-atlas-sides" data-atlas-ui="">{SIDES.map((side) => <div key={side} hidden data-atlas-side={side}><button type="button" data-atlas-grow={side} aria-label={t('atlasAddLand')} onClick={() => grow(side)}><Icon k="more" /><span>{t('atlasAddLand')}</span></button><button type="button" data-atlas-less={side} aria-label={t('atlasRemoveLand')} onClick={() => shrink(side)}><Icon k="less" /><span>{t('atlasRemoveLand')}</span></button></div>)}</div>}
       {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       {wide && !p.flat ? null : <div className="wz-atlas-top" data-atlas-ui="">

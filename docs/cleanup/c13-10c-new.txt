@@ -5580,3 +5580,6 @@ insDoes=Lays out the rooms of a place, and lets you join, move and name them. Ea
 insEg=A castle with a locked tower; a ship with somebody in the hold.
 boardViewRooms=Rooms
 insKindSay=The rooms of a castle, a house, a ship or a starship, and the doors between them
+atlasAddLand=Add Land
+atlasOpenSea=Open Sea
+atlasRemoveLand=Remove Land
