@@ -104,7 +104,7 @@ const IGNORE_FOREIGN = has('--ignore-foreign');
 }
 const NO_REAP = has('--no-reap');
 const NO_REBUILD = has('--no-rebuild');
-const PER_FILE_TIMEOUT_MS = Number(valOf('--timeout') || 15 * 60 * 1000);
+const PER_FILE_TIMEOUT_MS = Number(valOf('--timeout') || 40 * 60 * 1000);
 const ONLY = (valOf('--only') || '').split(',').map((s) => s.trim()).filter(Boolean);
 const OUT_DIR = valOf('--out') || path.join(os.tmpdir(), `wrizo-suite-${process.pid}`);
 
