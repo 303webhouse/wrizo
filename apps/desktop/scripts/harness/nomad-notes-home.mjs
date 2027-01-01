@@ -44,6 +44,7 @@ await withHarness(async (app) => {
     const there = await soft("document.querySelectorAll('[data-note-card]').length >= 12", 20000); await soft("document.fonts.status === 'loaded'"); await app.mouseMove(size[0] / 2, 4); await sleep(900);
     return there && (await ev("document.documentElement.getAttribute('data-theme')")) === theme;
   };
+  // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)): the script below also reads the line under each reach.
   const READ = `(() => {
     const R = (e) => { const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
     const alpha = (v) => { const m = /rgba?\\(([^)]+)\\)/.exec(v || ''); if (/^color\\(/.test(v || '')) return /\\/ 0\\)?$/.test(v) ? 0 : 1; if (!m) return 0; const p = m[1].split(',').map(Number); return p.length > 3 ? p[3] : 1; };
@@ -56,7 +57,7 @@ await withHarness(async (app) => {
         // SUCCESSOR (FIX, Jan 1: L137 gives Nomad's notes paper of their own: no hung caret, ring or tick (85-notes-home.css), and the accent ring on a chosen one). The old line:
         //> foot: Math.round(left), whenL: Math.round(wr.left), fromR: from ? Math.round(from.getBoundingClientRect().right) : null, on: e.getAttribute('aria-pressed') === 'true' }; });
         foot: Math.round(left), whenL: Math.round(wr.left), fromR: from ? Math.round(from.getBoundingClientRect().right) : null, on: e.getAttribute('aria-pressed') === 'true', shadow: getComputedStyle(e).boxShadow }; });
-    const reach = [...document.querySelectorAll('[data-notes-reach]')].map((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed') === 'true', line: s.borderTopColor, lit: alpha(s.borderTopColor) > 0.5 && parseFloat(s.borderTopWidth) > 0, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1 }; });
+    const reach = [...document.querySelectorAll('[data-notes-reach]')].map((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed') === 'true', line: s.borderTopColor, lit: alpha(s.borderTopColor) > 0.5 && parseFloat(s.borderTopWidth) > 0, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1, under: alpha(s.borderBottomColor) > 0.5 && parseFloat(s.borderBottomWidth) > 0 }; });
     const bar = document.querySelector('[data-view-bar]'), acts = bar ? [...bar.querySelectorAll('[data-view-act]')].map((e) => { const s = getComputedStyle(e, '::after'), q = getComputedStyle(e), v = e.querySelector('svg'); return { ...R(e), word: s.content.replace(/^"|"$/g, ''), name: e.getAttribute('aria-label'), glyph: !!v && getComputedStyle(v).display !== 'none', lit: parseFloat(q.borderTopWidth) > 0 && alpha(q.borderTopColor) > 0.5, round: parseFloat(q.borderTopLeftRadius) >= e.offsetHeight / 2 - 1 }; }) : null;
     return { vw: innerWidth, vh: innerHeight, act: hex(act), notes, reach, bar: bar && R(bar), acts };
   })()`;
@@ -107,12 +108,16 @@ await withHarness(async (app) => {
     const w = await worst(), low = w.filter((q) => q.low < (q.off ? 3 : 4.5));
     ok(`N6 every word reads 4.5 or better on the ground behind it${tag}`, w.length >= 30 && low.length === 0, { read: w.length, lowest: w.slice().sort((x, y) => x.low - y.low).slice(0, 6) });
     ok(`N7 the bar's acts are words, inside the window, a capsule under the pointer${tag}`, !!acts && acts.length === 3 && acts.every((a) => a.word === a.name && !a.glyph && a.r - a.l > 30) && heldAll.bar.l >= 0 && heldAll.bar.r <= s.vw && heldAll.bar.b <= s.vh && !acts[0].lit && barOver.acts?.[0].lit && barOver.acts[0].round, { bar: heldAll.bar, acts, over: barOver.acts?.[0] });
-    ok(`N8 the chosen reach wears a capsule in her act colour${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.lit && r.line === s.act && r.round : !r.lit)), s.reach);
+    // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)). The old line:
+    //> ok(`N8 the chosen reach wears a capsule in her act colour${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.lit && r.line === s.act && r.round : !r.lit)), s.reach);
+    ok(`N8 the chosen reach wears a line under its word, and no other does${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.under : !r.under)), s.reach);
     quiet.push([tag, before === (await saved())]);
   }
   ok('S2 opening it, choosing a note and letting it go saves nothing', quiet.length === 4 && quiet.every((q) => q[1]), quiet);
   await open('nomad', 'dark', [1366, 768]); await ev("document.querySelector('[data-notes-view=\"list\"]')?.click(); null"); await sleep(500); const l = await read();
-  ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !!n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)). The old line:
+  //> ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !!n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
   const land = {};
   await ev("localStorage.removeItem('wrizo-nomad-doors-named'); null");
   for (const room of ROOMS) { await open('nomad', room, [1366, 768]); await sleep(2600); land[room] = await ev("(() => { const p = document.querySelector('#nomad-room .nomad-paths'), lines = p ? [...p.querySelectorAll('line')].filter((l) => { const r = l.getBoundingClientRect(); return r.height > 8 && r.top < innerHeight && r.left < innerWidth; }).length : 0; return { drawn: !!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().width >= innerWidth - 2, lines, doors: document.querySelectorAll('.nomad-door').length, sides: document.documentElement.getAttribute('data-nomad-doors'), named: localStorage.getItem('wrizo-nomad-doors-named') }; })()"); }
