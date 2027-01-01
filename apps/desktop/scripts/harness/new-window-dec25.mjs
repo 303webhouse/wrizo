@@ -71,7 +71,9 @@ await withHarness(async (app) => {
   ok('N3 Board > Map is unborn until she puts something on it, the pen away; then it is a Map', map.rows === 0 && /named=map/.test(map.hash) && map.canvas && !map.pen && (await rows()) - n1 === 1 && mapped.type === 'board' && mapped.kind === 'map', { map, mapped });
 
   await openNew(); await press('[data-new-every]');
-  const every = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => ({ id: g.getAttribute('data-new-group'), head: g.querySelector('h3')?.textContent, names: [...g.querySelectorAll('[data-new-preset] span')].map((e) => e.textContent) }))");
+  // SUCCESSOR (FIX, Jan 1: L137's tiles hold the name in its own line over what it is for). The old line:
+  //> const every = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => ({ id: g.getAttribute('data-new-group'), head: g.querySelector('h3')?.textContent, names: [...g.querySelectorAll('[data-new-preset] span')].map((e) => e.textContent) }))");
+  const every = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => ({ id: g.getAttribute('data-new-group'), head: g.querySelector('h3')?.textContent, names: [...g.querySelectorAll('[data-new-preset] b')].map((e) => e.firstChild?.textContent || '') }))");
   const sorted = every.every((g) => g.names.every((n, i) => i === 0 || g.names[i - 1].localeCompare(n) <= 0));
   await ev("(() => { const i = document.querySelector('[data-new-search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'essay'); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()"); await sleep(600);
   const typed = await ev("({ groups: document.querySelectorAll('[data-new-window] [data-new-group]').length, rows: document.querySelectorAll('[data-new-window] [data-new-preset]').length })");
@@ -116,7 +118,9 @@ await withHarness(async (app) => {
   ok('N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window', esc.every((e) => e.first && e.shut), esc);
   await openNew(); await press('[data-new-every]');
   await ev("(() => { const i = document.querySelector('[data-new-search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'graphic novel'); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()"); await sleep(600);
-  const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent)");
+  // SUCCESSOR (FIX, Jan 1: L137's tiles hold the name in its own line over what it is for). The old line:
+  //> const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent)");
+  const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] b')].map((e) => e.firstChild?.textContent || '')");
   await press('[data-new-window] [data-new-preset="visual-comic"]', 2500);
   const asked = await ev("({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: document.querySelectorAll('.deck-wizard-option-btn').length, shut: !document.querySelector('[data-new-window]') })");
   ok('N11 "graphic novel" typed into Every Preset gives Comic Pages, and its press makes a Board that asks how many pages', hits.includes('Comic Pages') && asked.q === 'How many pages?' && asked.options >= 3 && asked.shut, { hits, asked });
@@ -124,7 +128,9 @@ await withHarness(async (app) => {
   await openNew(); await press('[data-new-more="board"]');
   const tail = await ev("[...document.querySelectorAll('[data-new-list=\"board\"] button')].map((b) => b.textContent.trim())");
   await press('[data-new-further="board"]');
-  const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent), search: !!document.querySelector('[data-new-search]') })");
+  // SUCCESSOR (FIX, Jan 1: L137's tiles hold the name in its own line over what it is for). The old line:
+  //> const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent), search: !!document.querySelector('[data-new-search]') })");
+  const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] b')].map((e) => e.firstChild?.textContent || ''), search: !!document.querySelector('[data-new-search]') })");
   ok('N12 Board\'s list ends in "More…", onto the Board presets alone', tail.length === 7 && tail[6] === 'More…' && JSON.stringify(only.groups) === JSON.stringify(['board']) && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
   await press('[data-new-close]');
 

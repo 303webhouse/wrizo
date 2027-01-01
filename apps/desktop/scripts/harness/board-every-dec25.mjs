@@ -49,7 +49,9 @@ await withHarness(async (app) => {
   await openWin();
   const e1 = await see();
   ok('E1 the preset square opens Every Preset with what makes a Board, Not Sure?, My Presets and Save as Preset; the old window is not there',
-    e1.open && e1.head === 'Every Preset' && e1.guide === 'Not Sure?' && J(e1.groups) === J(['story', 'script', 'paper', 'work', 'visual']) && e1.mine && e1.save && e1.search && e1.decks > 15 && e1.visual >= 4 && !e1.old, e1);
+    // SUCCESSOR (FIX, Jan 1: L137 groups a Board's presets by what she needs). The old line:
+    //> e1.open && e1.head === 'Every Preset' && e1.guide === 'Not Sure?' && J(e1.groups) === J(['story', 'script', 'paper', 'work', 'visual']) && e1.mine && e1.save && e1.search && e1.decks > 15 && e1.visual >= 4 && !e1.old, e1);
+    e1.open && e1.head === 'Every Preset' && e1.guide === 'Not Sure?' && J(e1.groups) === J(['start', 'shape', 'people', 'world', 'case', 'win', 'sort', 'draw']) && e1.mine && e1.save && e1.search && e1.decks > 15 && e1.visual >= 4 && !e1.old, e1);
   await esc();
 
   const spot = await ev("(() => { const b = document.querySelector('.board-canvas').getBoundingClientRect(); return { x: b.left + b.width * 0.6, y: b.top + b.height * 0.7 }; })()");

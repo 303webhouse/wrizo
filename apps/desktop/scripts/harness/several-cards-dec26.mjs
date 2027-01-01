@@ -180,7 +180,9 @@ try {
       await ev('document.activeElement?.blur?.(); null'); await key('a', { ctrl: true, wait: 500 }); const allOfThem = await held();
       const first = await boxes(); const p0 = { x: Math.round((first[0].l + first[0].r) / 2), y: Math.round((first[0].t + first[0].b) / 2) }; await drag(p0, { x: p0.x + 30, y: p0.y + 90 }); const later = await boxes(); const shelfHeld = await held();
       const n = shelved.length, step = later.map((q) => { const w = first.find((z) => z.id === q.id); return [q.l - w.l, q.t - w.t]; });
-      ok(`${tag} H11 on the Shelf a plain drag draws the box, Ctrl + A takes all, and a drag on one moves them all`, n >= 4 && swept.ring.length > 0 && swept.line === `${n} Cards` && let1.line === '' && allOfThem.line === `${n} Cards` && allOfThem.painted === 0 && shelfHeld.line === `${n} Cards` && step.every(([x, y]) => Math.abs(x - step[0][0]) <= 1 && Math.abs(y - step[0][1]) <= 1) && step[0][1] > 40, { n, swept, let1, allOfThem, step });
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok(`${tag} H11 on the Shelf a plain drag draws the box, Ctrl + A takes all, and a drag on one moves them all`, n >= 4 && swept.ring.length > 0 && swept.line === `${n} Cards` && let1.line === '' && allOfThem.line === `${n} Cards` && allOfThem.painted === 0 && shelfHeld.line === `${n} Cards` && step.every(([x, y]) => Math.abs(x - step[0][0]) <= 1 && Math.abs(y - step[0][1]) <= 1) && step[0][1] > 40, { n, swept, let1, allOfThem, step });
+      ok(`${tag} H11 on the Shelf a plain drag draws the box, Ctrl + A takes all, and a drag on one moves them all`, n >= 4 && swept.ring.length > 0 && swept.line === `${n} Notes` && let1.line === '' && allOfThem.line === `${n} Notes` && allOfThem.painted === 0 && shelfHeld.line === `${n} Notes` && step.every(([x, y]) => Math.abs(x - step[0][0]) <= 1 && Math.abs(y - step[0][1]) <= 1) && step[0][1] > 40, { n, swept, let1, allOfThem, step });
 
       // H12 the Trash, with nothing in it from the checks above (the list on the Shelf and the Trash is Fable's to join: several(ids))
       await seed(); await open('sc-b'); await three(); await key('Delete', { wait: 700 });

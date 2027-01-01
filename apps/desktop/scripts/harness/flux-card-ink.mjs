@@ -166,7 +166,9 @@ await withHarness(async (app) => {
       const lib = {
         'a Preset name': await contrastOf(app, '[data-new-window] [data-deck-id="character-study"] span'),
         'the window\'s head': await contrastOf(app, '[data-new-window] .wz-new-head h2'),
-        'a family head': await contrastOf(app, '[data-new-window] [data-new-group="work"] h3'),
+        // SUCCESSOR (FIX, Jan 1: L137 groups a Board's presets by what she needs). The old line:
+        //> 'a family head': await contrastOf(app, '[data-new-window] [data-new-group="work"] h3'),
+        'a family head': await contrastOf(app, '[data-new-window] [data-new-group="win"] h3'),
         'the close X': await contrastOf(app, '[data-new-window] [data-new-close]'),
       };
       for (const [what, c] of Object.entries(lib)) ok(`${T} C5 [New's view successor]: ${what} carries against its own ground (computed ${c?.ratio}:1, >= ${FLOOR})`, !!c && c.ratio >= FLOOR, JSON.stringify(c));

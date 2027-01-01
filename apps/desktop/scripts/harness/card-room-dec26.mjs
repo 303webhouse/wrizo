@@ -37,7 +37,9 @@ try {
         if (at) { await app.doubleClick(at.x, at.y); await sleep(900); }
         got[name] = await ev(READ); await app.key('Escape'); await sleep(700);
       }
-      const bad = Object.entries(got).filter(([k, g]) => !g || g.words < 260 || g.letters / Math.max(1, g.lines) < 9 || g.out.length || (k === 'picture' && g.card < 900));
+      // SUCCESSOR (FIX, Jan 1: L137 draws the note window at one width, 720, picture or not). The old line:
+      //> const bad = Object.entries(got).filter(([k, g]) => !g || g.words < 260 || g.letters / Math.max(1, g.lines) < 9 || g.out.length || (k === 'picture' && g.card < 900));
+      const bad = Object.entries(got).filter(([k, g]) => !g || g.words < 260 || g.letters / Math.max(1, g.lines) < 9 || g.out.length || (k === 'picture' && g.card < 720));
       ok(`[${theme} ${w}] CR her words have their room on every kind of Card`, bad.length === 0, { bad, got });
     }
   });

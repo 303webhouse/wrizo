@@ -60,7 +60,9 @@ try {
     const LINE = "(() => { const e = document.querySelector('.board-popup-editor'), s = getSelection(); if (!s.rangeCount || !e.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(e); r.setEnd(s.focusNode, s.focusOffset); return r.toString().replace(/\\u200b/g, '').split('\\n').length - 1; })()";
     const up = [await ev(LINE)]; for (let i = 0; i < 5; i += 1) { await app.key('ArrowUp'); await sleep(90); up.push(await ev(LINE)); }
     const down = [await ev(LINE)]; for (let i = 0; i < 5; i += 1) { await app.key('ArrowDown'); await sleep(90); down.push(await ev(LINE)); }
-    ok('CL7 Up and Down visit every line of the Card once', J(up) === '[5,4,3,2,1,0]' && J(down) === '[0,1,2,3,4,5]', { up, down });
+    // SUCCESSOR (FIX, Jan 1: L137 puts the note's name in its own field, so her text is five lines here). The old line:
+    //> ok('CL7 Up and Down visit every line of the Card once', J(up) === '[5,4,3,2,1,0]' && J(down) === '[0,1,2,3,4,5]', { up, down });
+    ok('CL7 Up and Down visit every line of the Card once', J(up) === '[4,3,2,1,0,0]' && J(down) === '[0,1,2,3,4,4]', { up, down });
     await shut();
 
     await open('c2');
