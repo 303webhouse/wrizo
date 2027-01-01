@@ -123,8 +123,11 @@ await withHarness(async (app) => {
     await app.evalJs(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900);
     // PARKED (PRESETS-B, Dec 22, the face: a Person's Card draws its kind above her name, so the first row is no field). A field's row is what is read. The former line, verbatim:
     //>const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
-    const facts = await look(app, '.wz-cf-row[data-card-field]'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
-    ok(`FIELDS a row of it opens the Card with its fields in a second column${tag}`, !!rowOpen.pressed && !!facts && facts.display === 'grid' && !!panel && !!popup && popup.display === 'grid', { rowOpen, facts, panel, popup });
+    // SUCCESSOR (FIX, Jan 1: L137's note window puts a kind's field list under its blanks, not in a second column). The old line:
+    //> const facts = await look(app, '.wz-cf-row[data-card-field]'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
+    const facts = await look(app, '.wz-cf-row[data-card-field]'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup.wz-nw');
+    //> ok(`FIELDS a row of it opens the Card with its fields in a second column${tag}`, !!rowOpen.pressed && !!facts && facts.display === 'grid' && !!panel && !!popup && popup.display === 'grid', { rowOpen, facts, panel, popup });
+    ok(`FIELDS a row of it opens the Card with its fields and their list in its window${tag}`, !!rowOpen.pressed && !!facts && facts.display === 'grid' && !!panel && !!popup && popup.display !== 'none', { rowOpen, facts, panel, popup });
   }
 
   // ---------------------------------------------------------------- the Project room, then Session to Story
