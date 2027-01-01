@@ -300,9 +300,11 @@ async function part2() {
         // SUPERSEDED (Nov 2026, Fable): the single premise below required a drop-shadow on the field, which an Arbor page can never show. Kept verbatim:
         // const flashFilter = flashOn ? await app.evalJs("getComputedStyle(document.querySelector('.wz-rhizome-field')).filter") : null;
         // if (!(flashOn && /drop-shadow/.test(String(flashFilter)))) { M.flashPremise = false; M.filterPremise = false; M.rounds.push({ round, flashOn, flashFilter }); break; }
+        // SUCCESSOR (FIX, Jan 1; Nick's Dec 31: the splash's rhizome on a canvas, src/arbor2/FluidField.tsx, in place of the vines): the flash is the brass canvas on its own layer. The old line, inside the script below:
+        //> const l = document.querySelector('.arbor2-vines-flash'); const cs = l ? getComputedStyle(l) : null;
         const flashLive = flashOn ? await app.evalJs(`(() => { const f = document.querySelector('.wz-rhizome-field'); const filter = getComputedStyle(f).filter;
           if (!(document.documentElement.hasAttribute('data-arbor2') && f.dataset.vines === 'true')) return { kind: 'field-filter', filter, ok: /drop-shadow/.test(filter) };
-          const l = document.querySelector('.arbor2-vines-flash'); const cs = l ? getComputedStyle(l) : null;
+          const l = document.querySelector('.arbor2-fluid-flash'); const cs = l ? getComputedStyle(l) : null;
           return { kind: 'arbor-layer', filter, layer: !!l, layerFlash: l ? l.dataset.flash : null, animation: cs ? cs.animationName : null, willChange: cs ? cs.willChange : null,
             ok: !!l && l.dataset.flash === 'true' && /arbor2-flash-up/.test(cs.animationName) && /opacity/.test(cs.willChange) }; })()`) : null;
         if (!(flashOn && flashLive && flashLive.ok)) { M.flashPremise = false; M.filterPremise = false; M.rounds.push({ round, flashOn, flashLive }); break; }
@@ -409,7 +411,9 @@ async function part2() {
       restSt.n >= MIN_KEYS && fastSt.n >= MIN_KEYS && allBursts.length > 0 && allBursts.every((b) => otherKeysOk(b, REST_NOISE_MS)), `control ${show(restSt)} | control fast ${show(fastSt)} | A block ${show(restASt)} | over ${REST_NOISE_MS} ms ${JSON.stringify(otherSlow)} | attempts ${JSON.stringify(attempts)}`);
     ok(`A+S THE SWAP KEY (Nick's ruling 1, Nov 6): by day, the first key of each control burst (the swap to the still) is at most ${SWAP_KEY_MAX_MS} ms; ${dayBursts.length} of ${allBursts.length} burst(s) by day (off the day room there is no exception: A+ holds the first key too)`,
       allBursts.length > 0 && dayBursts.every(swapKeyOk), `swap keys ${JSON.stringify(swapKeys)} | over ${REST_NOISE_MS} ms ${swapKeys.filter((x) => x > REST_NOISE_MS).length} | max ${swapKeys.length ? Math.max(...swapKeys) : null}`);
-    ok('B premise: every round crossed the goal and the flash was HOLDING - on main with the drop-shadow actually applied to the full field, under Arbor\'s vines with the brass copy\'s composited layer running its animation', flashPremise && filterPremise, JSON.stringify(rounds.slice(-1)));
+    // SUCCESSOR (FIX, Jan 1; Nick's Dec 31: the splash's rhizome on a canvas, src/arbor2/FluidField.tsx, in place of the vines). The old line:
+    //> ok('B premise: every round crossed the goal and the flash was HOLDING - on main with the drop-shadow actually applied to the full field, under Arbor\'s vines with the brass copy\'s composited layer running its animation', flashPremise && filterPremise, JSON.stringify(rounds.slice(-1)));
+    ok('B premise: every round crossed the goal and the flash was HOLDING - on main with the drop-shadow actually applied to the full field, under Arbor with the brass canvas\'s composited layer running its animation', flashPremise && filterPremise, JSON.stringify(rounds.slice(-1)));
     ok(`B premise: at least ${MIN_KEYS} keys were painted while data-flash was true (${rounds.length} round(s); a flash that was over before the keys landed certifies nothing)`, holdSt.n >= MIN_KEYS, show(holdSt));
     // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: the bar is the new reading; the clock is printed beside it). The lines that stood:
     //>    ok(`B typing inside the flash is as fast as typing at rest: median within ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the rest numbers, and no key over ${MAX_MS} ms`,
@@ -437,6 +441,24 @@ async function part2() {
     ok(`C attribution (information, never a verdict): ${slowAll.length} slow fade key(s) over ${rounds.length} round(s), ${near.length} within 150 ms of the fade's start - ${slowAll.length ? (near.length === slowAll.length ? 'ALL line up with the fade start (the filter drop is the suspect)' : near.length ? 'SOME line up with the fade start' : 'NONE line up with the fade start (not the filter drop)') : 'none slow'}`,
       true, JSON.stringify({ perKey: slowAll.map((k) => `r${k.round}: ${k.ms} ms @ ${k.sinceFadeStart} ms after the fade began (${k.beforeFadeEnd} ms before it ended)`), rounds }));
     ok(`D no key was dropped across the crossing: in every round the stored text ends with " tail" followed by every typed "a" (${HOLD_KEYS + FADE_KEYS} of them)`, savedAll, lastSaved);
+    // ADDED (FIX, Jan 1; Fable: the typing guard watches the new canvas in place of the old vines): the crossing above adds no word, so the canvas under it only jumps. Here she writes words and it grows as she writes (under Arbor).
+    {
+      await seedAndReopen(pageId, 2, { n: 40, unit: 'words' });
+      await arm();
+      for (const ch of 'and ') { await app.typeKeys(ch); await sleep(90); }   // whatever the first key swaps is done before the canvas is read
+      await sleep(300);
+      const at0 = await app.evalJs("document.querySelector('.wz-rhizome-field')?.dataset.vines === 'true' ? (window.wrizoRhizome?.()?.frames ?? -1) : null");
+      for (let w = 0; w < 12; w += 1) { for (const ch of 'and ') { await app.typeKeys(ch); await sleep(Math.round(90 * (0.7 + 0.6 * jit()))); } }
+      await sleep(300);
+      if (at0 === null) ok('G the canvas grows while she writes: under Arbor only - not run here', true, 'not the canvas');
+      else {
+        const at1 = await app.evalJs('window.wrizoRhizome?.()?.frames ?? -1');
+        const grown = stat(swapless(await burstWf("x.flash === 'false'"), 'ms')), over = (await lat('false')).slice(1).filter((v) => v > MAX_MS);
+        ok('G premise: while she writes twelve words the canvas grows (its frames advance)', at0 >= 0 && at1 > at0 + 12, `frames ${at0} -> ${at1}`);
+        ok(`G typing while the canvas grows costs no more than typing at rest, on the bar: median within ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the rest control, and no key after the first over ${MAX_MS} ms`,
+          grown.n >= MIN_KEYS && grown.median <= wfSt.pre.median + MEDIAN_SLACK && grown.p95 <= wfSt.pre.p95 + P95_SLACK && over.length === 0, `rest ${show(wfSt.pre)} | growing ${show(grown)} | over ${MAX_MS}: ${JSON.stringify(over)}`);
+      }
+    }
     // A+L THE LONG BURST (Fable's ruling A6, Nov 8): by day, LONG_KEYS steady keys (~9 a second) on the same page with a far goal; every key after the swap key
     // under the 50 ms bar. The slow keys' times and the gaps between them are printed (the period is the attribution, never a verdict).
     await seedAndReopen(pageId, 7, { n: 1000, unit: 'words' });

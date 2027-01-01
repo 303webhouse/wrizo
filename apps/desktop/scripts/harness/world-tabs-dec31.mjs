@@ -8,7 +8,9 @@
 // RED on L136: T1, T2, T3, T5. Run (from apps/desktop; dist-web built; a browser that can draw the map): node scripts/harness/world-tabs-dec31.mjs.
 process.env.WS_WEBGL = '1';
 const { hand, sleep } = await import('../nomad-hand.mjs');
-await hand('WORLD-TABS-DEC31', 8, async (k) => { const { app, ev, ok } = k; await k.window(1920, 970); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await k.fresh();
+// SUCCESSOR (FIX, Jan 1: Fable's l137-8, two more checks: the tabs' words and the open tab's line in the five looks). The old line:
+//> await hand('WORLD-TABS-DEC31', 8, async (k) => { const { app, ev, ok } = k; await k.window(1920, 970); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await k.fresh();
+await hand('WORLD-TABS-DEC31', 10, async (k) => { const { app, ev, ok } = k; await k.window(1920, 970); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await k.fresh();
   await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'), at = '2026-04-01T00:00:00.000Z', own = { createdAt: at, source: 'page', origin: 'project', projectId: set.id }; window.wrizoSetProjectDrawer(set.id, d.id);
     const def = (id, name) => ({ id: 'kind-' + id, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: at, cardKindDef: { id, name, fields: [] } }), c = (id, text, i, more) => ({ id, kind: 'text', x: .05 + i * .25, y: .1, w: .2, h: .1, z: i + 1, seq: i, text, updatedAt: at, ...more });
     window.wrizoCreateJournalPage({ id: 'wt-page', text: 'The harbour book.', ...own });
@@ -30,4 +32,16 @@ await hand('WORLD-TABS-DEC31', 8, async (k) => { const { app, ev, ok } = k; awai
   const b = await row(); ok('T5 beside a Page: four tabs in one row, evenly', b.t.map((x) => x.n).join() === 'map,people,places,timeline' && even(b.t), b);
   const corner = await ev("(() => { const b = [...document.querySelectorAll('[data-map-view]')].filter((e) => e.getBoundingClientRect().width > 2).map((e) => e.getBoundingClientRect()), t = [...document.querySelectorAll('[data-world-other]')][0].getBoundingClientRect(); return b.length >= 2 && b.every((r) => r.top >= t.bottom - 1 && r.width <= 46); })()"); ok('T5 the map\u2019s marks stand in its corner, under the tabs', corner, {});
   const two = {}; for (const n of ['people', 'places', 'timeline', 'map']) { await ev(`document.querySelector('[data-world-other="${n}"]')?.click(); null`); await sleep(700); const r = await row(); two[n] = [r.t.find((x) => x.on)?.n, r.t.length, r.lists.length]; } ok('T5 each list at a press, and the map again', Object.entries(two).every(([n, v]) => v[0] === n && v[1] === 4 && v[2] === (n === 'map' ? 0 : 1)), two);
+  // ADDED (FIX, Jan 1; Fable, 9:02: at 1366 and at 2046, in the five looks, no tab's words run past its own box, and the open tab's line has another color than the other two)
+  await ev("localStorage.setItem('wrizo-fugue', '1'); localStorage.setItem('wrizo-fugue-knows', '1'); null"); await app.reload(); await sleep(1500);
+  for (const [W, H] of [[1366, 768], [2046, 1100]]) {
+    await k.window(W, H); const looks = {};
+    for (const theme of ['machina', 'plateau', 'flux', 'nomad', 'volant']) {
+      await k.go('wt-page', { theme, tone: 'light' }); await sleep(500);
+      await ev("(document.querySelector('[data-world-door]') ?? [...document.querySelectorAll('.wz-strip-item')].find((e) => e.getAttribute('aria-label') === 'World'))?.click(); null"); await there("!!document.querySelector('.wz-world')", `the World, ${theme}`); await sleep(1500);
+      looks[theme] = await ev(`(() => { const t = ${TABS}.map((e) => { const b = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect(), cs = getComputedStyle(e); return { n: e.dataset.worldName || e.dataset.worldOther, on: e.hasAttribute('data-world-name'), past: Math.round(Math.max(b.left - w.left, w.right - b.right)), line: cs.borderBottomColor, thick: parseFloat(cs.borderBottomWidth) }; }); return { theme: document.documentElement.getAttribute('data-theme'), t }; })()`);
+    }
+    const held = Object.entries(looks).every(([theme, v]) => v.theme === theme && v.t.length === 3 && v.t.every((x) => x.past <= 1) && v.t.filter((x) => x.on).length === 1 && v.t.find((x) => x.on).thick > 0 && v.t.filter((x) => !x.on).every((x) => x.line !== v.t.find((y) => y.on).line));
+    ok(`T6 [${W}] in the five looks no tab's words run past its own box, and the open tab's line has another color than the other two`, held, looks);
+  }
 });
