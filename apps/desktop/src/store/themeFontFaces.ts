@@ -39,3 +39,11 @@ registerThemeFonts('volant', () => Promise.all([
   import('@fontsource-variable/crimson-pro/wght.css'),
   import('@fontsource-variable/crimson-pro/wght-italic.css'),
 ]));
+
+// Nomad's letters: everything the app says in it (styles/nomad-letters.css). Under a name of its own, and a little smaller than it is cut (size-adjust), so its small letters stand as high as the ones it took the place of. Her words stay in Figtree, which the app has anyway.
+const nomadLetter = (weight: string, url: Promise<{ default: string }>): Promise<unknown> => url.then((m) => { const f = new FontFace('Nomad Letters', `url(${m.default}) format('woff2')`, { weight, display: 'swap', sizeAdjust: '95%' } as FontFaceDescriptors); document.fonts.add(f); return f.load(); });
+registerThemeFonts('nomad', () => Promise.all([
+  nomadLetter('100 400', import('@fontsource/montserrat-alternates/files/montserrat-alternates-latin-400-normal.woff2?url')),
+  nomadLetter('500', import('@fontsource/montserrat-alternates/files/montserrat-alternates-latin-500-normal.woff2?url')),
+  nomadLetter('600 900', import('@fontsource/montserrat-alternates/files/montserrat-alternates-latin-600-normal.woff2?url')),
+]));

@@ -2770,6 +2770,7 @@ export function BoardEditor({ id }: { id: string }) {
         <button
           type="button"
           className="crumb-here crumb-rename-btn"
+          data-said={isSystemBoard ? '' : undefined}   // Trash, the Shelf: the app's own word (styles/nomad-letters.css)
           title={t('boardRenameLabel')}
           // the draft derives with an empty fallback, so a nameless board opens a nameless field, with no sentinel string to keep in step [BoardEditor §61]
           onClick={() => { setNameDraft(fullBoardName(getJournalEntry(id)?.text, '')); setRenaming(true); }}

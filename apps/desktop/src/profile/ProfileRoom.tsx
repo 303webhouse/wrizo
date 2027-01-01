@@ -68,7 +68,7 @@ function Room({ entry }: { entry: JournalEntry }) {
   return (
     <div className="desk-frame-host wz-you-host">
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
-        <TopRail kind="notes" entry={entry} boardName={<span className="crumb-here">{t('youTitle')}</span>} views={views} />
+        <TopRail kind="notes" entry={entry} boardName={<span className="crumb-here" data-said="">{t('youTitle')}</span>} views={views} />
       </div>
       <div className="wz-who-gap" />
       {framed ? <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers} tutor={roomSearch}>{page}</DeskFrame> : <div className="wz-you-bare">{page}</div>}

@@ -18,3 +18,4 @@ import '../styles/nomad-one-sign.css';
 import '../styles/nomad-evening.css';
 import '../styles/nomad-marks.css';
 import '../styles/nomad-answers.css';
+import '../styles/nomad-letters.css';   // last: what the app says, in its own letters
