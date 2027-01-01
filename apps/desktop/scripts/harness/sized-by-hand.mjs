@@ -144,23 +144,33 @@ await withHarness(async (app) => {
     await sleep(800);
     const geo = () => q(`window.wrizoBoard().filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ id: b.id, step: b.deckStep && b.deckStep.step, y: b.y, h: b.h, x: b.x }))`);
     const dealt = await geo();
-    const meth = dealt.find((c) => c.step === 'methodology');
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> const meth = dealt.find((c) => c.step === 'methodology');
+    const meth = dealt.find((c) => c.step === 'chapter-two');
     // SUCCESSOR (FIX, Jan 1: the dealt step's own name is lit-review; L137 no longer stacks it straight under Methodology, so the old fallback found nothing). The old line:
     //> const lit = dealt.find((c) => c.step === 'literature-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
-    const lit = dealt.find((c) => c.step === 'lit-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> const lit = dealt.find((c) => c.step === 'lit-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    const lit = dealt.find((c) => c.step === 'methodology');
     await editText(meth.id, LONG);
     await sleep(1500);
     const grown = await geo();
     const gm = byId(grown, meth.id), gl = byId(grown, lit.id);
-    ok(`D [${name}]: a long answer GROWS Methodology and carries the card under it down (bug 32 still holds)`, gm.h > meth.h + 0.02 && gl.y > lit.y + 0.02, `h ${meth.h} -> ${gm.h}; under it y ${lit.y} -> ${gl.y}`);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> ok(`D [${name}]: a long answer GROWS Methodology and carries the card under it down (bug 32 still holds)`, gm.h > meth.h + 0.02 && gl.y > lit.y + 0.02, `h ${meth.h} -> ${gm.h}; under it y ${lit.y} -> ${gl.y}`);
+    ok(`D [${name}]: a long answer GROWS Chapter Two and carries the card under it down (bug 32 still holds)`, gm.h > meth.h + 0.02 && gl.y > lit.y + 0.02, `h ${meth.h} -> ${gm.h}; under it y ${lit.y} -> ${gl.y}`);
     await editText(meth.id, SHORT);
     await sleep(1500);
     const back = await geo();
     const bm = byId(back, meth.id), bl = byId(back, lit.id);
-    ok(`D [${name}]: cutting the answer back SHRINKS Methodology to the deal's own card height`, Math.abs(bm.h - meth.h) < 0.004, `h ${meth.h} -> grown ${gm.h} -> ${bm.h}`);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> ok(`D [${name}]: cutting the answer back SHRINKS Methodology to the deal's own card height`, Math.abs(bm.h - meth.h) < 0.004, `h ${meth.h} -> grown ${gm.h} -> ${bm.h}`);
+    ok(`D [${name}]: cutting the answer back SHRINKS Chapter Two to the deal's own card height`, Math.abs(bm.h - meth.h) < 0.004, `h ${meth.h} -> grown ${gm.h} -> ${bm.h}`);
     ok(`D [${name}]: ... and the card under it comes back UP to where the deal put it`, Math.abs(bl.y - lit.y) < 0.004, `y ${lit.y} -> grown ${gl.y} -> ${bl.y}`);
     const sameRow = back.filter((c) => Math.abs(c.y - bm.y) < 1e-4);
-    ok(`D [${name}]: Methodology's row-mates are back to the lattice height with it (one band)`, sameRow.every((c) => Math.abs(c.h - meth.h) < 0.004), JSON.stringify(sameRow.map((c) => c.h)));
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> ok(`D [${name}]: Methodology's row-mates are back to the lattice height with it (one band)`, sameRow.every((c) => Math.abs(c.h - meth.h) < 0.004), JSON.stringify(sameRow.map((c) => c.h)));
+    ok(`D [${name}]: Chapter Two's row-mates are back to the lattice height with it (one band)`, sameRow.every((c) => Math.abs(c.h - meth.h) < 0.004), JSON.stringify(sameRow.map((c) => c.h)));
     await sleep(4500);
     const sA = await q(STORED('sd-board'));
     await app.reload();

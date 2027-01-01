@@ -117,7 +117,9 @@ await withHarness(async (app) => {
   await open('nomad', 'dark', [1366, 768]); await ev("document.querySelector('[data-notes-view=\"list\"]')?.click(); null"); await sleep(500); const l = await read();
   // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)). The old line:
   //> ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !!n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
-  ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  // SUCCESSOR (FIX, Jan 1: L137 gives Nomad's notes paper of their own in the list too). The old line:
+  //> ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed >= 1 && !n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
   const land = {};
   await ev("localStorage.removeItem('wrizo-nomad-doors-named'); null");
   for (const room of ROOMS) { await open('nomad', room, [1366, 768]); await sleep(2600); land[room] = await ev("(() => { const p = document.querySelector('#nomad-room .nomad-paths'), lines = p ? [...p.querySelectorAll('line')].filter((l) => { const r = l.getBoundingClientRect(); return r.height > 8 && r.top < innerHeight && r.left < innerWidth; }).length : 0; return { drawn: !!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().width >= innerWidth - 2, lines, doors: document.querySelectorAll('.nomad-door').length, sides: document.documentElement.getAttribute('data-nomad-doors'), named: localStorage.getItem('wrizo-nomad-doors-named') }; })()"); }

@@ -153,11 +153,13 @@ await withHarness(async (app) => {
   //> ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views.filter((v) => v !== 'chart' && v !== 'web').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
   // SUCCESSOR (FIX, Jan 1: L137's More lists the views in its own order, so the Table no longer stands last). The old line:
   //> ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Note by name, "7 of 7 Notes · sorted by Name"', offered.views.filter((v) => v !== 'chart' && v !== 'web').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
-  ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Note by name, "7 of 7 Notes · sorted by Name"', offered.views.includes('table') && offered.tableName === 'Table' && went && all.table && !all.canvas
+  // SUCCESSOR (FIX, Jan 1: L137's More gives each view a line under its name, so the Table's words are its name and that line). The old line:
+  //> ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Note by name, "7 of 7 Notes · sorted by Name"', offered.views.includes('table') && offered.tableName === 'Table' && went && all.table && !all.canvas
+  ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Note by name, "7 of 7 Notes · sorted by Name"', offered.views.includes('table') && (offered.tableName || '').startsWith('Table') && went && all.table && !all.canvas
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> && all.heads.join() === 'Name,Kind' && all.rows.join() === 'loose,anon,brea,corrow,greyholm,ilse,odren' && all.chips.length === 0 && all.count === '7 of 7 Cards · sorted by Name'
     && all.heads.join() === 'Name,Kind' && all.rows.join() === 'loose,anon,brea,corrow,greyholm,ilse,odren' && all.chips.length === 0 && all.count === '7 of 7 Notes · sorted by Name'
-    && J(all.cells.corrow) === J(['Corrow', 'Place']) && J(all.cells.loose) === J(['A loose thought', '—']) && all.offer.join() === 'Kind:Person/Place', J({ offered: offered.views, all }));
+    && J(all.cells.corrow) === J(['Corrow', 'Place']) && J(all.cells.loose) === J(['A loose thought', '—']) && all.offer.join() === 'Kind:Person/Place', J({ offered: offered.views, named: offered.tableName, went, all }));
 
   await choose(app, 'Person');
   const people = await screen(app);
