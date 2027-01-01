@@ -220,7 +220,9 @@ async function suite(M, rd) {
   chk('O1', () => [typeof M.outlineNumber === 'function' && M.outlineNumber([0]) === '1' && M.outlineNumber([4]) === '5' && M.outlineNumber([4, 0]) === '5.1' && M.outlineNumber([4, 2]) === '5.3' && M.outlineNumber([1, 0, 1]) === '2.1.2', 'the Outline number of a row from its path: 1, 5, 5.1, 5.3 (the mockup\'s)']);
   chk('O2', () => { const css = rd('index.css'); const z2 = zone(css); return [/\.board-outline-children\s*\{[^}]*flex:\s*0 0 100%/.test(z2), 'a nested list takes its OWN line under the row (flex-basis 100%): the row is a wrapping flex, and without this the children sat beside the parent in a 2nd column - the same on main for ANY nested card']; });
   chk('O3', () => { const css = rd('index.css'); const z2 = zone(css); return [/\[data-theme='flux'\]\s+\.board-outline-text\s*\{[^}]*text-transform:\s*uppercase/.test(z2) && /\.board-outline-num\b/.test(z2), 'Flux: ONE rule - every Outline title reads uppercase by style (the stored text is whatever the writer typed: an edited "Scene 1" is stored SCENE 1, an untouched "Scene 2" is not), and the number has its own quiet label']; });
-  chk('O4', () => { const bp = rd('components/BoardProjection.tsx'); return [/outlineNumber\(/.test(bp) && /numbered=\{!!sceneWord\}/.test(bp) && /board-outline-num/.test(bp), 'numbers show on a Deck\'s Outline only (a plain Board keeps its bullets): the rows take their path from the tree']; });
+  // SUCCESSOR (FIX, Jan 1: L137 numbers the rows of every Plan, a plain Board's too (BoardProjection.tsx)). The old line:
+  //> chk('O4', () => { const bp = rd('components/BoardProjection.tsx'); return [/outlineNumber\(/.test(bp) && /numbered=\{!!sceneWord\}/.test(bp) && /board-outline-num/.test(bp), 'numbers show on a Deck\'s Outline only (a plain Board keeps its bullets): the rows take their path from the tree']; });
+  chk('O4', () => { const bp = rd('components/BoardProjection.tsx'); return [/outlineNumber\(/.test(bp) && / numbered rowHint=\{rowHint\}/.test(bp) && /board-outline-num/.test(bp), 'every Plan numbers its rows: the rows take their path from the tree']; });
   return R;
 }
 
@@ -244,7 +246,9 @@ const MUT = [
   { name: 'Flux titles are not uppercased', file: 'index.css', find: /(\[data-theme='flux'\] \.board-outline-text\{ )text-transform:uppercase;/, to: '$1', red: ['O3'] },
   { name: 'the sub-step readout takes the Machina agenda row class again', file: 'components/Walk.tsx', find: /className="walk-sub-readout" data-walk-readout/, to: 'className="walk-readout" data-walk-readout', red: ['W10'] },
   { name: 'Add writes the whole list raw again (a deleted card can come back)', file: 'components/BoardEditor.tsx', find: /setBoxes\(prev => \[\.\.\.prev, \.\.\.kids\]\);/, to: 'setBoxes(made.boxes);', red: ['W9'] },
-  { name: 'a plain Board gets numbers too', file: 'components/BoardProjection.tsx', find: /numbered=\{!!sceneWord\}/, to: 'numbered', red: ['O4'] },
+  // SUCCESSOR (FIX, Jan 1: L137 numbers the rows of every Plan, a plain Board's too (BoardProjection.tsx)). The old line:
+  //> { name: 'a plain Board gets numbers too', file: 'components/BoardProjection.tsx', find: /numbered=\{!!sceneWord\}/, to: 'numbered', red: ['O4'] },
+  { name: 'the top rows lose their numbers', file: 'components/BoardProjection.tsx', find: / numbered rowHint=\{rowHint\}/, to: ' rowHint={rowHint}', red: ['O4'] },
 ];
 
 let failedHard = false;

@@ -13,7 +13,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
 
-const WORDS = { plateau: { write: 'Write this', place: 'Place a page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
+// SUCCESSOR (FIX, Jan 1: L137 writes the Walk's doors in title case). The old line:
+//> const WORDS = { plateau: { write: 'Write this', place: 'Place a page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
+const WORDS = { plateau: { write: 'Write This', place: 'Place a Page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);

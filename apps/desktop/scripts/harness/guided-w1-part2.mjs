@@ -100,7 +100,9 @@ await withHarness(async (app) => {
       }
 
       // the Walk's anatomy
-      const anatomy = await q(`(() => { const c = document.querySelector('.walk-card'); const r = c && c.getBoundingClientRect(); return { card: !!c, w: r ? Math.round(r.width) : 0, prev: !!document.querySelector('.walk-nav[data-dir=prev]'), next: !!document.querySelector('.walk-nav[data-dir=next]'), doors: [...document.querySelectorAll('.walk-door')].map((d) => d.getAttribute('data-door')), marks: document.querySelectorAll('.walk-mark').length, grip: !!document.querySelector('.walk-grip'), help: !!document.querySelector('.walk-card .board-step-help') }; })()`);
+      // SUCCESSOR (FIX, Jan 1: L137 lets the Walk fill the desk: the stage is drawn larger on a big window (.walk-stage zoom)). The old line:
+      //> const anatomy = await q(`(() => { const c = document.querySelector('.walk-card'); const r = c && c.getBoundingClientRect(); return { card: !!c, w: r ? Math.round(r.width) : 0, prev: !!document.querySelector('.walk-nav[data-dir=prev]'), next: !!document.querySelector('.walk-nav[data-dir=next]'), doors: [...document.querySelectorAll('.walk-door')].map((d) => d.getAttribute('data-door')), marks: document.querySelectorAll('.walk-mark').length, grip: !!document.querySelector('.walk-grip'), help: !!document.querySelector('.walk-card .board-step-help') }; })()`);
+      const anatomy = await q(`(() => { const c = document.querySelector('.walk-card'); const r = c && c.getBoundingClientRect(); return { card: !!c, w: r ? Math.round(r.width / (parseFloat(getComputedStyle(c.closest('.walk-stage')).zoom) || 1)) : 0, prev: !!document.querySelector('.walk-nav[data-dir=prev]'), next: !!document.querySelector('.walk-nav[data-dir=next]'), doors: [...document.querySelectorAll('.walk-door')].map((d) => d.getAttribute('data-door')), marks: document.querySelectorAll('.walk-mark').length, grip: !!document.querySelector('.walk-grip'), help: !!document.querySelector('.walk-card .board-step-help') }; })()`);
       if (full) {
         ok(`[${T}] the Walk card is 700 wide at a wide viewport; Previous / Next, the resize grip, the question mark and one rail mark per card (9) are there`, anatomy.card && anatomy.w === 700 && anatomy.prev && anatomy.next && anatomy.grip && anatomy.help && anatomy.marks === 9, JSON.stringify(anatomy));
         // ARCHIVED PARK (#13 step 14): archive/guided-w1-part2.mjs.parked.md record 1
@@ -168,7 +170,9 @@ await withHarness(async (app) => {
       if (full) {
         await open('w1-adddeck', '.walk');   // its OWN deck: the Walk jumps to the card just added and remembers it, which must not leak into the decks the other sections read
         await q("document.querySelector('.wz-sliver-grip')?.click()"); await sleep(400);
-        await q("[...document.querySelectorAll('.wz-sliver-item-btn')].find((b) => /^(add card|add node)$/i.test(b.textContent.trim()))?.click()"); await sleep(700);
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> await q("[...document.querySelectorAll('.wz-sliver-item-btn')].find((b) => /^(add card|add node)$/i.test(b.textContent.trim()))?.click()"); await sleep(700);
+        await q("[...document.querySelectorAll('.wz-sliver-item-btn')].find((b) => /^(add card|add node|add note)$/i.test(b.textContent.trim()))?.click()"); await sleep(700);
         const afterAdd = (await boxes()).filter((b) => b.kind === 'text');
         const added = afterAdd.find((b) => !/^e\d$/.test(b.id));
         const maxSeq = Math.max(...afterAdd.filter((b) => /^e\d$/.test(b.id)).map((b) => b.seq));
@@ -176,7 +180,9 @@ await withHarness(async (app) => {
         ok(`[${T}] adding in the Walk appends a card to the order (seq after the last), not a card at a position, and the Walk jumps to it`, !!added && afterAdd.length === 4 && added.seq > maxSeq && nowOn === 3, JSON.stringify({ n: afterAdd.length, seq: added && added.seq, maxSeq, nowOn }));
         await open('w1-plain', '.board-canvas');
         const nOpen = (await boxes()).filter((b) => b.kind === 'text').length;
-        await q("[...document.querySelectorAll('.wz-sliver-item-btn')].find((b) => /^(add card|add node)$/i.test(b.textContent.trim()))?.click()"); await sleep(700);
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> await q("[...document.querySelectorAll('.wz-sliver-item-btn')].find((b) => /^(add card|add node)$/i.test(b.textContent.trim()))?.click()"); await sleep(700);
+        await q("[...document.querySelectorAll('.wz-sliver-item-btn')].find((b) => /^(add card|add node|add note)$/i.test(b.textContent.trim()))?.click()"); await sleep(700);
         const openAdded = (await boxes()).filter((b) => b.kind === 'text');
         ok(`[${T}] adding in Open still places a card at a position (x / y), and writes no seq`, openAdded.length === nOpen + 1 && openAdded.every((b) => typeof b.x === 'number'), JSON.stringify({ nOpen, n: openAdded.length }));
       }
