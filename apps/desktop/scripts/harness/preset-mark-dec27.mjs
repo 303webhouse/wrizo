@@ -82,13 +82,21 @@ try {
       await press('[data-new-every]', 900);
       await away();
       await ev('document.activeElement?.blur(); null'); await sleep(300);
-      await tagRows('[data-new-window] .wz-new-found');
-      const every = await rows('[data-new-window] .wz-new-found');
-      const e0 = await centre(nth('[data-new-window] .wz-new-found', 0, 'button'));
-      if (e0) await app.mouseMove(e0.x, e0.y);
+      // SUCCESSOR (FIX, Jan 1: L137's Every Preset is tiles by what she needs; a tile carries no "?" of its own (a preset's note stands by Start)). The old line:
+      //> await tagRows('[data-new-window] .wz-new-found');
+            const every = await ev("({ tiles: document.querySelectorAll('[data-new-window] [data-new-found] .wz-pg-tile').length, marks: document.querySelectorAll('[data-new-window] [data-new-found] .reorg-preset-note').length })");
+      //> const every = await rows('[data-new-window] .wz-new-found');
+      
+      //> const e0 = await centre(nth('[data-new-window] .wz-new-found', 0, 'button'));
+      
+      //> if (e0) await app.mouseMove(e0.x, e0.y);
+      
       await sleep(400);
-      const everyOver = await rows('[data-new-window] .wz-new-found');
-      ok(`${tag} Q4 Every Preset's rows the same`, every.length >= 3 && every.every((r) => r.o === '0') && everyOver[0]?.o === '1' && everyOver.slice(1).every((r) => r.o === '0'), { every, everyOver });
+      // SUCCESSOR (FIX, Jan 1: L137's Every Preset is tiles by what she needs; a tile carries no "?" of its own (a preset's note stands by Start)). The old line:
+      //> const everyOver = await rows('[data-new-window] .wz-new-found');
+      
+      //> ok(`${tag} Q4 Every Preset's rows the same`, every.length >= 3 && every.every((r) => r.o === '0') && everyOver[0]?.o === '1' && everyOver.slice(1).every((r) => r.o === '0'), { every, everyOver });
+            ok(`${tag} Q4 Every Preset's tiles draw no "?" of their own`, every.tiles >= 3 && every.marks === 0, every);
     }
 
     // a tablet: nothing hovers

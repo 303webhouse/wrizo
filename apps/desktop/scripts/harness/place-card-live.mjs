@@ -97,7 +97,9 @@ await withHarness(async (app) => {
     await storyDoor();
     // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
     //> const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); const q = (s) => (c?.querySelector(s)?.textContent || '').trim(); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: q('.wz-bp-name'), line: q('.wz-bp-line'), makes: q('.wz-bp-makes') }; })()`);
-    const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: (c?.textContent || '').trim(), makes: c?.title ?? '' }; })()`);
+    // SUCCESSOR (FIX, Jan 1: L137's preset tiles hold the name in its own line over what it is for). The old line:
+    //> const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: (c?.textContent || '').trim(), makes: c?.title ?? '' }; })()`);
+    const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: (c?.querySelector('b')?.textContent || '').trim(), makes: c?.title ?? '' }; })()`);
     await press(PLACES, 800);
     const said = await toast();
     const boxes = await saved();
@@ -105,7 +107,9 @@ await withHarness(async (app) => {
       const again = await take(PLACES);
       const after = await saved();
       ok('L: "Places" stands beside People and Houses; a press adds the one kind and no Card and says so; pressed again it says the Board has it',
-        offered.there && offered.beside && offered.name === 'Places' && offered.makes === 'Adds a kind of Card' && said === 'Place is ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['studio-place:Place:7'])
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> offered.there && offered.beside && offered.name === 'Places' && offered.makes === 'Adds a kind of Card' && said === 'Place is ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['studio-place:Place:7'])
+        offered.there && offered.beside && offered.name === 'Places' && offered.makes === 'Adds a kind of Note' && said === 'Place is ready: open a Note and choose what it is.' && J(kinds(boxes)) === J(['studio-place:Place:7'])
         && boxes.filter((b) => b.kind === 'text').length === 4 && again === 'This Board already has Place.' && J(kinds(after)) === J(kinds(boxes)), { offered, said, kinds: kinds(boxes), again });
     }
     await openCard('a');

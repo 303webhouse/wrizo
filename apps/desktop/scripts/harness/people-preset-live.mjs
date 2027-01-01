@@ -85,7 +85,9 @@ await withHarness(async (app) => {
   const storyDoor = async () => {};
   // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
   //> const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; const t = (s) => (c.querySelector(s)?.textContent || '').trim(); return { name: t('.wz-bp-name'), line: t('.wz-bp-line'), makes: t('.wz-bp-makes'), map: c.querySelector('.wz-bp-map')?.childElementCount || 0 }; })()`);
-  const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; return { name: c.textContent.trim(), makes: c.title }; })()`);
+  // SUCCESSOR (FIX, Jan 1: L137's preset tiles hold the name in its own line over what it is for). The old line:
+  //> const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; return { name: c.textContent.trim(), makes: c.title }; })()`);
+  const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; return { name: c.querySelector('b')?.textContent.trim(), makes: c.title }; })()`);
   // the Board saves 2 s after the last change (AUTOSAVE_MS): the store is read after it
   const saved = async () => { await sleep(2600); return ev(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'pp-board') || {}).boxes || []; })()`); };
   const kinds = (boxes) => boxes.filter((b) => b.cardKindDef).map((b) => `${b.cardKindDef.id}:${b.cardKindDef.name}:${b.cardKindDef.fields.length}`).sort();
@@ -120,10 +122,14 @@ await withHarness(async (app) => {
         worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && (o.before || o.edge) && o.pressed && o.panel && !o.after
         // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
         //> && !!c && c.name === 'People and Houses' && c.line === 'A Person Card and a House Card, linked into a family.' && c.makes === 'Adds two kinds of Card' && c.map === 5
-        && !!c && c.name === 'People and Houses' && c.makes === 'Adds two kinds of Card'
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> && !!c && c.name === 'People and Houses' && c.makes === 'Adds two kinds of Card'
+        && !!c && c.name === 'People and Houses' && c.makes === 'Adds two kinds of Note'
         // PARKED (PRESETS-B, Dec 22: a Person has eight fields with Also Called). The former line, verbatim:
         //>&& did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:7']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
-        && did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:8']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> && did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:8']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
+        && did.shut && did.line === 'Person and House are ready: open a Note and choose what it is.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:8']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
         { worn, o, c, did, kinds: kinds(boxes), was });
       if (!first) continue;
       first = false;

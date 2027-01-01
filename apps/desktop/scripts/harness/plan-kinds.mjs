@@ -33,7 +33,9 @@ const J = (s) => JSON.stringify(s);
 const KINDS = [
   // PARKED, NOT DELETED (Fable, Dec 9, 10:30 pm: the "Plan" rule, POLISH's find). The former row, verbatim:
   //>  ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in The Plan.'],
-  ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in a Plan.'],
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and the Plan kind's line with it). The old line:
+  //> ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in a Plan.'],
+  ['plan', 'Plan', 'Rows of Notes, in order.'],
   ['world', 'World', 'Decks for people, places, cultures, history.'],
   // SUPERSEDED (Fable, Dec 24, 5:37 am: the Map's line was out of date - a land can be drawn or randomized and places stand on it). The former row, verbatim:
   //>  ['map', 'Map', 'A drawing surface for maps. Pins come later.'],
