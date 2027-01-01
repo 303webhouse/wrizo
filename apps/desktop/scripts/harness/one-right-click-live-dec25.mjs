@@ -110,7 +110,9 @@ try {
       //> ok(`[${name}] C7 bare ground: Paste, New Card, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
       // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
       //> ok(`[${name}] C7 bare ground: Paste, New Card, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
-      ok(`[${name}] C7 bare ground: Paste, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      // SUCCESSOR (FIX, Jan 1: L137 has one New Note in a Board's list). The old line:
+      //> ok(`[${name}] C7 bare ground: Paste, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      ok(`[${name}] C7 bare ground: Paste, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
       await clip('a sentence she never typed, from some other place entirely');
       const n0 = await ev("document.querySelectorAll('.board-canvas [data-box-id]').length");
       await pick('Paste'); await sleep(900);

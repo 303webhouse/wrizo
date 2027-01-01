@@ -54,12 +54,17 @@ await withHarness(async (app) => {
 
   const c = await q("(() => { const r = document.querySelector('[data-atlas] canvas').getBoundingClientRect(); return [Math.round(r.left + r.width * 0.5), Math.round(r.top + r.height * 0.55)]; })()"), had = await cards();
   await rightPress(c); const sea = await list();
-  ok("R3: on the sea it is the Board's own list", !!sea && sea.includes('New Card') && sea.includes('Paste') && !sea.includes('Copy'), sea);
-  const made = !!sea && await line('New Card');
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok("R3: on the sea it is the Board's own list", !!sea && sea.includes('New Card') && sea.includes('Paste') && !sea.includes('Copy'), sea);
+  ok("R3: on the sea it is the Board's own list", !!sea && sea.includes('New Note') && sea.includes('Paste') && !sea.includes('Copy'), sea);
+  //> const made = !!sea && await line('New Card');
+  const made = !!sea && await line('New Note');
   // read while its window is up: a Card left empty goes again when the window is shut
   let fresh = null; for (let i = 0; i < 16 && !fresh; i += 1) { fresh = (await cards()).find((v) => !had.some((h) => h.id === v.id)) ?? null; if (!fresh) await sleep(250); }
   const born = fresh ? await where(fresh.id) : null; await app.key('Escape'); await sleep(700);
-  ok('R3: New Card makes its Card where she pressed', made && (born ? Math.hypot(born[0] - c[0], born[1] - c[1]) < 60 : false), { made, born, c, fresh });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('R3: New Card makes its Card where she pressed', made && (born ? Math.hypot(born[0] - c[0], born[1] - c[1]) < 60 : false), { made, born, c, fresh });
+  ok('R3: New Note makes its Note where she pressed', made && (born ? Math.hypot(born[0] - c[0], born[1] - c[1]) < 60 : false), { made, born, c, fresh });
 
   const cam = () => q("(() => { const v = window.wrizoAtlas.stage.view.cam; return { turn: v.turn, tilt: v.tilt }; })()"), at0 = await cam();
   await app.mouseMove(...c); await right('mousePressed', c[0], c[1], 2); for (let i = 1; i <= 10; i += 1) { await right('mouseMoved', c[0] + i * 9, c[1], 2); await sleep(25); } await right('mouseReleased', c[0] + 90, c[1], 0); await sleep(800);

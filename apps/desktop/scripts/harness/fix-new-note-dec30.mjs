@@ -54,9 +54,14 @@ try {
     // N3: a Board
     await boot(1366, 768); await open('nb');
     const desk = await ev("(() => { const c = document.querySelector('.board-canvas').getBoundingClientRect(); return { x: Math.round(c.left + c.width * 0.45), y: Math.round(c.top + Math.min(c.height, innerHeight - c.top) * 0.6) }; })()");
-    await rightAt(desk.x, desk.y); const onBoard = await rows(); const made = await press('New Note'); const there = await field(); await shot('new-note-board-1366');
-    await app.typeKeys('A board note.'); await enter(); const boardNotes = await notes();
-    ok('N3 a right-click on a Board offers New Note, and the note remembers the Board', made && onBoard.includes('New Note') && !!there && there.focus && boardNotes.length === 1 && boardNotes[0].from === 'nb', { onBoard, there, boardNotes });
+    // SUCCESSOR (FIX, Jan 1: one New Note in a Board's list; it makes the note where she pressed, and Alt N makes one in Notes, Fable). The old lines:
+    //> await rightAt(desk.x, desk.y); const onBoard = await rows(); const made = await press('New Note'); const there = await field(); await shot('new-note-board-1366');
+    //> await app.typeKeys('A board note.'); await enter(); const boardNotes = await notes();
+    //> ok('N3 a right-click on a Board offers New Note, and the note remembers the Board', made && onBoard.includes('New Note') && !!there && there.focus && boardNotes.length === 1 && boardNotes[0].from === 'nb', { onBoard, there, boardNotes });
+    await rightAt(desk.x, desk.y); const onBoard = await rows(); const made = await press('New Note'); const there = await ev("!!document.querySelector('.board-popup')"); await shot('new-note-board-1366');
+    await app.typeKeys('A board note.'); await sleep(500); await app.key('Escape'); await sleep(3000);
+    const onIt = await ev("(() => { window.wrizoFlushNow(); const b = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'nb'); return (b?.boxes ?? []).filter((x) => x.kind === 'text' && JSON.stringify(x).includes('A board note.') && !x.deletedAt).length; })()");
+    ok('N3 a right-click on a Board offers New Note, and the note stands on the Board', made && onBoard.includes('New Note') && there && onIt === 1, { onBoard, there, onIt });
     // N4: the keys
     await boot(1366, 768); await open('nn');
     const key = (code, k) => ev(`(() => { (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', code: '${code}', altKey: true, bubbles: true, cancelable: true })); return true; })()`);
