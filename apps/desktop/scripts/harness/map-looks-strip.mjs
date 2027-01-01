@@ -195,7 +195,9 @@ await withHarness(async (app) => {
   const roomThree = await picture('ink', '3d');
   const roomView = await soon('ms-board', (v) => v.land.view === '3d');
   await shot('machina-room-ink-3d-2560');
-  const h = head, ord = !!h.looks && !!h.name && h.looks.l > h.name.r && h.looks.l - h.name.r < 160 && (!h.zoom || h.looks.r < h.zoom.l) && (!h.split || h.looks.r < h.split.l) && h.looks.t >= h.head.t - 2 && h.looks.b <= h.head.b + 2;
+  // SUCCESSOR (FIX, Jan 1: L137's room hides the Map's name; the looks and the split stand together in the head at the map's corner). Where the zoom stands is world-room E3's to hold. The old line:
+  //> const h = head, ord = !!h.looks && !!h.name && h.looks.l > h.name.r && h.looks.l - h.name.r < 160 && (!h.zoom || h.looks.r < h.zoom.l) && (!h.split || h.looks.r < h.split.l) && h.looks.t >= h.head.t - 2 && h.looks.b <= h.head.b + 2;
+  const h = head, ord = !!h.looks && h.looks.l >= h.head.l - 2 && h.looks.r <= h.head.r + 2 && (!h.zoom || h.looks.r < h.zoom.l || h.zoom.b <= h.looks.t) && (!h.split || h.looks.r < h.split.l) && h.looks.t >= h.head.t - 2 && h.looks.b <= h.head.b + 2;
   // PARKED (MAPS, Dec 25: the room's map is narrower than the row, which takes a second line now so that nothing is past its end; Fable's strip-wraps), verbatim:
   //>ok('S8: in the World room they stand in the Map\'s head, after its name; the strip hangs over the map; a pick and 3D are kept',
   //>room && ord && !!big && J(big.keys) === J(offered('machina')) && big.small === 137 && Math.abs(big.top) <= 1 && big.height >= 140 && big.height <= 185 && roomTried && roomKept.land.look === 'ink' && roomThree && roomView.land.view === '3d', { head, big, roomKept: roomKept.land, roomThree, roomView: roomView.land });
