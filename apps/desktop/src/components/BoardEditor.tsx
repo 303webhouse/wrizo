@@ -99,6 +99,7 @@ import { useTheme } from '../store/theme';
 import { drawsNorth, lookInForce, trueLook } from '../studio/map/looks/names';
 import { atlasLook, atlasOn } from '../studio/atlas/gate';
 import type { AtlasSheet } from '../studio/atlas/Atlas';
+import type { InsideKind } from '../studio/inside/plan';
 import { cardSizes, cardSizeVars } from '../store/boardCardSize';
 import { BoardFaceMark, boardFaces, boardMeanings, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
@@ -228,6 +229,7 @@ import { readClipboardData } from '../store/clipboard';
 import { docCalled } from '../store/docName';
 import { namesAPerson } from '../store/keptNew';
 
+const InsideView = lazy(() => import('../studio/inside/InsideView'));   // the rooms of one place, drawn from this Board's own notes and ties
 const Atlas = lazy(() => import('../studio/atlas/Atlas'));   // the new map, over a Map Board (MAPS): loaded only when one is opened
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
@@ -1122,23 +1124,23 @@ export function BoardEditor({ id }: { id: string }) {
   // PRESETS-B - A VISUAL PRESET lands the same way: only the NEW pieces, appended, so hers are untouched. The Board is shown as its canvas (never the Walk a deck is born into); no home view, hint or landing.
   // ONE MAP (Fable, Dec 24, next wave two 1a): Visual's Map is New Board's Map Board, its two buttons waiting. A Board with nothing on it becomes that Map; one that holds anything is left as it is and a
   // Map Board is made where this one lives, with one tap back.
-  const arriveMap = () => {
+  const arriveNamed = (named: 'map' | 'inside') => {
     landingRef.current = null;
     const bare = !boxesRef.current.some((b) => b.kind !== 'board-meta' && !b.deletedAt && !b.purgedAt) && !boardStrokes.some((s) => !s.eraser);
     if (bare) {
-      const next = withNamedKind(boxesRef.current, 'map', generateId);
+      const next = withNamedKind(boxesRef.current, named, generateId);
       boxesRef.current = next;
       setBoxes(next);
       if (unbornRef.current) unbornRef.current.birthWith({ boxes: next });
       setBoardMode('open');
-      setBoardInstrument('ink');
+      if (named === 'map') setBoardInstrument('ink');
       return;
     }
     const where = project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' as const : 'loose' as const };
     flushNow();
-    const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...where, kind: 'board' }).split('?')[1] ?? ''), { boxes: withNamedKind([], 'map', generateId) });
+    const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...where, kind: 'board' }).split('?')[1] ?? ''), { boxes: withNamedKind([], named, generateId) });
     flushNow();
-    requestBoardInk(born.id);
+    if (named === 'map') requestBoardInk(born.id);
     navigate(routeForEntry(born), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
   };
   // DEAL FROM HER PAGES (store/dealPages.ts): her Project's Sections, or her screenplay's scenes, and those of them with no Sheet on this Board yet
@@ -1149,7 +1151,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const plansHere = () => (project?.drawerId ? herPlans(project.drawerId, t('reorgUntitled')) : []);
   const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
-    if (row.preset === 'map') { arriveMap(); return; }
+    if (row.preset === 'map' || row.preset === 'inside') { arriveNamed(row.preset); return; }
     if (answers.sure === 'no') return;
     if (answers.pages === 'hers' || answers.frames === 'hers') {
       const made = dealParts(herPages(row.preset === 'storyboard').missing, PART_SHEETS[row.preset], boxesRef.current, boardStrokes, new Date().toISOString(), generateId);
@@ -1363,6 +1365,9 @@ export function BoardEditor({ id }: { id: string }) {
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
   const [sceneAsk, setSceneAsk] = useState<'stars' | 'town' | null>(null);   // she asked for a star chart or a town from the new map's tray: today's rollers of those stand until one is kept, or put away
   const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && sceneAsk === null && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(trueLook(mapLand.tried ?? mapLand.look, theme)) : null;
+  // AN INSIDE (studio/inside): the Board's notes as the rooms of one place, over the Board as the map is. What kind of place, and whether it is seen cut away, stand on the Board's own line
+  const inside = namedKind === 'inside' && !isSystemBoard && boardMode === 'open', insideMeta = inside ? boxes.find((b) => b.kind === 'board-meta')?.inside : undefined;
+  const seeInside = (s: { of?: string; view?: '2d' | '3d' }) => setBoxes((prev) => prev.map((b) => (b.kind === 'board-meta' ? { ...b, inside: { of: s.of ?? b.inside?.of ?? 'house', ...((s.view ?? (b.inside?.view ? '3d' : '2d')) === '3d' ? { view: '3d' as const } : {}) }, updatedAt: new Date().toISOString() } : b)));
   const [atlasSheet, setAtlasSheet] = useState<AtlasSheet | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
   const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
@@ -1699,7 +1704,7 @@ export function BoardEditor({ id }: { id: string }) {
   // yet kept that Card keeps nothing until she writes in it (board/useBoardSave.ts)
   bornCardRef.current = () => {
     const justMade = unborn ? !unborn.descriptor.deck : Date.now() - Date.parse(initialEntry.createdAt) < 6000;
-    if (!boardH || !justMade || namedKind === 'map' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
+    if (!boardH || !justMade || namedKind === 'map' || namedKind === 'inside' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
     newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28, false);
@@ -1838,7 +1843,7 @@ export function BoardEditor({ id }: { id: string }) {
         document.body,
       )}
       <div ref={wrapRef} className="board-canvas-wrap" onDragOver={(e) => { if (boardH && e.dataTransfer.types.includes(CARD_DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; return; } pictureDrop.onDragOver(e); }}
-        onDrop={(e) => { if (boardH && e.dataTransfer.types.includes(CARD_DRAG)) { e.preventDefault(); newCardAt(e.clientX, e.clientY); return; } pictureDrop.onDrop(e); }} style={{ ...(atlas ? { visibility: 'hidden' as const } : {}), overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
+        onDrop={(e) => { if (boardH && e.dataTransfer.types.includes(CARD_DRAG)) { e.preventDefault(); newCardAt(e.clientX, e.clientY); return; } pictureDrop.onDrop(e); }} style={{ ...(atlas || inside ? { visibility: 'hidden' as const } : {}), overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
         <div
           ref={canvasRef}
           className="board-canvas"
@@ -2201,6 +2206,8 @@ export function BoardEditor({ id }: { id: string }) {
         newCard={onAddCard} spot={atlasSpot} scene={(kind) => { setSceneAsk(kind); setTerrainOpen(true); }} addPage={() => setExistingPageOpen('boardEdgePage')} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
         title={boardName(initialEntry.text, '')} flat={mapTool === 'ruler'} onSheet={setAtlasSheet} onPicture={(make) => { atlasShot.current = make; }}
         rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) patchJournalEntry(id, name, {}); }} /></Suspense>}
+      {inside && <Suspense fallback={null}><InsideView key={id} boxes={boxes} of={(insideMeta?.of as InsideKind | undefined) ?? null} view={insideMeta?.view ?? '2d'} theme={theme} night={!!darkSheetInk(canvasRef.current)} busy={!!popupBoxId} newId={generateId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1}
+        keep={(next, back) => keepMap({ boxes: next, strokes: strokesRef.current, undo: (later) => ({ boxes: back(later.boxes), strokes: later.strokes }) })} see={seeInside} open={(boxId) => { const box = boxesRef.current.find((b) => b.id === boxId); if (box) openCard(box); }} menu={(boxId, x, y) => { setSelectedConnectionId(null); setSelectedId(boxId); openCardMenu(x, y, boxId); }} /></Suspense>}
       {/* FX4 S4 — the board canvas's own quiet bottom-right resize handle,
           pinned to the WRAP's own visible corner (position:absolute against
           the outer position:relative wrapper, OUTSIDE the scrollable
@@ -2218,7 +2225,7 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && !isSystemBoard && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       {hand.hand.length > 1 && <span className="wz-board-hand" data-board-hand={hand.hand.length} role="status" style={{ zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2 }}>{t('boardHandCount').replace('{n}', String(hand.hand.length))}</span>}
-      {!isSystemBoard && !atlas && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
+      {!isSystemBoard && !atlas && !inside && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
       {!atlas && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneAsk ?? sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => { setTerrainOpen(false); setSceneAsk(null); }} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
@@ -2560,7 +2567,7 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : undefined, family: holdsFamily, extra: (close) => <>
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : namedKind === 'inside' ? 'inside' : undefined, family: holdsFamily, extra: (close) => <>
         <button type="button" className="show-as-btn" data-board-door="page" data-start={startsPages ? '' : undefined} onClick={() => { close(); travelToPage(); }}><span className="show-as-word">{startsPages ? t('boardPairWithPage') : t('boardPageDoor')}</span></button>
         {/* a Board with Sheets or a cast goes out (ExportBoard.tsx): its door was in the top row, which is the views' alone since Nick's Dec 30; a Page's is under Publish */}
         {exportOn && goesOut({ boxes }) && <button type="button" className="show-as-btn" data-board-export-door="" onClick={() => { close(); openExportWindow(id); }}><span className="show-as-word">{t('exportTitle')}</span></button>}
@@ -2866,7 +2873,7 @@ export function BoardEditor({ id }: { id: string }) {
               onAnswer={(next, body) => { const b = boxesRef.current.find((x) => x.id === next); if (b) commitText(next, noteWords({ ...noteParts(b.text, true, b.head), body })); }} />}
             {guided && guideNow && boardMode !== 'open' && <style>{`.wz-srow [data-sb-card="${CSS.escape(guideNow)}"]{outline:3px solid var(--brass)}.board-outline [data-outline-row="${CSS.escape(guideNow)}"]{box-shadow:-10px 0 0 -7px var(--brass)}`}</style>}
             {shapes.length > 0 && guideOff && !popupBoxId && !narrowBoard && <button type="button" className="wz-guide-back" data-guide-back="" onClick={() => { guideFresh.current = true; setGuideOff(false); }}>{t('stepGuideBack')}</button>}
-            {boardH && <BoardEdge strip={!holdsLand || boardMode !== 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
+            {boardH && <BoardEdge strip={!(holdsLand || namedKind === 'inside') || boardMode !== 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={() => { lineDown(); onAddCard(); }}
               onLine={() => { if (lineWaits || threadArmedFrom != null) lineDown(); else if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = true; setLineWaits(true); } }}
               onDraw={() => { lineDown(); if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}

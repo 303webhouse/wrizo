@@ -1,6 +1,6 @@
 // AN INSIDE, DRAWN (Fable, Dec 31, 2026): from above as a plan, and from a corner as a model with its near walls cut low so that she sees into every room. One set of shapes for both; a theme's own hand for each (looks.ts). Draws on any
 // canvas it is given, so a small picture, her Board and a file are one drawing. The names are not drawn here: on her Board they are real words over it.
-import { dice, hullOf, reachOf, seedOf, type Plan, type Pt, type Room } from './plan';
+import { dice, hullOf, within, reachOf, seedOf, type Plan, type Pt, type Room } from './plan';
 import { furnish, useOf, type Piece } from './furnish';
 import type { Look } from './looks';
 
@@ -58,9 +58,22 @@ function surround(c: C, p: Plan, L: Look, at: (x: number, y: number, z?: number)
 }
 /** one strip of a hall: a rectangle */
 const strips = (w: readonly Pt[], wide: number): Room[] => w.slice(1).map((q, i) => { const p = w[i], x0 = Math.min(p[0], q[0]), x1 = Math.max(p[0], q[0]), y0 = Math.min(p[1], q[1]), y1 = Math.max(p[1], q[1]), up = x1 - x0 < 0.01, k = wide / 2, a = i > 0 ? k : 0, b = i < w.length - 2 ? k : 0, fwd = up ? q[1] > p[1] : q[0] > p[0], lo = fwd ? a : b, hi = fwd ? b : a; return { id: '', name: '', round: false, seed: seedOf(`${x0} ${y0}`), x: up ? x0 - k : x0 - lo, y: up ? y0 - lo : y0 - k, w: up ? wide : x1 - x0 + lo + hi, h: up ? y1 - y0 + lo + hi : wide }; });
+/** a hall with its ends carried a little further where it meets a round room */
+const reaching = (p: Plan, w: Plan['ways'][number]): Pt[] => { const H = w.hall!, n = H.length - 1, on = (id: string, q: Pt, o: Pt): Pt => { const r = p.rooms.find((m) => m.id === id); if (!r?.round) return q; const d = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [q[0] + ((q[0] - o[0]) / d) * 1.3, q[1] + ((q[1] - o[1]) / d) * 1.3]; }; return [on(w.a, H[0], H[1]), ...H.slice(1, n), on(w.b, H[n], H[n - 1])]; };
 interface Gap { x: number; y: number; upright: boolean; turn?: number; word: string; room: string[] }
 /** every opening: where a way goes through a wall */
 function gaps(p: Plan): Gap[] { return p.ways.flatMap((w): Gap[] => { if (w.door) return [{ ...w.door, word: w.word, room: [w.a, w.b] }]; const H = w.hall; if (!H) return []; const n = H.length - 1; return [{ x: H[0][0], y: H[0][1], upright: H[0][1] === H[1][1], word: w.word, room: [w.a] }, { x: H[n][0], y: H[n][1], upright: H[n][1] === H[n - 1][1], word: '', room: [w.b] }]; }); }
+
+/** the rooms as they are laid down: one that stands in another comes after it */
+const inward = (p: Plan): Room[] => [...p.rooms].sort((a, b) => p.rooms.filter((q) => within(a, q)).length - p.rooms.filter((q) => within(b, q)).length);
+/** what stands in a room, but not where another room stands in it */
+const stuffOf = (p: Plan, r: Room): Piece[] => { const inn = p.rooms.filter((q) => within(q, r)); return inn.length ? furnish(r).filter((q) => !inn.some((i) => q.x + q.w / 2 > i.x - 1 && q.x - q.w / 2 < i.x + i.w + 1 && q.y + q.d / 2 > i.y - 1 && q.y - q.d / 2 < i.y + i.h + 1)) : furnish(r); };
+/** a passage beneath the rooms: a broken line, and a few steps down at each end */
+function beneath(c: C, w: Plan['ways'][number], L: Look, at: (x: number, y: number) => Pt, s: number): void {
+  const U = w.under; if (!U) return; const P = U.map((q) => at(...q)), n = U.length - 1; c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = L.hand === 'holo' ? L.edge : L.name; c.lineWidth = Math.max(1.4, s * 0.16); c.setLineDash([s * 0.55, s * 0.5]); path(c, P, false); c.stroke(); c.setLineDash([]);
+  for (const [e, f] of [[0, 1], [n, n - 1]]) { const d = Math.hypot(U[f][0] - U[e][0], U[f][1] - U[e][1]) || 1, ux = (U[f][0] - U[e][0]) / d, uy = (U[f][1] - U[e][1]) / d, q = (a: number, b: number): Pt => at(U[e][0] + ux * a - uy * b, U[e][1] + uy * a + ux * b); path(c, [q(-0.75, -0.7), q(0.75, -0.7), q(0.75, 0.7), q(-0.75, 0.7)]); c.fillStyle = L.ground; c.fill(); c.lineWidth = Math.max(0.9, s * 0.08); c.stroke(); for (const k of [-0.38, 0, 0.38]) { path(c, [q(k, -0.7), q(k, 0.7)], false); c.stroke(); } }
+  c.restore();
+}
 
 // ---- FROM ABOVE ----
 export function paintPlan(c: C, p: Plan, L: Look, { s, x: ox, y: oy }: Sight): void {
@@ -69,16 +82,20 @@ export function paintPlan(c: C, p: Plan, L: Look, { s, x: ox, y: oy }: Sight): v
   const halls = p.ways.filter((w) => w.hall), line = (w: readonly Pt[], wide: number, paint: string) => { c.strokeStyle = paint; c.lineWidth = wide * s; c.lineCap = 'butt'; c.lineJoin = p.of === 'cave' ? 'round' : 'miter'; path(c, to(w), false); c.stroke(); };
   if (soft) { c.save(); c.shadowColor = L.shade; c.globalAlpha = 1; c.shadowBlur = s * 1.3; c.shadowOffsetX = s * 0.35; c.shadowOffsetY = s * 0.5; c.fillStyle = L.wall; for (const r of p.rooms) { path(c, to(shape(p, r, t / 2))); c.fill(); } c.restore(); }
   if (L.hand === 'holo') { c.shadowColor = L.edge; c.shadowBlur = s * 0.7; }
-  for (const w of halls) line(w.hall!, hw + t, L.hand === 'holo' ? L.edge : L.wall); for (const r of p.rooms) { c.fillStyle = L.hand === 'holo' ? L.edge : L.wall; path(c, to(shape(p, r, t / 2))); c.fill(); }
+  const far = (w: Plan['ways'][number]): Pt[] => reaching(p, w);   // a hall goes on under a round room's wall, so that no corner of it stands off
+  for (const w of halls) line(far(w), hw + t, L.hand === 'holo' ? L.edge : L.wall); for (const r of p.rooms) { c.fillStyle = L.hand === 'holo' ? L.edge : L.wall; path(c, to(shape(p, r, t / 2))); c.fill(); }
   c.shadowBlur = 0; const thin = L.hand === 'holo' ? 0.16 : 0;
-  if (thin) { for (const w of halls) line(w.hall!, hw + t - thin, L.wall); for (const r of p.rooms) { c.fillStyle = L.wall; path(c, to(shape(p, r, t / 2 - thin / 2))); c.fill(); } for (const w of halls) line(w.hall!, hw + t - thin, L.wall); }
-  for (const w of halls) { line(w.hall!, hw - t * 0.5, L.floor[p.of === 'starship' ? 'metal' : p.of === 'cave' ? 'earth' : p.of === 'house' || p.of === 'ship' ? 'wood' : 'stone']); }
-  for (const r of p.rooms) {
+  if (thin) { for (const w of halls) line(far(w), hw + t - thin, L.wall); for (const r of p.rooms) { c.fillStyle = L.wall; path(c, to(shape(p, r, t / 2 - thin / 2))); c.fill(); } for (const w of halls) line(w.hall!, hw + t - thin, L.wall); }
+  for (const w of halls) line(far(w), hw - t * 0.5, L.floor[p.of === 'starship' ? 'metal' : p.of === 'cave' ? 'earth' : p.of === 'house' || p.of === 'ship' ? 'wood' : 'stone']);
+  const led = new Set(halls.flatMap((w) => [w.a, w.b])); for (const r of p.rooms) if (r.round && led.has(r.id)) { path(c, to(shape(p, r))); c.lineWidth = (t - thin) * s; c.strokeStyle = L.wall; c.stroke(); }
+  for (const r of inward(p)) {
+    if (p.rooms.some((q) => within(r, q))) { c.fillStyle = L.hand === 'holo' ? L.edge : L.wall; path(c, to(shape(p, r, t / 2))); c.fill(); if (thin) { c.fillStyle = L.wall; path(c, to(shape(p, r, t / 2 - thin / 2))); c.fill(); } }
     const P = to(shape(p, r, -t / 2)), f = floorOf(p, r); c.save(); path(c, P); c.fillStyle = L.floor[f]; c.fill(); c.clip(); c.strokeStyle = L.mark; c.lineWidth = Math.max(0.7, s * 0.05); c.beginPath(); for (const [a, b] of marks(r, f)) { c.moveTo(...at(...a)); c.lineTo(...at(...b)); } c.stroke();
     // the walls' own shade, on the two sides away from the light
     if (L.hand !== 'line') { const d = s * (soft ? 1.5 : 0.9), [ax, ay] = at(r.x + t / 2, r.y + t / 2), a = soft ? '66' : L.hand === 'holo' ? '77' : '44'; for (const [gx, gy] of [[d, 0], [0, d]] as const) { const G = c.createLinearGradient(ax, ay, ax + gx, ay + gy); G.addColorStop(0, L.shade + a); G.addColorStop(1, `${L.shade}00`); c.fillStyle = G; if (r.round) { c.save(); c.strokeStyle = `${L.shade}2e`; c.lineWidth = d; c.translate(gx * 0.18, gy * 0.18); path(c, P); c.stroke(); c.restore(); } else c.fillRect(ax - 1, ay - 1, r.w * s, r.h * s); } }
-    for (const q of furnish(r)) piece2(c, q, L, at, s); c.restore();
+    for (const q of stuffOf(p, r)) piece2(c, q, L, at, s); c.restore();
   }
+  for (const w of p.ways) { beneath(c, w, L, at, s); if (w.under && w.word) { const [a, b] = w.under, g = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, upright: a[1] === b[1], word: w.word, room: [] }; door2(c, g, { ...p, of: p.of === 'cave' ? 'dungeon' : p.of }, L, at, s, t); } }
   for (const g of gaps(p)) door2(c, g, p, L, at, s, t); c.restore();
 }
 function piece2(c: C, q: Piece, L: Look, at: (x: number, y: number) => Pt, s: number): void {
@@ -113,7 +130,7 @@ export function paintModel(c: C, p: Plan, L: Look, v: Sight): void {
   type Item = { r: Room; hall?: boolean; way?: number };
   const items: Item[] = [...p.rooms.map((r) => ({ r })), ...p.ways.flatMap((w, k) => (w.hall ? strips(w.hall, hw).map((r) => ({ r, hall: true, way: k })) : []))];
   // what stands behind is drawn first
-  const behind = (a: Room, b: Room): boolean => a.x + a.w <= b.x + 0.3 || a.y + a.h <= b.y + 0.3, done = new Set<Item>(), order: Item[] = [];
+  const behind = (a: Room, b: Room): boolean => a.x + a.w <= b.x + 0.3 || a.y + a.h <= b.y + 0.3 || within(b, a), done = new Set<Item>(), order: Item[] = [];
   while (order.length < items.length) { const left = items.filter((i) => !done.has(i)), free = left.filter((i) => left.every((j) => j === i || !behind(j.r, i.r) || behind(i.r, j.r))), next = (free.length ? free : left).sort((a, b) => a.r.x + a.r.y - b.r.x - b.r.y)[0]; done.add(next); order.push(next); }
   for (const { r, hall } of order) {
     if (hall) { const f: Floor = p.of === 'starship' ? 'metal' : p.of === 'cave' ? 'earth' : p.of === 'house' || p.of === 'ship' ? 'wood' : 'stone', up = r.h > r.w; floor(r, f, corners(r)); if (up) { block(r.x - t / 2, r.y, r.x, r.y + r.h, 0, LOW, L.top, L.lit, L.dim); block(r.x + r.w, r.y, r.x + r.w + t / 2, r.y + r.h, 0, LOW, L.top, L.lit, L.dim); } else { block(r.x, r.y - t / 2, r.x + r.w, r.y, 0, LOW, L.top, L.lit, L.dim); block(r.x, r.y + r.h, r.x + r.w, r.y + r.h + t / 2, 0, LOW, L.top, L.lit, L.dim); } continue; }
@@ -122,7 +139,7 @@ export function paintModel(c: C, p: Plan, L: Look, v: Sight): void {
       const O = outline(p, r, h), I = outline(p, r, -h), n = O.length, tall = (i: number): number => { const a = (i / n) * Math.PI * 2, k = Math.max(0, Math.min(1, 0.5 - (Math.cos(a) + Math.sin(a)) * 0.9)); return LOW + (high - LOW) * k * k * (3 - 2 * k); }, shut = (i: number): boolean => !mine.some((g) => Math.hypot((O[i][0] + I[i][0]) / 2 - g.x, (O[i][1] + I[i][1]) / 2 - g.y) < 1.15);
       floor(r, f, I); const back = [], front = []; for (let i = 0; i < n; i += 1) { const a = ((i + 0.5) / n) * Math.PI * 2; (Math.cos(a) + Math.sin(a) < 0 ? back : front).push(i); }
       back.sort((a, b) => O[a][0] + O[a][1] - O[b][0] - O[b][1]); for (const i of back) { const j = (i + 1) % n; if (!shut(i) || !shut(j)) continue; const z = tall(i), w = tall(j), a = ((i + 0.5) / n) * Math.PI * 2; path(c, [at(...I[i], z), at(...I[j], w), at(...I[j], 0), at(...I[i], 0)]); c.fillStyle = c.strokeStyle = mix(L.dim, L.lit, 0.5 - 0.5 * Math.sin(a + 0.5)); c.lineWidth = 1; c.fill(); c.stroke(); path(c, [at(...O[i], z), at(...O[j], w), at(...I[j], w), at(...I[i], z)]); c.fillStyle = c.strokeStyle = L.top; c.fill(); c.stroke(); }
-      for (const q of furnish(r).sort((a, b) => a.x + a.y - b.x - b.y || (a.up ?? 0) - (b.up ?? 0))) piece3(c, q, L, at, s, block, face);
+      for (const q of stuffOf(p, r).sort((a, b) => Math.round((a.x + a.y - b.x - b.y) * 50) || (a.up ?? 0) - (b.up ?? 0))) piece3(c, q, L, at, s, block, face);
       front.sort((a, b) => O[a][0] + O[a][1] - O[b][0] - O[b][1]); for (const i of front) { const j = (i + 1) % n; if (!shut(i) || !shut(j)) continue; const z = tall(i), w = tall(j), a = ((i + 0.5) / n) * Math.PI * 2; path(c, [at(...O[i], z), at(...O[j], w), at(...O[j], 0), at(...O[i], 0)]); c.fillStyle = c.strokeStyle = mix(L.dim, L.lit, 0.5 + 0.5 * Math.sin(a - 0.8)); c.lineWidth = 1; c.fill(); c.stroke(); path(c, [at(...O[i], z), at(...O[j], w), at(...I[j], w), at(...I[i], z)]); c.fillStyle = c.strokeStyle = L.top; c.fill(); c.stroke(); }
       if (L.hand !== 'sand' && L.hand !== 'white') { c.strokeStyle = L.edge; c.lineWidth = Math.max(0.7, s * 0.05); const ring = (P: Pt[], k: (i: number) => number) => { c.beginPath(); let pen = false; for (let i = 0; i <= n; i += 1) { const q = i % n; if (!shut(q)) { pen = false; continue; } const [a, b] = at(...P[q], k(q)); if (pen) c.lineTo(a, b); else c.moveTo(a, b); pen = true; } c.stroke(); }; ring(O, tall); ring(I, tall); }
       continue;
@@ -130,10 +147,10 @@ export function paintModel(c: C, p: Plan, L: Look, v: Sight): void {
     const x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h, cut = (upright: boolean, v0: number) => mine.filter((g) => g.turn === undefined && g.upright === upright && Math.abs((upright ? g.x : g.y) - v0) < 0.9).map((g) => (upright ? g.y : g.x));
     floor(r, f, corners(r, -h));
     wallRun(x0 - h, x1 + h, cut(false, y0), (a, b) => block(a, y0 - h, b, y0 + h, 0, high, L.top, L.lit, L.dim)); wallRun(y0 - h, y1 + h, cut(true, x0), (a, b) => block(x0 - h, a, x0 + h, b, 0, high, L.top, L.lit, L.dim));
-    for (const q of furnish(r).sort((a, b) => a.x + a.y - b.x - b.y || (a.up ?? 0) - (b.up ?? 0))) piece3(c, q, L, at, s, block, face);
+    for (const q of stuffOf(p, r).sort((a, b) => Math.round((a.x + a.y - b.x - b.y) * 50) || (a.up ?? 0) - (b.up ?? 0))) piece3(c, q, L, at, s, block, face);
     wallRun(y0 - h, y1 + h, cut(true, x1), (a, b) => block(x1 - h, a, x1 + h, b, 0, LOW, L.top, L.lit, L.dim)); wallRun(x0 - h, x1 + h, cut(false, y1), (a, b) => block(a, y1 - h, b, y1 + h, 0, LOW, L.top, L.lit, L.dim));
   }
-  c.restore();
+  for (const w of p.ways) beneath(c, w, L, (x, y) => at(x, y), s); c.restore();
 }
 function piece3(c: C, q: Piece, L: Look, at: (x: number, y: number, z?: number) => Pt, s: number, block: (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, t: string, so: string, e: string) => void, face: (P: readonly Pt[], paint: string) => void): void {
   const z0 = q.up ?? 0, z1 = z0 + q.z, k = L.stuff[q.of], dark = L.hand === 'line' ? L.dim : mix(k, L.shade, 0.3), side = L.hand === 'line' ? L.stuff[q.of] : mix(k, L.shade, 0.12), top = L.hand === 'line' ? L.stuff[q.of] : mix(k, '#ffffff', L.hand === 'holo' ? 0.06 : 0.14), fade = L.hand === 'holo' ? '77' : '3a';
@@ -147,7 +164,7 @@ function piece3(c: C, q: Piece, L: Look, at: (x: number, y: number, z?: number) 
 }
 /** the sight that shows it whole in a box of so many dots */
 export function wholeSight(p: Plan, w: number, h: number, model: boolean, pad = 4): Sight {
-  const e = reachOf(p), side = p.of === 'ship' || p.of === 'starship' ? 9 : p.of === 'castle' ? 11 : 1.5, x0 = e.x0 - pad - side * 0.4, x1 = e.x1 + pad + side * (p.of === 'ship' || p.of === 'starship' ? 1 : 0.4), y0 = e.y0 - pad - side * 0.3, y1 = e.y1 + pad + side * 0.3;
+  const e = reachOf(p), side = p.of === 'ship' || p.of === 'starship' ? 9 : p.of === 'castle' ? 11 : p.of === 'house' ? 5 : 1.5, x0 = e.x0 - pad - side * (p.of === 'castle' ? 0.46 : 0.4), x1 = e.x1 + pad + side * (p.of === 'ship' || p.of === 'starship' ? 1 : 0.4), y0 = e.y0 - pad - side * (p.of === 'castle' ? 0.46 : 0.3), y1 = e.y1 + pad + side * (p.of === 'castle' ? 0.46 : 0.3);
   if (!model) { const s = Math.min(w / (x1 - x0), h / (y1 - y0)); return { s, x: w / 2 - ((x0 + x1) / 2) * s, y: h / 2 - ((y0 + y1) / 2) * s }; }
   const W = (x1 - x0 + y1 - y0) * C30, H = (x1 - x0 + y1 - y0) * S30 + HIGH, s = Math.min(w / W, h / H) * 1.06; return { s, x: w / 2 - ((x0 + x1) / 2 - (y0 + y1) / 2) * C30 * s, y: h / 2 - ((x0 + x1) / 2 + (y0 + y1) / 2) * S30 * s + HIGH * 0.3 * s };
 }
