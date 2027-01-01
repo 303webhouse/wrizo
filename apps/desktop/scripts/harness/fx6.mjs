@@ -468,7 +468,9 @@ await withHarness(async (app) => {
   const boardToolLabels = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].map(b => b.textContent.trim())");
   // ARCHIVED PARK (#13 step 14): archive/fx6.mjs.parked.md record 3
   ok('S2 (b) [word-diet-layouts successor]: the board sliver carries New Page alongside the existing Add card (a third hand tool)',
-    boardToolLabels.includes('Add card') && boardToolLabels.includes('New Page'), JSON.stringify(boardToolLabels));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> boardToolLabels.includes('Add card') && boardToolLabels.includes('New Page'), JSON.stringify(boardToolLabels));
+    boardToolLabels.some((l) => /^add (card|note)$/i.test(l)) && boardToolLabels.includes('New Page'), JSON.stringify(boardToolLabels));
 
   const boxesBeforePageCard = (await app.evalJs('window.wrizoBoard()')) || [];
   await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'New Page').click()"); // DRIVER: boardNewPageCard (item word-diet-layouts) -> 'New Page'
