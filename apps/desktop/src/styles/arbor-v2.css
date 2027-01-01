@@ -490,7 +490,7 @@
 :root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav :is(.sprint-crumb, .btn-quiet){ font-family:var(--arbor2-chrome-face); font-weight:400; font-size:13px; letter-spacing:.04em; }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)){ font-family:var(--arbor2-chrome-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)) :is(button, input, select, label):not([style*='font-family']){ font-family:var(--arbor2-chrome-face); }
-:root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ font-family:var(--font-proseSerif); font-variant-caps:small-caps;
+:root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ font-family:var(--arbor2-chrome-face); font-variant-caps:small-caps;
   text-transform:none; letter-spacing:.06em; font-size:12px; color:var(--text-mid); }
 /* the drawer tabs (the cloths) keep the chrome face too */
 :root[data-arbor2][data-theme='plateau'] .wz-drawer-tab{ font-family:var(--arbor2-chrome-face); }

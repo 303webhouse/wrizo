@@ -335,7 +335,7 @@
 
 /* ---- THE OTHER THREE ROOMS (EXPORT, tip 3; the Wrizors' export-01, -06 and -07 in each dress). Every colour is one of the theme's live values. ---- */
 
-/* ARBOR: the olive alcove of the doors (26-new-doors.css), by night and by day: deep olive, the cards the doors' own olive, cream ink, serif small capitals, a dashed rule under the head. */
+/* ARBOR: the olive alcove of the doors (26-new-doors.css), by night and by day: deep olive, the cards the doors' own olive, cream ink, the menus' sans, a dashed rule under the head; her Page's name there in her Page's own letter. */
 :root[data-arbor2][data-theme='plateau'] .wz-export-over{
   --chrome-surface:#3F4622; --ink-900:#3F4622; --ink-800:#4B5329; --ink-border:rgba(255,248,234,.3); --ink-border-strong:rgba(255,248,234,.55);
   --text-hi:#FFF8EA; --text-mid:color-mix(in srgb, #FFF8EA 82%, #3F4622); --text-low:color-mix(in srgb, #FFF8EA 82%, #3F4622);
@@ -353,8 +353,8 @@
 :root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
 :root[data-arbor2][data-theme='plateau'] .wz-export .wz-export-bx-world button:is(:hover, :focus-visible){ background:color-mix(in srgb, #000 22%, transparent); }
 :root[data-arbor2][data-theme='plateau'] .wz-export-head{ margin:0 40px; padding:0; border-bottom:1px dashed var(--ink-border-strong); }
-:root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear, .wz-export .reorg-attach-head){
-  font-family:var(--font-prose); font-variant:small-caps; text-transform:none; letter-spacing:.06em; font-size:calc(var(--sz-menu-row-words) + 1px); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-bx-head, .wz-export .reorg-attach-head){ font-family:var(--arbor2-chrome-face); text-transform:uppercase; letter-spacing:.09em; font-weight:500; font-size:calc(var(--sz-menu-row-words) - 1px); }   /* (Nick, Jan 1: a heading's capitals are the sans's, never the serif's) */
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export-sum, .wz-export-file > span:first-child, .wz-export-before--clear){ font-family:var(--arbor2-chrome-face); font-size:var(--sz-menu-row-words); }
 :root[data-arbor2][data-theme='plateau'] .wz-export-fold-note{ font-family:var(--arbor2-chrome-face); font-variant:normal; }
 /* the Wrizors' Arbor picture writes "Page Settings" and "Section Settings"; the words are the rail's, which Arbor keeps in sentence case */
 :root[data-arbor2][data-theme='plateau'] .wz-export :is(h3.wz-export-fold, .wz-export-section-panel > h3, [data-export-section]){ text-transform:capitalize; }

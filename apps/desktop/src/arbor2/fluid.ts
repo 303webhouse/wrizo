@@ -86,7 +86,7 @@ export function growLap(seed: string, lap: number, more: number, g: Plot): Lap {
     for (let k = 0; k < n; k++) {
       const q = way(), h0 = Math.atan2(q[Math.min(8, q.length - 1)].y - q[0].y, q[Math.min(8, q.length - 1)].x - q[0].x); let len = 0, h = h0, sum = 0, curl = 0;
       for (let i = 1; i < q.length; i++) { const a = Math.atan2(q[i].y - q[i - 1].y, q[i].x - q[i - 1].x); sum += turnTo(h, a); h = a; curl = Math.max(curl, Math.abs(sum)); if (!hid(q[i].x) && q[i].x > 4 && q[i].x < g.W - 4) len += (q[i].y > 14 && q[i].y < g.H - 14 ? 1 : -3) * Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y); }
-      const worth = curl > bend * DEG ? len * 0.3 - 1000 : len; if (worth > most) { most = worth; top = q; }
+      const worth = curl > bend * DEG ? len * 0.3 : len; if (worth > most) { most = worth; top = q; }
     }
     return { pts: top, worth: most };
   };
@@ -158,7 +158,7 @@ export function growLap(seed: string, lap: number, more: number, g: Plot): Lap {
   }
   // WHAT STAYS at the goal: a hand's breadth of the first runner, out on the far side, where it stands well out of the soil
   const r = stems[one], long = 175 * tall, out = r.arc.find((a) => { const q = pointAt(r, a); return a > 30 && sideOf(q.x) === far && !hid(q.x); }) ?? r.total * 0.6;
-  let stays = Math.min(out, r.total * 0.7), most = -1; for (let a = out + 14; a + long < r.total * 0.9; a += 12) { let k = 0; for (let b = 0; b <= 6; b++) k += inkAt(r, a + (long * b) / 6); if (k > most) { most = k; stays = a; } }
+  let stays = Math.max(0, Math.min(out, r.total - long)), most = -1; for (let a = out + 10; a + long < r.total; a += 10) { let k = 0; for (let b = 0; b <= 6; b++) { const at = a + (long * b) / 6; k += hid(pointAt(r, at).x) ? 0 : inkAt(r, at) + 0.15; } if (k > most + 0.05) { most = k; stays = a; } }   // (never behind her page: on a small screen the runner has little way left once it is out)
   // ITS CLOCK: each hundredth of her words grows its share of what can be seen. One shoot alone for the first quarter, evenly; from there on mostly so, and partly by the stems' own times, so that it swells and slackens a little
   const show = (q: number): number => reachedBy(stems, q).reduce((sum, a, i) => sum + along(stems[i].arc, stems[i].seen, a), 0);
   const N = 200, V = Array.from({ length: N + 1 }, (_, i) => show(i / N)), quarter = Math.round(N * ALONE), pace = [0];

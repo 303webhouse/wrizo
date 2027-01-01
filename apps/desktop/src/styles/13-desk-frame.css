@@ -295,6 +295,9 @@
     #000 calc(var(--tw-anchor) + 1.45 * var(--tw-lh, 43.52px)), rgba(0,0,0,.4) calc(var(--tw-anchor) + 2.8 * var(--tw-lh, 43.52px)),
     transparent calc(var(--tw-anchor) + 4.4 * var(--tw-lh, 43.52px)), transparent 100%);
 }
+@media (prefers-reduced-motion: reduce){ .desk-frame-stage--prose .mode-pagecol[data-zoom='true']{ transition:none; } }
+/* BITS OF LETTERS LEFT BEHIND (Fable, Jan 1): while her page rises under a new line, the browser clears her last line to the edge of its box, and the foot of a g or a y drawn a part of a pixel lower stayed on the screen as a small dash. A shadow nobody sees makes that box two pixels deeper (a clear one is never drawn: it costs no paint) */
+.forward-only-editor, .script-sheet{ text-shadow:0 2px 0 transparent; }
 .desk-frame-stage--prose .mode-pagecol[data-zoom='true'] .mode-page{
   transform:scale(calc(var(--wz-k, 1) * var(--wz-zoom, 1.6))); transform-origin:50% 0;
   height:var(--wz-page-hl-zoom, var(--wz-page-hl, var(--wz-page-h)));

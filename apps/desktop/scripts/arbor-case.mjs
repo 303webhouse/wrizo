@@ -17,9 +17,9 @@ const ON = ":root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau']";
 const OTHERS = /^(\d\d-reorg-flux|05-|06-|24-|65-flux|flux|machina|nomad|fugue|arbor-case)/, ELSE = /data-theme='(?:flux|machina|nomad|volant)'|data-fugue|data-nomad|data-flux3|data-machina2/;
 const FORM = /wz-theme-wm-|wz-theme-plate-closed|machina-front-tagline|wz-rn-old|data-caps|data-script|data-role='dateline'|data-role='masthead'|letters\b|data-map-look/;
 const HEADS = /(?:^|[\s>])(?:\.eyebrow|\.arbor2-bar-head|\.board-popup-dock-h|\.deck-wizard-room-heading|\.guide-or-head|\.hb1-ceremony-eyebrow|\.help-kicker|\.mode-rail-h|\.mode-settings h4|\.reorg-dockind-grouphead|\.reorg-parts-head|\.reorg-search-title|\.reorg-top-drop-head|\.reorg-attach-head|\.scenes-kicker|\.wz-an-over|\.wz-bp-kicker|\.wz-cascade-panel-title|\.wz-cascade-survey-(?:section|title)|\.wz-cf-head|\.wz-dice-over|\.wz-drawers-cluster-title|\.wz-export h3|\.wz-export-(?:bx-head|title)|\.wz-graft-gh|\.wz-index-section|\.wz-ink-group|\.wz-inside-head|\.wz-lens-head|\.wz-marks-title|\.wz-pfs-colhead|\.wz-more-head|\.wz-names-head|\.wz-note-head|\.wz-pc-strip-head|\.wz-pin-menu-head|\.wz-plan-(?:set|switch)-head|\.wz-reorg-box-settings-head|\.wz-rn-title|\.wz-room-group-head|\.wz-said-(?:title|listhead|grouphead)|\.wz-sb-head|\.wz-sections-heading|\.wz-shows-title|\.wz-sliver-h|\.wz-studio-(?:h|over)|\.wz-ts-title|\.wz-tutor-disclosure-title|\.wz-tutor-h|\.wz-walk-head)$/;
-const MODES = /(?:^|[\s>])\.(?:desk-mode-tab|board-mode-tab|board-door)$/;
+const MODES = /(?:^|[\s>])\.(?:desk-mode-tab|board-mode-tab|board-door|page-plan-door)$/;
 // the headings that the shared sheets have in Title Case: a menu's own name, a group in it, a window's name
-const TITLES = [['.wz-pgedge-word', '.wz-new-head h2', '.wz-export-head b'], 'letter-spacing:.1em; font-size:18px; font-weight:600;'], GROUPS = [['.wz-tutor-panel strong', '.wz-tutor-panel:not(#_) .wz-marks-title:not(#_)', '.wz-reorg-group-head'], 'letter-spacing:.09em; font-size:13px; font-weight:600;'], SHELVES = [['.wz-pg-list h3', '.wz-pgs-h'], 'letter-spacing:.09em; font-size:15px; font-weight:600;'];
+const TITLES = [['.wz-pgedge-word', '.wz-new-head h2'], 'letter-spacing:.1em; font-size:18px; font-weight:600;'], GROUPS = [['.wz-tutor-panel strong', '.wz-tutor-panel:not(#_) .wz-marks-title:not(#_)', '.wz-reorg-group-head', '.wz-set-head', '.wz-one-pins-head', '.wz-notes-newest > span:first-child', '.wz-keys-head', '.wz-find-head', '.wz-ink-studio-word', '.wz-nw-set h4', '.wz-cast-rest > h4', '.wz-cast-places > h4'], 'letter-spacing:.09em; font-size:13px; font-weight:600;'], SHELVES = [['.wz-pg-list h3', '.wz-pgs-h'], 'letter-spacing:.09em; font-size:15px; font-weight:600;'];
 /** `a :is(b, c)` as `a b` and `a c`: each is a heading, or is not, by itself. */
 const each = (sel) => { const m = sel.match(/^(.*?):is\(([^()]*)\)$/); return m && /(^|\s)$/.test(m[1]) ? splitTop(m[2], ',').map((x) => `${m[1]}${x.trim()}`) : [sel]; };
 /** A selector as it stands under Arbor: what scoped it to a look taken off, ours put on. Null where it never speaks to Arbor. */
@@ -49,6 +49,7 @@ export function generate() {
     }
   }
   if (wrap) out.push('}');
+  out.push(`${ON} .wz-view-words:not(.wz-view-menu) .show-as-word{ text-transform:uppercase; letter-spacing:.08em; font-size:14px; font-size-adjust:none; }`);   // a Board's views stand where a Page's modes do
   for (const [sels, set] of [TITLES, GROUPS, SHELVES]) out.push(`${sels.map((s) => `${ON} ${s}`).join(', ')}{ text-transform:uppercase; font-variant-caps:normal; ${set} font-size-adjust:none; }`);
   return `/* ARBOR'S CAPITALS (Nick, Dec 31 and Jan 1): a heading and a writing mode have them, a menu's line, a setting and a tag don't. GENERATED: do not edit, scripts/arbor-case.mjs writes it and holds the lists. ${n} labels; small letters are lower than capitals, so one in Title Case stands a little larger (font-size-adjust), its box unchanged. */\n${out.join('\n')}\n`;
 }
