@@ -143,7 +143,8 @@ await withHarness(async (app) => {
   await press('[data-new-close]');
 
   // every button of what stands in New: scrolled to inside its own box, then the point in its middle must be its own
-  const unreached = (sel = '[data-new-window] button') => ev("[...document.querySelectorAll('" + sel + "')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
+  // SUCCESSOR (FIX, Jan 1: L137's gallery keeps My Presets standing at the foot of its first column, so a button scrolled only to the edge sits behind it; she scrolls on). Old: b.scrollIntoView({ block: 'nearest' })
+  const unreached = (sel = '[data-new-window] button') => ev("[...document.querySelectorAll('" + sel + "')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
   const small = [];
   for (const [w, h] of [[1366, 625], [1280, 590]]) {
     await app.emulateDpr(1, 2560, 1250); await openNew(); await app.emulateDpr(1, w, h); await sleep(700);
