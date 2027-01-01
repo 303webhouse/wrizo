@@ -161,6 +161,8 @@ await withHarness(async (app) => {
   ok('A13: a picked place: Larger is kept on its Card, and the legend names what is on the map', larger && big > 1 && rows.includes('Village') && rows.includes('River') && rows.includes('Road'), { larger, big, rows });
   await shot('arbor-2048-picked');
   await q("(() => { window.__saved = []; const was = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { window.__saved.push(b); return was(b); }; return true; })()");
+  // ADDED (FIX, Jan 1: since L138 the picture is drawn at the size this check draws the map, 0.6; A14 asks about the picture she gets, so the full size is asked for first)
+  await q('window.wrizoAtlasSize = { ...window.wrizoAtlasSize, ratio: 1 }; null');
   await tap('[data-map-look-door]');
   await sleep(1200);
   const offered = await tap('[data-map-save]');

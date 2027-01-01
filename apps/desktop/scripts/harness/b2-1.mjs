@@ -175,7 +175,9 @@ await withHarness(async (app) => {
     };
   })()`);
   // ARCHIVED PARK (#13 step 14): archive/b2-1.mjs.parked.md record 1
-  const s11 = (k, v) => lex[k] === v || lex[k] === undefined;
+  // SUCCESSOR (FIX, Jan 1: words that only code nobody reaches says are no longer sent, so they read as nothing (scripts/later-words.mjs, L138); a wrong word is still red). The old line:
+  //> const s11 = (k, v) => lex[k] === v || lex[k] === undefined;
+  const s11 = (k, v) => lex[k] === v || !lex[k];
   // ---- PARKED - SUPERSEDED by #13 step 12a (Nick's dormant answers, Oct 29): the old project screens go, and with them the last readers of
   // drawerHomeTitleLabel, backToDrawer and the three domainLabel* terms, which 12a deletes from the lexicon. The step 11 successor, kept
   // VERBATIM below and no longer run; its 12a successor and mutant follow (the same reading: a term's word while it exists, none once gone).

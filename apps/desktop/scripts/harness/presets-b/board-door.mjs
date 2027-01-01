@@ -22,7 +22,9 @@ export const hasPresetSquare = (app) => app.evalJs("!!document.querySelector('[d
 export const openBoardPresets = async (app, press) => {
   if (await hasPresetSquare(app)) { await press('[data-board-edge="preset"]', 900); return true; }
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
-  const found = await app.evalJs("(() => { document.querySelectorAll('[data-bd-door]').forEach((e) => e.removeAttribute('data-bd-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-bd-door', ''); return !!b; })()");
+  // SUCCESSOR (FIX, Jan 1: L138 takes "a" out of buttons: "From Preset"). The old line:
+  //> const found = await app.evalJs("(() => { document.querySelectorAll('[data-bd-door]').forEach((e) => e.removeAttribute('data-bd-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-bd-door', ''); return !!b; })()");
+  const found = await app.evalJs("(() => { document.querySelectorAll('[data-bd-door]').forEach((e) => e.removeAttribute('data-bd-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From (a )?(Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-bd-door', ''); return !!b; })()");
   if (found) await press('[data-bd-door]', 900);
   return !!found;
 };

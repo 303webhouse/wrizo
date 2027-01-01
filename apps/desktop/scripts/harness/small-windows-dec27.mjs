@@ -106,7 +106,9 @@ try {
     const add = await seen('[data-place-page] .wz-win');
     // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
     //> ok('W7 Add a Page: its head, Cancel and no x, each row by its name with its Project, New Page last', add && add.head === 'Add a Page' && words(add).join() === 'Cancel' && add.x === 0 && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /^\+ /.test(add.rows[add.rows.length - 1].word) && add.rows.every((r) => r.edge === '0px'), add);
-    ok('W7 Add a Page: its head, Cancel and no x, each row by its name with its Project, New Page last', add && add.head === 'Add Page' && words(add).join() === 'Cancel' && add.x === 0 && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /^\+ /.test(add.rows[add.rows.length - 1].word) && add.rows.every((r) => r.edge === '0px'), add);
+    // SUCCESSOR (FIX, Jan 1: her Pages are chosen as sheets, with a drawn × at the head (Fable, Jan 1, 11:39: "old design", L137)). The old line:
+    //> ok('W7 Add a Page: its head, Cancel and no x, each row by its name with its Project, New Page last', add && add.head === 'Add Page' && words(add).join() === 'Cancel' && add.x === 0 && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /^\+ /.test(add.rows[add.rows.length - 1].word) && add.rows.every((r) => r.edge === '0px'), add);
+    ok('W7 Add a Page: its head, one drawn × and no Cancel, each sheet by its name with its Project, New Page first', add && add.head === 'Add Page' && words(add).length === 0 && add.x === 0 && await ev("!!document.querySelector('[data-place-page] [data-place-cancel] svg')") && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /New Page$/.test(add.rows[0].word) && add.rows.every((r) => r.edge === '0px'), add);
     await shut();
 
     await open('/trash', { trashed: true });

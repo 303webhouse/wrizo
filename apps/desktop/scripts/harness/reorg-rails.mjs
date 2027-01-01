@@ -331,7 +331,10 @@ await withHarness(async (app) => {
     //> const quiet = (k, h) => (k === 'journal' ? String(h).replace('<div class="wz-cascade-empty">No notes yet.</div>', '') : h);
     const quiet = (k, h) => (k === 'journal' ? String(h).replace(/<div class="wz-notes-search">.*?<\/div>/, '').replace(/<button [^>]*data-notes-tags[^>]*>.*?<\/button>/, '').replace('<div class="wz-notes-newest"><span>Newest</span></div>', '')
       .replace('<div class="wz-cascade-empty">No notes yet.</div>', '').replace(/<div class="wz-cascade-panel-footer">.*?<\/div>/, '') : h);
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : quiet(k, wantOf(k))))))));
+    // SUCCESSOR (FIX, Jan 1: L138 took "a" and "an" out of names: the Page’s tag box, "Port to…", "Pin to…" and "File to…" lose theirs on the golden’s side too). The old line:
+    //> return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : quiet(k, wantOf(k))))))));
+    const plain = (h) => (h == null ? h : String(h).replace(/\b(Add|Port to|Pin to|File to) an? /g, '$1 '));
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== plain(named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : quiet(k, wantOf(k)))))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);

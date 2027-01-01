@@ -40,7 +40,9 @@ try {
   };
   // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
   // const D = run(read('../../src/reorg/docSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
-  const D = run(read('../../src/reorg/docSettings.ts'), { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
+  // SUCCESSOR (FIX, Jan 1: docSettings.ts reads specialOf from ./docKinds, which imports types alone). The old line:
+  //> const D = run(read('../../src/reorg/docSettings.ts'), { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
+  const D = run(read('../../src/reorg/docSettings.ts'), { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './docKinds': run(read('../../src/reorg/docKinds.ts'), {}), './flag': { REORG: false } });
   const doc = () => S.projects[0].docSettings, loose = () => S.rows[1].pageSettings;
   const w1 = D.setDocSetting('p1', { menuType: 'paper' }), w2 = D.setDocSetting('p1', { middleTab: 'figures' });
   S.log.length = 0; const again = D.setDocSetting('p1', { menuType: 'paper' });

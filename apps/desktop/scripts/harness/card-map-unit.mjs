@@ -59,7 +59,9 @@ if (!m) {
   //>ok('M4 [successor] the eight Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 8 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
   // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
   //>ok('M4 [successor] the twelve Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 12 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
-  ok('M4 [successor] the sixteen Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 16 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
+  // SUCCESSOR (FIX, Jan 1: Interior Map is a seventeenth Visual Preset (L138)). The old line:
+  //> ok('M4 [successor] the sixteen Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 16 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
+  ok('M4 [successor] the seventeen Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 17 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
 
   const input = dealt[0].cards;
   const was = JSON.stringify(input);

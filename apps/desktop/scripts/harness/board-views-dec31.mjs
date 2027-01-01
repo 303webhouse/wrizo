@@ -35,5 +35,7 @@ await hand('BOARD-VIEWS-DEC31', 10, async (k) => { const { app, ev, ok } = k; aw
   const w0 = await walk(); await k.press(".walk-side[data-side='next']", 900); const w1 = await walk(); await k.press(".walk-side[data-side='prev']", 900); const w2 = await walk();
   ok('V6 the Walk is larger on a large screen, about the middle, with the next one at its side', w0.w > 850 && w0.mid > 25 && w0.mid < 62 && w0.next === true && !w0.prev, w0); ok('V6 a press on the one at its side goes there, and back', w1.id !== w0.id && w1.prev === true && w2.id === w0.id, { w0, w1, w2 });
   const words = {}; for (const th of ['plateau', 'flux', 'machina']) { await ev(`window.wrizoTheme.set('${th}'); null`); await sleep(500); words[th] = await ev("[...document.querySelectorAll('.walk-door')].map((e) => e.textContent).join('|')"); }
-  ok('V7 its doors say the same in every theme', new Set(Object.values(words)).size === 1 && words.plateau.startsWith('Edit|Write This|Place a Page'), words);
+  // SUCCESSOR (FIX, Jan 1: L138 takes "a" out of names, buttons and lists). The old line:
+  //> ok('V7 its doors say the same in every theme', new Set(Object.values(words)).size === 1 && words.plateau.startsWith('Edit|Write This|Place a Page'), words);
+  ok('V7 its doors say the same in every theme', new Set(Object.values(words)).size === 1 && words.plateau.startsWith('Edit|Write This|Place Page'), words);
 });
