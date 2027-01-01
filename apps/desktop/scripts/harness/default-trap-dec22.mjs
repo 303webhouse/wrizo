@@ -32,6 +32,7 @@ function makeStore() {
     //> (FIX, Dec 26: a Doc's Sections are found by a look that copies nothing, so the stand-in answers that look too. As it stood:) getJournalEntries: () => live().map(clone),
     getJournalEntries: () => live().map(clone), peekJournalEntries: () => live(),
     getJournalEntry: (id) => { const r = live().find((x) => x.id === id); return r ? clone(r) : null; },
+    peekJournalEntry: (id) => api.getJournalEntry(id),   // what a Section added to a Doc wears (reorg/parts.ts dressForNext, L135): a live row or null, as the real one
     getJournalEntryIncludingDeleted: (id) => { const r = S.rows.find((x) => x.id === id); return r ? clone(r) : null; },
     saveJournalEntry: (e) => { const row = clone(e); row.updatedAt = iso(); const i = S.rows.findIndex((x) => x.id === row.id); if (i >= 0) S.rows[i] = row; else S.rows.push(row); note('save', row.id, { text: row.text }); },
     softDeleteEntry: (id) => { const r = S.rows.find((x) => x.id === id); if (!r) return; r.deletedAt = iso(); note('delete', id); },
@@ -62,6 +63,8 @@ function loadAll() {
   const { S, api } = makeStore();
   api.saveProject = (p) => { const row = clone(p); row.updatedAt = 'u' + (S.clock++); const i = S.projects.findIndex((x) => x.id === row.id); if (i >= 0) S.projects[i] = row; else S.projects.push(row); S.log.push({ op: 'project', id: row.id }); };   // the Doc's own record (docSettings.ts)
   const ext = {
+    '../store/ownKeys': realOf('store/ownKeys.ts'),   // a Section's own keys (reorg/parts.ts asks isOwn, L135): the real module
+    '../store/fontSize': realOf('store/fontSize.ts'),   // the Page size a Doc starts at (reorg/parts.ts): the real module
     '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api,
     '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } }, '../store/markRuns': MARKRUNS, '../store/partMarks': PARTMARKS, '../store/track': TRACK, '../store/scriptMetrics': METRICS,
     '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) }, './flag': { REORG: false },
