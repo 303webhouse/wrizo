@@ -123,7 +123,9 @@ try {
     await press('[data-search-tags]');
     const list = await menu();
     ok('S2 her tags, most Cards first, two lines to a row; no finds, no replace; the field filters tags',
-      J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Cards'], ['#gate', '2 Cards'], ['#warden', '1 Card']])
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+      //> J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Cards'], ['#gate', '2 Cards'], ['#warden', '1 Card']])
+      J(list?.rows.map((r) => [r.name, r.count])) === J([['#idea', '3 Cards'], ['#gate', '2 Cards'], ['#warden', '1 Note']])
       && /Drowned Kingdom/.test(list.rows[0].where) && /Research/.test(list.rows[0].where) && list.rows.every((r) => r.lines) && list.finds === 0 && !list.replace && list.field?.[1] === 'Filter tags' && list.field[0] === '', list);
 
     await type('[data-search-q]', 'war');

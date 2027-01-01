@@ -88,11 +88,15 @@ await withHarness(async (app) => {
   const moreInk = await ev("(() => { const b = document.querySelector('[data-board-more]'); const d = document.createElement('i'); d.style.color = 'var(--text-hi)'; document.body.appendChild(d); const hi = getComputedStyle(d).color; d.remove(); return [getComputedStyle(b).color, hi]; })()");
   const chip = await ev("document.querySelectorAll('.wz-kind-chip').length");
   await frame('board-h-more'); await esc();
-  ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Cards') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+  //> ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Cards') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Notes') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
 
   // H8 the filter, from More
   const before = await ev("!!document.querySelector('[data-filter-funnel]')");
-  await press('[data-board-more]', 'More again'); await press('[data-board-filter-door]', 'Filter Cards');
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+  //> await press('[data-board-more]', 'More again'); await press('[data-board-filter-door]', 'Filter Cards');
+  await press('[data-board-more]', 'More again'); await press('[data-board-filter-door]', 'Filter Notes');
   const after = await ev("document.querySelector('.board-filter')?.getAttribute('data-open') ?? ''");
   ok('H8 Filter Cards opens the filter, and no funnel stands before she asks', !before && after === 'true', { before, after });
   await esc();

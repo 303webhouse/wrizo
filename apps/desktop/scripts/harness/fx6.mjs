@@ -699,7 +699,9 @@ if (process.env.HARNESS_PARKED === '1') {
     })`);
     // ARCHIVED PARK (#13 step 14): archive/fx6.mjs.parked.md record 5
     pok('PARKED [big-projects-2 successor] - no `.board-canvas-empty` on an ordinary board, the Beginnings row instead, naming New Card among its three doors (no New Page); live successor: bg1.mjs',
-      emptyBoardNow.oldCopy === false && emptyBoardNow.row === true && emptyBoardNow.doors.includes('New Card') && !emptyBoardNow.doors.includes('New Page'),
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+      //> emptyBoardNow.oldCopy === false && emptyBoardNow.row === true && emptyBoardNow.doors.includes('New Card') && !emptyBoardNow.doors.includes('New Page'),
+      emptyBoardNow.oldCopy === false && emptyBoardNow.row === true && emptyBoardNow.doors.includes('New Note') && !emptyBoardNow.doors.includes('New Page'),
       JSON.stringify(emptyBoardNow));
     return parkedChecks;
   });
