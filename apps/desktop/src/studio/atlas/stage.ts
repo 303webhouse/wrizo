@@ -60,15 +60,15 @@ export class AtlasStage {
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' }); private fence = svg('path', { class: 'atlas-around atlas-kept' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; /** dots to a pixel: the most this screen can show, and what it gets while the view moves */ private best: number; private quick: number; private slow = 16; private brushed = 16; private ran = false; private at4 = ''; private tried = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(ONE.gw * ONE.gh); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
-  private fixed = false; private long = 0; private lived = false; heavy = false;
+  private fixed = false; private least = 0; private long = 0; private lived = false; heavy = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
   private down: { x: number; y: number; g: Pt; moved: boolean; t?: AtlasThing; off?: Pt; poly?: Pt[]; from?: AtlasThing } | null = null;
   private line: AtlasLine | null = null; private ink: Extract<AtlasThing, { is: 'ink' }> | null = null; private settling = 0; private gone: string[] = []; private was: { d: Float32Array; lines: AtlasLine[] } | null = null;
   private paper = document.createElement('canvas'); private measure = document.createElement('canvas').getContext('2d')!; private touch = matchMedia('(pointer:coarse)').matches; private calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, over: SVGSVGElement, private asks: Asks, shown: Shown, size: { tw?: number; jw?: number; ratio?: number; /** exactly this many dots to a pixel, whatever the screen: a picture made off it */ fixed?: boolean } = {}) {
-    this.fixed = !!size.fixed;
+  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, over: SVGSVGElement, private asks: Asks, shown: Shown, size: { tw?: number; jw?: number; ratio?: number; /** exactly this many dots to a pixel, whatever the screen: a picture made off it */ fixed?: boolean; /** no name smaller than this many points (a picture seen at its own size: her Page, her phone) */ least?: number } = {}) {
+    this.fixed = !!size.fixed; this.least = size.least ?? 0;
     this.over = over; this.shown = shown; this.paper.width = 2048; this.paper.height = 1280; this.view = new MapView(canvas, { tw: size.tw ?? (this.touch ? 1024 : 1536), jw: size.jw ?? (this.touch ? 512 : 768) });
     this.ratio = size.fixed ? size.ratio ?? 1 : Math.min(size.ratio ?? (this.touch ? 2 : 1.75), window.devicePixelRatio || 1) * (size.ratio && size.ratio < 1 ? size.ratio : 1); this.best = this.quick = this.ratio; if (size.ratio) this.tried = 2; this.ring = document.createElement('div'); this.ring.className = 'atlas-ring'; this.ring.hidden = true; host.append(this.ring); this.touched = performance.now(); this.sun(0.3);
     const on = <K extends keyof HTMLElementEventMap>(at: EventTarget, k: K | string, f: (e: never) => void, how?: AddEventListenerOptions) => { at.addEventListener(k, f as EventListener, how); this.ends.push(() => at.removeEventListener(k, f as EventListener, how)); };
@@ -250,14 +250,20 @@ export class AtlasStage {
     });
     this.over.append(this.fence, this.outline); this.place();
   }
+  /** a name as large as `least` asks: a place's letters alone (its sign stays as it is), or a lettering whole, by what comes back */
+  private atLeast(g: SVGElement, t: AtlasThing, by: number): number {
+    const word = g.querySelector<SVGElement>('.atlas-word'); if (!word) return 1;
+    const more = Math.max(1, this.least / ((t.is === 'name' ? (t.sea ? 25 : 22) * (t.big ?? 1) : 15.5) * by)); if (t.is === 'name') return more;
+    if (more > 1) word.setAttribute('transform', `scale(${more})`); return 1;
+  }
   private place(): void {
     const z = this.view.near(), wide = this.canvas.clientWidth >= 700, k = Math.pow(z / (wide ? 1 : 1.7), 0.5) * (wide ? 1.05 : 0.92), flat = (1.6 / 1130) * Math.pow(z, -0.32) * (wide ? 1 : 1.2), show = clamp(this.rise * 2 - 1, 0, 1), ys: [number, SVGElement][] = [];
     for (const t of this.things) {
       const g = this.drawings.get(t); if (!g) continue; const [x, y] = this.screen(t.x, t.y); ys.push([y, g]); let op = show;
-      if (this.stands(t)) { const at = this.rim(t, 0.96).map(([a, b]) => this.screen(a, b)), low = Math.max(...at.map((p) => p[1])); (g.firstChild as SVGElement).setAttribute('d', `M${at.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}z`); const s = Math.min(k, 1.3) * (SCALE[(t as { sign: string }).sign] ?? 0.92); this.labels.set(t, [x, low, s]); if (g.childNodes.length > 1) (g.lastChild as SVGElement).setAttribute('transform', `translate(${x} ${low + 13 * s}) scale(${s})`); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.2; }
+      if (this.stands(t)) { const at = this.rim(t, 0.96).map(([a, b]) => this.screen(a, b)), low = Math.max(...at.map((p) => p[1])); (g.firstChild as SVGElement).setAttribute('d', `M${at.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}z`); const s = Math.max(Math.min(k, 1.3) * (SCALE[(t as { sign: string }).sign] ?? 0.92), this.least / 15.5); this.labels.set(t, [x, low, s]); if (g.childNodes.length > 1) (g.lastChild as SVGElement).setAttribute('transform', `translate(${x} ${low + 13 * s}) scale(${s})`); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.2; }
       else if (t.is === 'ink') { const p = g.firstChild as SVGElement; p.setAttribute('d', t.strokes.map((s) => curve(s.map(([a, b]) => this.screen(a, b)))).join('')); p.style.strokeWidth = String(clamp((2.6 * z) / t.zoom, 0.4, 14)); }
-      else if (t.is === 'name' || (t.is === 'place' && FLAT.has(t.sign))) { const e = 0.004, h = this.rises(t.x, t.y) * this.rise, a = this.screen(t.x + e, t.y, h), b = this.screen(t.x, t.y + e, h), s = (flat * (t.is === 'name' ? 1 : 2.5 * (t.big ?? 1))) / e, turn = ((t.is === 'name' ? t.turn ?? 0 : 0) * Math.PI) / 180, c = Math.cos(turn), n = Math.sin(turn), X = [(a[0] - x) * s, (a[1] - y) * s], Y = [(x - b[0]) * s, (y - b[1]) * s]; g.setAttribute('transform', `matrix(${X[0] * c + Y[0] * n} ${X[1] * c + Y[1] * n} ${Y[0] * c - X[0] * n} ${Y[1] * c - X[1] * n} ${x} ${y})`); }
-      else { g.setAttribute('transform', `translate(${x} ${y}) scale(${k * (t.big ?? 1)})`); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.16; }
+      else if (t.is === 'name' || (t.is === 'place' && FLAT.has(t.sign))) { const e = 0.004, h = this.rises(t.x, t.y) * this.rise, a = this.screen(t.x + e, t.y, h), b = this.screen(t.x, t.y + e, h), s = (flat * (t.is === 'name' ? 1 : 2.5 * (t.big ?? 1))) / e, turn = ((t.is === 'name' ? t.turn ?? 0 : 0) * Math.PI) / 180, c = Math.cos(turn), n = Math.sin(turn), by = this.least ? this.atLeast(g, t, Math.hypot(a[0] - x, a[1] - y) * s) : 1, X = [(a[0] - x) * s * by, (a[1] - y) * s * by], Y = [(x - b[0]) * s * by, (y - b[1]) * s * by]; g.setAttribute('transform', `matrix(${X[0] * c + Y[0] * n} ${X[1] * c + Y[1] * n} ${Y[0] * c - X[0] * n} ${Y[1] * c - X[1] * n} ${x} ${y})`); }
+      else { g.setAttribute('transform', `translate(${x} ${y}) scale(${k * (t.big ?? 1)})`); if (this.least) this.atLeast(g, t, k * (t.big ?? 1)); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.16; }
       g.style.opacity = String(op);
     }
     this.apart(k); if (this.shown.view === '3d') { ys.sort((a, b) => a[0] - b[0]); const next = ys.map((q) => q[1]); if (next.some((g, i) => g !== this.order[i])) { this.order = next; for (const g of next) this.over.append(g); this.over.append(this.fence, this.outline); } }

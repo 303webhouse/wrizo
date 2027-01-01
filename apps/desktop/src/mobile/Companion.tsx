@@ -702,7 +702,7 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
     let live = true, url = '';
     const w = JSON.parse(wish) as NonNullable<typeof map>;
     void import('../studio/map/looks/pageMap').then(async (m) => {
-      const made = await m.pageMap({ ...w, inches: m.pageMapInches(6.5, 9, w.turned, w.ratio) });
+      const made = await m.pageMap({ ...w, inches: m.pageMapInches(6.5, 9, w.turned, w.ratio), near: 1.9 });
       if (live && made && picture.current) { url = URL.createObjectURL(made.png); picture.current.src = url; }
     });
     return () => { live = false; if (url) URL.revokeObjectURL(url); };

@@ -30,6 +30,8 @@ export interface PageMapWish {
   title?: string;
   /** a quarter turn, so that a wide map fills a tall page */
   turned?: boolean;
+  /** read in the hand, on a phone: the words, the title and the border so many times larger than in print (all of her land, and her map in color) */
+  near?: number;
   /** how long the map is printed, its longer side, in inches (pageMapInches) */
   inches: number;
   /** her map as her Board keeps it, with nothing in it but what she let in: for one with land added at its sides, and for one shown in color (pageWhole.ts) */

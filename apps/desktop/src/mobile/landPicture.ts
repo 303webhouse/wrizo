@@ -17,7 +17,7 @@ export async function wholeLand(boxes: Box[], strokes: Stroke[], look: LookName,
   const [{ readAtlas }, { atlasPicture }, { wholeMap }] = await Promise.all([import('../studio/atlas/board'), import('../studio/atlas/picture'), import('../store/worldMap')]);
   const map = readAtlas(only ? wholeMap(boxes, [...strokes].filter((s) => !s.letter), (id) => id === only) : { boxes, strokes });
   if (!map?.land) return null;
-  const made = await atlasPicture({ look: as, night: night && !onPaper(as), view: '2d', land: { d: map.land, lines: map.lines, sheet: map.sheet }, things: map.things.filter((t) => t.is !== 'card'), seed: 21 }, false, { wide: 560, times: 3 });
+  const made = await atlasPicture({ look: as, night: night && !onPaper(as), view: '2d', land: { d: map.land, lines: map.lines, sheet: map.sheet }, things: map.things.filter((t) => t.is !== 'card'), seed: 21 }, false, { wide: 360, times: 4.5, least: 12.5 });   // (as wide as it stands on the phone, so that a name there is a name she can read)
   const png = made ? await new Promise<Blob | null>((done) => made.toBlob(done, 'image/png')) : null;
   return png ? URL.createObjectURL(png) : null;
 }

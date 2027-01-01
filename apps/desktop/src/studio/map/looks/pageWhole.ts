@@ -41,7 +41,7 @@ const tidy = (wish: Whole) => ({ places: (wish.places ?? []).map((p) => ({ x: p.
 const unit = (w: number, h: number): number => Math.min(6.5 * DPI, Math.max(w, h)) / 1200;
 
 async function inInk(wish: Whole, map: Drawn): Promise<PageMapPicture | null> {
-  const S = map.sheet, w = Math.max(300, Math.round(wish.inches * DPI)), u = unit(w, (w * S.h) / S.w), cut = Math.round(15 * u), e = Math.round(ARBOR_MARGIN * u), wide = w + 2 * cut - 2 * e, high = Math.round((wide * S.h) / S.w), W = wide + 2 * e, H = high + 2 * e;
+  const S = map.sheet, w = Math.max(300, Math.round(wish.inches * DPI)), u = unit(w, (w * S.h) / S.w) * (wish.near ?? 1), cut = Math.round(15 * u), e = Math.round(ARBOR_MARGIN * u), wide = w + 2 * cut - 2 * e, high = Math.round((wide * S.h) / S.w), W = wide + 2 * e, H = high + 2 * e;
   // the look draws a line of its own round the land: that strip goes under the border, and the land stays in its true measure
   const hem = Math.ceil((0.022 * wide) / S.w), lw = wide + 2 * hem, lh = high + 2 * hem, lx = e - hem, ly = e - hem;
   const k = lw / (S.w * 1000), win = { w: W, h: H, k, x0: S.x0 * 1000 - lx / k, y0: -(S.y0 + S.h - 1) * 1000 - ly / k }, on: On = { w: W, h: H, left: lx, top: ly, wide: lw, high: lh };
@@ -72,8 +72,8 @@ async function inInk(wish: Whole, map: Drawn): Promise<PageMapPicture | null> {
 }
 
 async function inColor(wish: Whole, map: Drawn): Promise<PageMapPicture | null> {
-  const S = map.sheet, look = atlasLook(wish.look!) ?? 'ink', w = Math.max(300, Math.round(wish.inches * DPI)), u = unit(w, (w * S.h) / S.w), points = Math.max(420, wish.inches * 126), at: { land?: [number, number, number, number] } = {};
-  const made = await atlasPicture({ look, night: false, view: '2d', land: { d: map.land, lines: map.lines, sheet: S }, things: map.things, seed: 21 }, false, { wide: points, times: w / points, at });
+  const S = map.sheet, look = atlasLook(wish.look!) ?? 'ink', w = Math.max(300, Math.round(wish.inches * DPI)), near = wish.near ?? 1, u = unit(w, (w * S.h) / S.w) * near, points = Math.max(300, (wish.inches * 126) / near), at: { land?: [number, number, number, number] } = {};
+  const made = await atlasPicture({ look, night: false, view: '2d', land: { d: map.land, lines: map.lines, sheet: S }, things: map.things, seed: 21 }, false, { wide: points, times: w / points, least: 15, at });   // (126 points to an inch: the names as large as in ink)
   if (!made) return null;
   const v = (u * made.width) / w, title = titleWords(wish.title ?? '', made.width, v), caps = title.shown.toLocaleUpperCase(), ctx = made.getContext('2d')!;
   if (title.half && at.land) {
