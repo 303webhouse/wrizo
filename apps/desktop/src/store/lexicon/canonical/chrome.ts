@@ -3930,6 +3930,8 @@ export const CANONICAL_CHROME = {
   atlasTilt: "Tilt",
   atlasRain: "Let It Rain",
   atlasRandomize: "Randomize",
+  atlasAddLand: "Add Land",
+  atlasOpenSea: "Open Sea",
   atlasAny: "Any",
   atlasRivers: "Rivers and Roads",
   atlasPlaces: "Places",
