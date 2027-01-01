@@ -19,7 +19,15 @@ import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../compo
 import { CardBox, type NoteBits } from '../../components/board/NoteWindow';
 import { useNotePen } from '../../components/board/NoteAway';
 import { noteIsNow, withNoteIs } from '../../store/noteIs';
-import { putInNotes } from '../../store/noteMoves';
+import { canStandOn, newSame, otherBoards, putOnBoard, takeOffBoard } from '../../store/sameNote';
+import { isLocked, looseOf, withLock } from '../../store/noteLock';
+import { besideIt, blankLike, copyOf } from '../../store/noteCopy';
+import { laid, lies, type Lay } from '../../store/noteOrder';
+import { openContextMenu, type ContextMenuItem } from '../../store/contextMenu';
+import { colourPicks } from '../menuMarks';
+import { GraftPicker } from '../../components/GraftPicker';
+import { MenuIcon } from '../../components/menu/MenuIcon';
+import { isColourSlot } from '../colourSlots';
 import { faceKind } from '../CardFields';
 import { OutlineProjection, StoryboardProjection } from '../../components/BoardProjection';
 import { useActionToast } from '../../components/ActionToast';
@@ -115,7 +123,7 @@ type Gesture =
   | { kind: 'resize'; id: number; x0: number; y0: number; box: string; from: Box; moved: boolean };
 type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; x: number; y: number; w: number; h: number } | null;
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
-type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked; map?: { undo: Done['undo']; gone: readonly string[] } };   // `map`: an act on the new map, which takes itself back
+type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h' | 'z' | 'color' | 'locked')[] | 'made' | 'gone'; /** an act that takes itself back */ back?: (now: Box[]) => Box[]; tick?: Ticked; map?: { undo: Done['undo']; gone: readonly string[] } };   // `map`: an act on the new map, which takes itself back
 
 // `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
 export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet, plain }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; /** today's drawing for now: a person's road stands on it */ plain?: boolean; onOpenCard?: (boxId: string) => void }) {
@@ -409,7 +417,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       const b = all.find((x) => x.id === boxId);
       if (!b) return;
       setSelected(boxId);
-      const group = b.groupId ? groupMembers(all, b.groupId).map((x) => x.id) : [boxId];
+      const group = looseOf(all, b.groupId ? groupMembers(all, b.groupId).map((x) => x.id) : [boxId]);
+      if (isLocked(b)) { keysRef.current?.focus({ preventScroll: true }); e.preventDefault(); return; }   // it is chosen, and stays where it is
       gestureRef.current = target.closest('[data-split-resize]') ? { kind: 'resize', box: boxId, from: asShown(b), ...start } : { kind: 'move', ids: group, ...start };
     } else {
       gestureRef.current = { kind: 'pan', px: camRef.current.x, py: camRef.current.y, ...start };
@@ -503,6 +512,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       putMap(r.boxes, r.strokes, [...map.gone]);
       return;
     }
+    if (step.back) { write(step.back(storedLive())); setSelected(null); return; }
     // an added card goes to the Trash, with whatever she has written on it since
     if (did === 'made') { stashDeletedBoxes(id, ids); setSelected(null); bump(); return; }
     const current = storedLive();
@@ -513,7 +523,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const putBack = (box: Box, was: Box): Box => {
       if (typeof did === 'string' || !ids.includes(box.id)) return box;
       const out = { ...box };
-      for (const f of did) out[f] = was[f];
+      const o = out as unknown as Record<string, unknown>;
+      for (const f of did) if (was[f] === undefined) delete o[f]; else o[f] = was[f];
+      o.updatedAt = new Date().toISOString();
       return out;
     };
     const back = [
@@ -539,7 +551,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const all = storedLive();
     const b = all.find((x) => x.id === boxId);
     if (!b) return;
-    const ids = b.groupId ? groupMembers(all, b.groupId).map((x) => x.id) : [boxId];
+    const ids = looseOf(all, b.groupId ? groupMembers(all, b.groupId).map((x) => x.id) : [boxId]), also = otherBoards(id, b);
+    if (!ids.length) { toast.show(t('noteLockedSay')); return; }
     requestDelete(() => {
       flushText();
       const before = storedLive();
@@ -549,7 +562,47 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       setSelected(null);
       bump();
       toast.show(`${t('toastCardDeleted')}  ·  Ctrl+Z`);
-    });
+    }, also.length ? { note: t('sameTrashSay').replace('{name}', () => also.map((a) => a.name || t('noteThisBoard')).join(', ')) } : undefined);
+  };
+  // THE ONE LIST OF A NOTE, ON A BOARD BESIDE A PAGE TOO (Nick, Jan 1, 2027; BoardEditor openCardMenu has the whole of it): each line does here what it does on the Board itself
+  const [pickFor, setPickFor] = useState<{ box: Box; el: HTMLElement; what: 'pages' | 'boards' } | null>(null);
+  const takeOff = (boxId: string): void => {
+    flushText(); const before = storedLive(), b = before.find((x) => x.id === boxId); if (!b || isLocked(b)) return;
+    const off = before.filter((x) => x.id === boxId || (x.kind === 'connection' && (x.connA === boxId || x.connB === boxId))), pin = b.kind === 'page-pin', done = pin ? { left: null, back: () => {} } : takeOffBoard(id, b); if (!done) return;
+    if (pin) write(before.filter((x) => !off.includes(x)));
+    const again = new Map(off.map((x) => [x.id, generateId()]));
+    pushUndo({ before, ids: [], did: [], back: (now) => { done.back(); return [...now, ...off.map((x) => ({ ...x, id: again.get(x.id)!, updatedAt: new Date().toISOString(), ...(x.connA ? { connA: again.get(x.connA) ?? x.connA } : {}), ...(x.connB ? { connB: again.get(x.connB) ?? x.connB } : {}) }))]; } });
+    setSelected(null); bump();
+    toast.show(`${pin ? t('pinOffDone') : done.left === null ? t('noteOffDone') : t('noteOffStill').replace('{name}', () => done.left || t('noteThisBoard'))}  ·  Ctrl+Z`);
+  };
+  const change = (ids: readonly string[], did: readonly ('z' | 'color' | 'locked')[], next: (all: Box[]) => Box[]): void => { flushText(); const before = storedLive(); pushUndo({ before, ids, did }); write(next(before)); };
+  const putMade = (make: (b: Box, all: Box[], now: string) => Box, boxId: string): void => { flushText(); const before = storedLive(), b = before.find((x) => x.id === boxId); if (!b) return; const made = make(b, before, new Date().toISOString()); pushUndo({ before, ids: [], did: [], back: (now) => now.filter((x) => x.id !== made.id) }); write([...before, made]); setSelected(made.id); };
+  const addToBoard = (box: Box, target: string): void => {
+    flushText(); const before = storedLive(), now = before.find((b) => b.id === box.id); if (!now) return;
+    const same = now.same ?? newSame(); if (!now.same) write(before.map((b) => (b.id === now.id ? { ...b, same, updatedAt: new Date().toISOString() } : b)));
+    const made = putOnBoard(id, { ...now, same }, same, target); if (!made) return;
+    pushUndo({ before, ids: [], did: [], back: (cur) => { made.back(); return now.same ? cur : cur.map((b) => { if (b.id !== now.id) return b; const { same: _s, ...rest } = b; void _s; return rest; }); } }); bump();
+    toast.show(`${t('sameAlsoOn').replace('{name}', () => boardName(getJournalEntry(target)?.text ?? '', '') || t('noteThisBoard'))}  ·  Ctrl+Z`);
+  };
+  const onList = (e: React.MouseEvent<HTMLElement>): void => {
+    const on = e.target as Element, el = on.closest<HTMLElement>('[data-split-box], [data-sb-card], [data-outline-row]');
+    if (!el || !editable || popupId || on.closest('input, textarea, [contenteditable="true"]')) return;
+    const boxId = el.dataset.splitBox ?? el.dataset.sbCard ?? el.dataset.outlineRow ?? '', all = storedLive(), b = all.find((x) => x.id === boxId);
+    if (!b) return;
+    e.preventDefault(); setSelected(boxId);
+    const top = all.reduce((m, x) => Math.max(m, x.z), 0) + 1, most = BOARD_MAX_Y - 0.02, shut = isLocked(b), words = b.kind === 'text' && !b.sourceEntryId, seqs = all.flatMap((x) => (x.seq !== undefined ? [x.seq] : [])), at = lies(all, [boxId]), lay = (way: Lay) => () => { const z = laid(storedLive(), [boxId], way); if (z.size) change([...z.keys()], ['z'], (L) => L.map((x) => (z.has(x.id) ? { ...x, z: z.get(x.id)!, updatedAt: new Date().toISOString() } : x))); };
+    const items: ContextMenuItem[] = [
+      ...(words ? [{ label: t('rowActOpen'), onSelect: () => { if (onOpenCard) onOpenCard(boxId); else setPopupId(boxId); } }] : []),
+      { label: t('menuDuplicate'), group_: 'make', icon: 'copy', onSelect: () => putMade((x, L, now) => copyOf(x, generateId(), besideIt(x, L, most), top, now), boxId) },
+      ...(words ? [{ label: t('menuDuplicateLike'), group_: 'make' as const, icon: 'blank' as const, onSelect: () => putMade((x, L, now) => blankLike(x, generateId(), besideIt(x, L, most), top, x.seq === undefined ? undefined : Math.max(...seqs) + 1, now), boxId) },
+        { label: t('menuAddTo'), group_: 'make' as const, icon: 'add' as const, more: [{ label: t('addToPage'), group_: 'make' as const, icon: 'page' as const, onSelect: () => setPickFor({ box: b, el, what: 'pages' }) }, { label: t('addToBoard'), group_: 'make' as const, icon: 'board' as const, onSelect: () => setPickFor({ box: b, el, what: 'boards' }) }] }] : []),
+      ...(words && !shut ? [{ ...colourPicks(t, isColourSlot(b.color) ? b.color : null, !b.color, (c) => change([boxId], ['color'], (L) => L.map((x) => { if (x.id !== boxId) return x; const { color: _c, ...rest } = x; void _c; return c ? { ...rest, color: c } : rest; }))), word: t('reorgColour'), icon: 'swatch' as const }] : []),
+      ...(!shut && view === 'open' && !(at.front && at.back) ? [{ label: t('menuArrange'), group_: 'change' as const, icon: 'layers' as const, more: ([['front', 'layFront'], ['forward', 'layForward'], ['backward', 'layBackward'], ['back', 'layBack']] as const).map(([way, word]) => ({ label: t(word), group_: 'change' as const, icon: way, disabled: way === 'front' || way === 'forward' ? at.front : at.back, onSelect: lay(way) })) }] : []),
+      ...(b.kind !== 'page-pin' ? [{ label: t(shut ? 'menuUnlock' : 'menuLock'), group_: 'change' as const, icon: shut ? 'unlock' as const : 'lock' as const, onSelect: () => change([boxId], ['locked'], (L) => withLock(L, [boxId], !shut, new Date().toISOString())) }] : []),
+      ...(!shut && ((words && !b.deckStep && (b.text?.trim() || b.strokes?.length || b.file)) || b.kind === 'page-pin') ? [{ label: t('noteOff'), group_: 'trash' as const, icon: 'out' as const, onSelect: () => takeOff(boxId) }] : []),
+      ...(!shut && b.kind !== 'page-pin' ? [{ label: t('ctxDelete'), onSelect: () => removeSelected(boxId) }] : []),
+    ];
+    openContextMenu(e.clientX, e.clientY, items);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -612,13 +665,16 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     acts: {
       is: (what) => { flushText(); if (inStore(popupBox.id)) write(withNoteIs(storedLive(), popupBox.id, what, t, new Date().toISOString())); }, size: () => undefined,
       color: (c) => patchNote(popupBox.id, { color: c ?? undefined }), set: (p) => patchNote(popupBox.id, p), strokes: (next) => patchNote(popupBox.id, { strokes: next.length ? next : undefined }),
-      ...(popupBox.deckStep ? {} : { off: () => { flushText(); const now = storedLive().find((b) => b.id === popupBox.id); if (now && putInNotes(now)) { stashDeletedBoxes(id, [popupBox.id]); } popupRef.current.onClosePopup(popupBox.id); setSelected(null); } }),
+      ...(popupBox.deckStep ? {} : { off: () => { const off = popupBox.id; popupRef.current.onClosePopup(off); takeOff(off); } }),
+      ...(popupBox.locked ? { unlock: () => change([popupBox.id], ['locked'], (L) => withLock(L, [popupBox.id], false, new Date().toISOString())) } : {}),
       remove: () => { const gone = popupBox.id; popupRef.current.onClosePopup(gone); setSelected(gone); removeSelected(gone); },
     },
   } : undefined;
 
   return (
-    <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
+    <div ref={rootRef} className="wz-split-board" onContextMenu={onList} data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
+      {pickFor && <GraftPicker mode={pickFor.what} title={t(pickFor.what === 'pages' ? 'menuConnectPage' : 'addToBoardHead')} subject={{ entryId: id, boxId: pickFor.box.id }} boxes={storedLive()} anchor={pickFor.el} cameFrom={null} onClose={() => setPickFor(null)} onPicked={bump}
+        {...(pickFor.what === 'boards' ? { stands: (boardId: string) => !canStandOn(storedLive().find((b) => b.id === pickFor.box.id) ?? pickFor.box, boardId), onBoard: (boardId: string) => { const at = pickFor.box; setPickFor(null); addToBoard(at, boardId); } } : {})} />}
       <div className="wz-split-board-bar">
         {/* the Board's own icons, in its order, dressed as they are over the Board (Fable, Dec 23, 1:11 pm); they were words in boxes */}
         {!mapOnly && <div className="wz-split-board-views show-as" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
@@ -662,10 +718,11 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
                   </div>
                 );
                 const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
-                <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind} data-bare={box.bare ? '' : undefined} data-quiet={quiet?.has(box.id) ? '' : undefined}
+                <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind} data-bare={box.bare ? '' : undefined} data-locked={box.locked ? '' : undefined} data-quiet={quiet?.has(box.id) ? '' : undefined}
                   data-selected={selected === box.id ? 'true' : undefined} data-grows={grows ? '' : undefined} {...look.marks}
                   style={{ position: 'absolute', left: box.x * W, top: box.y * W, width: box.w * W, height: grows ? undefined : box.h * W, minHeight: grows ? box.h * W : undefined, maxHeight: grows ? roomUnder(box) : undefined, zIndex: box.z, ...look.style }}>
                   {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
+                  {box.locked && <span className="wz-note-lock" title={t('noteLocked')} role="img" aria-label={t('noteLocked')}><MenuIcon name="lock" /></span>}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                     : <BoardTextBox boxId={box.id} named={namedKindOf(cur) === 'map' || (!!box.cardKind && !!faceKind(liveBoxes(cur.boxes ?? []), box))} initialText={box.text ?? ''} head={box.head} footOff={box.footOff} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
