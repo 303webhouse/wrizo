@@ -618,6 +618,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     if (view !== 'open' || !rootRef.current?.contains(target)) return;   // the card editor's keys (a portal) are its own
     const inCanvas = !!wrapRef.current?.contains(target) || !!mapRef.current?.contains(target);
     const mod = e.ctrlKey || e.metaKey;
+    if (inside) {   // the rooms have their own keys; Undo is the Board's
+      if (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' && !(target as Element).closest?.('input, textarea, [contenteditable="true"]')) { e.preventDefault(); undo(); }
+      return;
+    }
     if (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
       if (inCanvas && editable) { e.preventDefault(); undo(); }
       return;
