@@ -140,7 +140,7 @@ await withHarness(async (app) => {
   const signed = cardsOf(await saved(), 'faction')[0];
   // SUCCESSOR (FIX, Jan 1: L137's note window draws every face in one shape, 112 by 134). The old line:
   //> ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, square, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && Math.abs(face.w - face.h) <= 1 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
-  ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, in the window's one face shape, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && face.w === 112 && face.h === 134 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
+  ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, in the one face shape the window draws, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && face.w === 112 && face.h === 134 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
   await closeCard();
 
   const before = await saved();
