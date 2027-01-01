@@ -1,6 +1,7 @@
 import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, isAutoSet, peekJournalEntries, peekJournalEntry, peekProject, saveJournalEntry, saveProject } from '../store/persistence';
+import { specialOf } from './docKinds';
 import { REORG } from './flag';
 import { typeOf as typeFromFacts } from './pageTypes';
 
@@ -85,14 +86,14 @@ const ownOf = (e: Readonly<JournalEntry>, k: TypeKey): unknown => (e.pageSetting
 
 /** ONE DOC, ONE TYPE (Fable, Dec 31). What is kept for this Page under one of the type's keys: its Doc's own; else the Page's; else the one the Section the Doc begins with was born with. The New window's Story keeps its type on the
  *  Section she begins with, so a Section she added stood in the menus of a Page with no type (Ink for Names, no Story in its Text menu, another file from Export). That Section and no other: read from whichever Section
- *  had a type, one poem added to a book made every chapter a poem (no chapter openings in Export, the prose rows gone). */
+ *  had a type, one poem added to a book made every chapter a poem (no chapter openings in Export, the prose rows gone). What stands in front of the writing (a Title Page, an epigraph, the contents) is not where it begins. */
 export function keptOfType(e: Readonly<JournalEntry>, k: TypeKey): unknown {
   const set = lookDocOf(e);
   const kept = (set?.docSettings as Record<string, unknown> | undefined)?.[k] ?? ownOf(e, k);
   if (kept !== undefined || !set) return kept;
   const at = (x: Readonly<JournalEntry>): number => x.orderIndex ?? Number.MAX_SAFE_INTEGER;   // her order, as parts.ts compareParts has it
   let first: Readonly<JournalEntry> | null = null;
-  for (const x of peekJournalEntries()) if (x.projectId === set.id && x.pageType !== 'board' && (!first || (at(x) - at(first) || x.createdAt.localeCompare(first.createdAt)) < 0)) first = x;
+  for (const x of peekJournalEntries()) if (x.projectId === set.id && x.pageType !== 'board' && !specialOf({ id: x.id, name: x.pageSettings?.name ?? '', template: x.pageSettings?.template ?? null }) && (!first || (at(x) - at(first) || x.createdAt.localeCompare(first.createdAt)) < 0)) first = x;
   return first && first.id !== e.id ? ownOf(first, k) : undefined;
 }
 
