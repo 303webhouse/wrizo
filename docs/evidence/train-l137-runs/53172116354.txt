@@ -1,0 +1,26 @@
+default 6: failure lines 23/23 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL map-follow-dec24.mjs :: MAP-FOLLOW VERIFY: FAIL (3 of 16)
+     FAIL map-tools-strip-dec25.mjs :: MAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - 1/13 failed
+default 7: failure lines 23/23 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: FAIL - 3/30 failed
+default 1: failure lines 23/23 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL map-looks-strip.mjs :: MAP-LOOKS-STRIP VERIFY: FAIL - 1/9 failed
+default 8: success lines 23/23 | CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+default 11: failure lines 21/21 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+default 9: failure lines 22/22 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (27 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+default 3: failure lines 23/23 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL small-windows-dec27.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; SMALL-WINDOWS VERIFY: FAIL - 1/10 failed (of 10)
+default 4: success lines 24/24 | CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+default 10: failure lines 21/21 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL nomad-evening-dec27.mjs :: NOMAD-EVENING-DEC27 VERIFY: FAIL - 63 of 66, 66 expected
+     FAIL one-words-nov30.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; ONE-WORDS-NOV30 VERIFY: FAIL - 3/37 failed 
+default 12: success lines 20/20 | CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+default 2: success lines 16/16 | CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+default 5: failure lines 23/23 | NOT CLEAN — tree=aac4475b0 bundle=index-DhBl1k0T.js/2920682b
+     FAIL atlas-close-dec30.mjs :: ATLAS-CLOSE-DEC30 VERIFY: FAIL - 0 of 1, 22 expected
+     FAIL nomad-arriving-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-ARRIVING VERIFY: FAIL (1 of 11)
+RED 12 default:map-follow-dec24.mjs default:map-tools-strip-dec25.mjs default:silhouettes-tray-live-dec23.mjs default:map-looks-strip.mjs default:reorg-backmenu.mjs default:arbor2-1.mjs default:reorg-arbor-top-live.mjs default:small-windows-dec27.mjs default:nomad-evening-dec27.mjs default:one-words-nov30.mjs default:atlas-close-dec30.mjs default:nomad-arriving-dec23.mjs
+UNFINISHED 0 

@@ -1,0 +1,8 @@
+L137, pre-deploy (CHAT 1, Jan 1)
+cleared 38a69cbb2 (origin/fix/l137-checks); train-l137-1 aac4475b0 (it adds main's ledger only); way back train-l136-1 077144059
+guards: L136's cleared commit 010a37b82 is an ancestor (only L136's ledger commit is not); no server, package, workflow or railway.json change; 0 database statements; 0 new env names; merges clean with main
+hosted: browserless 53172113648 success; 262 harness files 53172116354 (12 shards, none unfinished), rerun of seven 53180421779
+reds, known and let go: reorg-backmenu G1/SP2; arbor2-1; nomad-evening-dec27 E0; one-words-nov30 WS1; reorg-arbor-top-live T12; silhouettes-tray-live red once, passed the rerun
+six more, red twice, ruled by Fable Jan 1 11:39 am as old words and places, none a fault of the app: map-tools-strip-dec25 S9; small-windows-dec27 W7; map-looks-strip S8b; nomad-arriving-dec23 A8; map-follow-dec24 F4/F6/F13; atlas-close-dec30
+proved on a test-only branch (chat1/l137-check): map-follow 16 of 16 with the Timeline tab opened (53181373270); atlas-close 21 of 22 with the tool dock read for the gone top row (53181928528), the one left being that substitution's
+bundle index-DhBl1k0T.js/2920682b hosted = built on this PC

@@ -1,0 +1,5 @@
+default 1: success lines 1/1 | CLEAN — tree=ff5c2280b bundle=index-DhBl1k0T.js/2920682b
+default 2: failure lines 1/1 | NOT CLEAN — tree=ff5c2280b bundle=index-DhBl1k0T.js/2920682b
+     FAIL atlas-close-dec30.mjs :: ATLAS-CLOSE-DEC30 VERIFY: FAIL - 0 of 1, 22 expected
+RED 1 default:atlas-close-dec30.mjs
+UNFINISHED 0 

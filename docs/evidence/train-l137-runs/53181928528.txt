@@ -1,0 +1,4 @@
+default 1: failure lines 1/1 | NOT CLEAN — tree=6ae4410c2 bundle=index-DhBl1k0T.js/2920682b
+     FAIL atlas-close-dec30.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; ATLAS-CLOSE-DEC30 VERIFY: FAIL - 21 of 22, 22 expected
+RED 1 default:atlas-close-dec30.mjs
+UNFINISHED 0 
