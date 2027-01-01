@@ -141,7 +141,7 @@ export default function Atlas(p: AtlasProps) {
   // While the five lands are chosen from, their tray stands under it, since it is the map she is looking at. In a narrow one the tools are along the foot, as they were.
   const room = () => { const h = host.current!, side = h.querySelector<HTMLElement>('.wz-atlas-dock'), top = h.querySelector<HTMLElement>('.wz-atlas-top'), foot = h.querySelector<HTMLElement>('.wz-atlas-tray');
     if (h.clientWidth < 700) return { l: 0, r: 0, t: (top?.offsetHeight ?? 44) + 16, b: (foot?.offsetHeight ?? 0) + (side?.offsetHeight ?? 0) + 16 };
-    return { l: side ? side.offsetLeft + side.offsetWidth + 12 : 0, r: 16, t: 16, b: dicing ? (foot?.offsetHeight ?? 0) + 34 : 16 }; };
+    return { l: side ? side.offsetLeft + side.offsetWidth + 12 : 0, r: 16, t: 16, b: dicing ? (foot?.offsetHeight ?? 0) + (p.scoped || p.room ? 34 : 84) : 16 }; };
 
   const follow = () => {
     const b = bar.current, h = host.current, r = rect.current; if (!b || !h || !r) return;
@@ -364,7 +364,7 @@ export default function Atlas(p: AtlasProps) {
     const T = stripOf(was.sheet, side), number = 1 + ((Math.random() * 1e6) | 0), me = (asked.current += 1);
     const put = (next: AtlasLand | null) => {
       if (asked.current !== me || !stage.current) return;
-      const got = withStrip(was, was.sheet, side, next), old = landRef.current.lines.filter((l) => l.kind !== 'river' || !again || l.pts.some(([x, y]) => x < T.x0 || y < T.y0 || x > T.x0 + T.w || y > T.y0 + T.h));
+      const got = withStrip(was, was.sheet, side, next, number), old = landRef.current.lines.filter((l) => l.kind !== 'river' || !again || l.pts.some(([x, y]) => x < T.x0 || y < T.y0 || x > T.x0 + T.w || y > T.y0 + T.h));
       ours.current = true; setAdded({ side, busy: false });
       act.current({ land: got.land.d, sheet: got.sheet, ...(next || old.length !== landRef.current.lines.length ? { lines: next ? old.concat(stripRivers(got.land.d, got.sheet, T, number)) : old } : {}) });
     };
@@ -515,7 +515,7 @@ export default function Atlas(p: AtlasProps) {
   const top = (k: string, name: string, f: () => void, on?: boolean, off?: boolean) => <button type="button" data-atlas-act={k} title={name} aria-label={name} aria-pressed={on} disabled={off} onClick={f}><Icon k={k} /><span>{name}</span></button>;
 
   return (
-    <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={dusk} data-wide={wide} style={{ zIndex: p.zTop }}
+    <div ref={host} className="wz-atlas" data-atlas="" data-board-foot={p.scoped || p.room ? undefined : ''} data-own={p.own || undefined} data-look={p.look} data-night={dusk} data-wide={wide} style={{ zIndex: p.zTop }}
       tabIndex={p.scoped ? -1 : undefined} onPointerDown={(e) => { e.stopPropagation(); if (p.scoped && !(e.target as Element).closest('input,textarea,button')) e.currentTarget.focus({ preventScroll: true }); }} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
       <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs>
         <linearGradient id="gf"><stop offset=".25" stopColor="var(--paper)" /><stop offset="1" stopColor="var(--shade)" /></linearGradient>

@@ -28,26 +28,33 @@ export function howNext(d: Float32Array, S: Sheet, side: Side, seed: number): { 
 
 const st = (v: number): number => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
 /** how far into the new land the old one is still felt, in the map's own measure */
-const REACH = 0.34;
+const REACH = 0.3;
+/** a slow, even wandering between -1 and 1: 0 on the old edge itself */
+function wander(seed: number): (along: number, off: number) => number {
+  const r = dice(seed), P = Array.from({ length: 256 }, () => r() * 2 - 1), at = (i: number, j: number) => P[(i * 57 + j * 131) & 255];
+  return (along, off) => { const x = along / 26, y = off / 26, i = Math.floor(x), j = Math.floor(y), u = st(x - i), v = st(y - j), a = at(i, j) + (at(i + 1, j) - at(i, j)) * u, b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u; return a + (b - a) * v; };
+}
 /**
  * The map with a strip of land at a side. `next`: a land as large as the strip (roll.ts, on stripOf's sheet); null: open sea, for her to draw in.
  * Her old land does not change by one number.
  */
-export function withStrip(land: AtlasLand, S: Sheet, side: Side, next: AtlasLand | null): { land: AtlasLand; sheet: Sheet } {
+export function withStrip(land: AtlasLand, S: Sheet, side: Side, next: AtlasLand | null, seed = 1): { land: AtlasLand; sheet: Sheet } {
   const G = grownSheet(S, side), T = stripOf(S, side), d = new Float32Array(G.gw * G.gh * 4), ox = (S.i0 - G.i0) * (S.gw / S.cols), oy = (S.j0 - G.j0) * GH, tx = (T.i0 - G.i0) * (S.gw / S.cols), ty = (T.j0 - G.j0) * GH;
   for (let j = 0; j < S.gh; j += 1) d.set(land.d.subarray(j * S.gw * 4, (j + 1) * S.gw * 4), ((j + oy) * G.gw + ox) * 4);
-  const far = REACH * GH;
+  const far = REACH * GH, one = wander(seed + 1), two = wander(seed + 2), flat = side === 'east' || side === 'west';
+  const seen = new Float32Array(4), look = (x: number, y: number): void => {   // her old land between its places
+    const X = Math.min(S.gw - 1.001, Math.max(0, x)), Y = Math.min(S.gh - 1.001, Math.max(0, y)), i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, a = (j * S.gw + i) * 4, b = a + S.gw * 4;
+    for (let c = 0; c < 4; c += 1) { const p = land.d[a + c] + (land.d[a + 4 + c] - land.d[a + c]) * u, q = land.d[b + c] + (land.d[b + 4 + c] - land.d[b + c]) * u; seen[c] = p + (q - p) * v; }
+  };
   for (let j = 0; j < T.gh; j += 1) for (let i = 0; i < T.gw; i += 1) {
     const k = (j * T.gw + i) * 4, to = ((j + ty) * G.gw + i + tx) * 4, off = side === 'east' ? i : side === 'west' ? T.gw - 1 - i : side === 'north' ? j : T.gh - 1 - j;   // places from the old edge
-    // the mirror's image of it in the old land
-    const mi = side === 'east' ? S.gw - 1 - off : side === 'west' ? off : i, mj = side === 'north' ? S.gh - 1 - off : side === 'south' ? off : j;
-    const near = 1 - st((off + 0.5) / far), old = mi >= 0 && mj >= 0 && mi < S.gw && mj < S.gh ? (mj * S.gw + mi) * 4 : -1;
+    // the mirror's image of it in the old land. A mirror alone would show: so the image runs deeper more slowly than she goes out, and it wanders a little to either side, and both are nothing on the edge itself
+    const run = flat ? j : i, deep = off * (0.62 + 0.24 * one(run, off)), slip = run + two(run, off) * Math.min(off * 0.55, 26), x = side === 'east' ? S.gw - 1 - deep : side === 'west' ? deep : slip, y = side === 'north' ? S.gh - 1 - deep : side === 'south' ? deep : slip;
+    const near = 1 - st((off + 0.5) / far);
     // open sea: the old land runs out into it within a short way, as a coast does
     const sea = 1 - st((off + 0.5) / (far * 0.5));
-    for (let c = 0; c < 4; c += 1) {
-      const fresh = next ? next.d[k + c] : c ? 0 : -0.32, was = old < 0 ? fresh : land.d[old + c], w = next ? near : sea;
-      d[to + c] = fresh + (was - fresh) * w;
-    }
+    const w = next ? near : sea; if (w > 0) look(x, y);
+    for (let c = 0; c < 4; c += 1) { const fresh = next ? next.d[k + c] : c ? 0 : -0.32; d[to + c] = w > 0 ? fresh + (seen[c] - fresh) * w : fresh; }
     if (d[to] <= 0) { d[to + 1] = 0; d[to + 2] = 0; }
   }
   return { land: { d, lines: land.lines, from: null, sheet: G }, sheet: G };
