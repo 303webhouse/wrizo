@@ -87,7 +87,9 @@ await withHarness(async (app) => {
   ok('C7: a Page asks for none of the shapes; a Card with a kept person asks for them', onPage.length === 0 && onCard.length > 0, J({ onPage, onCard }));
   await app.reload(); await waitSoft("!document.querySelector('.wz-splash')", 'splash'); await openCard('ilse');
   const two = await face();
-  ok('C1: the open Card draws her kept person whole, on paper, 150 by 200; no Rolled tag and no dash; reloaded, the same drawing', one?.kept === 'whole' && one.paths > 3 && near(one.size, [150, 200]) && /247, 243, 232/.test(one.paper ?? '') && !one.rolled && !one.dash && !!one.drawing && one.drawing === two?.drawing, J({ one: { ...one, drawing: one?.drawing?.length }, same: one?.drawing === two?.drawing }));
+  // SUCCESSOR (FIX, Jan 1: L137, the note's window draws one face size, 112 by 134 with its edge, at every width). The old line:
+  //> ok('C1: the open Card draws her kept person whole, on paper, 150 by 200; no Rolled tag and no dash; reloaded, the same drawing', one?.kept === 'whole' && one.paths > 3 && near(one.size, [150, 200]) && /247, 243, 232/.test(one.paper ?? '') && !one.rolled && !one.dash && !!one.drawing && one.drawing === two?.drawing, J({ one: { ...one, drawing: one?.drawing?.length }, same: one?.drawing === two?.drawing }));
+  ok('C1: the open Card draws her kept person whole, on paper, 110 by 132; no Rolled tag and no dash; reloaded, the same drawing', one?.kept === 'whole' && one.paths > 3 && near(one.size, [110, 132]) && /247, 243, 232/.test(one.paper ?? '') && !one.rolled && !one.dash && !!one.drawing && one.drawing === two?.drawing, J({ one: { ...one, drawing: one?.drawing?.length }, same: one?.drawing === two?.drawing }));
 
   // C4: the chart
   await q("document.querySelector('.board-popup-done')?.click(); null"); await sleep(900);
@@ -123,7 +125,9 @@ await withHarness(async (app) => {
   await openCard('ilse');
   const small = await face();
   await shot('keep-card-1366');
-  ok('C2: at 1366 the Portrait fills the face a picture has there, 84 by 112', small?.kept === 'whole' && near(small.size, [84, 112]), J({ size: small?.size, kept: small?.kept }));
+  // SUCCESSOR (FIX, Jan 1: L137, the note's window draws one face size, 112 by 134 with its edge, at every width). The old line:
+  //> ok('C2: at 1366 the Portrait fills the face a picture has there, 84 by 112', small?.kept === 'whole' && near(small.size, [84, 112]), J({ size: small?.size, kept: small?.kept }));
+  ok('C2: at 1366 the Portrait fills the face a picture has there, 110 by 132', small?.kept === 'whole' && near(small.size, [110, 132]), J({ size: small?.size, kept: small?.kept }));
   await press('.board-popup-backdrop .wz-cf-face-open', 600);
   const row = await q("document.querySelector('.board-popup-backdrop [data-face-clear]')?.textContent ?? null");
   await press('.board-popup-backdrop [data-face-clear]', 2600);   // the Board saves a little after her press

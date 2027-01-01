@@ -43,18 +43,24 @@ try {
       await board([]);
       await ev("document.querySelector('[data-board-edge=\"card\"]')?.click(); null"); await sleep(1200);
       let got = await ev(made('data-box-id')), W = await ev(BOARD_W);
-      ok(`${tag} W1 on an empty Board a new Card is a fifth of the Board wide`, near(got, Math.max(240, W * 0.2)) && W * 0.2 > 250, { got, W });
+      // SUCCESSOR (FIX, Jan 1: L137's new note is a notecard, 0.16 of the Board (geometry.ts)). The old line:
+      //> ok(`${tag} W1 on an empty Board a new Card is a fifth of the Board wide`, near(got, Math.max(240, W * 0.2)) && W * 0.2 > 250, { got, W });
+      ok(`${tag} W1 on an empty Board a new Card is 0.16 of the Board wide`, near(got, Math.max(240, W * 0.16)) && W * 0.16 > 250, { got, W });
       await board([], 1100, 768);
       await ev("document.querySelector('[data-board-edge=\"card\"]')?.click(); null"); await sleep(1200);
       got = await ev(made('data-box-id')); W = await ev(BOARD_W);
-      ok(`${tag} W2 where a fifth of the Board is under 240 px, the Card is 240 px`, near(got, 240) && W * 0.2 < 236, { got, W });
+      // SUCCESSOR (FIX, Jan 1: L137's new note is a notecard, 0.16 of the Board (geometry.ts)). The old line:
+      //> ok(`${tag} W2 where a fifth of the Board is under 240 px, the Card is 240 px`, near(got, 240) && W * 0.2 < 236, { got, W });
+      ok(`${tag} W2 where 0.16 of the Board is under 240 px, the Card is 240 px`, near(got, 240) && W * 0.16 < 236, { got, W });
       let b = await board(FULL);
       let pressed = await press(await ev(EMPTY('.board-canvas', 0.55, 0.62)));
       got = await ev(made('data-box-id')); let want = await ev(like);
       ok(`${tag} W3 a press on the empty Board takes the width of the last Card made`, pressed && near(got, want), { got, want, pressed });
       await app.key('Escape'); await sleep(1200);
       const at = await ev(EMPTY('.board-canvas', 0.62, 0.7));
-      if (at) { await ev(`(() => { const t = document.elementFromPoint(${at?.x ?? 0}, ${at?.y ?? 0}); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ${at?.x ?? 0}, clientY: ${at?.y ?? 0} })); })(); null`); await sleep(600); await ev("[...document.querySelectorAll('[role=\"menuitem\"], [role=\"menu\"] button')].find((x) => x.textContent.trim() === 'New Card')?.click(); null"); await sleep(1200); }
+      // SUCCESSOR (FIX, Jan 1: L137's new note is a notecard, 0.16 of the Board (geometry.ts)). The old line:
+      //> if (at) { await ev(`(() => { const t = document.elementFromPoint(${at?.x ?? 0}, ${at?.y ?? 0}); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ${at?.x ?? 0}, clientY: ${at?.y ?? 0} })); })(); null`); await sleep(600); await ev("[...document.querySelectorAll('[role=\"menuitem\"], [role=\"menu\"] button')].find((x) => x.textContent.trim() === 'New Card')?.click(); null"); await sleep(1200); }
+      if (at) { await ev(`(() => { const t = document.elementFromPoint(${at?.x ?? 0}, ${at?.y ?? 0}); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ${at?.x ?? 0}, clientY: ${at?.y ?? 0} })); })(); null`); await sleep(600); await ev("[...document.querySelectorAll('[role=\"menuitem\"], [role=\"menu\"] button')].find((x) => x.textContent.trim() === 'New Note')?.click(); null"); await sleep(1200); }
       got = await ev(made('data-box-id')); want = await ev(like);
       ok(`${tag} W4 New Card from the right-click list is as wide`, !!at && near(got, want), { got, want });
       await app.key('Escape'); await sleep(1000);

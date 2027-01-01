@@ -234,3 +234,5 @@
 
 /* WORDS row 12 (Fable, Dec 22): the hint in an empty field is the quiet word of the place it stands in, at full strength. Unless a place's own rule chooses (the Arrival pop-out, the paper, Flux's blues), it is --text-mid, never the browser's own #757575. :where() keeps this one at no weight, so any rule that names its place wins. */
 :where(input, textarea)::placeholder{ color:var(--text-mid); opacity:1; }
+/* the one button that goes on (Start, New Note, Keep): each theme's own. Brass is her own acts' and is not used for it */
+:root{ --pg-go:var(--text-hi); --pg-go-ink:var(--chrome-surface); } :root[data-theme='plateau']{ --pg-go:#3F5526; --pg-go-ink:#FFFDF2; } :root[data-theme='flux']{ --pg-go:#00B4EE; --pg-go-ink:#04141C; }

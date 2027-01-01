@@ -104,3 +104,21 @@
 .wz-atlas[data-wide=false] .wz-atlas-tray{ left:8px; right:8px; max-width:none; bottom:108px }
 .wz-atlas[data-wide=false] > .wz-atlas-start[data-foot]{ top:auto; bottom:160px; transform:translateX(-50%); white-space:nowrap }   /* there are places on it already: under them, not over them */
 @media (prefers-reduced-motion:reduce){ .wz-atlas *{ transition:none !important } }
+
+/* THE MAP HAS THE ROOM (Nick, Dec 31: "the maps seem kind of small", "a lot of cramped or overlapping menus"). In a wide window the tools are one strip of marks, each saying its name as she points at it; the sun, nearer, farther and the legend are marks in the corner. In Nomad and in Fugue, which say their tools in words, the words stay */
+.wz-atlas:not([data-wide=false]) .wz-atlas-dock{ left:12px; top:12px; max-height:calc(100% - 24px); gap:2px; padding:4px; overflow:visible }
+.wz-atlas:not([data-wide=false]) .wz-atlas-dock button{ flex:0 1 44px; min-height:30px } .wz-atlas-rule{ display:block; flex:none; height:1px; margin:6px 8px; background:color-mix(in srgb,var(--text),transparent 78%) }
+.wz-atlas:not([data-wide=false]) .wz-atlas-dock button:is([data-atlas-tool=hand],[data-atlas-tool=woods],[data-atlas-tool=road],[data-atlas-tool=words],[data-atlas-tool=rub]){ margin-bottom:8px }
+.wz-atlas:not([data-wide=false]):not([data-look=nomad],[data-look=fugue]) .wz-atlas-dock button{ position:relative; justify-content:center; align-items:center; width:44px; min-width:0; padding:0 }
+.wz-atlas:not([data-wide=false]):not([data-look=nomad],[data-look=fugue]) .wz-atlas-dock button > span{ position:absolute; z-index:9; left:calc(100% + 12px); top:50%; transform:translateY(-50%); padding:9px 13px; background:var(--bar); color:var(--text); font-size:15px; font-weight:500; line-height:1; white-space:nowrap; box-shadow:0 4px 16px rgba(0,0,0,.24); opacity:0; pointer-events:none }
+.wz-atlas:not([data-wide=false]):not([data-look=nomad],[data-look=fugue]) .wz-atlas-dock button:is(:hover,:focus-visible) > span{ opacity:1 }
+.wz-atlas-corner, .wz-atlas-sunbox{ position:absolute; z-index:4; right:calc(var(--clear,0px) + 12px); bottom:12px; display:flex; gap:2px; padding:3px; background:color-mix(in srgb,var(--bar),transparent 5%); border-radius:var(--r) }
+.wz-atlas-corner button{ display:grid; place-items:center; width:38px; height:38px } .wz-atlas-corner button > span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } .wz-atlas-corner button[aria-pressed=true]{ background:var(--on); color:var(--onink) }
+.wz-atlas-sunbox{ bottom:62px; flex-direction:column; gap:6px; padding:10px 16px }
+.wz-atlas:not([data-wide=false]) .wz-atlas-tray{ left:78px; bottom:12px; max-width:calc(100% - 380px) } .wz-atlas:not([data-wide=false]):is([data-look=nomad],[data-look=fugue]) .wz-atlas-tray{ left:124px }
+.wz-atlas:not([data-wide=false]) .wz-atlas-tray[data-tray=dice]{ max-width:calc(100% - 96px) }
+.wz-atlas:not([data-wide=false]) .wz-atlas-key{ top:12px } .wz-world .wz-atlas:not([data-wide=false]) .wz-atlas-key{ top:66px; right:12px }
+.wz-atlas:not([data-wide=false]) > .wz-atlas-start[data-foot]{ bottom:24px; right:auto; left:50%; transform:translateX(-50%) }
+@media (max-height:760px){ .wz-atlas:not([data-wide=false]) .wz-atlas-dock{ overflow-y:auto } .wz-atlas:not([data-wide=false]) .wz-atlas-dock button > span{ display:none } .wz-atlas:not([data-wide=false]):is([data-look=nomad],[data-look=fugue]) .wz-atlas-dock button > span{ display:block } }
+/* on a Board of its own the ruler, 2D, 3D and the look stand along the foot (MapLooks, MapRuler): a tool's options stand over them, not under them (Fable, Jan 1) */
+.wz-atlas[data-board-foot]:not([data-wide=false]) .wz-atlas-tray{ bottom:60px }

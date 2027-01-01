@@ -272,8 +272,11 @@ await withHarness(async (app) => {
   // L1-L2
   const order = await app.evalJs("(() => { const p = document.querySelector('.wz-links-pane'); if (!p) return null; const all = [...p.querySelectorAll('[data-graft-connected], [data-graft-plan], [data-graft-group]')]; return all.map((e) => e.hasAttribute('data-graft-connected') ? 'connected' : e.hasAttribute('data-graft-plan') ? 'plan' : 'group:' + e.dataset.graftGroup); })()");
   const planRow = await app.evalJs("(() => { const b = document.querySelector('[data-graft-plan]'); return b ? { text: b.textContent.replace(/\\s+/g, ' ').trim(), expanded: b.getAttribute('aria-expanded') } : null; })()");
-  ok('L1: the plan board is ONE folded row, "Plan board · 3 cards", the FIRST group under "Connected to Ch 3"',
-    !!planRow && /Plan board\s*·\s*3 cards/.test(planRow.text) && planRow.expanded === 'false' && Array.isArray(order) && order[0] === 'connected' && order[1] === 'plan',
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('L1: the plan board is ONE folded row, "Plan board · 3 cards", the FIRST group under "Connected to Ch 3"',
+  ok('L1: the plan board is ONE folded row, "Plan board · 3 notes", the FIRST group under "Connected to Ch 3"',
+    //> !!planRow && /Plan board\s*·\s*3 cards/.test(planRow.text) && planRow.expanded === 'false' && Array.isArray(order) && order[0] === 'connected' && order[1] === 'plan',
+    !!planRow && /Plan board\s*·\s*3 notes/.test(planRow.text) && planRow.expanded === 'false' && Array.isArray(order) && order[0] === 'connected' && order[1] === 'plan',
     JSON.stringify({ planRow, order }));
   if (planRow) {
     await pressSel(app, '[data-graft-plan]');
@@ -291,12 +294,16 @@ await withHarness(async (app) => {
       const undo = await app.evalJs("document.querySelector('[data-graft-undo]')?.textContent?.replace(/\\s+/g, ' ').trim() ?? null");
       ok('L2: opened, the plan row lists the board\'s three cards; the X shows on hover', JSON.stringify(cards) === JSON.stringify(['Cups at the sink', 'The ferry light', 'The ledger']) && xVis !== null && Number(xVis) > 0.5, JSON.stringify({ cards, xVis }));
       ok('L2: the X HIDES the card from this page - hiddenPlanCards holds its id, N drops to 2, the card is still on its board - and an Undo line says so',
-        hidOk && !!s && JSON.stringify((s.pageSettings || {}).hiddenPlanCards) === JSON.stringify(['p2']) && /2 cards/.test(label || '') && onBoardStill && /The ferry light hidden from this page/.test(undo || ''),
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> hidOk && !!s && JSON.stringify((s.pageSettings || {}).hiddenPlanCards) === JSON.stringify(['p2']) && /2 cards/.test(label || '') && onBoardStill && /The ferry light hidden from this page/.test(undo || ''),
+        hidOk && !!s && JSON.stringify((s.pageSettings || {}).hiddenPlanCards) === JSON.stringify(['p2']) && /2 notes/.test(label || '') && onBoardStill && /The ferry light hidden from this page/.test(undo || ''),
         JSON.stringify({ hidden: s && s.pageSettings && s.pageSettings.hiddenPlanCards, label, onBoardStill, undo }));
       await pressSel(app, '[data-graft-undo] button');
       await app.evalJs('window.wrizoFlushNow()'); await sleep(300);
       const s2 = await stored(app, IDS.ch3);
-      ok('L2: Undo brings it back (3 cards, nothing hidden)', !((s2.pageSettings || {}).hiddenPlanCards || []).includes('p2') && /3 cards/.test((await app.evalJs("document.querySelector('[data-graft-plan]')?.textContent ?? ''")) || ''), JSON.stringify(s2.pageSettings && s2.pageSettings.hiddenPlanCards));
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok('L2: Undo brings it back (3 cards, nothing hidden)', !((s2.pageSettings || {}).hiddenPlanCards || []).includes('p2') && /3 cards/.test((await app.evalJs("document.querySelector('[data-graft-plan]')?.textContent ?? ''")) || ''), JSON.stringify(s2.pageSettings && s2.pageSettings.hiddenPlanCards));
+      ok('L2: Undo brings it back (3 notes, nothing hidden)', !((s2.pageSettings || {}).hiddenPlanCards || []).includes('p2') && /3 notes/.test((await app.evalJs("document.querySelector('[data-graft-plan]')?.textContent ?? ''")) || ''), JSON.stringify(s2.pageSettings && s2.pageSettings.hiddenPlanCards));
       // L3 - hide again, type, reload
       await pressSel(app, '[data-graft-plan-card="p2"] [data-graft-hide]');
       const ed = await R(app, '.forward-only-editor');

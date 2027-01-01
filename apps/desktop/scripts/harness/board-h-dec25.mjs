@@ -80,7 +80,9 @@ await withHarness(async (app) => {
   await frame('board-h-names');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600);
   ok('H1 six tools on the left edge, 46 square with a tip, 72 by 66 with their words when Rail Names is on, icons 20',
-    J(bare.map((s) => s.id)) === J(['card', 'line', 'draw', 'picture', 'page', 'preset']) && bare.every((s) => s.w === 46 && s.h === 46 && s.icon === 20 && !s.word) && tip === 'Card' && named.every((s) => s.w === 72 && s.h === 66 && s.word), { bare, tip, named });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> J(bare.map((s) => s.id)) === J(['card', 'line', 'draw', 'picture', 'page', 'preset']) && bare.every((s) => s.w === 46 && s.h === 46 && s.icon === 20 && !s.word) && tip === 'Card' && named.every((s) => s.w === 72 && s.h === 66 && s.word), { bare, tip, named });
+    J(bare.map((s) => s.id)) === J(['card', 'line', 'draw', 'picture', 'page', 'preset']) && bare.every((s) => s.w === 46 && s.h === 46 && s.icon === 20 && !s.word) && tip === 'Note' && named.every((s) => s.w === 72 && s.h === 66 && s.word), { bare, tip, named });
 
   const w2 = await words();
   await press('[data-board-more]', 'More');
@@ -88,11 +90,17 @@ await withHarness(async (app) => {
   const moreInk = await ev("(() => { const b = document.querySelector('[data-board-more]'); const d = document.createElement('i'); d.style.color = 'var(--text-hi)'; document.body.appendChild(d); const hi = getComputedStyle(d).color; d.remove(); return [getComputedStyle(b).color, hi]; })()");
   const chip = await ev("document.querySelectorAll('.wz-kind-chip').length");
   await frame('board-h-more'); await esc();
-  ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Cards') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+  //> ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Cards') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('H2 a plain Board reads Cards, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Cards', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Notes') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
+  ok('H2 a plain Board reads Board, Storyboard, More; More keeps Start Pages and Filter Cards and no kind box, its word white', J(w2) === J(['Board', 'Storyboard', 'More']) && inMore.includes('Start Pages') && inMore.includes('Filter Notes') && chip === 0 && moreInk[0] === moreInk[1], { w2, inMore, chip, moreInk });
 
   // H8 the filter, from More
   const before = await ev("!!document.querySelector('[data-filter-funnel]')");
-  await press('[data-board-more]', 'More again'); await press('[data-board-filter-door]', 'Filter Cards');
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+  //> await press('[data-board-more]', 'More again'); await press('[data-board-filter-door]', 'Filter Cards');
+  await press('[data-board-more]', 'More again'); await press('[data-board-filter-door]', 'Filter Notes');
   const after = await ev("document.querySelector('.board-filter')?.getAttribute('data-open') ?? ''");
   ok('H8 Filter Cards opens the filter, and no funnel stands before she asks', !before && after === 'true', { before, after });
   await esc();
@@ -158,15 +166,25 @@ await withHarness(async (app) => {
   ok('H9 Draw takes the pen; A Page opens the picker; Preset opens the presets; Picture has its file field', pen === 'true' && picker && wizard && file, { pen, picker, wizard, file });
   // SUCCESSOR (Fable, Dec 30: a row in the small windows says beside a Page's name where it lives, Dec 27), verbatim:
   //> ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && J(rows) === J(['The Ninth Boat']), { armed, down, shutByEsc, rows });
-  ok('H11 [successor] Line goes down by Esc; A Page shows her Pages by name, each with its Project beside it, and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.length === 1 && rows[0].startsWith('The Ninth Boat'), { armed, down, shutByEsc, rows });
+  // SUCCESSOR (FIX, Jan 1: L137 calls the Cards view Board). The old line:
+  //> ok('H11 [successor] Line goes down by Esc; A Page shows her Pages by name, each with its Project beside it, and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.length === 1 && rows[0].startsWith('The Ninth Boat'), { armed, down, shutByEsc, rows });
+  ok('H11 [successor] Line goes down by Esc; A Page shows her Pages by name, each with its Project beside it, and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.length === 1 && rows[0].includes('The Ninth Boat'), { armed, down, shutByEsc, rows });
 
   // H7 Write This
   await open('bh-plain');
   const q = await centre('[data-box-id="ledger"]'); if (q) await twice(q.x, q.y);
-  await soft("!!document.querySelector('[data-card-write]')", 'Write This'); await frame('board-h-card');
+  // SUCCESSOR (FIX, Jan 1: L137 keeps Write This under the note's ⋯ menu, as Expand). The old line:
+  //> await soft("!!document.querySelector('[data-card-write]')", 'Write This'); await frame('board-h-card');
+  await soft("!!document.querySelector('[data-note-more]')", 'the note\'s menu'); await frame('board-h-card');
+  await press('[data-note-more]', 'the note\'s menu'); await sleep(400);
   await press('[data-card-write]', 'Write This'); await sleep(1200);
   const went = await ev('location.hash');
-  ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  // SUCCESSOR (FIX, Jan 1: the same). The old line:
+  //> ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  // SUCCESSOR (FIX, Jan 1): the Card opened here has words, so L137's Expand makes them the Page at once (only a note with none opens a blank one). The old line:
+  //> ok('H7 Expand, in the menu of an empty dealt note, opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
+  const made = await ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const id = location.hash.replace(/^#.page./, '').split('?')[0]; return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === id)?.text ?? null; })()");
+  ok('H7 Expand, in a note\'s menu, makes its words a Page and opens it', !/page.new/.test(went) && /The Ledger/.test(made || ''), { went, made });
 
   // H3 words for what a Board holds
   await open('bh-family'); const fam = await words();
@@ -176,7 +194,9 @@ await withHarness(async (app) => {
   await frame('board-h-map');
   // SUPERSEDED (Fable, Dec 26: a Board's Timeline is a view of its own, her events along a line, so its canvas is Cards again; reorg/timeline/), verbatim:
   //> ok('H3 Family, Timeline and Map stand first where the Board holds them; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && !evs.includes('Cards') && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
-  ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Cards; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Cards' && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
+  // SUCCESSOR (FIX, Jan 1: L137 names the view Board). The old line:
+  //> ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Cards; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Cards' && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
+  ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Board; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Board' && mp[0] === 'Map' && !mp.includes('Board') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
 
   // H10 a new Board
   await ev(`window.wrizoCreateJournalPage({ id: 'bh-new', text: 'New One', pageType: 'board', source: 'page', origin: 'loose', createdAt: new Date().toISOString(), boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/bh-new'; null`);

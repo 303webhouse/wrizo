@@ -328,7 +328,9 @@ await withHarness(async (app) => {
         survey.open && survey.title === 'Winterfell timeline', JSON.stringify(survey));
       // ARCHIVED PARK (#13 step 14): archive/pw1.mjs.parked.md record 1
       ok('S2 (Q4, PW2 successor): the side menu carries TWO SECTIONS — the board\'s own Cards, then its Pages (Nick\'s PW2 amendment renamed the heading; a Boards section joins only when a board is nested, which this fixture does not do)',
-        JSON.stringify(survey.sections) === JSON.stringify(['Cards', 'Pages']), JSON.stringify(survey.sections));
+        // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+        //> JSON.stringify(survey.sections) === JSON.stringify(['Cards', 'Pages']), JSON.stringify(survey.sections));
+        JSON.stringify(survey.sections) === JSON.stringify(['Notes', 'Pages']), JSON.stringify(survey.sections));
       const cardOrder = survey.titles.filter((t) => /by arrangement/.test(t));
       ok('S2 (Q14, RULED): cards read in THE BOARD\'S OWN ARRANGEMENT — y then x — against a fixture whose creation order is deliberately C,A,B. An order nobody chose is an order nobody can rely on',
         JSON.stringify(cardOrder) === JSON.stringify(['FIRST by arrangement', 'SECOND by arrangement', 'THIRD by arrangement']),

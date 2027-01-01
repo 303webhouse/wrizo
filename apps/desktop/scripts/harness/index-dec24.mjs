@@ -124,7 +124,9 @@ await withHarness(async (app) => {
   const made = await ev("({ offers: [...document.querySelectorAll('[data-index-offer]')].map((b) => b.textContent), editor: !!document.querySelector('.wz-ink-sheet .forward-only-editor'), names: [...document.querySelectorAll('.wz-sliver [data-reorg-parts] [data-part-row] .reorg-parts-name')].map((x) => x.textContent.trim()), hash: location.hash })");
   await frame('index-empty-machina-2560');
   ok('N1 Special Sections lists Index last and makes a Section named Index, last, with the two offers and no editor',
-    list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Cards', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+    //> list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Cards', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
+    list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Notes', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
   const indexId = made.hash.split('/page/')[1];
 
   // N9

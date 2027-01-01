@@ -82,7 +82,7 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
   );
 }
 
-export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go, setUp, only }: CardFieldsProps & { boardId: string; face?: boolean; /** which of its fields are shown here (reorg/backMenu/SourcePane.tsx) */ only?: (id: string, filled: boolean) => boolean; /** where the Card can show its kind's set-up (the press under the last field) */ setUp?: { open: boolean; show: (v: boolean) => void } }) {
+export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go, setUp, only, bare }: CardFieldsProps & { /** the note's own window asks what it is in its Settings (components/board/NoteWindow.tsx), so no row asks it here */ bare?: boolean; boardId: string; face?: boolean; /** which of its fields are shown here (reorg/backMenu/SourcePane.tsx) */ only?: (id: string, filled: boolean) => boolean; /** where the Card can show its kind's set-up (the press under the last field) */ setUp?: { open: boolean; show: (v: boolean) => void } }) {
   const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
@@ -99,9 +99,10 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
     setNaming(null);
     setUp?.show(true);   // a kind just made has no fields yet: its list opens to take them
   };
+  if (bare && !rows.length && !rolled && !(setUp && card.cardKind)) return null;
   return (
     <dl className="wz-cf-facts" data-card-facts="">
-      <div className="wz-cf-row" data-kind-row="">
+      {(!bare || naming !== null) && <div className="wz-cf-row" data-kind-row="">
         <dt>{t('cardKind')}</dt>
         <dd>
           {rolled && <span className="wz-cf-rolled" data-rolled="">{t('diceRolled')}</span>}
@@ -119,7 +120,8 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); make(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setNaming(null); } }} />
           )}
         </dd>
-      </div>
+      </div>}
+      {bare && rolled && <div className="wz-cf-tag"><dt className="wz-cf-rolled" data-rolled="">{t('diceRolled')}</dt></div>}
       {rows.map((row) => (
         <div className="wz-cf-row" key={row.id} data-card-field={row.id}>
           {(row.name === null || namingLost === row.id) && card.cardKind

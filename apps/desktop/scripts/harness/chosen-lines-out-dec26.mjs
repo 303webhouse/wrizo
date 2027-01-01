@@ -69,12 +69,16 @@ try {
 
     await start();
     const CARD = 'She kept the ledger, and why.\nqkih\n\n\n\n\nThe quay.', a = CARD.indexOf(' and why.'), b = CARD.indexOf('\n\nThe quay') + 1;
-    await ev(`window.wrizoCreateJournalPage({ id: 'co6b', text: 'Cards', pageType: 'board', createdAt: '2026-05-01T00:00:00.000Z', source: 'page', origin: 'loose', boxes: ${J([{ id: 'c1', kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.3, z: 1, text: CARD, updatedAt: '2026-05-01T00:00:00.000Z' }])} }); window.wrizoFlushNow(); location.hash = '#/page/co6b'; null`);
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in its own field; the seed gets a name line over the words the case works on). The old line:
+    //> await ev(`window.wrizoCreateJournalPage({ id: 'co6b', text: 'Cards', pageType: 'board', createdAt: '2026-05-01T00:00:00.000Z', source: 'page', origin: 'loose', boxes: ${J([{ id: 'c1', kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.3, z: 1, text: CARD, updatedAt: '2026-05-01T00:00:00.000Z' }])} }); window.wrizoFlushNow(); location.hash = '#/page/co6b'; null`);
+    await ev(`window.wrizoCreateJournalPage({ id: 'co6b', text: 'Cards', pageType: 'board', createdAt: '2026-05-01T00:00:00.000Z', source: 'page', origin: 'loose', boxes: ${J([{ id: 'c1', kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.3, z: 1, text: 'The ledger\n' + CARD, updatedAt: '2026-05-01T00:00:00.000Z' }])} }); window.wrizoFlushNow(); location.hash = '#/page/co6b'; null`);
     await app.waitFor("!!document.querySelector('[data-box-id=\"c1\"]') && !document.querySelector('.wz-splash')", { label: 'the Card', timeout: 25000 }); await sleep(1300);
     const p = await ev("(() => { const r = document.querySelector('[data-box-id=\"c1\"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 20 }; })()");
     await app.doubleClick(p.x, p.y); await app.waitFor("!!document.querySelector('.board-popup-editor')", { label: 'the opened Card', timeout: 15000 }); await sleep(700); await ev(IN('.board-popup-editor'));
     await ev(`window.__choose(${b}, ${a})`); await sleep(200); await press('Backspace', 8); await sleep(3200); const w8 = await ev('window.__words()'), s8 = await saved('co6b');
-    ok('CO8 in a Card: what is saved is what she sees', w8 === CARD.slice(0, a) + CARD.slice(b) && s8 === w8, { seen: w8, saved: s8 });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in its own field; the seed gets a name line over the words the case works on). The old line:
+    //> ok('CO8 in a Card: what is saved is what she sees', w8 === CARD.slice(0, a) + CARD.slice(b) && s8 === w8, { seen: w8, saved: s8 });
+    ok('CO8 in a Card: what is saved is what she sees', w8 === CARD.slice(0, a) + CARD.slice(b) && s8 === 'The ledger\n' + w8, { seen: w8, saved: s8 });
   });
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 400)); }
 console.log(`CHOSEN-LINES-OUT-DEC26 VERIFY: ${fails || count !== EXPECTED ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}, ${EXPECTED} expected`);

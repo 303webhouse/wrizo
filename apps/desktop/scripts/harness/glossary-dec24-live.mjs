@@ -51,7 +51,9 @@ try {
     //> if ((await js(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
     // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
     //> const row = await js(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const c = all.find((x) => x.dataset.kindsPreset === 'words'); return c ? [all.map((x) => x.dataset.kindsPreset).slice(-2), c.querySelector('.wz-bp-name')?.textContent.trim(), c.querySelector('.wz-bp-line')?.textContent.trim()] : null; })()`);
-    const row = await js(`(() => { const c = document.querySelector('${PANEL} [data-kinds-preset="words"]'); return c ? [c.textContent.trim(), !!document.querySelector('${PANEL} [data-kinds-preset="factions"]')] : null; })()`);
+    // SUCCESSOR (FIX, Jan 1: L137's preset tiles hold the name in its own line over what it is for). The old line:
+    //> const row = await js(`(() => { const c = document.querySelector('${PANEL} [data-kinds-preset="words"]'); return c ? [c.textContent.trim(), !!document.querySelector('${PANEL} [data-kinds-preset="factions"]')] : null; })()`);
+    const row = await js(`(() => { const c = document.querySelector('${PANEL} [data-kinds-preset="words"]'); return c ? [c.querySelector('b')?.textContent.trim(), !!document.querySelector('${PANEL} [data-kinds-preset="factions"]')] : null; })()`);
     await press(`${PANEL} [data-kinds-preset="words"]`, 2600);
     const made0 = ((await stored()).find((e) => e.id === 'wds')?.boxes ?? []).find((b) => b.cardKindDef?.id === 'word')?.cardKindDef;
     // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:

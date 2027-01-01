@@ -39,7 +39,9 @@ try {
     await ev("document.querySelector('[data-replace-all]')?.click(); null"); await sleep(900);
     const said = () => { return ev("({ done: document.querySelector('[data-replace-said]')?.textContent ?? null, left: document.querySelector('[data-replace-left]')?.textContent ?? null })"); };
     const s1 = await said();
-    ok('R1 it says what still stands on Cards and in notes, with Rename Everywhere', /Replaced 3 /.test(s1.done || '') && s1.left === '2 more on Cards and in Notes. Rename Everywhere', s1);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, so one word covers both). The old line:
+    //> ok('R1 it says what still stands on Cards and in notes, with Rename Everywhere', /Replaced 3 /.test(s1.done || '') && s1.left === '2 more on Cards and in Notes. Rename Everywhere', s1);
+    ok('R1 it says what still stands in Notes, with Rename Everywhere', /Replaced 3 /.test(s1.done || '') && s1.left === '2 more in Notes. Rename Everywhere', s1);
     await ev("document.querySelector('[data-rename-else]')?.click(); null"); await sleep(700);
     const win = await ev("({ old: document.querySelector('[data-rename-else-old]')?.value ?? null, now: document.querySelector('[data-rename-else-new]')?.value ?? null, places: [...document.querySelectorAll('[data-rename-else-place]')].map((x) => x.textContent) })");
     ok('R2 both names are filled in; her Card and the note made here are listed, not the note made elsewhere', win.old === 'Ilse' && win.now === 'Isra' && win.places.length === 2 && win.places.some((x) => /VARRO/.test(x)) && win.places.some((x) => /ledger/.test(x)) && !win.places.some((x) => /boat/.test(x)), win);
@@ -48,7 +50,9 @@ try {
     ok('R3 one press renames them, in her capitals; the other note is left', /^ISRA VARRO\n/.test(after.card || '') && /^Isra must/.test(after.mine || '') && /^Ilse is a good name/.test(after.other || '') && /Isra counted\. Isra waited\./.test(after.one || ''), after);
     await ev("document.querySelector('[data-rename-else-undo]')?.click(); null"); await sleep(900);
     const back = await held(), s2 = await said();
-    ok('R4 Undo puts the Card and the note back, and the line stands again', /^ILSE VARRO\n/.test(back.card || '') && /^Ilse must/.test(back.mine || '') && /Isra counted/.test(back.one || '') && /2 more on Cards/.test(s2.left || ''), { back, s2 });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, so one word covers both). The old line:
+    //> ok('R4 Undo puts the Card and the note back, and the line stands again', /^ILSE VARRO\n/.test(back.card || '') && /^Ilse must/.test(back.mine || '') && /Isra counted/.test(back.one || '') && /2 more on Cards/.test(s2.left || ''), { back, s2 });
+    ok('R4 Undo puts the Card and the note back, and the line stands again', /^ILSE VARRO\n/.test(back.card || '') && /^Ilse must/.test(back.mine || '') && /Isra counted/.test(back.one || '') && /2 more in Notes/.test(s2.left || ''), { back, s2 });
   }, { room: 'day' });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 

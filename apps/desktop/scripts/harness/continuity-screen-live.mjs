@@ -128,7 +128,9 @@ await withHarness(async (app) => {
   const FOOT = "(() => { const f = document.querySelector('[data-cc] .wz-cc-foot'), p = document.querySelector('.wz-tutor-panel'); return f && p ? Math.round(p.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom) : null; })()";
   const mark = await ev("(() => { const t = document.querySelector('[data-cc-send] .wz-said-tile'); if (!t) return null; const c = getComputedStyle(t).color.match(/[0-9.]+/g).map(Number); return Math.round((c[0] + c[1] + c[2]) / 3); })()");
   const footBefore = await ev(FOOT);
-  ok('K2 the door above Where Did I Say That?; before she presses: what is sent, to whom, what is kept; nothing sent', J(doors) === J(['Continuity Check', 'Where Did I Say That?']) && J(before.sends) === J(['Chapter Seven19 Words', 'People2 Cards', 'Map1 Card']) && before.total === '3 Cards, with their words and fields.' && /DeepSeek/.test(before.to || '') && /China/.test(before.to || '') && before.keeps === 'KeepsOnly which pairs you mark Both Right' && await calls() === 0, { doors, before });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('K2 the door above Where Did I Say That?; before she presses: what is sent, to whom, what is kept; nothing sent', J(doors) === J(['Continuity Check', 'Where Did I Say That?']) && J(before.sends) === J(['Chapter Seven19 Words', 'People2 Cards', 'Map1 Card']) && before.total === '3 Cards, with their words and fields.' && /DeepSeek/.test(before.to || '') && /China/.test(before.to || '') && before.keeps === 'KeepsOnly which pairs you mark Both Right' && await calls() === 0, { doors, before });
+  ok('K2 the door above Where Did I Say That?; before she presses: what is sent, to whom, what is kept; nothing sent', J(doors) === J(['Continuity Check', 'Where Did I Say That?']) && J(before.sends) === J(['Chapter Seven19 Words', 'People2 Notes', 'Map1 Note']) && before.total === '3 Notes, with their words and fields.' && /DeepSeek/.test(before.to || '') && /China/.test(before.to || '') && before.keeps === 'KeepsOnly which pairs you mark Both Right' && await calls() === 0, { doors, before });
   ok('K13 her page\'s words stand where they stood with the check open', J(await ev(RECT)) === J(rect) && !!rect, { rect });
   await press('[data-cc-check]', 700);
   const asked = await ev("[!!document.querySelector('[data-tutor-agree]'), window.wrizoContinuityRoad.calls.length]");
@@ -144,7 +146,9 @@ await withHarness(async (app) => {
   ok('K15 the foot stands at the menu\'s foot, before she presses and after', footBefore !== null && footAfter !== null && Math.abs(footBefore) <= 24 && Math.abs(footAfter) <= 24, { footBefore, footAfter });
   ok('K4 the pairs: asked, counted, under their kinds, her own lines with where they stand; an unknown kind dropped; the foot says what was read',
     J(strips) === J([['Kin', [['Chapter Seven', LINE_KIN], ['People · Jory Oake · Born', 'Ledger 389'], ['People · Maren Oake · Born', 'Ledger 391']]], ['Name', [['Chapter Seven', LINE_NAME], ['Map · Orrin’s Ford', 'A day upriver on the Sele.']]]])
-      && /Asked/.test(head || '') && /2 Pairs/.test(head || '') && /Chapter Seven and 3 Cards, read by AI\./.test(foot || '') && /It can miss things\./.test(foot || ''), { strips, head, foot });
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> && /Asked/.test(head || '') && /2 Pairs/.test(head || '') && /Chapter Seven and 3 Cards, read by AI\./.test(foot || '') && /It can miss things\./.test(foot || ''), { strips, head, foot });
+      && /Asked/.test(head || '') && /2 Pairs/.test(head || '') && /Chapter Seven and 3 Notes, read by AI\./.test(foot || '') && /It can miss things\./.test(foot || ''), { strips, head, foot });
 
   await press('[data-cc-pair] [data-cc-place]', 1200);
   // SUCCESSOR (Fable, Dec 23, 11:46 pm: the lights wear the app's own names through reorg/greenLight.ts, a pair for a dark page). The former line, verbatim:
@@ -203,7 +207,9 @@ await withHarness(async (app) => {
   await openBack();
   await press('[data-cc-door]', 900);
   const bareSay = await ev(TEXT('[data-cc-nocards]'));
-  ok('K11 no Cards, said, and nothing is sent', /No Cards yet in The Salt Road\./.test(bareSay || '') && /Nothing was sent\./.test(bareSay || '') && await ev("!document.querySelector('[data-cc-check]')") && await calls() === 0, { bareSay });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('K11 no Cards, said, and nothing is sent', /No Cards yet in The Salt Road\./.test(bareSay || '') && /Nothing was sent\./.test(bareSay || '') && await ev("!document.querySelector('[data-cc-check]')") && await calls() === 0, { bareSay });
+  ok('K11 no Cards, said, and nothing is sent', /No Notes yet in The Salt Road\./.test(bareSay || '') && /Nothing was sent\./.test(bareSay || '') && await ev("!document.querySelector('[data-cc-check]')") && await calls() === 0, { bareSay });
 
   // K17: every word of hers in the strips, against what stands behind it
   const READ = `(() => {

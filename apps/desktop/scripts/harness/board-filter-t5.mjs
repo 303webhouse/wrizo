@@ -113,17 +113,23 @@ await withHarness(async (app) => {
   const p1 = await colour('c');
   const one = await S();
   await shot('colour');
-  ok('F2 a colour dims exactly the others; nothing moves; the count reads 2 of 6 Cards', p1 && dimmedAre(one, ['c2', 'c3', 'c5', 'c6']) && rects(one) === rects(off) && one.count === '2 of 6 Cards', { p1, one });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('F2 a colour dims exactly the others; nothing moves; the count reads 2 of 6 Cards', p1 && dimmedAre(one, ['c2', 'c3', 'c5', 'c6']) && rects(one) === rects(off) && one.count === '2 of 6 Cards', { p1, one });
+  ok('F2 a colour dims exactly the others; nothing moves; the count reads 2 of 6 Notes', p1 && dimmedAre(one, ['c2', 'c3', 'c5', 'c6']) && rects(one) === rects(off) && one.count === '2 of 6 Notes', { p1, one });
   const p2 = await colour('d');
   const two = await S();
-  ok('F2 a second colour: either one matches', p2 && dimmedAre(two, ['c2', 'c5', 'c6']) && rects(two) === rects(off) && two.count === '3 of 6 Cards', { p2, two });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('F2 a second colour: either one matches', p2 && dimmedAre(two, ['c2', 'c5', 'c6']) && rects(two) === rects(off) && two.count === '3 of 6 Cards', { p2, two });
+  ok('F2 a second colour: either one matches', p2 && dimmedAre(two, ['c2', 'c5', 'c6']) && rects(two) === rects(off) && two.count === '3 of 6 Notes', { p2, two });
   await colour('c'); await colour('d');
   const p3 = await noWords();
   const bare = await S();
   ok('F2 "no words yet": only the Cards with no words stay lit (a Page card dims)', p3 && dimmedAre(bare, ['c1', 'c3', 'c5', 'c6']) && rects(bare) === rects(off), { p3, bare });
   await colour('c');
   const both = await S();
-  ok('F2 a colour and "no words yet" together: both must hold', dimmedAre(both, ['c1', 'c2', 'c3', 'c5', 'c6']) && both.count === '1 of 6 Cards', both);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('F2 a colour and "no words yet" together: both must hold', dimmedAre(both, ['c1', 'c2', 'c3', 'c5', 'c6']) && both.count === '1 of 6 Cards', both);
+  ok('F2 a colour and "no words yet" together: both must hold', dimmedAre(both, ['c1', 'c2', 'c3', 'c5', 'c6']) && both.count === '1 of 6 Notes', both);
   const landed = await ev(`(() => { const el = document.querySelector(${J(card('c3'))}); const was = el?.getAttribute('data-filtered-out'); el?.removeAttribute('data-filtered-out'); return was === 'true'; })()`);
   const mutant = await S();
   ok('M2 (mutant) the dim mark taken off one Card: the dim read goes red', landed && !dimmedAre(mutant, ['c1', 'c2', 'c3', 'c5', 'c6']), { landed, mutant });
@@ -259,18 +265,24 @@ await withHarness(async (app) => {
   const g3 = await press('[data-filter-tag="ch3"]');
   const tagged = await T();
   await shot('tag');
-  ok('G3 a tag: its chip stands, the list shuts, exactly the Cards that do not say it dim (another case and a stored backslash both read), nothing moves', g3 && J(tagged.chips) === J(['#ch3']) && tagged.list === null && J(tagged.out) === J(['t3', 't4', 't5']) && tagged.count === '3 of 6 Cards' && tagged.rects === plain.rects, { g3, tagged });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('G3 a tag: its chip stands, the list shuts, exactly the Cards that do not say it dim (another case and a stored backslash both read), nothing moves', g3 && J(tagged.chips) === J(['#ch3']) && tagged.list === null && J(tagged.out) === J(['t3', 't4', 't5']) && tagged.count === '3 of 6 Cards' && tagged.rects === plain.rects, { g3, tagged });
+  ok('G3 a tag: its chip stands, the list shuts, exactly the Cards that do not say it dim (another case and a stored backslash both read), nothing moves', g3 && J(tagged.chips) === J(['#ch3']) && tagged.list === null && J(tagged.out) === J(['t3', 't4', 't5']) && tagged.count === '3 of 6 Notes' && tagged.rects === plain.rects, { g3, tagged });
   await press('[data-filter-tag-add]');
   const rest = await T();
   const g4 = await press('[data-filter-tag="road"]');
   const either = await T();
-  ok('G4 a second tag: either one matches, and a picked tag leaves the list', g4 && J(rest.list) === J(['place/gate:1', 'road:1']) && J(either.chips) === J(['#ch3', '#road']) && J(either.out) === J(['t4', 't5']) && either.count === '4 of 6 Cards', { rest: rest.list, either });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('G4 a second tag: either one matches, and a picked tag leaves the list', g4 && J(rest.list) === J(['place/gate:1', 'road:1']) && J(either.chips) === J(['#ch3', '#road']) && J(either.out) === J(['t4', 't5']) && either.count === '4 of 6 Cards', { rest: rest.list, either });
+  ok('G4 a second tag: either one matches, and a picked tag leaves the list', g4 && J(rest.list) === J(['place/gate:1', 'road:1']) && J(either.chips) === J(['#ch3', '#road']) && J(either.out) === J(['t4', 't5']) && either.count === '4 of 6 Notes', { rest: rest.list, either });
   const g5 = await press('[data-filter-tag-chip="road"]');
   const taken = await T();
   ok('G5 the chip takes its tag out', g5 && J(taken.chips) === J(['#ch3']) && J(taken.out) === J(['t3', 't4', 't5']), { g5, taken });
   await colour('c');
   const bothT = await T();
-  ok('G6 a tag and a colour: both must hold', J(bothT.out) === J(['t2', 't3', 't4', 't5', 't6']) && bothT.count === '1 of 6 Cards', bothT);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('G6 a tag and a colour: both must hold', J(bothT.out) === J(['t2', 't3', 't4', 't5', 't6']) && bothT.count === '1 of 6 Cards', bothT);
+  ok('G6 a tag and a colour: both must hold', J(bothT.out) === J(['t2', 't3', 't4', 't5', 't6']) && bothT.count === '1 of 6 Notes', bothT);
   await colour('c');
   await press('[data-filter-tag-chip="ch3"]');
 

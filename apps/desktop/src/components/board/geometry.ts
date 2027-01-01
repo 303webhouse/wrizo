@@ -36,7 +36,13 @@ export const NEW_CARD_W = 0.4;
 export const NEW_CARD_H = 0.08;
 // A NEW CARD IS AS WIDE AS THE LAST ONE MADE ON THAT BOARD (Fable, Dec 26, 3:11): a fifth of the Board where there is none, and never under 240 px. A picture's Card and a saved talk's are not
 // asked: their width is the picture's or the talk's. store's generateId() begins with the time (base 36), so the greatest is the last made; an id of another make counts as older, the last listed winning.
-export const NEW_CARD_SHARE = 0.2;
+// A NOTE'S THREE SIZES ON A BOARD, in pixels at 100% (Nick, Dec 31: "sizing, too, should be easily editable"): a slip, a notecard, a sheet. Fit follows the words, as a new one always has.
+export const NOTE_SIZES: Readonly<Record<'s' | 'm' | 'l', readonly [number, number]>> = { s: [210, 126], m: [300, 190], l: [440, 290] };
+/** her drawing under a note's words keeps its own units, so it is one drawing in the window, on the Board's face and on every screen */
+export const NOTE_DRAW = { w: 1000, h: 380 };
+export const NEW_CARD_SHARE = 0.16;   // a notecard: 300 wide on a full window (Dec 31; a fifth until then)
+/** the least height of a note that follows its words, by its own width: a card, not a strip. One wider than a sheet is held no taller than a sheet is */
+export const noteLeast = (w: number): number => Math.max(MIN_TEXT_H, Math.min(w, 0.275) * 0.42);
 export const NEW_CARD_MIN_PX = 240;
 const madeAt = (id: string): number => (/^[0-9a-z]{16,}$/.test(id) ? parseInt(id.slice(0, 8), 36) : 0);
 export function newCardW(boxes: Box[], pageWidthPx: number): number {

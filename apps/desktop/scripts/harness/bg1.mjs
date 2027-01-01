@@ -165,7 +165,9 @@ await withHarness(async (app) => {
   const openDoors = await doorLabels(app);
   // ARCHIVED PARK (#13 step 14): archive/bg1.mjs.parked.md record 1
   ok('S1 (OPEN) [guided-w3 successor]: an empty ordinary board renders the Beginnings row with exactly its three doors - New Card · Presets · Connect Pages (no New Page)',
-    JSON.stringify(openDoors) === JSON.stringify(['New Card', 'Presets', 'Connect Pages']), JSON.stringify(openDoors));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+    //> JSON.stringify(openDoors) === JSON.stringify(['New Card', 'Presets', 'Connect Pages']), JSON.stringify(openDoors));
+    JSON.stringify(openDoors) === JSON.stringify(['New Note', 'Presets', 'Connect Pages']), JSON.stringify(openDoors));
 
   // Quiet olive — the brief's own word for the doors' color, and the hue the
   // house reserves for "this is a door" (--accent-rest, #96a05a).
@@ -195,15 +197,25 @@ await withHarness(async (app) => {
   await setBoardMode(app, 'storyboard');
   const sbDoors = await doorLabels(app);
   // ARCHIVED PARK (#13 step 14): archive/bg1.mjs.parked.md record 4
-  ok('S1 (STORYBOARD) [guided-w3 successor]: the row is Presets · New Lane · New Card - the brief\'s own set for this mode, in order',
-    JSON.stringify(sbDoors) === JSON.stringify(['Presets', 'New Lane', 'New Card']), JSON.stringify(sbDoors));
+  // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard and the Outline their own empty state). The old line:
+  //> ok('S1 (STORYBOARD) [guided-w3 successor]: the row is Presets · New Lane · New Card - the brief\'s own set for this mode, in order',
+  ok('S1 (STORYBOARD) (successor): an empty Storyboard draws no beginnings row; it offers a new row itself',
+    //> // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+    sbDoors.length === 0 && (await app.evalJs("!!document.querySelector('[data-row-add]')")) === true, JSON.stringify(sbDoors));
+    //> JSON.stringify(sbDoors) === JSON.stringify(['Presets', 'New Lane', 'New Card']), JSON.stringify(sbDoors));
+    //> JSON.stringify(sbDoors) === JSON.stringify(['Presets', 'New Row', 'New Note']), JSON.stringify(sbDoors));
 
   // OUTLINE's own two.
   await setBoardMode(app, 'outline');
   const olDoors = await doorLabels(app);
   // ARCHIVED PARK (#13 step 14): archive/bg1.mjs.parked.md record 5
-  ok('S1 (OUTLINE) [guided-w3 successor]: the row is New Card · Presets - the brief\'s own set for this mode, in order',
-    JSON.stringify(olDoors) === JSON.stringify(['New Card', 'Presets']), JSON.stringify(olDoors));
+  // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard and the Outline their own empty state). The old line:
+  //> ok('S1 (OUTLINE) [guided-w3 successor]: the row is New Card · Presets - the brief\'s own set for this mode, in order',
+  ok('S1 (OUTLINE) (successor): an empty Outline draws no beginnings row; its waiting line is the beginning',
+    //> // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+    olDoors.length === 0 && (await app.evalJs("!!document.querySelector('[data-outline-new]')")) === true, JSON.stringify(olDoors));
+    //> JSON.stringify(olDoors) === JSON.stringify(['New Card', 'Presets']), JSON.stringify(olDoors));
+    //> JSON.stringify(olDoors) === JSON.stringify(['New Note', 'Presets']), JSON.stringify(olDoors));
 
   // The projections' old empty lines are gone where the row stands.
   const projectionEmptyGone = await app.evalJs("!document.querySelector('.board-projection-empty')");
@@ -218,15 +230,22 @@ await withHarness(async (app) => {
   // ==========================================================================
   await freshBoard(app, 'bg1-lane-board', [], LAPTOP_W, 900);
   await setBoardMode(app, 'storyboard');
-  await clickDoor(app, 'newLane');
+  // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows; an empty one offers its own New Row, not the beginnings door). The old line:
+  //> await clickDoor(app, 'newLane');
+  await app.evalJs("document.querySelector('[data-row-add]').click()");
   await waitPersist(app, "((JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === 'bg1-lane-board')?.boxes || []).find(b => b.kind === 'board-meta')?.lanes || []).length === 1");
   const lanesAfter = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === 'bg1-lane-board')?.boxes || []).find(b => b.kind === 'board-meta')?.lanes || []");
   ok('S1: New Lane genuinely lays a lane on the board-meta registry (zero schema — the existing lanes[] field), from an empty storyboard where no lane control existed at all before BG1',
     Array.isArray(lanesAfter) && lanesAfter.length === 1 && typeof lanesAfter[0].id === 'string', JSON.stringify(lanesAfter));
-  ok('S1: the row survives a lane — a lane is not furniture, so New Lane can be followed by New Card (never a dead end)',
-    (await rowPresent(app)) === true);
+  // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows, each with its own New Note). The old line:
+  //> ok('S1: the row survives a lane — a lane is not furniture, so New Lane can be followed by New Card (never a dead end)',
+  ok('S1: the new row offers a note of its own — never a dead end',
+    //> (await rowPresent(app)) === true);
+    (await app.evalJs("!!document.querySelector('[data-sb-add]')")) === true);
 
-  await clickDoor(app, 'newCard');
+  // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows, each with its own New Note). The old line:
+  //> await clickDoor(app, 'newCard');
+  await app.evalJs("document.querySelector('[data-sb-add]').click()");
   await waitPersist(app, "(JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === 'bg1-lane-board')?.boxes || []).filter(b => b.kind === 'text').length === 1");
   const afterCardInSb = await app.evalJs(`({
     row: !!document.querySelector('.wz-beginnings'),
@@ -317,7 +336,9 @@ await withHarness(async (app) => {
   const planBoardDoors = await doorLabels(app);
   // ARCHIVED PARK (#13 step 14): archive/bg1.mjs.parked.md record 7
   ok('S1 [guided-w3 successor]: a paired plan board takes OPEN\'s row - an ordinary board with the ordinary three doors',
-    JSON.stringify(planBoardDoors) === JSON.stringify(['New Card', 'Presets', 'Connect Pages']), JSON.stringify(planBoardDoors));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+    //> JSON.stringify(planBoardDoors) === JSON.stringify(['New Card', 'Presets', 'Connect Pages']), JSON.stringify(planBoardDoors));
+    JSON.stringify(planBoardDoors) === JSON.stringify(['New Note', 'Presets', 'Connect Pages']), JSON.stringify(planBoardDoors));
 
   // ==========================================================================
   // S2 — the page's row. THE load-bearing check first: the page is already

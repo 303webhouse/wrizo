@@ -56,7 +56,11 @@ const NAMES = ['Map', 'Thumbnail Sheet', 'Comic Pages', 'Splash and Strips', 'Ma
 //>const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.'];
 // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
 //>const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three lanes of Cards: every minute, every session, the whole game.'];
-const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three lanes of Cards: every minute, every session, the whole game.'];
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+//> const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three lanes of Cards: every minute, every session, the whole game.'];
+// SUCCESSOR (FIX, Jan 1: L137 calls the Card a Note, here in what E-konte makes). The old line:
+//> const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three rows of Notes: every minute, every session, the whole game.'];
+const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a Note beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three rows of Notes: every minute, every session, the whole game.'];
 const COMIC_LINE = 'Blank comic pages to rough in, one Sheet for each page.';
 const COMIC_MUST = 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.';
 const THUMB_ASK = 'What is the one thing this page must show?';
@@ -134,25 +138,32 @@ await withHarness(async (app) => {
   //> return { doors: [...d.querySelectorAll('[data-door]')].map((e) => e.getAttribute('data-door')), word: (door?.querySelector('.wz-door-word')?.textContent || '').trim(), open: door?.getAttribute('aria-expanded'), rows, decks: d.querySelectorAll('[data-deck-id]').length };`);
   //> const pickerGood = (p) => !!p && p.word === 'Visual' && p.open === 'true' && p.doors.indexOf('visual') === p.doors.length - 2 && p.doors[p.doors.length - 1] === 'guide' && p.decks === 0
   //> && same(p.rows.map((r) => r.id), IDS) && same(p.rows.map((r) => r.name), NAMES) && same(p.rows.map((r) => r.makes), MAKES) && p.rows.every((r) => r.row && r.q);
+  // SUCCESSOR (FIX, Jan 1: L137 stands Board presets by eight parts, with no Visual family; a tile names itself in its bold word, and the one "?" is beside the tile she points at). In the script below, the old words were:
+  // d.querySelector('[data-new-group="visual"]'); family.querySelectorAll('[data-visual-id]'); name: (b.textContent || '').trim()
   const picker = (root = PICKER) => run(app, `const d = document.querySelector('${root}'); if (!d) return null;
     const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
-    const family = d.querySelector('[data-new-group="visual"]'); if (!family) return { family: false };
-    const rows = [...family.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
-      name: (b.textContent || '').trim(), makes: (b.getAttribute('title') || '').trim(),
+    const family = d.querySelector('[data-board-presets] .wz-pg-list'); if (!family) return { family: false };
+    const rows = [...family.querySelectorAll('[data-need] [data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
+      name: (b.querySelector('b')?.textContent || '').trim(), makes: (b.getAttribute('title') || '').trim(),
       row: onTop(b), q: onTop(family.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
     return { family: true, word: (family.querySelector('h3')?.textContent || '').trim(), rows };`);
   const byId = (a, b) => a.localeCompare(b);
-  const pickerGood = (p) => !!p && p.family && p.word === 'Visual' && same(p.rows.map((r) => r.id).sort(byId), [...IDS].sort(byId))
-    && p.rows.every((r) => r.name === NAMES[IDS.indexOf(r.id)] && r.makes === MAKES[IDS.indexOf(r.id)] && r.row && r.q);
+  // SUCCESSOR (FIX, Jan 1: L137 stands Board presets by eight parts, with no Visual family; a tile names itself in its bold word, and the one "?" is beside the tile she points at). The old lines:
+  //> const pickerGood = (p) => !!p && p.family && p.word === 'Visual' && same(p.rows.map((r) => r.id).sort(byId), [...IDS].sort(byId))
+  //> && p.rows.every((r) => r.name === NAMES[IDS.indexOf(r.id)] && r.makes === MAKES[IDS.indexOf(r.id)] && r.row && r.q);
+  const pickerGood = (p) => !!p && p.family && same(p.rows.map((r) => r.id).sort(byId), [...IDS].sort(byId))
+    && p.rows.every((r) => r.name === NAMES[IDS.indexOf(r.id)] && r.makes === MAKES[IDS.indexOf(r.id)] && r.row);
   // on a card the "?" stands beside it, so its ground is the card's
+  // SUCCESSOR (FIX, Jan 1: L137 stands Board presets by eight parts, with no Visual family; a tile names itself in its bold word, and the one "?" is beside the tile she points at): Comic Pages is pointed first, so its one "?" is beside it. Old selector: [data-new-group="visual"] .wz-drawer-note-btn
   const pickerMarks = async (root = PICKER) => {
+    await run(app, `document.querySelector('${root} [data-need] [data-visual-id="visual-comic"]')?.focus(); return null;`);
     await app.mouseMove(40, 750);
     await sleep(500);
     return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
       const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
       // SUCCESSOR (VISUAL-B, Dec 26; New's view has rows, no cards), verbatim:
       //> return [...document.querySelectorAll('${root} .wz-visual-row .wz-drawer-note-btn')].map((b) => {
-      return [...document.querySelectorAll('${root} [data-new-group="visual"] .wz-drawer-note-btn')].map((b) => {
+      return [...document.querySelectorAll('${root} .wz-pg-look .wz-drawer-note-btn')].map((b) => {
         // SUCCESSOR (VISUAL-B, Dec 26; the "?" stands on the window's own ground), verbatim:
         //> const back = rgb(getComputedStyle(b.closest('.wz-visual-row').querySelector('.wz-bp-card')).backgroundColor); const fore = rgb(getComputedStyle(b).color);
         let under = 'rgb(255, 255, 255)'; for (let x = b; x; x = x.parentElement) { const bg = getComputedStyle(x).backgroundColor, n = rgb(bg); if (bg !== 'transparent' && n.length >= 3 && (n.length < 4 || n[3] > 0.5)) { under = bg; break; } }
@@ -198,7 +209,9 @@ await withHarness(async (app) => {
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
     //> await press(`${PICKER} [data-door="visual"]`, 700);
     const p = await picker();
-    ok(`P1 [${tag}] [PRESETS successor] the Visual door stands before the Guide and opens the four presets, each with its name and "It Makes", each reachable`, dressed && pickerGood(p), { worn: w, p });
+    // SUCCESSOR (FIX, Jan 1: L137 stands Board presets by eight parts, with no Visual family; a tile names itself in its bold word, and the one "?" is beside the tile she points at). The old line:
+    //> ok(`P1 [${tag}] [PRESETS successor] the Visual door stands before the Guide and opens the four presets, each with its name and "It Makes", each reachable`, dressed && pickerGood(p), { worn: w, p });
+    ok(`P1 [${tag}] [PRESETS successor] Board presets stand the drawing presets among the eight parts, each with its name and "It Makes", each reachable`, dressed && pickerGood(p), { worn: w, p });
     const ratios = await pickerMarks();
     // PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
     //>ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
@@ -206,7 +219,9 @@ await withHarness(async (app) => {
     //>ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 8 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
     // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
     //>ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 12 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
-    ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 16 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    // SUCCESSOR (FIX, Jan 1: L137 stands Board presets by eight parts, with no Visual family; a tile names itself in its bold word, and the one "?" is beside the tile she points at). The old line:
+    //> ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 16 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    ok(`P4 [${tag}] [PRESETS successor] the "?" at rest reads 4.5:1 or better beside its preset`, dressed && ratios.length === 1 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
     await press(qOf('visual-comic', PICKER));
     const n = await note(PICKER);
     await escape();

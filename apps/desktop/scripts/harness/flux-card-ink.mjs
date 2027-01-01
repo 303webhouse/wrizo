@@ -115,7 +115,9 @@ await withHarness(async (app) => {
       // The floor is asserted ONLY where this ticket actually moved the
       // value; the other two tones assert no worse than their own
       // already-shipped number, so a future regression still goes red here.
-      const eyebrowC = await contrastOf(app, '.board-popup-eyebrow');
+      // SUCCESSOR (FIX, Jan 1: L137, the window has no eyebrow line; the note's name stands at its head). The old line:
+      //> const eyebrowC = await contrastOf(app, '.board-popup-eyebrow');
+      const eyebrowC = await contrastOf(app, '.wz-nw-name');
       const closeC = await contrastOf(app, '.board-popup-close');
       // ARCHIVED PARK (#13 step 14): archive/flux-card-ink.mjs.parked.md record 1
       ok(`${T} C3 [faint-text-sweep successor]: the pop-up's eyebrow label carries against its stock (computed ${eyebrowC?.ratio}:1, >= ${FLOOR})`, !!eyebrowC && eyebrowC.ratio >= FLOOR, JSON.stringify(eyebrowC));
@@ -164,7 +166,9 @@ await withHarness(async (app) => {
       const lib = {
         'a Preset name': await contrastOf(app, '[data-new-window] [data-deck-id="character-study"] span'),
         'the window\'s head': await contrastOf(app, '[data-new-window] .wz-new-head h2'),
-        'a family head': await contrastOf(app, '[data-new-window] [data-new-group="work"] h3'),
+        // SUCCESSOR (FIX, Jan 1: L137 groups a Board's presets by what she needs). The old line:
+        //> 'a family head': await contrastOf(app, '[data-new-window] [data-new-group="work"] h3'),
+        'a family head': await contrastOf(app, '[data-new-window] [data-new-group="win"] h3'),
         'the close X': await contrastOf(app, '[data-new-window] [data-new-close]'),
       };
       for (const [what, c] of Object.entries(lib)) ok(`${T} C5 [New's view successor]: ${what} carries against its own ground (computed ${c?.ratio}:1, >= ${FLOOR})`, !!c && c.ratio >= FLOOR, JSON.stringify(c));

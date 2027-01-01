@@ -153,7 +153,9 @@ const storyBypass = (raw) => {
   const purges = [...un.matchAll(/purge(?:Entry|Project)\(/g)].map((m) => m.index);
   if (i < 0 || !purges.length || purges.some((x) => x < i || x > j)) bad.push('undoChapter: a purge stands outside if (whole)');
   if (!/getDeletedEntries\(\)/.test(am)) bad.push('asMade does not count what she has sent to the Trash from the Page');
-  if (!/getTrashedCards\(\)/.test(am)) bad.push('asMade does not count a Card she has sent to the Trash from the Plan');
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> if (!/getTrashedCards\(\)/.test(am)) bad.push('asMade does not count a Card she has sent to the Trash from the Plan');
+  if (!/getTrashedCards\(\)/.test(am)) bad.push('asMade does not count a Note she has sent to the Trash from the Plan');
   return bad;
 };
 // A PRESET MEETS A PLAN, ITS ONE BYPASS (FIX; Fable, Dec 10, 12:57 am: "A fifth named bypass: YES, on the same terms as the chapter's Undo"): reorg/backMenu/planPresetMeet.ts calls softDeleteEntry in ONE place,
@@ -172,7 +174,9 @@ const meetBypass = (raw) => {
   const purges = [...un.matchAll(/purge(?:Entry|Project)\(/g)].map((m) => m.index);
   if (i < 0 || !purges.length || purges.some((x) => x < i || x > j)) bad.push('undoNewPlan: a purge stands outside if (whole)');
   if (!/asStored\(boardId\) === made/.test(am)) bad.push('planAsMade does not compare the Plan with what was made');
-  if (!/getTrashedCards\(\)/.test(am)) bad.push('planAsMade does not count a Card she has sent to the Trash from the Plan');
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> if (!/getTrashedCards\(\)/.test(am)) bad.push('planAsMade does not count a Card she has sent to the Trash from the Plan');
+  if (!/getTrashedCards\(\)/.test(am)) bad.push('planAsMade does not count a Note she has sent to the Trash from the Plan');
   return bad;
 };
 // IMPORT A FOLDER OF NOTES, ITS ONE BYPASS (PRESETS-B, Dec 24; Fable, the L114 pair: the sixth, on the same terms as the chapter's and the Plan's Undo): store/notesImport.ts calls softDeleteEntry in ONE place,
@@ -358,12 +362,16 @@ const scrivBypass = (raw) => {
   mm('Undo that no longer asks whether the Plan is as made', (t) => t.replace('const whole = planAsMade(boardId, made);', 'const whole = true;'));
   mm('a purge for every Undo', (t) => t.replace('if (whole) {', 'if (made) {'));
   mm('planAsMade forgetting what is on the Plan now', (t) => t.replace('asStored(boardId) === made', 'made !== null'));
-  mm('planAsMade forgetting a Card she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> mm('planAsMade forgetting a Card she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
+  mm('planAsMade forgetting a Note she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
   const sm = (name, fn) => { const m = fn(STORY_RAW); const r = m !== STORY_RAW ? storyBypass(m) : null; ok('S1 (story mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== STORY_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== STORY_RAW, problems: r })); };
   sm('Undo that no longer asks whether the Page is as made', (t) => t.replace('const whole = asMade(made);', 'const whole = true;'));
   sm('a purge for every Undo', (t) => t.replace('if (whole) {', 'if (made) {'));
   sm('asMade forgetting what she has trashed from the Page', (t) => t.replace('...getDeletedEntries()', '...[]'));
-  sm('asMade forgetting a Card she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> sm('asMade forgetting a Card she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
+  sm('asMade forgetting a Note she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
   const mut = callers2(SRC, { 'components/cascade/PlanPanel.tsx': (t) => t.replace('onClick={() => requestDelete(() => { softDeleteEntry(id); })}', 'onClick={() => { softDeleteEntry(id); }}') });
   ok('S1 (mutant): a delete that skips the gate turns the guard RED (the mutation landed)', mut.length > 0, JSON.stringify(mut));
   // each mutant is a text rewrite of reorg/parts.ts; it must LAND (the text changed) and turn partsBypass red
@@ -495,7 +503,9 @@ await withHarness(async (app) => {
     //>JSON.stringify(m1) === JSON.stringify(['Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
     // PARKED, NOT DELETED (NOMAD, Dec 26; Fable, Dec 25, 11:45 pm: "Connect to a Card", over "Connect to a Page", where the Board holds another Card), the old list verbatim:
     //> JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash'])
-    JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Card', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Card', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Note', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
   const canvas1 = await canvasRect(app);
   ok('K4: the menu is an overlay - the canvas rect is identical with it open (page primacy)', JSON.stringify(canvas0) === JSON.stringify(canvas1), JSON.stringify({ canvas0, canvas1 }));
   await app.key('Escape'); await sleep(200);
@@ -631,12 +641,18 @@ await withHarness(async (app) => {
     //>ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset, then a line and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete board']), JSON.stringify(me));
     // SUCCESSOR (FIX; Fable, Dec 30: New Note is in a Board's right-click menu), the old line verbatim:
     //> ok('K10 [one right-click]: a right-click on empty board offers Paste, New Card, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
-    ok('K10 [one right-click]: a right-click on empty board offers Paste, New Card, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('K10 [one right-click]: a right-click on empty board offers Paste, New Card, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
+    ok('K10 [one right-click]: a right-click on empty board offers Paste, New Note, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
     const before = (await liveIds(app)).length;
-    await pick(app, 'New Card'); await sleep(450);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> await pick(app, 'New Card'); await sleep(450);
+    await pick(app, 'New Note'); await sleep(450);
     const nc = (await app.evalJs('window.wrizoBoard()')).find((b) => b.kind === 'text' && !b.text && b.id !== undefined);
     const ncr = nc ? await R(app, `[data-box-id="${nc.id}"]`) : null;
-    ok('K10: New Card makes a card AT the pointer and opens its pop-up', (await liveIds(app)).length === before + 1 && !!ncr && Math.abs(ncr.l - ep.x) <= 6 && Math.abs(ncr.t - ep.y) <= 6 && !!(await app.evalJs("!!document.querySelector('.board-popup')")), JSON.stringify({ ncr, ep }));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('K10: New Card makes a card AT the pointer and opens its pop-up', (await liveIds(app)).length === before + 1 && !!ncr && Math.abs(ncr.l - ep.x) <= 6 && Math.abs(ncr.t - ep.y) <= 6 && !!(await app.evalJs("!!document.querySelector('.board-popup')")), JSON.stringify({ ncr, ep }));
+    ok('K10: New Note makes a card AT the pointer and opens its pop-up', (await liveIds(app)).length === before + 1 && !!ncr && Math.abs(ncr.l - ep.x) <= 6 && Math.abs(ncr.t - ep.y) <= 6 && !!(await app.evalJs("!!document.querySelector('.board-popup')")), JSON.stringify({ ncr, ep }));
     await app.key('Escape'); await sleep(500);
     ok('K10: closed while still empty, that card is discarded', (await liveIds(app)).length === before, String((await liveIds(app)).length));
     // K11
@@ -705,7 +721,9 @@ await withHarness(async (app) => {
   await waitSoft(app, "!!document.querySelector('.board-canvas')", { label: 'the Trash board', timeout: 9000 });
   await sleep(700);
   const tcard = await app.evalJs(`(() => { const b = (window.wrizoBoard() || []).find((x) => x.trashedFrom); if (!b) return null; const el = document.querySelector('[data-box-id="' + b.id + '"]'); return { id: b.id, from: b.trashedFrom, text: el ? el.textContent : null }; })()`);
-  ok('K13: the Trash board lists the deleted CARD - badge "Card", its words, and where it came from', !!tcard && tcard.from.boxId === 'bcm-a' && /Card/.test(tcard.text || '') && /Card A/.test(tcard.text || ''), JSON.stringify(tcard));
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('K13: the Trash board lists the deleted CARD - badge "Card", its words, and where it came from', !!tcard && tcard.from.boxId === 'bcm-a' && /Card/.test(tcard.text || '') && /Card A/.test(tcard.text || ''), JSON.stringify(tcard));
+  ok('K13: the Trash board lists the deleted CARD - badge "Note", its words, and where it came from', !!tcard && tcard.from.boxId === 'bcm-a' && /Note/.test(tcard.text || '') && /Card A/.test(tcard.text || ''), JSON.stringify(tcard));
   if (tcard) {
     const pt = await pointIn(app, `[data-box-id="${tcard.id}"]`);
     await rightClick(app, pt.x, pt.y);
@@ -764,7 +782,9 @@ await withHarness(async (app) => {
     // SUPERSEDED (Fable, Dec 26: a Page's Card on the Shelf opens the Page's own list, the one its row in the rail opens; Nick, Dec 1: one list wherever a thing stands), verbatim:
     //> ok('K14: a derived card on the Journal board has no Trash and no Delete for Good (its menu is absent)', mj === null || !mj.includes('Delete for Good') && !mj.includes('Trash'), JSON.stringify(mj));
     // The Card there is the app's, so nothing of the CARD's stands in it (no Color, no Lock, no Duplicate); the Page's own acts do, its Trash among them, which asks first. Only the Trash says Delete for Good.
-    ok('K14 [successor]: a loose Page\'s Card on the Shelf opens the Page\'s own list and nothing of a Card\'s: Open first, Trash last, no Delete for Good, no Color, Lock or Duplicate', !!mj && mj[0] === 'Open' && mj[mj.length - 1] === 'Trash' && !['Delete for Good', 'Duplicate', 'Lock', 'Color', 'Copy', 'Cut'].some((x) => mj.includes(x)), JSON.stringify(mj));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('K14 [successor]: a loose Page\'s Card on the Shelf opens the Page\'s own list and nothing of a Card\'s: Open first, Trash last, no Delete for Good, no Color, Lock or Duplicate', !!mj && mj[0] === 'Open' && mj[mj.length - 1] === 'Trash' && !['Delete for Good', 'Duplicate', 'Lock', 'Color', 'Copy', 'Cut'].some((x) => mj.includes(x)), JSON.stringify(mj));
+    ok('K14 [successor]: a loose Page\'s Card on the Shelf opens the Page\'s own list and nothing of a Note\'s: Open first, Trash last, no Delete for Good, no Color, Lock or Duplicate', !!mj && mj[0] === 'Open' && mj[mj.length - 1] === 'Trash' && !['Delete for Good', 'Duplicate', 'Lock', 'Color', 'Copy', 'Cut'].some((x) => mj.includes(x)), JSON.stringify(mj));
     await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=menuitem], .wz-ctx button')].find((e) => e.textContent.trim() === 'Trash')?.click()"); await sleep(350);
     ok('K14 [successor]: and its Trash asks before anything goes', (await dialog(app)) !== null && await app.evalJs("!JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'bcm-journal-page').deletedAt"), '');
     await app.key('Escape'); await sleep(200);
@@ -869,7 +889,9 @@ await withHarness(async (app) => {
   //>else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
   // SUCCESSOR (FIX; Fable, Dec 30: New Note is in a Board's right-click menu), the old line verbatim:
   //> else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Card and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
-  else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Card and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Card and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
+  else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Note and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept

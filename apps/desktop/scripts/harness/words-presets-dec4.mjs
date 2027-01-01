@@ -161,7 +161,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     //>ok(`W5b [${T}] [successor] its Guide door reads "Guide"`, guideWord === 'Guide', guideWord);
     //>ok(`W5c [${T}] a Preset's line counts its Cards and names no other thing`, facts.length >= 1 && facts.every((x) => /Card/.test(x) && !/Agenda|Deck/i.test(x)), facts);
     const popHead = await ev("[...document.querySelectorAll('[data-new-window] h2')].map((e) => e.textContent.trim())");
-    const facts = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group=\"story\"] [data-deck-id]')].map((e) => e.getAttribute('title') || '')");
+    // SUCCESSOR (FIX, Jan 1: L137 groups presets by what she needs: Three-Act and its like stand under Shape). The old line:
+    //> const facts = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group=\"story\"] [data-deck-id]')].map((e) => e.getAttribute('title') || '')");
+    const facts = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group=\"shape\"] [data-deck-id]')].map((e) => e.getAttribute('title') || '')");
     await shot('plan-popout');
     ok(`W5a [successor] [${T}] a Board’s Presets view is headed "Every Preset"`, pop && popHead.includes('Every Preset') && !popHead.includes('Forms'), { pop, popHead });
     const guideWord = await words(q('[data-new-window] [data-preset="help-me-choose"]'));
@@ -205,7 +207,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // Flux keeps its own bracketed command (not named in the ruling)
     // PARKED (Fable, Dec 4, 10:41 pm: Flux keeps its brackets, the act keeps its one word). The line, verbatim:
     //  const wanted = theme === 'flux' ? '[INPUT PAGE]' : 'Place a Page…';
-    const wanted = theme === 'flux' ? '[PLACE PAGE]' : 'Place a Page…';
+    // SUCCESSOR (L137: a note's doors on the Walk have one set of words in every theme). The old line, verbatim:
+    //> const wanted = theme === 'flux' ? '[PLACE PAGE]' : 'Place a Page…';
+    const wanted = 'Place a Page…';
     ok(`W12 [${T}] a Step's Card door reads "${wanted}", whole and reachable`, !!door && door.seen && cut === false && doorWord === wanted, { door, doorWord, cut });
 
     // ---- Machina's Step readout; Flux's foot and its Board hint ----

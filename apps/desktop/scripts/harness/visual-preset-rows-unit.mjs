@@ -91,7 +91,9 @@ const WORDS = {
   visualSpreadEg: 'The middle of a comic, where the ship comes in.',
   // the four of wave three (Fable, Dec 24, 2:30 pm)
   visualEkonteName: 'E-konte (Anime Sheet)',
-  visualEkonteMakes: 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.',
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, so a notes Card is a Note). The old line:
+  //> visualEkonteMakes: 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.',
+  visualEkonteMakes: 'Four upright Sheets, five frames down the left of each, and a Note beside it.',
   visualEkonteLine: 'An anime storyboard: the pictures in a column, the notes beside them.',
   visualEkonteDoes: 'Draw one shot in each small frame, top to bottom. Beside the Sheet, note the cut number, what happens, what is said and how long it lasts.',
   visualEkonteEg: 'A runner makes the last train: five cuts, four seconds.',
@@ -109,9 +111,13 @@ const WORDS = {
   visualGraphicEg: 'Where a town’s water goes, told in one graphic.',
   visualGraphicPrompt: 'What is the one sentence this graphic proves?',
   visualLoopName: 'Loop Wall',
-  visualLoopMakes: 'Three lanes of Cards: every minute, every session, the whole game.',
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+  //> visualLoopMakes: 'Three lanes of Cards: every minute, every session, the whole game.',
+  visualLoopMakes: 'Three rows of Notes: every minute, every session, the whole game.',
   visualLoopLine: 'See what your player does again and again.',
-  visualLoopDoes: 'Write one action on each Card in its lane: what happens every minute, what happens in a sitting, and what carries across the whole game. Add Cards as you go.',
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+  //> visualLoopDoes: 'Write one action on each Card in its lane: what happens every minute, what happens in a sitting, and what carries across the whole game. Add Cards as you go.',
+  visualLoopDoes: 'Write one action on each Note in its row: what happens every minute, what happens in a sitting, and what carries across the whole game. Add Notes as you go.',
   visualLoopEg: 'A farming game: water and pick, then sell and build, then win back the valley.',
   visualLoopPrompt: 'What does the player do again and again?',
   visualLoopMinute: 'Every Minute',

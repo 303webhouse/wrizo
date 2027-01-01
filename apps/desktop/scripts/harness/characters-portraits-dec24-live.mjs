@@ -44,7 +44,9 @@ try {
     const after = await js("(() => { const b = document.querySelector('[data-built-list]'); return b ? [[...b.querySelectorAll('.wz-row')].map((r) => r.textContent.trim()), b.querySelectorAll('img').length] : null; })()");
     ok('W3 her Card in the Trash: the line stays on the page, with no picture', !!after && after[0].includes('Harbourmaster of Varn.') && after[0][0] === 'Maren' && after[1] === 0, after);
     const said = await js("(document.querySelector('.wz-sliver [data-shows-card=\"maren\"] [data-shows-trashed]') || {}).textContent || null");
-    ok('W4 and What Shows says so', said === 'This Card is in the Trash', said);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('W4 and What Shows says so', said === 'This Card is in the Trash', said);
+    ok('W4 and What Shows says so', said === 'This Note is in the Trash', said);
     const kept = await js("(window.wrizoFlushNow(), JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'cast'))");
     ok('W5 nothing was written into the Section', !!kept && kept.text === '', kept && kept.text);
   });

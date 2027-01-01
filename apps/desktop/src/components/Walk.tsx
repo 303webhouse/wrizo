@@ -206,10 +206,11 @@ export function Walk(p: WalkProps) {
     e.preventDefault();
     const el = cardRef.current;
     if (!el) return;
+    const k = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;   // the Walk is drawn larger on a large screen (18-desk-rail.css): what is kept is its own size
     const r = el.getBoundingClientRect();
-    const start = { x: e.clientX, y: e.clientY, w: r.width, h: r.height };
-    let last = { w: r.width, h: r.height };
-    const onMove = (m: PointerEvent) => { last = { w: Math.min(WALK.MAX_W, Math.max(WALK.MIN_W, start.w + (m.clientX - start.x))), h: Math.min(WALK.MAX_H, Math.max(WALK.MIN_H, start.h + (m.clientY - start.y))) }; setSize({ w: last.w, h: last.h }); };
+    const start = { x: e.clientX, y: e.clientY, w: r.width / k, h: r.height / k };
+    let last = { w: start.w, h: start.h };
+    const onMove = (m: PointerEvent) => { last = { w: Math.min(WALK.MAX_W, Math.max(WALK.MIN_W, start.w + (m.clientX - start.x) / k)), h: Math.min(WALK.MAX_H, Math.max(WALK.MIN_H, start.h + (m.clientY - start.y) / k)) }; setSize({ w: last.w, h: last.h }); };
     const onUp = () => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); setWalkSize(p.boardId, last); setSize({ w: Math.round(last.w), h: Math.round(last.h) }); };
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerup', onUp, true);
@@ -248,6 +249,8 @@ export function Walk(p: WalkProps) {
           )}
           <button type="button" className="walk-nav" data-dir="prev" data-recede={navHidden ? 'true' : 'false'} aria-label={t('walkPrev')} aria-disabled={cur === 0} onClick={() => go(-1)}><ChevronIcon dir="prev" /></button>
           <button type="button" className="walk-nav" data-dir="next" data-recede={navHidden ? 'true' : 'false'} aria-label={t('walkNext')} aria-disabled={cur >= order.length - 1} onClick={() => go(1)}><ChevronIcon dir="next" /></button>
+          {/* the one before and the one after, seen at its sides (Nick, Dec 31: a small card alone on an empty desk); a press goes there, as the arrows do */}
+          {!p.narrow && ([['prev', order[cur - 1]], ['next', order[cur + 1]]] as const).map(([side, b]) => b && <button key={side} type="button" className="walk-side" data-side={side} tabIndex={-1} aria-hidden="true" onClick={() => go(side === 'prev' ? -1 : 1)}><span className="board-popup-editor walk-static" dangerouslySetInnerHTML={{ __html: decorateMarkdownForCard(b.text ?? '', null) }} /></button>)}
           {sub && <div className="walk-sub-readout" data-walk-readout="true">{t('kidReadout').replace('{parent}', sub.parentTitle).replace('{word}', t(`kidTitle_${subWord}` as DeskTermId)).replace('{n}', String(sub.n)).replace('{m}', String(sub.m))}</div>}
           <div ref={windowRef} className="walk-window">
             {leaving && (

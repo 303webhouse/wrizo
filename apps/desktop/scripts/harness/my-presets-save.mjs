@@ -154,7 +154,9 @@ await withHarness(async (app) => {
     // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
     //> && J(box.kept) === J([['Section names, order and levels', `5 Sections · ${S0} to Bibliography`], ['Section colours', null], ['Page setup and style guide', 'US Letter · Chicago'], ['Plan row names and levels', '11 rows'], ['Notes and questions you write for the preset', 'The text under a row, never text from your Pages']])
     && J(box.kept) === J([['Section names, order and levels', `5 Sections · ${S0} to Bibliography`], ['Section colors', null], ['Page setup and style guide', 'US Letter · Chicago'], ['Plan row names and levels', '11 rows'], ['Notes and questions you write for the preset', 'The text under a row, never text from your Pages']])
-    && J(box.behind) === J([['Your words in every Section', '1,222 words stay on this Page only'], ['Sources and Cards', null], ['Feedback and its history', null]])
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
+    //> && J(box.behind) === J([['Your words in every Section', '1,222 words stay on this Page only'], ['Sources and Cards', null], ['Feedback and its history', null]])
+    && J(box.behind) === J([['Your words in every Section', '1,222 words stay on this Page only'], ['Sources and Notes', null], ['Feedback and its history', null]])
     // SUCCESSOR (FIX, Dec 31; the name comes filled in since Dec 27, so Save Preset is ready at once). The old line, verbatim:
 //>     && box.lines.length === 11 && box.foot === 'Lands in My Presets. Private to you.' && box.saveOff === true && box.focus === true && box.x[0] === 'Cancel' && box.x[1] === 'Cancel', J({ door, box: box && { ...box, all: undefined } }));
     && box.lines.length === 11 && box.foot === 'Lands in My Presets. Private to you.' && box.saveOff === false && box.focus === true && box.x[0] === 'Cancel' && box.x[1] === 'Cancel', J({ door, box: box && { ...box, all: undefined } }));

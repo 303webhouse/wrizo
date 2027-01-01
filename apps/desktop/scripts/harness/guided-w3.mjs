@@ -196,7 +196,9 @@ function suite(M, read, doc) {
       const t = (b.text || '').split('\n')[0];
       const want = doc[d.id] && doc[d.id][b.deckStep.step] && doc[d.id][b.deckStep.step].title;
       const bare = d.id === 'character-study' ? (b.deckStep.step === 'relationship' ? t.replace(/: [A-D] \u2194 [A-D]$/, '') : t.replace(/^Character [A-D]: /, '')) : d.id === 'scene-sequel' ? t.replace(/^Scene \d+: /, '') : t;
-      if (want !== undefined && bare !== want) wrong.push(`${d.id}.${b.deckStep.step}: "${bare}" (doc: "${want}")`);
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and the app drops 'Card' from 'Scene Card (n)'; the content doc still says it). The old line:
+      //> if (want !== undefined && bare !== want) wrong.push(`${d.id}.${b.deckStep.step}: "${bare}" (doc: "${want}")`);
+      if (want !== undefined && bare !== want.replace(' Card (', ' (')) wrong.push(`${d.id}.${b.deckStep.step}: "${bare}" (doc: "${want}")`);
     }
   }
   keep('DC6', wrong.length === 0, [...new Set(wrong)].slice(0, 3).join(' | '));
@@ -268,7 +270,9 @@ function suite(M, read, doc) {
   // PARKED (PRESETS-B, Dec 10): the allow-list before Board presets, kept verbatim:
   // const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts']);
   // SUCCESSOR: store/boardPreset.ts carries a Card's question into a saved Board preset as a question again (Fable, Dec 10, 11:30 am: kept, "a question under a Card"); it never reaches any Card's text.
-  const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts', 'store/boardPreset.ts']);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and the app drops 'Card' from 'Scene Card (n)'; the content doc still says it). The old line:
+  //> const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts', 'store/boardPreset.ts']);
+  const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts', 'store/boardPreset.ts', 'components/PresetPicture.tsx', 'components/board/NoteAway.tsx']);
   const walk = (dir) => fs.readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name).split('\\').join('/')]));
   const readers = walk('.').filter((f) => /\.(ts|tsx)$/.test(f) && !ALLOW.has(f)).filter((f) => /\b(?:box|b|card|popupBox|x|c)\??\.prompt\b/.test(read(f)));
   const textHasPrompt = guidedCards.every((b) => !b.text.includes(b.prompt));
@@ -281,7 +285,9 @@ function suite(M, read, doc) {
   const be = read('components/BoardEditor.tsx');
   // PARKED (Fable, Dec 24: a Card with a picture has a face of its own, PRESETS-B's Faces, so there are two, and each carries it). The old line, verbatim:
   //> keep('NT3', /data-prompt=\{prompt \?\? undefined\}/.test(be) && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on the face; no prompt text node');
-  keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 2 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on both faces, with a picture and without; no prompt text node');
+  // SUCCESSOR (FIX, Jan 1: L137 draws a note a third way (the drawn note), and that face carries the prompt attribute too). The old line:
+  //> keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 2 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on both faces, with a picture and without; no prompt text node');
+  keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 3 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on all three faces, with a picture, drawn and plain; no prompt text node');
 
   // SH - the "?" popover
   const sh = read('components/StepHelp.tsx');

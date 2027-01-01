@@ -167,7 +167,9 @@ await withHarness(async (app) => {
   await pick(app, 'Bare Starter');
   const none = await openView(app);
   ok('I3: nothing ticked: no unticked first line, and the Cards with no words counted',
-    !!none && !!bare && missing(none, wordsOf(bare)).length === 0 && !/Harrowword|Vexword|mapbodyword/i.test(none.text) && /3 Cards with no words/i.test(none.text),
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> !!none && !!bare && missing(none, wordsOf(bare)).length === 0 && !/Harrowword|Vexword|mapbodyword/i.test(none.text) && /3 Cards with no words/i.test(none.text),
+    !!none && !!bare && missing(none, wordsOf(bare)).length === 0 && !/Harrowword|Vexword|mapbodyword/i.test(none.text) && /3 Notes with no words/i.test(none.text),
     J({ text: none && none.text.slice(0, 700) }));
   await key(app, 'Escape', 27);
 

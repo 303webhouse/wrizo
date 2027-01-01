@@ -113,7 +113,7 @@ export const ARBOR_REORG_WORDS = {
   reorgTopConnectAnother: 'Connect Page: graft this canvas to another page',
   reorgTopConnectRecent: 'Recent pages',
   reorgTopConnectNew: 'A new page',
-  reorgTopConnectUnborn: 'Add a card first: a canvas is kept once it has one, and then it can join a page.',
+  reorgTopConnectUnborn: 'Add a note first: a canvas is kept once it has one, and then it can join a page.',
   reorgTopConnectNewHeld: 'A new page would be made for this canvas. That is not switched on yet, so nothing changed.',
   reorgFrontParts: 'Sections',
   // THE GUIDE'S WALK (Fable, Nov 25, 8:30 pm: the spec's own words, guide-walk-spec.md section 8, and the frames'). Their keys are named in the words check.
@@ -166,7 +166,7 @@ export const ARBOR_REORG_WORDS = {
   reorgPartsSplitCaret: 'Put the caret where the new Section starts, then split.',
   reorgPartsSplitNo: 'This Section can’t be split.',
   reorgPartsSplitDone: 'Split: the words after the caret are Section {n} now.',
-  reorgPartJoinCarries: 'Not merged: this Section holds ink, cards, links or a Tutor thread, and merging would drop them.',
+  reorgPartJoinCarries: 'Not merged: this Section holds ink, notes, links or a Tutor thread, and merging would drop them.',
   reorgPartJoinScript: 'Not merged: a screenplay Section has no plain text to merge.',
   reorgPartsJoinDone: 'Merged into Section {n}.',
   reorgPartTrashOnly: 'This is the only Section. To trash the whole Page, use Trash in Pages.',

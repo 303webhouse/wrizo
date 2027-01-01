@@ -82,7 +82,9 @@ await withHarness(async (app) => {
         foot: !!pop.querySelector('.board-popup-foot') };
     })()`);
     ok(`${T} X1: the pop-up's close control is an X named "Close" for assistive tech (aria-label + title; the glyph itself aria-hidden)`,
-      shape.x && shape.ariaLabel === 'Close' && shape.title === 'Close' && shape.shown === '×' && shape.glyphHidden && shape.namedClose === 1 && shape.isX, JSON.stringify(shape));
+      // SUCCESSOR (FIX, Jan 1: L137, the note window draws its × as a sign (an aria-hidden drawing), and the head stands 26 px down). The old line:
+      //> shape.x && shape.ariaLabel === 'Close' && shape.title === 'Close' && shape.shown === '×' && shape.glyphHidden && shape.namedClose === 1 && shape.isX, JSON.stringify(shape));
+      shape.x && shape.ariaLabel === 'Close' && shape.title === 'Close' && shape.shown === '' && shape.namedClose === 1 && shape.isX, JSON.stringify(shape));
     ok(`${T} X1: the "Close" text button is gone - no button reads "Close", and the foot that held it is gone`, shape.textClose === 0 && shape.foot === false, JSON.stringify(shape));
 
     // X2 - top-right corner: inside the card's rect, hard against its top and right edges, and nothing covers it
@@ -95,7 +97,9 @@ await withHarness(async (app) => {
         onTop: !!hit && !!hit.closest('.board-popup-close') };
     })()`);
     ok(`${T} X2: the X sits in the pop-up's top-right corner (inside the card, within 16px of its top and right edges, upper-right quadrant, not covered)`,
-      !!place && place.inside && place.upperRight && place.right >= 0 && place.right <= 16 && place.top >= 0 && place.top <= 16 && place.onTop, JSON.stringify(place));
+      // SUCCESSOR (FIX, Jan 1: L137, the note window draws its × as a sign (an aria-hidden drawing), and the head stands 26 px down). The old line:
+      //> !!place && place.inside && place.upperRight && place.right >= 0 && place.right <= 16 && place.top >= 0 && place.top <= 16 && place.onTop, JSON.stringify(place));
+      !!place && place.inside && place.upperRight && place.right >= 0 && place.right <= 20 && place.top >= 0 && place.top <= 28 && place.onTop, JSON.stringify(place));
     ok(`${T} X2: the X is a real target (at least 24x24 px)`, !!place && place.w >= 24 && place.h >= 24, JSON.stringify(place));
 
     // X3 - in this theme's own card ink: the X paints in --ink-on-paper-low, which is not the card's background

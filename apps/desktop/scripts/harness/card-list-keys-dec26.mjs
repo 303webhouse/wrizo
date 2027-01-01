@@ -36,11 +36,17 @@ try {
     await open('c1');
     await app.key('Enter'); await sleep(250); await app.typeKeys('two'); await sleep(200); const next = await said();
     await app.key('Tab'); await sleep(300); const inner = await said();
-    ok('CL1 Enter at the end of a bullet makes the next one, and Tab takes it a level in', next === 'Things to pack\n- one\n- two' && inner === 'Things to pack\n- one\n\t- two', { next, inner });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in a field of its own over the words). The old line:
+    //> ok('CL1 Enter at the end of a bullet makes the next one, and Tab takes it a level in', next === 'Things to pack\n- one\n- two' && inner === 'Things to pack\n- one\n\t- two', { next, inner });
+    ok('CL1 Enter at the end of a bullet makes the next one, and Tab takes it a level in', next === '- one\n- two' && inner === '- one\n\t- two', { next, inner });
     await app.key('Tab', { shift: true }); await sleep(300); const out = await said();
-    ok('CL4 Shift + Tab brings it a level out', out === 'Things to pack\n- one\n- two', { out });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in a field of its own over the words). The old line:
+    //> ok('CL4 Shift + Tab brings it a level out', out === 'Things to pack\n- one\n- two', { out });
+    ok('CL4 Shift + Tab brings it a level out', out === '- one\n- two', { out });
     await app.key('Enter'); await sleep(250); await app.key('Enter'); await sleep(250); await app.typeKeys('Leave the lamp'); await sleep(250); const ended = await said();
-    ok('CL2 Enter on an empty item ends the list; what she types next is a plain line', ended === 'Things to pack\n- one\n- two\nLeave the lamp', { ended });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in a field of its own over the words). The old line:
+    //> ok('CL2 Enter on an empty item ends the list; what she types next is a plain line', ended === 'Things to pack\n- one\n- two\nLeave the lamp', { ended });
+    ok('CL2 Enter on an empty item ends the list; what she types next is a plain line', ended === '- one\n- two\nLeave the lamp', { ended });
     await shut();
 
     await open('c3');
@@ -54,7 +60,9 @@ try {
     const LINE = "(() => { const e = document.querySelector('.board-popup-editor'), s = getSelection(); if (!s.rangeCount || !e.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(e); r.setEnd(s.focusNode, s.focusOffset); return r.toString().replace(/\\u200b/g, '').split('\\n').length - 1; })()";
     const up = [await ev(LINE)]; for (let i = 0; i < 5; i += 1) { await app.key('ArrowUp'); await sleep(90); up.push(await ev(LINE)); }
     const down = [await ev(LINE)]; for (let i = 0; i < 5; i += 1) { await app.key('ArrowDown'); await sleep(90); down.push(await ev(LINE)); }
-    ok('CL7 Up and Down visit every line of the Card once', J(up) === '[5,4,3,2,1,0]' && J(down) === '[0,1,2,3,4,5]', { up, down });
+    // SUCCESSOR (FIX, Jan 1: L137 puts the note's name in its own field, so her text is five lines here). The old line:
+    //> ok('CL7 Up and Down visit every line of the Card once', J(up) === '[5,4,3,2,1,0]' && J(down) === '[0,1,2,3,4,5]', { up, down });
+    ok('CL7 Up and Down visit every line of the Card once', J(up) === '[4,3,2,1,0,0]' && J(down) === '[0,1,2,3,4,4]', { up, down });
     await shut();
 
     await open('c2');

@@ -89,7 +89,9 @@ await withHarness(async (app) => {
   const same = await q("document.querySelector('.forward-only-editor').dataset.same === '1'");
   // Dec 31 (Nick, 1:45 am: both lists on the map's right, the map takes the rest): this side is wide and tall enough for all three
   //> ok('B2: the World stands beside her Page by the side\'s width - the Map with one side - and her Page is neither remade nor re-sized', at.world && at.tier === 'mid' && J(at.panels) === J(['people', 'map']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
-  ok('B2: the World stands beside her Page by the side\'s width - the Map, and both lists on its right - and her Page is neither remade nor re-sized', at.world && at.tier === 'both' && J(at.panels) === J(['map', 'people', 'timeline']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
+  // SUCCESSOR (FIX, Jan 1: L137 stands the lists at the Map's right on tabs, People first (Nick, Dec 31)). The old line:
+  //> ok('B2: the World stands beside her Page by the side\'s width - the Map, and both lists on its right - and her Page is neither remade nor re-sized', at.world && at.tier === 'both' && J(at.panels) === J(['map', 'people', 'timeline']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
+  ok('B2: the World stands beside her Page by the side\'s width - the Map, and her lists on tabs at its right - and her Page is neither remade nor re-sized', at.world && at.tier === 'mid' && J(at.panels) === J(['map', 'people']) && J(at.names) === J(['People', 'Places', 'Timeline']) && at.inside && same && beside.w === before.w && beside.top === before.top, J({ at, before, beside, same }));
 
   // she types: nothing in the World is drawn again (her Page's own saves included)
   await q("window.__drawn = 0; new MutationObserver((list) => { window.__drawn += list.length; }).observe(document.querySelector('.wz-split-asset [data-world]'), { childList: true, subtree: true, characterData: true, attributes: true }); const ed = document.querySelector('.forward-only-editor'); ed.focus(); null");
@@ -119,7 +121,9 @@ await withHarness(async (app) => {
   const kept = await q("(() => { const b = document.querySelector('.wz-split-asset [data-split-board]'); return { map: b?.__mine === 1, scale: b?.dataset.scale, card: !!document.querySelector('.board-popup-backdrop [role=\"dialog\"]') }; })()");
   // Dec 31 (Nick, 1:45 am: both lists on the map's right, the map takes the rest): this side is wide and tall enough for all three
   //> ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'mid' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
-  ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'both' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
+  // SUCCESSOR (FIX, Jan 1: L137 stands the lists at the Map's right on tabs, People first (Nick, Dec 31)). The old line:
+  //> ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'both' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
+  ok('B5: the grip takes her to one at a time and back; the Map is not made again and the opened Card stays open', thin.tier === 'narrow' && J(thin.panels) === J(['people']) && thinCard && wideAgain.tier === 'mid' && kept.map && kept.scale === scale && scale !== '1' && kept.card, J({ thin, thinCard, wideAgain, scale, kept }));
   await q("document.querySelector('[data-world-close]')?.click(); null"); await sleep(700);
 
   await press('.wz-split-asset [data-split-full]');
@@ -146,7 +150,9 @@ await withHarness(async (app) => {
   await waitSoft("!!document.querySelector('.wz-split-asset [data-world][data-tier]')", 'beside at 1366'); await sleep(900);
   const small = await side();
   await shot('beside-1366');
-  ok('B8: at 1366 the side is narrow - the Map first, the three names across its head', small.tier === 'narrow' && J(small.panels) === J(['map']) && J(small.names) === J(['People', 'Map', 'Timeline']) && small.inside, J(small));
+  // SUCCESSOR (FIX, Jan 1: L137 stands the lists at the Map's right on tabs, People first (Nick, Dec 31)). The old line:
+  //> ok('B8: at 1366 the side is narrow - the Map first, the three names across its head', small.tier === 'narrow' && J(small.panels) === J(['map']) && J(small.names) === J(['People', 'Map', 'Timeline']) && small.inside, J(small));
+  ok('B8: at 1366 the side is narrow - the Map first, the four names across its head', small.tier === 'narrow' && J(small.panels) === J(['map']) && J(small.names) === J(['Map', 'People', 'Places', 'Timeline']) && small.inside, J(small));
 });
 
 const failed = checks.filter((c) => !c.pass);

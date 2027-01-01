@@ -194,7 +194,9 @@ await withHarness(async (app) => {
   //>const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
   // New's view names its families and stands every preset open; a family's presets stand by name there, so the box's cards are matched as a set
   const windowDoors = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-new-group] > h3')].map((h) => h.textContent.trim())");
-  const windowStory = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-new-group=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.textContent.trim()])");
+  // SUCCESSOR (FIX, Jan 1: L137 stands My Presets by the window's eight parts). The old line:
+  //> const windowStory = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-new-group=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.textContent.trim()])");
+  const windowStory = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-new-group=\"shape\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), (c.querySelector('b') || c).textContent.trim()])");
   await press(app, '[data-bp-mine]', 900);
   const b1 = await look(app);
   ok('B1: a Board\'s "My Presets" opens the one picker - the preset doors of that Board\'s Presets window in its order, My Presets under them and marked',
@@ -202,14 +204,21 @@ await withHarness(async (app) => {
     !!b1 && b1.title === 'Presets' && windowDoors.length >= 5 && J([...b1.doors].sort()) === J([...windowDoors].sort()) && b1.mine && J(b1.current) === J(['mine']), J({ windowDoors, b1 }));
 
   before = J(await app.evalJs(ALL));
-  await press(app, '[data-mine-door="story"]');
+  // SUCCESSOR (FIX, Jan 1: L137 stands My Presets by the window's eight parts). The old line:
+  //> await press(app, '[data-mine-door="story"]');
+  await press(app, '[data-mine-door="shape"]');
   const b2 = await look(app);
-  ok('B2: Story shows the window\'s own Story presets as cards, in its order, each with its map; Use Preset; choosing wrote nothing',
-    !!b2 && windowStory.length >= 3 && b2.head === 'Story' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
+  // SUCCESSOR (FIX, Jan 1: L137 stands My Presets by the window's eight parts). The old line:
+  //> ok('B2: Story shows the window\'s own Story presets as cards, in its order, each with its map; Use Preset; choosing wrote nothing',
+  ok('B2: Give It a Shape shows the window\'s own presets of that part as cards, in its order, each with its map; Use Preset; choosing wrote nothing',
+    //> !!b2 && windowStory.length >= 3 && b2.head === 'Story' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
+    !!b2 && windowStory.length >= 3 && b2.head === 'Give It a Shape' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
     && J(await app.evalJs(ALL)) === before, J({ windowStory, b2 }));
 
   let b3 = { why: 'no door' };
-  if (windowStory.length && b2 && b2.head === 'Story') {
+  // SUCCESSOR (FIX, Jan 1: L137 stands My Presets by the window's eight parts). The old line:
+  //> if (windowStory.length && b2 && b2.head === 'Story') {
+  if (windowStory.length && b2 && b2.head === 'Give It a Shape') {
     const [deckId, deckName] = windowStory.find(([id]) => b2.cards.length && id === 'three-act') || windowStory[0];
     const picked = await cardNamed(app, deckName);
     const used = await press(app, '[data-mine-use]', 2000);

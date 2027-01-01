@@ -1,0 +1,104 @@
+/* THE STORYBOARD AND THE OUTLINE (components/board/StoryRows.tsx, components/BoardProjection.tsx; Nick, Dec 31: "very sparse, text-heavy, uninspiring"). Frames on the desk in rows, each the color of a note; what is not there yet is a blank frame to press. */
+:root .board-projection.board-storyboard:not(#_){ box-sizing:border-box; padding:14px 4px 40px; }
+.wz-srow{ --fr:calc(190px + 96px * var(--wz-t, 0)); display:flex; flex-direction:column; gap:calc(18px + 8px * var(--wz-t, 0)); }
+:root .wz-srow .wz-srow-row:not(#_){ display:block; flex:none; min-width:0; max-width:none; margin:0; padding:0; border:0; background:none; }
+/* the color of a note here is the color of a note on the Board, in every look (05-machina.css, machina-v2.css, 06-flux-v2.css say it for the canvas alone) */
+:root[data-theme='machina']:not([data-page='light']) :is(.wz-srow, .board-outline){ --card-stock:#23272B; --ink-on-card:#E6E8EA; }
+:root[data-theme='machina'][data-cast='neutral']:not([data-page='light']) :is(.wz-srow, .board-outline){ --card-stock:#242220; --ink-on-card:#E6E2DB; }
+:root[data-theme='machina'][data-page='light'] :is(.wz-srow, .board-outline){ --card-stock:#FFFFFF; --ink-on-card:#141414; }
+:root[data-theme='flux'] :is(.wz-srow, .board-outline){ --card-stock:#0E1E31; --ink-on-card:#E8F6FA; }
+:root[data-theme='flux'][data-page='light'] :is(.wz-srow, .board-outline){ --card-stock:#FFFFFF; --ink-on-card:#0F2430; }
+:root[data-theme='nomad'][data-nomad-room='dark'] :is(.wz-srow, .board-outline){ --card-stock:color-mix(in srgb, var(--nomad-muted) 15%, var(--chrome-surface)); --ink-on-card:var(--nomad-ink); }
+.wz-srow-head{ display:flex; align-items:center; gap:10px; min-height:30px; margin:0 0 8px; }
+:root .wz-srow .wz-srow-head .board-lane-title:not(#_):not(#_){ flex:0 1 auto; box-sizing:border-box; width:auto; min-width:0; margin:0; padding:3px 6px; margin-left:-6px; border:0; border-radius:0; background:none; color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:calc(14px + 4px * var(--wz-t, 0)); font-weight:600; line-height:1.3; letter-spacing:0; text-transform:none; field-sizing:content; max-width:60ch; }
+.wz-srow-head input.board-lane-title:hover{ background:var(--drawn-fill) !important; }
+.wz-srow-head input.board-lane-title:focus{ outline:none; background:var(--drawn-fill) !important; box-shadow:inset 0 -2px 0 var(--drawn-line); }
+.wz-srow-count{ color:var(--drawn-quiet); font-family:var(--font-ui); font-size:var(--drawn-words); }
+.wz-srow-off{ display:grid; place-items:center; width:26px; height:26px; padding:0; border:0; background:none; color:var(--drawn-quiet); cursor:pointer; opacity:0; }
+.wz-srow-row:is(:hover, :focus-within) .wz-srow-off{ opacity:1; }
+.wz-srow-off:is(:hover, :focus-visible){ color:var(--text-hi); outline:none; }
+.wz-srow svg{ fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.wz-srow-off svg{ width:16px; height:16px; }
+.wz-srow-frames{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--fr)), 1fr)); gap:calc(10px + 5px * var(--wz-t, 0)); }
+/* one frame: a sheet four by three */
+:root .wz-srow .wz-srow-frame:not(#_):not(#_){ position:relative; display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; justify-content:flex-start; gap:0; box-sizing:border-box; min-width:0; height:auto; aspect-ratio:4 / 3; contain:size; margin:0; padding:0; border:0; background:var(--card-stock, var(--paper)); color:var(--ink-on-card, var(--ink-on-paper)); box-shadow:0 1px 2px rgb(0 0 0 / .18); cursor:pointer; touch-action:pan-y; user-select:none; }
+:root .wz-srow .wz-srow-frame:not(#_):not(#_):is(:hover, :focus-within){ box-shadow:0 1px 2px rgb(0 0 0 / .18), 0 0 0 1.5px var(--drawn-line); }
+/* (the color she gave the note, along its head, as on the Board) */
+:root .wz-srow .wz-srow-frame[data-tag]:not(#_):not(#_){ border-top:4px solid var(--frame-tag); }
+.wz-srow-pic{ flex:0 0 60%; min-height:0; overflow:hidden; background:color-mix(in srgb, var(--ink-on-card, #1b1510) 6%, transparent); }
+.wz-srow-pic > img{ display:block; width:100%; height:100%; object-fit:cover; }
+.wz-srow-pic > .wz-note-drawing{ position:static; display:block; width:100%; height:100%; }
+:root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-label:not(#_){ flex:1 1 0; height:0; display:block; min-height:0; max-height:none; box-sizing:border-box; padding:calc(9px + 4px * var(--wz-t, 0)) calc(12px + 5px * var(--wz-t, 0)) 0; margin-bottom:calc(8px + 4px * var(--wz-t, 0)); overflow:hidden; font-family:var(--font-prose); font-size:calc(13px + 4px * var(--wz-t, 0)); line-height:1.42; color:inherit; white-space:normal; outline:none; -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent); }
+.wz-srow-frame .wz-head{ display:block; padding-right:22px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-srow-frame:not([data-drawn-on]) .wz-head{ padding-right:0; }
+.wz-srow-words{ display:block; white-space:pre-line; overflow-wrap:anywhere; }
+.wz-srow-n{ position:absolute; top:7px; right:10px; font-family:var(--font-ui); font-size:calc(11px + 2px * var(--wz-t, 0)); line-height:1.4; color:color-mix(in srgb, currentColor 62%, transparent); pointer-events:none; }
+.wz-srow-frame:not([data-drawn-on]) .wz-srow-n{ top:7px; right:9px; } .wz-srow-frame:not([data-drawn-on]) > .board-sb-card-label::before{ content:''; float:right; width:calc(14px + 8px * var(--wz-t, 0)); height:1.3em; }   /* (her first line goes round the number: it lay on her words) */
+/* what can be done with it comes up at its foot, under the pointer or with the keyboard */
+:root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-ctl:not(#_){ position:absolute; left:auto; right:0; bottom:0; z-index:2; display:flex; flex:none; align-items:center; gap:0; width:auto; padding:0; background:var(--drawn-ground); opacity:0; pointer-events:none; }
+:root .wz-srow .wz-srow-frame:not(#_):is(:hover, :focus-within) > .board-sb-card-ctl:not(#_){ opacity:1; pointer-events:auto; }
+:root .wz-srow .board-sb-card-ctl:not(#_) > button{ display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--drawn-ink); cursor:pointer; }
+:root .wz-srow .board-sb-card-ctl:not(#_) > button:is(:hover, :focus-visible):not(:disabled){ background:var(--drawn-fill); outline:none; }
+:root .wz-srow .board-sb-card-ctl:not(#_) > button:disabled{ color:var(--off-mark, var(--drawn-quiet)); cursor:default; }
+.wz-srow .board-sb-card-ctl svg{ width:17px; height:17px; }
+:root[data-theme] .wz-srow .board-sb-lane:not(#_){ height:30px; max-width:150px; padding:0 8px; border:0; border-radius:0; background-color:var(--drawn-ground); color:var(--drawn-ink); font-size:13px; }
+@media (hover:none) and (pointer:coarse){ :root .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-ctl:not(#_){ opacity:1; pointer-events:auto; } }
+/* carried: the frame goes with the pointer, and a line says where it would stand */
+:root .wz-srow .wz-srow-frame[data-held]:not(#_):not(#_){ z-index:5; pointer-events:none; cursor:grabbing; box-shadow:0 10px 26px rgb(0 0 0 / .4); }
+.wz-srow[data-pulling]{ cursor:grabbing; }
+.wz-srow [data-before]::before, .wz-srow [data-after]::after{ content:''; position:absolute; top:-4px; bottom:0; width:4px; background:var(--drawn-line); pointer-events:none; }
+.wz-srow [data-before]::before{ left:calc(-7px - 2.5px * var(--wz-t, 0) - 2px); }
+.wz-srow [data-after]::after{ right:calc(-7px - 2.5px * var(--wz-t, 0) - 2px); }
+.wz-srow-row[data-into] .wz-srow-blank{ background:color-mix(in srgb, var(--text-hi) 17%, transparent); }
+/* the blank frame */
+.wz-srow-blank{ position:relative; display:grid; place-items:center; box-sizing:border-box; min-width:0; aspect-ratio:4 / 3; padding:0; border:0; border-radius:0; background:color-mix(in srgb, var(--text-hi) 9%, transparent); color:var(--text-mid); cursor:pointer; }
+.wz-srow-blank:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 17%, transparent); outline:none; }
+.wz-srow-blank:focus-visible{ box-shadow:0 0 0 1.5px var(--drawn-line); }
+.wz-srow-blank svg{ width:26px; height:26px; stroke-width:1.2; }
+:root .wz-srow [data-drawn]:not(#_) .board-add-lane.drawn-btn, :root .wz-srow .board-add-lane.drawn-btn:not(#_){ align-self:flex-start; padding:0 16px; border-style:solid; }
+/* set it out: each way drawn as it will look */
+.wz-srow-set{ margin-top:calc(14px + 10px * var(--wz-t, 0)); }
+.wz-srow-set > h3{ margin:0 0 12px; color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:calc(14px + 4px * var(--wz-t, 0)); font-weight:600; letter-spacing:0; text-transform:none; }
+.wz-srow-ways{ display:grid; grid-template-columns:repeat(auto-fill, minmax(calc(150px + 40px * var(--wz-t, 0)), calc(190px + 50px * var(--wz-t, 0)))); gap:calc(10px + 5px * var(--wz-t, 0)); }
+:root .wz-srow .wz-srow-way:not(#_){ display:flex; flex-direction:column; gap:0; margin:0; padding:0 0 10px; border:0; border-radius:0; background:var(--drawn-ground); color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words); text-align:left; cursor:pointer; }
+.wz-srow-way > svg{ display:block; width:100%; height:auto; background:var(--drawn-fill); }
+.wz-srow-way > span{ padding:9px 12px 0; }
+:root .wz-srow .wz-srow-way:not(#_):is(:hover, :focus-visible){ outline:none; box-shadow:0 0 0 1.5px var(--drawn-line); }
+.wz-srow-way rect{ fill:var(--card-stock, var(--paper)); stroke:none; }
+.wz-srow-pic-name{ stroke:var(--drawn-quiet); stroke-width:2; }
+.wz-srow-pic-line{ stroke:var(--reorg-tag-c-fill, var(--accent-rest)); stroke-width:1.4; }
+.wz-srow-pic-plus{ stroke:var(--drawn-quiet); stroke-width:1.5; }
+@media (prefers-reduced-motion:no-preference){ .wz-srow-frame:not([data-held]){ transition:box-shadow .12s; } }
+/* beside a Page the view is narrow: two frames a row on a laptop, three on a large screen, her words a step less (150 px wide on a large screen a frame held four lines) */
+:root .wz-split-board-list .wz-srow{ --fr:calc(150px + 80px * var(--wz-t, 0)); } :root .wz-split-board-list .wz-srow .wz-srow-frame:not(#_) > .board-sb-card-label:not(#_):not(#_){ font-size:calc(13px + 2px * var(--wz-t, 0)); }
+
+/* THE OUTLINE: a sheet of lines, each with its number, its name, and how it goes on; the last line is always blank and waiting */
+/* the Outline is a sheet, of the notes' own paper (Nick, Dec 31: "very sparse, text-heavy ... thin") */
+.board-projection.board-outline{ --text-hi:var(--ink-on-card, var(--ink-on-paper)); --text-mid:color-mix(in srgb, var(--ink-on-card, var(--ink-on-paper)) 68%, transparent); --text-low:color-mix(in srgb, var(--ink-on-card, var(--ink-on-paper)) 52%, transparent); background:var(--card-stock, var(--paper)); color:var(--text-hi); }
+:root .board-projection.board-outline:not(#_){ box-sizing:border-box; width:100%; max-width:calc(900px + 420px * var(--wz-t, 0)); margin-inline:auto; padding:calc(20px + 14px * var(--wz-t, 0)) calc(26px + 20px * var(--wz-t, 0)) calc(30px + 20px * var(--wz-t, 0)); }
+.board-outline .board-outline-section{ margin-bottom:calc(16px + 8px * var(--wz-t, 0)); }
+:root .board-outline .board-outline-section-title:not(#_){ margin:0 0 6px; color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:calc(15px + 4px * var(--wz-t, 0)); font-weight:600; letter-spacing:0; text-transform:none; }
+:root .board-outline .board-outline-row:not(#_){ padding:0; border-bottom:1px solid color-mix(in srgb, var(--text-hi) 11%, transparent); row-gap:0; }
+:root .board-outline .board-outline-row .board-outline-row:not(#_){ border-bottom:0; border-top:1px solid color-mix(in srgb, var(--text-hi) 7%, transparent); }
+.board-outline .board-outline-num{ flex:0 0 auto; min-width:2.6em; font-family:var(--font-ui); font-size:calc(12px + 2px * var(--wz-t, 0)); color:var(--text-mid); }
+:root .board-outline .board-outline-text:not(#_){ min-height:calc(36px + 10px * var(--wz-t, 0)); font-family:var(--font-prose); font-size:calc(15px + 4px * var(--wz-t, 0)); color:var(--text-hi); }
+.board-outline input.board-outline-text[data-has-body]{ font-weight:600; } .board-outline input.board-outline-text:not(:focus){ text-overflow:ellipsis; }
+:root .board-outline .board-outline-body:not(#_){ font-family:var(--font-prose); font-size:calc(14px + 3px * var(--wz-t, 0)); color:var(--text-mid); }
+.board-outline .board-outline-children{ border:0; }
+.board-outline-new{ display:flex; align-items:center; gap:6px; }
+.board-outline-new .board-outline-num{ opacity:.82; }
+.board-outline-new > input{ flex:1 1 auto; min-width:0; min-height:calc(36px + 10px * var(--wz-t, 0)); padding:0; border:0; background:none; color:var(--text-hi); font-family:var(--font-prose); font-size:calc(15px + 4px * var(--wz-t, 0)); }
+.board-outline-new > input:focus{ outline:none; box-shadow:inset 0 -1.5px 0 var(--accent-rest); }
+.board-outline-new > input::placeholder{ color:var(--text-low); opacity:1; }
+/* WALK, ONE NOTE AT A TIME: larger on a large screen, in the middle of what she sees, the one before and the one after at its sides (Nick, Dec 31) */
+:root .walk:not(.walk-empty):not(#_){ align-items:center; min-height:max(420px, calc(100vh - 200px)); padding:10px 0 20px; } :root .walk:not([data-narrow='true']) .walk-stage:not(#_){ zoom:calc(1 + .46 * var(--wz-t, 0)); }
+.walk-side{ position:absolute; z-index:0; top:50%; width:300px; max-height:200px; margin-top:-100px; padding:0; overflow:hidden; border:0; border-radius:0; background:var(--card-stock); color:var(--ink-on-card); box-shadow:0 4px 14px rgba(0,0,0,.14); opacity:.42; text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; transition:opacity .15s ease; } .walk-side[data-side='prev']{ right:calc(100% + 26px); } .walk-side[data-side='next']{ left:calc(100% + 26px); } .walk-side:hover{ opacity:.8; }
+:root[data-theme='machina'] .walk-side{ transition:none; }   /* (nothing in Machina's Step fades) */
+.walk-side > .walk-static{ display:block; padding:18px 20px; font-size:14px; line-height:1.5; pointer-events:none; } @media (max-width:1180px){ .walk-side{ display:none; } }
+:root .walk .walk-doors:not(#_){ gap:8px; margin-top:20px; } :root .walk .walk-door:not(#_){ height:34px; padding:0 16px; border:0; background:color-mix(in srgb, var(--text-hi) 9%, transparent); color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:14px; letter-spacing:0; text-transform:none; } :root .walk .walk-door:is(:hover, :focus-visible):not(#_){ background:color-mix(in srgb, var(--text-hi) 17%, transparent); color:var(--text-hi); }
+/* MORE: each view with its mark, its name, and what it is for */
+:root .wz-view-menu:not(#_){ width:296px; padding:8px; } :root .wz-view-menu > .show-as-btn:has(> .wz-view-say):not(#_){ display:grid; grid-template-columns:34px 1fr; column-gap:10px; align-items:center; width:100%; height:auto; min-height:54px; padding:7px 10px; text-align:left; } .wz-view-menu > .show-as-btn:has(> .wz-view-say) > svg{ grid-row:1 / 3; width:24px; height:24px; justify-self:center; stroke-width:1.1; }
+.wz-view-menu > .show-as-btn:has(> .wz-view-say) > .show-as-word{ align-self:end; font-size:15.5px; line-height:1.25; } :root .wz-view-menu .wz-view-say:not(#_){ text-transform:none; letter-spacing:0; } .wz-view-menu .wz-view-say{ grid-column:2; align-self:start; color:var(--text-mid); font-size:13.5px; line-height:1.3; white-space:normal; }
+/* A BOARD'S NAME IN THE TOP ROW, BEING WRITTEN: the same field as a Page's there (23-reorg-top.css and its siblings). It had none of its own, so the browser's white box stood in the row with pale letters in it (CHAT 1, Jan 1: "looked empty") */
+:root .reorg-top-name[data-top-name='board'] > input.crumb-rename:not(#_){ box-sizing:border-box; height:22px; width:min(240px, 22vw); padding:0 5px; margin:0; font:inherit; letter-spacing:inherit; text-transform:none; color:var(--text-hi); background:transparent; border:1px solid var(--text-mid); border-radius:0; outline:none; }
+:root .reorg-top-name[data-top-name='board'] > input.crumb-rename:focus:not(#_){ border-color:var(--accent-rest); } :root[data-theme='nomad'] .reorg-top-name[data-top-name='board'] > input.crumb-rename:not(#_){ border:0; background:color-mix(in srgb, var(--text-hi) 9%, transparent); }

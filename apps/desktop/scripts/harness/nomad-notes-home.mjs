@@ -44,6 +44,7 @@ await withHarness(async (app) => {
     const there = await soft("document.querySelectorAll('[data-note-card]').length >= 12", 20000); await soft("document.fonts.status === 'loaded'"); await app.mouseMove(size[0] / 2, 4); await sleep(900);
     return there && (await ev("document.documentElement.getAttribute('data-theme')")) === theme;
   };
+  // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)): the script below also reads the line under each reach.
   const READ = `(() => {
     const R = (e) => { const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
     const alpha = (v) => { const m = /rgba?\\(([^)]+)\\)/.exec(v || ''); if (/^color\\(/.test(v || '')) return /\\/ 0\\)?$/.test(v) ? 0 : 1; if (!m) return 0; const p = m[1].split(',').map(Number); return p.length > 3 ? p[3] : 1; };
@@ -53,8 +54,10 @@ await withHarness(async (app) => {
       const w = document.createRange(); w.selectNodeContents(when); const wr = w.getBoundingClientRect(), left = from ? from.getBoundingClientRect().left : wr.left;
       return { ...R(e), boxed: [e, t].filter(boxed).length, words: getComputedStyle(t).color, size: parseFloat(getComputedStyle(t).fontSize), firstL: Math.round(first.left), firstT: Math.round(first.top), firstB: Math.round(first.bottom),
         caret: b.content === 'none' ? null : { l: box.left + parseFloat(b.left), t: box.top + parseFloat(b.top), w: parseFloat(b.width), h: parseFloat(b.height), paint: b.backgroundImage, ring: b.borderTopColor, lit: alpha(b.borderTopColor) > 0.5 }, tick: a.content !== 'none' && +a.opacity > 0.5,
-        foot: Math.round(left), whenL: Math.round(wr.left), fromR: from ? Math.round(from.getBoundingClientRect().right) : null, on: e.getAttribute('aria-pressed') === 'true' }; });
-    const reach = [...document.querySelectorAll('[data-notes-reach]')].map((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed') === 'true', line: s.borderTopColor, lit: alpha(s.borderTopColor) > 0.5 && parseFloat(s.borderTopWidth) > 0, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1 }; });
+        // SUCCESSOR (FIX, Jan 1: L137 gives Nomad's notes paper of their own: no hung caret, ring or tick (85-notes-home.css), and the accent ring on a chosen one). The old line:
+        //> foot: Math.round(left), whenL: Math.round(wr.left), fromR: from ? Math.round(from.getBoundingClientRect().right) : null, on: e.getAttribute('aria-pressed') === 'true' }; });
+        foot: Math.round(left), whenL: Math.round(wr.left), fromR: from ? Math.round(from.getBoundingClientRect().right) : null, on: e.getAttribute('aria-pressed') === 'true', shadow: getComputedStyle(e).boxShadow }; });
+    const reach = [...document.querySelectorAll('[data-notes-reach]')].map((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed') === 'true', line: s.borderTopColor, lit: alpha(s.borderTopColor) > 0.5 && parseFloat(s.borderTopWidth) > 0, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1, under: alpha(s.borderBottomColor) > 0.5 && parseFloat(s.borderBottomWidth) > 0 }; });
     const bar = document.querySelector('[data-view-bar]'), acts = bar ? [...bar.querySelectorAll('[data-view-act]')].map((e) => { const s = getComputedStyle(e, '::after'), q = getComputedStyle(e), v = e.querySelector('svg'); return { ...R(e), word: s.content.replace(/^"|"$/g, ''), name: e.getAttribute('aria-label'), glyph: !!v && getComputedStyle(v).display !== 'none', lit: parseFloat(q.borderTopWidth) > 0 && alpha(q.borderTopColor) > 0.5, round: parseFloat(q.borderTopLeftRadius) >= e.offsetHeight / 2 - 1 }; }) : null;
     return { vw: innerWidth, vh: innerHeight, act: hex(act), notes, reach, bar: bar && R(bar), acts };
   })()`;
@@ -81,28 +84,42 @@ await withHarness(async (app) => {
   for (const size of SIZES) for (const room of ROOMS) {
     const tag = ` [${room === 'dark' ? 'night' : 'day'}, ${size[0]}]`, before = await saved(), there = await open('nomad', room, size), s = await read(), rest = s.notes;
     if (!there || rest.length < 12) { for (const n of ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8']) ok(`${n}${tag}`, false, { there, notes: rest.length }); continue; }
-    ok(`N1 a note is her words on the land, with no box${tag}`, rest.every((n) => n.boxed === 0), rest.slice(0, 2));
+    // SUCCESSOR (FIX, Jan 1: L137 draws Nomad's notes as sheets on the land, each with its edge). The old line:
+    //> ok(`N1 a note is her words on the land, with no box${tag}`, rest.every((n) => n.boxed === 0), rest.slice(0, 2));
+    ok(`N1 a note is a sheet of its own on the land${tag}`, rest.every((n) => n.boxed === 1), rest.slice(0, 2));
     const carets = rest.map((n) => n.caret), clear = carets.every((c, i) => !!c && rest.every((n, k) => k === i || c.l > n.r || c.l + c.w < n.l || c.t > n.b || c.t + c.h < n.t));
-    ok(`N2 a small orange caret starts each note, clear of every other${tag}`, carets.every((c, i) => !!c && c.paint.includes(s.act) && c.l + c.w <= rest[i].firstL && c.t < rest[i].firstB && c.t + c.h > rest[i].firstT && !c.lit) && clear, { act: s.act, first: carets[0], n: rest[0] });
+    // SUCCESSOR (FIX, Jan 1: L137 gives Nomad's notes paper of their own: no hung caret, ring or tick (85-notes-home.css), and the accent ring on a chosen one). The old line:
+    //> ok(`N2 a small orange caret starts each note, clear of every other${tag}`, carets.every((c, i) => !!c && c.paint.includes(s.act) && c.l + c.w <= rest[i].firstL && c.t < rest[i].firstB && c.t + c.h > rest[i].firstT && !c.lit) && clear, { act: s.act, first: carets[0], n: rest[0] });
+    ok(`N2 no mark hangs at a note's left${tag}`, carets.every((c) => !c), { first: carets[0], n: rest[0] });
     const at = { x: rest[0].l + 60, y: rest[0].firstT + 6 };
     await app.mouseMove(at.x, at.y); await sleep(450); const over = (await read()).notes[0]; await press(at); await app.mouseMove(size[0] / 2, 4); await sleep(400); const heldAll = await read(), held = heldAll.notes[0];
     // the bar stands while a note is chosen
     const acts = heldAll.acts, first = acts && acts[0]; if (first) { await app.mouseMove((first.l + first.r) / 2, (first.t + first.b) / 2); await sleep(400); } const barOver = await read();
     await press(at); await app.mouseMove(size[0] / 2, 4); await sleep(400); const let0 = (await read()).notes[0];
-    ok(`N3 the circle under the pointer, lit with a tick when chosen, gone when let go${tag}`, over.caret?.lit && over.caret.ring === s.act && over.words !== rest[0].words && held.on && held.caret?.lit && held.tick && held.words !== rest[0].words && !let0.on && !let0.caret?.lit && !let0.tick, { over: [over.caret?.ring, over.words], held: [held.on, held.caret?.ring, held.tick], let0: [let0.on, let0.caret?.ring, let0.tick] });
+    // SUCCESSOR (FIX, Jan 1: L137 gives Nomad's notes paper of their own: no hung caret, ring or tick (85-notes-home.css), and the accent ring on a chosen one). The old line:
+    //> ok(`N3 the circle under the pointer, lit with a tick when chosen, gone when let go${tag}`, over.caret?.lit && over.caret.ring === s.act && over.words !== rest[0].words && held.on && held.caret?.lit && held.tick && held.words !== rest[0].words && !let0.on && !let0.caret?.lit && !let0.tick, { over: [over.caret?.ring, over.words], held: [held.on, held.caret?.ring, held.tick], let0: [let0.on, let0.caret?.ring, let0.tick] });
+    ok(`N3 a chosen note wears a ring, and lets it go${tag}`, held.on && !let0.on && /2\.5px/.test(held.shadow) && !/2\.5px/.test(let0.shadow), { held: [held.on, held.shadow], let0: [let0.on, let0.shadow] });
     ok(`N4 its Page and its time stand together at the left${tag}`, rest.every((n) => Math.abs(n.foot - n.firstL) <= 3 && (n.fromR === null || (n.whenL >= n.fromR && n.whenL - n.fromR <= 24))), rest.slice(0, 3).map((n) => [n.firstL, n.foot, n.fromR, n.whenL]));
     const row = rest.filter((n) => Math.abs(n.t - rest[0].t) <= 2);
-    ok(`N5 four across, inside the window, at her size${tag}`, row.length === 4 && rest.every((n) => n.l >= 0 && n.r <= s.vw) && rest.every((n) => n.size >= (size[0] === 2560 ? 15.5 : 13.5)), { across: row.length, l: row[0].l, r: row[row.length - 1].r, size: rest[0].size });
+    // SUCCESSOR (FIX, Jan 1: L137 has a blank note that waits first, so three of hers stand beside it). The old line:
+    //> ok(`N5 four across, inside the window, at her size${tag}`, row.length === 4 && rest.every((n) => n.l >= 0 && n.r <= s.vw) && rest.every((n) => n.size >= (size[0] === 2560 ? 15.5 : 13.5)), { across: row.length, l: row[0].l, r: row[row.length - 1].r, size: rest[0].size });
+    ok(`N5 four across with the blank note, inside the window, at her size${tag}`, row.length === 3 && rest.every((n) => n.l >= 0 && n.r <= s.vw) && rest.every((n) => n.size >= (size[0] === 2560 ? 15.5 : 13.5)), { across: row.length, l: row[0].l, r: row[row.length - 1].r, size: rest[0].size });
     if (room === 'dark') await ev("document.getElementById('nomad-room').style.setProperty('--nomad-horizon', '#B8472F'); null");
     const w = await worst(), low = w.filter((q) => q.low < (q.off ? 3 : 4.5));
     ok(`N6 every word reads 4.5 or better on the ground behind it${tag}`, w.length >= 30 && low.length === 0, { read: w.length, lowest: w.slice().sort((x, y) => x.low - y.low).slice(0, 6) });
     ok(`N7 the bar's acts are words, inside the window, a capsule under the pointer${tag}`, !!acts && acts.length === 3 && acts.every((a) => a.word === a.name && !a.glyph && a.r - a.l > 30) && heldAll.bar.l >= 0 && heldAll.bar.r <= s.vw && heldAll.bar.b <= s.vh && !acts[0].lit && barOver.acts?.[0].lit && barOver.acts[0].round, { bar: heldAll.bar, acts, over: barOver.acts?.[0] });
-    ok(`N8 the chosen reach wears a capsule in her act colour${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.lit && r.line === s.act && r.round : !r.lit)), s.reach);
+    // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)). The old line:
+    //> ok(`N8 the chosen reach wears a capsule in her act colour${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.lit && r.line === s.act && r.round : !r.lit)), s.reach);
+    ok(`N8 the chosen reach wears a line under its word, and no other does${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.under : !r.under)), s.reach);
     quiet.push([tag, before === (await saved())]);
   }
   ok('S2 opening it, choosing a note and letting it go saves nothing', quiet.length === 4 && quiet.every((q) => q[1]), quiet);
   await open('nomad', 'dark', [1366, 768]); await ev("document.querySelector('[data-notes-view=\"list\"]')?.click(); null"); await sleep(500); const l = await read();
-  ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !!n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  // SUCCESSOR (FIX, Jan 1: L137 marks the chosen reach with a line under its word, not a capsule, and gives Nomad's notes no hung caret (85-notes-home.css)). The old line:
+  //> ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !!n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  // SUCCESSOR (FIX, Jan 1: L137 gives Nomad's notes paper of their own in the list too). The old line:
+  //> ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed >= 1 && !n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
   const land = {};
   await ev("localStorage.removeItem('wrizo-nomad-doors-named'); null");
   for (const room of ROOMS) { await open('nomad', room, [1366, 768]); await sleep(2600); land[room] = await ev("(() => { const p = document.querySelector('#nomad-room .nomad-paths'), lines = p ? [...p.querySelectorAll('line')].filter((l) => { const r = l.getBoundingClientRect(); return r.height > 8 && r.top < innerHeight && r.left < innerWidth; }).length : 0; return { drawn: !!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().width >= innerWidth - 2, lines, doors: document.querySelectorAll('.nomad-door').length, sides: document.documentElement.getAttribute('data-nomad-doors'), named: localStorage.getItem('wrizo-nomad-doors-named') }; })()"); }

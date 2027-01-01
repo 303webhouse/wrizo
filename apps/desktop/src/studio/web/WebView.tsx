@@ -12,6 +12,7 @@ import { saidScope } from '../../reorg/whereSaidRead';
 import { webOf, type Web, type WebCard } from './graph';
 import { placeNames, webLayout, type At, type NameBox } from './layout';
 import { FACE_R, HANDS, type WebDot, type WebHand } from './hands';
+import { WebStart } from './WebStart';
 import './web.css';
 
 // the face in a dot: her picture, or a person kept from the tray (PRESETS-B's figure, head and shoulders, on her paper)
@@ -45,7 +46,7 @@ function isNight(): boolean {
 // the Cards a Web shows: all of them, or the open one and what it is tied to
 const around = (web: Web, open: string): Set<string> => new Set([open, ...web.ties.filter((t) => t.includes(open)).map(([a, b]) => (a === open ? b : a))]);
 
-export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boardId: string; onOpen: (cardId: string) => void }) {
+export default function WebView({ boxes, boardId, onOpen, onTie, onAdd }: { boxes: Box[]; boardId: string; onOpen: (cardId: string) => void; /** a tie between two of them, as the Board's own line makes it */ onTie: (a: string, b: string) => void; onAdd?: () => void }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [hand, setHand] = useState<{ theme: string; hand: WebHand } | null>(null);
@@ -67,6 +68,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
   const web = useMemo(() => webOf(boxes, boardId), [boxes, boardId]);
   const [open, setOpen] = useState<string | null>(null);
   const [only, setOnly] = useState(false);
+  const [tying, setTying] = useState<string | null>(null);   // "Tie to Another" pressed on an open dot: the next dot she presses is tied to it
   const [over, setOver] = useState<string | null>(null);   // the dot under her pointer: a name with no free place comes to it
   const here = open && web.cards.some((c) => c.id === open) ? open : null;
   const shown = useMemo<Web>(() => {
@@ -160,6 +162,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     const h = held.current;
     held.current = null;
     if (!h || h.went) return;
+    if (tying) { if (h.id && h.id !== tying) onTie(tying, h.id); setTying(null); setOpen(h.id ?? tying); return; }
     setOpen(h.id);
     if (!h.id) setOnly(false);
   };
@@ -207,7 +210,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
 
   return (
     <div className="wz-web" ref={root} data-web="">
-      {web.ties.length < 2 ? <p className="wz-web-empty" data-web-empty="">{t('webEmpty')}</p> : (
+      {web.ties.length < 2 ? <WebStart boxes={boxes} onTie={onTie} onAdd={onAdd} /> : (
         <>
           <svg ref={sheet} className="wz-web-sheet" width={size?.w ?? 0} height={size?.h ?? 0} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { held.current = null; }} data-web-sheet="">
             <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
@@ -225,6 +228,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
               <span>{t(card.ties === 1 ? 'webTieOne' : 'webTies').replace('{n}', String(card.ties))} · {t(named === 0 ? 'webNamedNone' : named === 1 ? 'webNamedOne' : 'webNamed').replace('{n}', String(named))}</span>
               <span className="wz-web-acts">
                 <button type="button" data-web-open="" onClick={() => onOpen(card.id)}>{t('webOpenCard')}</button>
+                <button type="button" data-web-tie="" aria-pressed={tying === card.id} onClick={() => setTying((was) => (was ? null : card.id))}>{t(tying === card.id ? 'webTieNow' : 'webTieTo')}</button>
                 <button type="button" data-web-only="" aria-pressed={only} onClick={() => setOnly((o) => !o)}>{t(only ? 'webAll' : 'webOnly')}</button>
               </span>
             </div>

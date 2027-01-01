@@ -87,7 +87,7 @@ export const MACHINA_OVERRIDES = {
     actionDelete: 'Delete doc',
     boardHomeLabelJournal: 'Notebook',
     boardRenameLabel: 'Rename this plan',
-    cascadeCardCopyNote: 'A copy is a new card owned by the plan it lands on. Its threads do not come with it, and edits do not follow.',
+    cascadeCardCopyNote: 'A copy is a new note owned by the plan it lands on. Its threads do not come with it, and edits do not follow.',
     cascadeCardCopyTitle: 'Copy to Plan',
     cascadeCardCopyTo: 'Copy to a plan…',
     cascadeCardOnlyBoard: 'its only plan',

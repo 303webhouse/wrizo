@@ -486,7 +486,9 @@ await withHarness(async (app) => {
   ok('S5 ROOT-CAUSED: a genuinely trusted double-click on an ACTUAL dealt card (materializeDeck\'s own layout, real "Start from a deck…" door) now opens the edit popup — was a genuine code regression (FX5 S4(a)\'s own immediate-capture-on-pointerdown fix retargeting the native dblclick\'s own e.target to .board-canvas), fixed via document.elementFromPoint in the onDoubleClick handler (the SAME technique this file\'s own finishThreadDrag already used) — not a harness fidelity gap: this is isTrusted:true CDP input throughout',
     dealtPopupOpen, JSON.stringify(firstDealt));
   if (dealtPopupOpen) {
-    const popupText = await app.evalJs("document.querySelector('.board-popup-editor')?.innerText");
+    // SUCCESSOR (FIX, Jan 1: L137, a note's window shows its first line as its name and the rest as its words). The old line:
+    //> const popupText = await app.evalJs("document.querySelector('.board-popup-editor')?.innerText");
+    const popupText = await app.evalJs("(document.querySelector('.board-popup [data-note-name]')?.value || '') + (document.querySelector('.board-popup-editor')?.innerText || '')");
     ok('S5: the opened popup genuinely shows THIS card\'s own dealt text (title + body, materializeDeck\'s own "title\\nbody" shape), not empty/wrong content',
       typeof popupText === 'string' && popupText.length > 0, popupText);
     await app.evalJs("document.querySelector('.board-popup-done')?.click()");

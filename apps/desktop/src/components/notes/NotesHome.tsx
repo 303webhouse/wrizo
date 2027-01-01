@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { flushNow, getJournalEntry, getProject, getSystemKind, restoreDeletedBox, restoreEntry, saveJournalEntry, softDeleteEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getNotes, type Note } from '../../store/notes';
+import { notesShown } from '../../store/noteMoves';
 import { getNotePages, type PageNote } from '../../store/notePages';
 import { PageFace } from './PageFace';
 import { openNewNote } from '../../store/newNote';
@@ -15,7 +16,7 @@ import { withCardText } from '../../store/textMarks';
 import { saveBoardBoxes } from '../../store/persistence';
 import { toggleTick } from '../../store/tickLines';
 import { cardTypeStyle } from '../../store/fontRoster';
-import { firstLine } from '../../store/entryText';
+import { boardName, firstLine } from '../../store/entryText';
 import { routeForEntry } from '../../store/routeForEntry';
 import { placesBut } from '../../store/lastPlaces';
 import { markNotesOpened } from '../../store/notesOpened';
@@ -27,11 +28,12 @@ import { Editor } from '../../reorg/tags/TagView';
 import { DeskFrame, useDeskFrameViewport } from '../DeskFrame';
 import { useCascade } from '../Cascade';
 import { BoardEditor } from '../BoardEditor';
-import { BoardTextBox } from '../board/BoardBoxes';
+import { BoardTextBox, NoteDrawn } from '../board/BoardBoxes';
 import { InkTip } from '../ink/InkTip';
 import { NoteGlyph } from './NoteGlyph';
 import { BlankNote } from './BlankNote';
 import type { JournalEntry } from '../../types';
+import '../../styles/85-notes-home.css';
 import { useRoomSearch } from '../../reorg/search/RoomSearch';
 
 // THE NOTES HOME (INK, slice 2; Fable, Dec 17, 1:51 pm; the picture wrizors-dec16-notes R3). The Notes Board is shown as her notes, newest first, each with its date and the Page it came from: no canvas and none of a Board's doors
@@ -76,6 +78,9 @@ function pageOf(n: Note): JournalEntry | null {
   return e && !e.deletedAt && !e.purgedAt && e.pageType !== 'board' && !getSystemKind(e) ? e : null;
 }
 
+/** The Board of hers a note stands on, if it is on one (store/noteMoves.ts). */
+function boardOf(n: Note): JournalEntry | null { const e = getJournalEntry(n.boardId); return e && !getSystemKind(e) ? e : null; }
+
 /** A Card on a Notes Board that is not words (something she put there while it was drawn as a Board). It is never out of her reach: the home offers the Board itself. */
 function holdsMore(): boolean {
   const boards = new Set(getNotes().map((n) => n.boardId));
@@ -117,7 +122,8 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   const inProject = here != null && here !== 'notebook';
 
   const [tick, setTick] = useState(0);
-  const [reach, setReach] = useState<'project' | 'all'>(inProject ? 'project' : 'all');
+  // her Project's notes first, where it has any: an empty Project hid every note she has behind "Everything" (Fable, Dec 31)
+  const [reach, setReach] = useState<'project' | 'all'>(() => (inProject && notesShown().some((n) => { const p = pageOf(n) ?? boardOf(n); return !!p && projectOfEntry(p) === here; }) ? 'project' : 'all'));
   const [view, setView] = useState<View>(lastView);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [choosing, setChoosing] = useState<Act | null>(null);
@@ -147,14 +153,20 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   useEffect(() => { markNotesOpened(); return markNotesOpened; }, []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const all = useMemo(() => getNotes(), [tick]);
+  const all = useMemo(() => notesShown(), [tick]);
   // her notes that are Pages (a drawing or a picture from the phone's Note; store/notePages.ts) stand among her Cards, newest first; they are in no Project
   const sheets = useMemo(() => getNotePages(), [tick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const effective = inProject ? reach : 'all';
-  const isHere = (n: Note): boolean => { const p = pageOf(n); return !!p && projectOfEntry(p) === here; };
-  const notes = effective === 'project' ? all.filter(isHere) : all;
+  const isHere = (n: Note): boolean => { const p = pageOf(n) ?? boardOf(n); return !!p && projectOfEntry(p) === here; };
+  // ONE TAG, OR SOME WORDS, AT A PRESS (Nick, Dec 31: "very sparse"): the tags her notes here wear, the most used first, and a field once there are enough to look through. Nothing is saved: it is this sitting's view
+  const [onlyTag, setOnlyTag] = useState<string | null>(null), [seek, setSeek] = useState('');
+  const reached = effective === 'project' ? all.filter(isHere) : all;
+  const worn = new Map<string, number>(); for (const n of reached) for (const k of new Set(tagsIn(n.box.text ?? '').map((x) => x.key))) worn.set(k, (worn.get(k) ?? 0) + 1);
+  const shelf = [...worn].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12);
+  const tagNow = onlyTag && worn.has(onlyTag) ? onlyTag : null, wanted = seek.trim().toLowerCase();
+  const notes = reached.filter((n) => (!tagNow || tagsIn(n.box.text ?? '').some((x) => x.key === tagNow)) && (!wanted || (n.box.text ?? '').toLowerCase().includes(wanted)));
   const chosen = notes.filter((n) => picked.has(keyOf(atOf(n))));
-  const pages = effective === 'project' ? [] : sheets;
+  const pages = effective === 'project' || tagNow ? [] : wanted ? sheets.filter((x) => (x.words ?? '').toLowerCase().includes(wanted)) : sheets;
   const total = notes.length + pages.length;
   const items: Array<{ at: string; card?: Note; page?: PageNote }> = [...notes.map((card) => ({ at: card.box.madeAt ?? card.box.updatedAt ?? '', card })), ...pages.map((page) => ({ at: page.at, page }))].sort((a, b) => b.at.localeCompare(a.at));
 
@@ -233,9 +245,9 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   const openTag = (tag: string) => { flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: entry.id } }); };
   const face = (n: Note) => {
     const at = atOf(n);
-    const page = pageOf(n);
+    const page = pageOf(n), board = boardOf(n);
     return (
-      <div key={keyOf(at)} className="wz-tagview-card wz-noteshome-note" data-note-card={n.box.id} role="button" tabIndex={0} aria-pressed={picked.has(keyOf(at))}
+      <div key={keyOf(at)} className="wz-tagview-card wz-noteshome-note" data-note-card={n.box.id} data-tag={n.box.color || undefined} style={n.box.color ? { ['--frame-tag' as string]: `var(--reorg-tag-${n.box.color}-fill, var(--reorg-tag-${n.box.color}-edge))` } : undefined} role="button" tabIndex={0} aria-pressed={picked.has(keyOf(at))}
         onClick={() => toggle(at)} onDoubleClick={() => { clear(); setEditing(at); }}
         onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label: t('ctxDelete'), onSelect: () => trash(picked.has(keyOf(at)) ? chosen.map(atOf) : [at]) }]); }}
         onKeyDown={(e) => {
@@ -246,8 +258,14 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
         }}>
         <BoardTextBox boxId={n.box.id} initialText={n.box.text ?? ''} textMarks={n.box.textMarks} file={n.box.file} talk={n.box.talk} measureRef={() => {}} typeStyle={cardTypeStyle(n.box.fontFace, n.box.fontSize)}
           onTick={(line) => tickOn(n, line)} onTag={openTag} />
+        {!!n.box.strokes?.length && <NoteDrawn strokes={n.box.strokes} />}
         <div className="wz-noteshome-foot">
-          {page && (
+          {board && (
+            <button type="button" className="wz-noteshome-from" data-note-on-board={board.id} onClick={(e) => { e.stopPropagation(); flushNow(); navigate(routeForEntry(board), { state: { openCardId: n.box.id } }); }} onDoubleClick={(e) => e.stopPropagation()}>
+              {fill(t('noteOnBoard'), { name: boardName(board.text, t('reorgUntitled')) })}
+            </button>
+          )}
+          {page && !board && (
             <button type="button" className="wz-noteshome-from" data-note-from onClick={(e) => { e.stopPropagation(); openPage(page); }} onDoubleClick={(e) => e.stopPropagation()}>
               {fill(t('notesFrom'), { name: entryName(page, t('reorgUntitled')) })}
             </button>
@@ -257,6 +275,15 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
       </div>
     );
   };
+
+  // each note is as tall as its words, and the next stands close under it, whatever its neighbor's height
+  const grid = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const g = grid.current; if (!g) return;
+    if (view === 'list') { for (const el of g.children) (el as HTMLElement).style.gridRowEnd = ''; return; }
+    const lay = () => { for (const el of g.children) { const e = el as HTMLElement; e.style.gridRowEnd = ''; } for (const el of g.children) { const e = el as HTMLElement; e.style.gridRowEnd = `span ${Math.ceil((e.offsetHeight + 16) / 4)}`; } };
+    lay(); const watch = new ResizeObserver(lay); watch.observe(g); const typed = () => lay(); g.addEventListener('input', typed); return () => { watch.disconnect(); g.removeEventListener('input', typed); };
+  });
 
   const show = (v: View) => { lastView = v; setView(v); };
   // the Page she came from this session, if there is one: the way back to it
@@ -283,7 +310,7 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   const body = (
     <div ref={root} className={`wz-tagview wz-noteshome${framed ? ' is-framed' : ''}`} data-notes-home={view} onKeyDown={onKeyDown}>
       <div className="wz-tagview-head">
-        {!framed && <h1 className="wz-tagview-tag">{t('drawerPlaceNotes')}</h1>}
+        <h1 className="wz-tagview-tag">{t('drawerPlaceNotes')}</h1>
         {/* the count and This Project / Everything come with the first note: with none anywhere there is nothing to count or choose between */}
         {total > 0 && <span className="wz-tagview-count" data-notes-count>{total === 1 ? t('notesCountOne') : fill(t('notesCount'), { n: total })}</span>}
         {all.length + sheets.length > 0 && <div className="wz-noteshome-reach" role="group" aria-label={t('reorgSearchReachLabel')}>
@@ -291,14 +318,21 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
             <button key={r} type="button" data-notes-reach={r} aria-pressed={effective === r} disabled={r === 'project' && !inProject} onClick={() => { clear(); setLimit(BATCH); setReach(r); }}>{t(r === 'project' ? 'reorgSearchReachProject' : 'reorgSearchReachAll')}</button>
           ))}
         </div>}
+        {reached.length > 9 && <input type="search" className="wz-noteshome-seek" data-notes-seek="" value={seek} placeholder={t('notesFindHere')} aria-label={t('notesFindHere')} onChange={(e) => { clear(); setLimit(BATCH); setSeek(e.target.value); }} />}
         <div className="wz-noteshome-doors">
           {!framed && views}
           {holdsMore() && <button type="button" data-notes-as-board aria-label={t('notesAsBoard')} title={t('notesAsBoard')} onClick={onBoard}><Icon of="board" /></button>}
-          <button type="button" data-notes-add aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}><NoteGlyph size={18} /></button>
+          <button type="button" className="wz-noteshome-new" data-notes-add onClick={openNewNote}><NoteGlyph size={18} />{t('notesNew')}</button>
         </div>
       </div>
-      <div className={view === 'list' ? 'wz-tagview-grid wz-noteshome-list' : 'wz-tagview-grid'}>
-        {(total === 0 || blank) && <BlankNote key="blank" at={blank} onMade={(at) => { setBlank(at); setTick((n) => n + 1); }} onLeave={() => { setBlank(null); setTick((n) => n + 1); }} />}
+      {shelf.length > 0 && (
+        <div className="wz-noteshome-tags" role="group" aria-label={t('notesTagsHere')}>
+          {shelf.map(([key, n]) => <button key={key} type="button" data-notes-tag={key} aria-pressed={tagNow === key} onClick={() => { clear(); setLimit(BATCH); setOnlyTag(tagNow === key ? null : key); }}>{spelled(key)}<i>{n}</i></button>)}
+        </div>
+      )}
+      <div ref={grid} className={view === 'list' ? 'wz-tagview-grid wz-noteshome-list' : 'wz-tagview-grid wz-noteshome-grid'}>
+        {/* the blank one stands first always, ready for the next (rule 3); only what she looks for by a tag or a word stands alone */}
+        {((!tagNow && !wanted) || blank) && <BlankNote key="blank" waits={all.length + sheets.length > 0} at={blank} onMade={(at) => { setBlank(at); setTick((n) => n + 1); }} onLeave={() => { setBlank(null); setTick((n) => n + 1); }} />}
         {items.slice(0, limit).filter((x) => !x.card || !blank || keyOf(atOf(x.card)) !== keyOf(blank)).map((x) => (x.card ? face(x.card) : <PageFace key={x.page!.id} note={x.page!} when={when(x.page!.at, t('notesYesterday'))} onOpen={openSheet} onTrash={trashSheet} onMake={makePage} label={t('ctxDelete')} makes={t('copyMakePage')} />))}
       </div>
       {limit < total && <div ref={setEnd} className="wz-tagview-more" aria-hidden="true" />}
@@ -342,7 +376,7 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
         )}
       </div>
       <InkTip root={foot} />
-      {editing && <Editor at={editing} onClose={() => { setEditing(null); setTick((n) => n + 1); }} />}
+      {editing && <Editor at={editing} onClose={() => { setEditing(null); setTick((n) => n + 1); }} onPlace={getSystemKind(getJournalEntry(editing.boardId)) === 'notes' ? () => { const at = editing; setPicked(new Set([keyOf(at)])); setWant(''); setChoosing('move'); } : undefined} />}
     </div>
   );
   return framed ? <Framed entry={entry} name={t('drawerPlaceNotes')} views={views}>{body}</Framed> : body;

@@ -136,7 +136,9 @@ await withHarness(async (app) => {
     opened.dockOverlapsCard === false,
     JSON.stringify({ dockRect: opened.dockRect, cardRect: opened.cardRect, overlaps: opened.dockOverlapsCard }));
   ok('S3: and the GRIP does not cross the card either - it is what a writer sees when the dock is closed, so an overlap there would be the same complaint in a smaller piece of chrome',
-    opened.gripOverlapsCard === false,
+    // SUCCESSOR (FIX, Jan 1: L137, the Text tab stands outside the note window's left edge, touching it). The old line:
+    //> opened.gripOverlapsCard === false,
+    !opened.gripRect || opened.gripRect.right <= opened.cardRect.left + 2,
     JSON.stringify({ gripRect: opened.gripRect, overlaps: opened.gripOverlapsCard }));
 
   // ==========================================================================

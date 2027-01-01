@@ -142,8 +142,12 @@ await withHarness(async (app) => {
   // ---- B4 ----
   await load(app, 'bd-2', 'stasis');
   const c4 = cardsOf(await app.evalJs(ENTRY('bd-2')));
-  ok('B4 a preset onto a Board that has cards APPENDS: Alpha is untouched (same id, text and seq) and the seven follow it',
-    c4.length === 8 && c4[0].id === 'a1' && c4[0].text === 'Alpha' && c4[0].seq === 0 && cardShape(c4.slice(1)) === shape(STASIS), { n: c4.length, first: c4[0] });
+  // SUCCESSOR (FIX, Jan 1: L137 keeps the Outline's Presets button only while the Outline is empty (Fable's order), so a Board with cards offers none there). The old lines:
+  //> ok('B4 a preset onto a Board that has cards APPENDS: Alpha is untouched (same id, text and seq) and the seven follow it',
+  //> c4.length === 8 && c4[0].id === 'a1' && c4[0].text === 'Alpha' && c4[0].seq === 0 && cardShape(c4.slice(1)) === shape(STASIS), { n: c4.length, first: c4[0] });
+  const offered = await app.evalJs("!!document.querySelector('[data-plan-presets]')");
+  ok('B4 a Board that has cards offers no Presets in its Outline, and Alpha stands alone and untouched (same id, text and seq)',
+    !offered && c4.length === 1 && c4[0].id === 'a1' && c4[0].text === 'Alpha' && c4[0].seq === 0, { offered, n: c4.length, first: c4[0] });
 
   // ---- B5 ----
   await load(app, 'bd-4', 'stasis');

@@ -299,7 +299,7 @@ export class AtlasStage {
     const brisk = this.quick >= this.best, live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && this.shown.look !== 'fugue' && LOOKS.indexOf(this.shown.look) < 5 && !document.hidden && now - this.touched < (brisk ? 30000 : 400), a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, brisk ? -0.02 : -0.2, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
     // Where the computer cannot keep up the map is drawn coarser WHILE ITS VIEW MOVES, and never for longer: at rest it is as sharp as her screen can show it. What is measured is pictures that follow each other with nothing else to be worked out between them, and one long wait (the app busy with something else) counts as one picture, not as proof. (Until Dec 31 one slow second at the opening left the map coarse for good: Nick's "a bit fuzzy/low-res".)
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
-      const c = this.view.cam, at = [c.x, c.y, c.zoom, c.tilt, c.turn].join(' '), moves = at !== this.at4, part = !!this.due && this.due !== 'all', plain = !this.due && !this.dueLines && !this.dueBuilt, gap = now - this.last; this.at4 = at;
+      const c = this.view.cam, at = [c.x, c.y, c.zoom, c.tilt, c.turn].join(' '), moves = at !== this.at4, part = (!!this.due && this.due !== 'all') || (this.dueLines && !this.due), plain = !this.due && !this.dueLines && !this.dueBuilt, gap = now - this.last; this.at4 = at;
       if (moves && this.ratio > this.quick) this.grain(this.quick);
       this.paint(now);
       if (live && this.lived && !this.fixed) { this.long = gap > 140 ? this.long + 1 : 0; if (this.long > 3) { this.heavy = true; this.view.spare = true; this.view.alive = 0; this.dirty = true; } }
@@ -307,7 +307,7 @@ export class AtlasStage {
       if (!this.fixed) {
         if (this.slow > 60) this.view.spare = true;
         if (this.slow > 45 && this.quick > 1) { this.quick = Math.max(1, this.quick - 0.35); this.slow = 24; if (moves) { this.grain(this.quick); this.paint(now); } }
-        if (this.brushed > 50 && this.view.tw > 1536) { this.view.finer(1536); this.dirty = true; }   // her brush must not wait for the finer land
+        if (this.brushed > 50 && this.view.tw > 1536) { this.view.finer(1536); this.dirty = true; }   // her brush must not wait for the finer land, nor her river (a line works the land out again at every step too: Jan 1, a computer with no graphics chip took three minutes for one)
       }
       this.ran = true;
     } else {

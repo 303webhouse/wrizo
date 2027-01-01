@@ -66,7 +66,9 @@ const EXACT = {
   reorgTopPlaceMany: 'Canvas · {n} pages',
   reorgTopConnect: 'Connect Page',
   reorgTopConnectAnother: 'Connect Page: graft this canvas to another page',
-  reorgTopConnectUnborn: 'Add a card first: a canvas is kept once it has one, and then it can join a page.',
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> reorgTopConnectUnborn: 'Add a card first: a canvas is kept once it has one, and then it can join a page.',
+  reorgTopConnectUnborn: 'Add a note first: a canvas is kept once it has one, and then it can join a page.',
   reorgPartsHead: 'Sections ({n})',
   reorgPartN: 'Section {n}',
   reorgTopPartOf: 'Section {n} of {m}',
@@ -86,7 +88,9 @@ const SAMPLES = {
 const PASS6 = {
   reorgPartIn: 'Nest', reorgPartOut: 'Unnest', reorgPartJoin: 'Merge',
   reorgPartsJoinDone: 'Merged into Section {n}.',
-  reorgPartJoinCarries: 'Not merged: this Section holds ink, cards, links or a Tutor thread, and merging would drop them.',
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> reorgPartJoinCarries: 'Not merged: this Section holds ink, cards, links or a Tutor thread, and merging would drop them.',
+  reorgPartJoinCarries: 'Not merged: this Section holds ink, notes, links or a Tutor thread, and merging would drop them.',
   reorgPartJoinScript: 'Not merged: a screenplay Section has no plain text to merge.',
   reorgPartJoinNo: 'Not merged.',
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:

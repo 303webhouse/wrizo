@@ -117,7 +117,9 @@ try {
     ok('Q3 every line that names it, counted, with no family', JSON.stringify(lines) === JSON.stringify(['They came down to the Harbour before the boats.', 'By noon the Harbour was shut.']) && /2 Lines/.test(count) && kin === 0, { lines, count, kin });
     await goto('#/card/b-map/oake', "document.querySelector('.mc-card-open')");
     const other = await title(), page1 = await js("!!document.querySelector('.mc-person')");
-    ok('Q4 a Card that is neither a person nor a place opens as a Card, as before', other === 'Card' && !page1, { other, page1 });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('Q4 a Card that is neither a person nor a place opens as a Card, as before', other === 'Card' && !page1, { other, page1 });
+    ok('Q4 a Card that is neither a person nor a place opens as a Card, as before', other === 'Note' && !page1, { other, page1 });
   });
 } finally { server.close(); }
 

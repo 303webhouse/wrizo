@@ -136,7 +136,9 @@ await withHarness(async (app) => {
     //> ok('H5: it names the count and asks: "Delete 3 items for good?"', !!d5 && /\b3\b/.test(d5.title || '') && /for good/i.test(d5.title || ''), JSON.stringify(d5));
     // SUPERSEDED (Fable, Dec 30: the name was changed on Dec 27 and what it asks for was not, so it went on looking for a 3). As it stood:
     //> ok('H5: it names the count and asks: "Delete 2 Pages and 1 Card for good?"', !!d5 && /\b3\b/.test(d5.title || '') && /for good/i.test(d5.title || ''), JSON.stringify(d5));
-    ok('H5: it names what goes, by kind, and asks: "Delete 2 Pages and 1 Card for good?"', !!d5 && d5.title === 'Delete 2 Pages and 1 Card for good?', JSON.stringify(d5));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('H5: it names what goes, by kind, and asks: "Delete 2 Pages and 1 Card for good?"', !!d5 && d5.title === 'Delete 2 Pages and 1 Card for good?', JSON.stringify(d5));
+    ok('H5: it names what goes, by kind, and asks: "Delete 2 Pages and 1 Note for good?"', !!d5 && d5.title === 'Delete 2 Pages and 1 Note for good?', JSON.stringify(d5));
     ok('H5w: Empty Trash says Delete on its press', !!d5 && d5.go === 'Delete', JSON.stringify(d5));
     await press(app, "document.querySelector('.wz-delete-go')", 'the dialog\'s Delete');
     await sleep(900);

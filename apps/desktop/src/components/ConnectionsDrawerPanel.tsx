@@ -30,11 +30,12 @@ import { openSplit, splitBlocked } from '../reorg/split/splitStore';
 import { searchSteps } from '../store/writePlace';
 import { liveBoxes } from '../store/boxTombstones';
 import { GraftPicker, type CameFrom } from './GraftPicker';
-import { ImportHere } from './board/ImportHere';
+import { later } from './later';
 import { edgeHere } from '../store/pageEdge';
 import { useUnborn } from './UnbornSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+const ImportHere = later(4, () => import('./board/ImportHere').then((m) => m.ImportHere));   // a Board's own
 
 // the Grafts pane: the subject is the open page, or on a board its selected card (or the board); + Graft first, then the paired page, the plan board folded, and the graft groups; with nothing grafted it is the + Graft control alone [ConnectionsDrawerPanel §3]
 // `run` absent: a line with nothing to undo (the reorg's "→ Part" when it wrote nothing)

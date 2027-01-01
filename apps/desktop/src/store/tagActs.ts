@@ -62,6 +62,9 @@ export const canMove = (at: CardAt): boolean => { const kind = getSystemKind(get
 export function moveCards(cards: readonly CardAt[], target: string): Done {
   flushAll();
   const { made, from } = copies(cards.filter(canMove), target);
+  // a note that leaves Notes for a Board is still listed in Notes, with the Board's name as its door (store/noteMoves.ts)
+  const ids = [...made.keys()], kept = new Set(from.map((at, i) => (getSystemKind(getJournalEntry(at.boardId)) === 'notes' ? ids[i] : '')).filter(Boolean));
+  if (kept.size) saveBoardBoxes(target, liveBoxes(getJournalEntry(target)?.boxes).map((b) => (kept.has(b.id) ? { ...b, inNotes: true } : b)));
   const trashed: CardAt[] = [];
   for (const at of from) if (stashDeletedBoxes(at.boardId, [at.boxId]).length) trashed.push(at);
   flushNow();

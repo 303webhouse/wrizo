@@ -22,6 +22,9 @@ const SPLIT = /\.split\(\/\\s\+\/\)|\.match\(\/\\S\+\/g\)|\.split\(' '\)/;
 
 // [file, a substring of the line, what it is]
 const KNOWN = [
+  // (Dec 31, L137: a note's last line read as her tags, and the tags of it; neither counts a word)
+  ['store/noteParts.ts', "const words = shownLine(line).shown.trim().split(/\\s+/)", "tagLine: whether a note's line is her tags and nothing else"],
+  ['store/noteParts.ts', "shownLine(lines[end]).shown.trim().split(/\\s+/)", "noteParts: the tags of that line, one by one"],
   ['store/wordCount.ts', 's.split(/\\s+/).length', 'THE counter (through withoutFontMarks)'],
   // (VISUAL-B, Dec 23: a Shelf row's title, cut at a whole word where two lines will not hold it; it counts nothing)
   ['reorg/panels/TitleWords.tsx', 'text.split(/\\s+/)', "TitleWords: a row title's words, to end it at one; not a count of any page"],

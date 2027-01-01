@@ -64,7 +64,9 @@ await withHarness(async (app) => {
   const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') || b.textContent.trim() : null; })()");
   await open('machina', 'wv-map', 2560, 1250);
   const onMap = await ev("!!document.querySelector('.show-as-btn[data-view=\"web\"]')");
-  ok('V1 a Board offers the Web by its own icon; a Map does not', offered === 'Web' && !onMap, J({ offered, onMap }));
+  // SUCCESSOR (FIX, Jan 1: L137 says under each view in More what it is for). The old line:
+  //> ok('V1 a Board offers the Web by its own icon; a Map does not', offered === 'Web' && !onMap, J({ offered, onMap }));
+  ok('V1 a Board offers the Web by its own icon; a Map does not', offered === 'WebWhat is tied to what' && !onMap, J({ offered, onMap }));
 
   const themes = [];
   for (const [theme, w, h] of [['machina', 2560, 1250], ['plateau', 1366, 768], ['flux', 1366, 768]]) {
@@ -75,11 +77,17 @@ await withHarness(async (app) => {
   await open('machina', 'wv-board', 2560, 1250); await toWeb();
   await press('[data-web-dot="ilse"]'); const lit = await read();
   await app.key('Escape'); await sleep(500); const let_ = await read();
-  ok('V3 a press lights a dot and its ties; the panel names it, its ties and its Pages; Escape lets go', lit.quiet === 9 && lit.lit > 40 && /Ilse Varro 5 Ties · Named in 1 Page Open Card Show Only These/.test(lit.panel) && !let_.panel && let_.quiet === 0, J({ lit: [lit.quiet, lit.lit, lit.panel], let_: [let_.quiet, let_.panel] }));
+  // SUCCESSOR (FIX, Jan 1: L137 says under each view in More what it is for). The old line:
+  //> ok('V3 a press lights a dot and its ties; the panel names it, its ties and its Pages; Escape lets go', lit.quiet === 9 && lit.lit > 40 && /Ilse Varro 5 Ties · Named in 1 Page Open Card Show Only These/.test(lit.panel) && !let_.panel && let_.quiet === 0, J({ lit: [lit.quiet, lit.lit, lit.panel], let_: [let_.quiet, let_.panel] }));
+  ok('V3 a press lights a dot and its ties; the panel names it, its ties and its Pages; Escape lets go', lit.quiet === 9 && lit.lit > 40 && /Ilse Varro 5 Ties · Named in 1 Page Open Note Tie to Another Show Only These/.test(lit.panel) && !let_.panel && let_.quiet === 0, J({ lit: [lit.quiet, lit.lit, lit.panel], let_: [let_.quiet, let_.panel] }));
 
   await press('[data-web-dot="ilse"]'); await press('[data-web-only]'); const only = await read();
   await press('[data-web-only]'); const all = await read();
-  await press('[data-web-open]', 1200); const popup = await ev("document.querySelector('.board-popup')?.innerText ?? null");
+  // SUCCESSOR (FIX, Jan 1: L137 says under each view in More what it is for). The old line:
+  //> await press('[data-web-open]', 1200); const popup = await ev("document.querySelector('.board-popup')?.innerText ?? null");
+  // SUCCESSOR (FIX, Jan 1: L137 writes a note's name in a field of its own, a textarea). The old line:
+  //> await press('[data-web-open]', 1200); const popup = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? [...p.querySelectorAll('input')].map((i) => i.value).join(' ') + ' ' + p.innerText : null; })()");
+  await press('[data-web-open]', 1200); const popup = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? [...p.querySelectorAll('input, textarea')].map((i) => i.value).join(' ') + ' ' + p.innerText : null; })()");
   ok('V4 Show Only These leaves the dot and its ties, Show All brings them back; Open Card opens the Card', only.dots === 6 && all.dots === 15 && !!popup && /Ilse Varro/.test(popup), J({ only: only.dots, all: all.dots, popup: (popup || '').slice(0, 80) }));
 
   await open('machina', 'wv-board', 2560, 1250); await toWeb();
@@ -90,7 +98,9 @@ await withHarness(async (app) => {
   ok('V5 a dragged dot moves, opens nothing and writes nothing', !!from && !!to && Math.abs(to.x - from.x - 120) < 3 && Math.abs(to.y - from.y + 72) < 3 && before === after && !held.panel, J({ from, to, same: before === after, panel: held.panel }));
 
   await open('machina', 'wv-few', 2560, 1250); await toWeb(); const few = await read();
-  ok('V6 fewer than two ties: one quiet line, and no dots', few.dots === 0 && !few.sheet && /Connect two Cards/.test(few.empty || ''), J(few));
+  // SUCCESSOR (FIX, Jan 1: L137's quiet line names the one tie she has). The old line:
+  //> ok('V6 fewer than two ties: one quiet line, and no dots', few.dots === 0 && !few.sheet && /Connect two Cards/.test(few.empty || ''), J(few));
+  ok('V6 fewer than two ties: one quiet line, and no dots', few.dots === 0 && !few.sheet && /One tie\. One more, and the web stands\./.test(few.empty || ''), J(few));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);

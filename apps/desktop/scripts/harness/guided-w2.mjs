@@ -147,7 +147,9 @@ async function model(over = {}) {
 async function lexicon(over = {}) {
   const out = {}; const { M } = await load(over);
   const T = (k, th) => { try { return M.deskTerm(k, th); } catch { return undefined; } };
-  out.L1 = [T('walkWrite', 'plateau') === 'Write this' && T('walkPlace', 'plateau') === 'Place a page…' && T('graftPlaceThis', 'plateau') === 'Place this…', 'Arbor: Write this / Place a page… / Place this…'];
+  // SUCCESSOR (FIX, Jan 1: L137 writes the Walk's doors in title case (canonical/chrome.ts)). The old line:
+  //> out.L1 = [T('walkWrite', 'plateau') === 'Write this' && T('walkPlace', 'plateau') === 'Place a page…' && T('graftPlaceThis', 'plateau') === 'Place this…', 'Arbor: Write this / Place a page… / Place this…'];
+  out.L1 = [T('walkWrite', 'plateau') === 'Write This' && T('walkPlace', 'plateau') === 'Place a Page…' && T('graftPlaceThis', 'plateau') === 'Place this…', 'Arbor: Write This / Place a Page… / Place this…'];
   out.L2 = [T('walkWrite', 'flux') === '[BOOT DOC]' && T('walkPlace', 'flux') === '[INPUT DOC]' && T('graftPlaceThis', 'flux') === 'PORT TO…', 'Flux: [BOOT DOC] / [INPUT DOC] / PORT TO…'];
   // ---- PARKED - SUPERSEDED by Machina's File to Doc word (Nick, Nov 11; the Wrizors' list, Fable): the original, verbatim, no longer runs; its successor follows.
   // out.L3 = [T('walkWrite', 'machina') === 'Draft File' && T('walkPlace', 'machina') === 'Attach File…' && !!T('graftPlaceThis', 'machina') && T('graftPlaceThis', 'machina') !== 'Place this…', 'Machina: Draft File / Attach File… / its own Place-this'];

@@ -269,7 +269,9 @@ try {
     // PARKED 2026-12-04 (Fable, Dec 4, 8:32 pm: "Wall · List, Sketch, Add Photo (a camera), Add Card as its icon alone, Undo in Sketch"). The line as it stood, verbatim; live successor follows:
     // ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
     const addSign = await js("(() => { const e = document.querySelector('.mc-bar [data-add-card]'); return e ? { shown: e.innerText.trim(), name: e.getAttribute('aria-label') } : null; })()");
-    ok('LOOK Add Card is in the bottom row, its icon alone, named to a screen reader', boardDoors.length === 1 && boardDoors[0].icon && addSign?.shown === '' && addSign.name === 'Add Card', JSON.stringify({ boardDoors, addSign }));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('LOOK Add Card is in the bottom row, its icon alone, named to a screen reader', boardDoors.length === 1 && boardDoors[0].icon && addSign?.shown === '' && addSign.name === 'Add Card', JSON.stringify({ boardDoors, addSign }));
+    ok('LOOK Add Note is in the bottom row, its icon alone, named to a screen reader', boardDoors.length === 1 && boardDoors[0].icon && addSign?.shown === '' && addSign.name === 'Add Note', JSON.stringify({ boardDoors, addSign }));
     await goto('#/desk'); await click('.mc-plus'); fills.push(...(await filled()));
     const sheetLook = [await css('.mc-sheet-in', ['backgroundColor']), await css('.mc-sheet [data-change]', ['borderTopColor', 'borderTopWidth']), await js("document.querySelector('.mc-sheet [data-sheet-back]')?.getAttribute('aria-label') ?? null")];
     ok('LOOK the + sheet: Send To is outlined in brass, and it closes by its X', sheetLook[0]?.backgroundColor === 'rgb(28, 34, 39)' && sheetLook[1]?.borderTopColor === BRASS && sheetLook[1].borderTopWidth === '2px' && sheetLook[2] === 'Close', JSON.stringify(sheetLook));
@@ -298,14 +300,18 @@ try {
     const found = await rowsSay();
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok("KIND Find: a Part's hit says Doc, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Doc · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
-    ok("KIND Find: a Section's hit says Page, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Page · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok("KIND Find: a Section's hit says Page, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Page · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
+    ok("KIND Find: a Section's hit says Page, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Page · ')) && found.includes('Limestone was shipped as ballast = Note · Harbour research'), JSON.stringify(found));
     await goto('#/doc/part-1/assets/part-1');
     const assets = await rowsSay();
     // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
     // ok('KIND Assets: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok('KIND Assets: cards and Canvases say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Canvas'), JSON.stringify(assets));
-    ok('KIND Sources: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('KIND Sources: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
+    ok('KIND Sources: cards and Boards say which they are', assets.includes('Departure = Note') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
 
     // TITLE (Fable, Nov 26): the test version's optional title; it is the Card's first line
     await goto('#/desk'); await click('.mc-plus');
@@ -453,11 +459,15 @@ try {
     //> await type('added on the old Mobile Board'); await click('[data-send]');
     await type('added on the old Mobile Board'); await click('[data-sheet-back]');
     await until("!document.querySelector('[data-waiting]')", 'the card on the Mobile Board', 30000);
-    ok('MOBILE Add Card on her old Mobile Board is addressed to it and lands there as a Card', addressed === 'Mobile' && cardsWithText('added on the old Mobile Board')[0]?.board.id === 'b-mobile' && landed('added on the old Mobile Board') === 1, `addressed=${addressed} on=${cardsWithText('added on the old Mobile Board')[0]?.board.id}`);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('MOBILE Add Card on her old Mobile Board is addressed to it and lands there as a Card', addressed === 'Mobile' && cardsWithText('added on the old Mobile Board')[0]?.board.id === 'b-mobile' && landed('added on the old Mobile Board') === 1, `addressed=${addressed} on=${cardsWithText('added on the old Mobile Board')[0]?.board.id}`);
+    ok('MOBILE Add Note on her old Mobile Board is addressed to it and lands there as a Card', addressed === 'Mobile' && cardsWithText('added on the old Mobile Board')[0]?.board.id === 'b-mobile' && landed('added on the old Mobile Board') === 1, `addressed=${addressed} on=${cardsWithText('added on the old Mobile Board')[0]?.board.id}`);
 
     // Add Card on a Board: the note lands there
     await goto('#/board/b-research/wall'); await click('[data-add-card]');
-    ok('BOARD Add Card is already addressed to this Board', await js("document.querySelector('[data-send-to]').textContent === 'Harbour research'"));
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('BOARD Add Card is already addressed to this Board', await js("document.querySelector('[data-send-to]').textContent === 'Harbour research'"));
+    ok('BOARD Add Note is already addressed to this Board', await js("document.querySelector('[data-send-to]').textContent === 'Harbour research'"));
     // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
     //> await type('added on the board'); await click('[data-send]');
     await type('added on the board'); await click('[data-sheet-back]');

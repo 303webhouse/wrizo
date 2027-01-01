@@ -126,10 +126,14 @@ try {
     await toView();
     const v1 = await view();
     ok('V1 its Cards from every Board, each naming its Board; looking writes nothing',
-      v1?.tag === 'idea' && v1.head === '2 Cards from 2 Boards' && J(v1.cards.map((c) => c.id).sort()) === J(['a1', 'b1']) && v1.cards.find((c) => c.id === 'a1').on === 'on The Drowned Kingdom' && v1.cards.find((c) => c.id === 'b1').on === 'on Research' && J(await store()) === J(before), v1);
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> v1?.tag === 'idea' && v1.head === '2 Cards from 2 Boards' && J(v1.cards.map((c) => c.id).sort()) === J(['a1', 'b1']) && v1.cards.find((c) => c.id === 'a1').on === 'on The Drowned Kingdom' && v1.cards.find((c) => c.id === 'b1').on === 'on Research' && J(await store()) === J(before), v1);
+      v1?.tag === 'idea' && v1.head === '2 Notes from 2 Boards' && J(v1.cards.map((c) => c.id).sort()) === J(['a1', 'b1']) && v1.cards.find((c) => c.id === 'a1').on === 'on The Drowned Kingdom' && v1.cards.find((c) => c.id === 'b1').on === 'on Research' && J(await store()) === J(before), v1);
 
     const frame = await ev(`(() => { const top = document.querySelector('[data-tag-view] [data-reorg-top="view"]'); return { top: !!top, name: top?.querySelector('[data-top-name="view"]')?.textContent.trim() ?? null, place: top?.querySelector('[data-top-place]')?.textContent.trim() ?? null, rail: !!document.querySelector('[data-reorg-rail]'), older: !!document.querySelector('.desk-rail'), corner: !!document.querySelector('[data-corner-inline] button') }; })()`);
-    ok('V15 the view stands in a Board\'s frame', frame.top && frame.name === '#idea' && frame.place === '2 Cards from 2 Boards' && frame.rail && !frame.older && !frame.corner, frame);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('V15 the view stands in a Board\'s frame', frame.top && frame.name === '#idea' && frame.place === '2 Cards from 2 Boards' && frame.rail && !frame.older && !frame.corner, frame);
+    ok('V15 the view stands in a Board\'s frame', frame.top && frame.name === '#idea' && frame.place === '2 Notes from 2 Boards' && frame.rail && !frame.older && !frame.corner, frame);
 
     await ev("(() => { const s = document.querySelector('[data-view-reach]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'project'); s.dispatchEvent(new Event('change', { bubbles: true })); })()");
     await sleep(500);
@@ -148,7 +152,9 @@ try {
     const bar = (await view()).bar;
     // SUPERSEDED (Fable, Dec 10, 9:25 am: the act reads "Remove #idea From These Cards"), verbatim:
     //   ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea']) && bar.acts.every((a) => !a[2]), bar);
-    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Cards']) && bar.acts.every((a) => !a[2]), bar);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Cards']) && bar.acts.every((a) => !a[2]), bar);
+    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Notes']) && bar.acts.every((a) => !a[2]), bar);
 
     await press('[data-view-act="copy"]');
     await choose('v-keep');
@@ -156,7 +162,9 @@ try {
     const said5 = (await view()).said;
     await undo();
     const back5 = await store();
-    ok('V5 Copy, the Cards where they were; Undo takes the copies away', live(copied, 'v-keep').length === 2 && live(copied, 'v-one').length === 2 && live(copied, 'v-two').length === 1 && said5 === '2 Cards copied to Keepsakes.' && live(back5, 'v-keep').length === 0, { keep: live(copied, 'v-keep'), said5, after: live(back5, 'v-keep') });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('V5 Copy, the Cards where they were; Undo takes the copies away', live(copied, 'v-keep').length === 2 && live(copied, 'v-one').length === 2 && live(copied, 'v-two').length === 1 && said5 === '2 Cards copied to Keepsakes.' && live(back5, 'v-keep').length === 0, { keep: live(copied, 'v-keep'), said5, after: live(back5, 'v-keep') });
+    ok('V5 Copy, the Cards where they were; Undo takes the copies away', live(copied, 'v-keep').length === 2 && live(copied, 'v-one').length === 2 && live(copied, 'v-two').length === 1 && said5 === '2 Notes copied to Keepsakes.' && live(back5, 'v-keep').length === 0, { keep: live(copied, 'v-keep'), said5, after: live(back5, 'v-keep') });
 
     await toView();
     await pick('a1');
@@ -282,7 +290,9 @@ try {
     await app.waitFor("!!document.querySelector('[data-view-card]')", { label: 'the view of #many', timeout: 20000 });
     await sleep(900);
     const first = await drawn();
-    ok('V17 the first screenful at once, not all 400; the count says all 400', first.n > 0 && first.n <= 120 && first.below && first.head === '400 Cards from 2 Boards', { n: first.n, below: first.below, head: first.head });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('V17 the first screenful at once, not all 400; the count says all 400', first.n > 0 && first.n <= 120 && first.below && first.head === '400 Cards from 2 Boards', { n: first.n, below: first.below, head: first.head });
+    ok('V17 the first screenful at once, not all 400; the count says all 400', first.n > 0 && first.n <= 120 && first.below && first.head === '400 Notes from 2 Boards', { n: first.n, below: first.below, head: first.head });
 
     const end = await toEnd();
     const order = [...Array(400)].map((_, i) => (i < 300 ? 'am' + i : 'bm' + (i - 300)));

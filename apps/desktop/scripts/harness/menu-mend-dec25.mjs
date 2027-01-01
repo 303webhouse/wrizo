@@ -47,7 +47,9 @@ await withHarness(async (app) => {
   const rowOpened = await rowMenu(app, 'mm-board');
   const row = await menu();
   await app.key('Escape');
-  ok('M1 [successor] a Board’s right-click: New Card in it and no Delete; its row in the list ends on Trash', b.includes('New Card') && !b.some((x) => /^Delete/.test(x)) && rowOpened === 'mm-board' && row.at(-1) === 'Trash', { board: b, row, rowOpened });
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok('M1 [successor] a Board’s right-click: New Card in it and no Delete; its row in the list ends on Trash', b.includes('New Card') && !b.some((x) => /^Delete/.test(x)) && rowOpened === 'mm-board' && row.at(-1) === 'Trash', { board: b, row, rowOpened });
+  ok('M1 [successor] a Board’s right-click: New Note in it and no Delete; its row in the list ends on Trash', b.includes('New Note') && !b.some((x) => /^Delete/.test(x)) && rowOpened === 'mm-board' && row.at(-1) === 'Trash', { board: b, row, rowOpened });
   const c = await menuAt('[data-box-id="mm-card"]', 0.5, 0.5, 'the Card’s menu');
   ok('M2 a Card’s right-click says Trash, and no Delete', c.includes('Trash') && !c.some((x) => /^Delete/.test(x)), c);
   await app.key('Escape');

@@ -104,10 +104,15 @@ try {
     ok('L1: the Line square and two pictures join those two, and nothing is joined to a Card that is not there', !!one && !!two && !!joined && joined.length === 1 && !joined[0].lost && [joined[0].a, joined[0].b].sort().join() === [one.id, two.id].sort().join(), { joined, one: one && one.id, two: two && two.id });
     await js("document.querySelector('.wz-view-words:not(.wz-view-menu) [data-view=\"storyboard\"]')?.click(); null");
     await until("document.querySelector('[data-sb-card]')", 'the Storyboard'); await sleep(1500);
-    const sb = await js(`(() => { const rows = [...document.querySelectorAll('[data-sb-card]')]; return { rows: rows.length, shown: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20; }).length, untitled: rows.filter((r) => /Untitled/.test(r.textContent)).length, said: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.alt === 'Untitled' && i.getAttribute('role') === 'button' && i.tabIndex === 0; }).length }; })()`);
+    // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows of frames; a wordless picture is said as A frame by the frame's own label). The old line:
+    //> const sb = await js(`(() => { const rows = [...document.querySelectorAll('[data-sb-card]')]; return { rows: rows.length, shown: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20; }).length, untitled: rows.filter((r) => /Untitled/.test(r.textContent)).length, said: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.alt === 'Untitled' && i.getAttribute('role') === 'button' && i.tabIndex === 0; }).length }; })()`);
+    const sb = await js(`(() => { const rows = [...document.querySelectorAll('[data-sb-card]')]; return { rows: rows.length, shown: rows.filter((r) => { const i = r.querySelector('.wz-srow-pic img'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20; }).length, untitled: rows.filter((r) => /Untitled/.test(r.textContent)).length, said: rows.filter((r) => { const i = r.querySelector('.board-sb-card-label'); return !!i && i.getAttribute('aria-label') === 'A frame' && i.getAttribute('role') === 'button' && i.tabIndex === 0; }).length }; })()`);
     ok('S1: the Storyboard shows each of the twenty by its picture, and calls none Untitled', sb.rows === 20 && sb.shown === 20 && sb.untitled === 0, sb);
-    await js("document.querySelector('[data-sb-card] img.board-sb-photo')?.focus(); null"); await app.key('Enter'); await sleep(1200);
-    const opened = await js("!!document.querySelector('[data-card-kind]')");
+    // SUCCESSOR (FIX, Jan 1: L137 draws the Storyboard as rows of frames; a wordless picture is said as A frame by the frame's own label). The old line:
+    //> await js("document.querySelector('[data-sb-card] img.board-sb-photo')?.focus(); null"); await app.key('Enter'); await sleep(1200);
+    await js("document.querySelector('[data-sb-card] .board-sb-card-label')?.focus(); null"); await app.key('Enter'); await sleep(1200);
+    //> const opened = await js("!!document.querySelector('[data-card-kind]')");
+    const opened = await js("!!document.querySelector('.board-popup')");
     ok('S2: a screen reader hears the word for a Card with no words on each picture, and Enter on one opens its Card', sb.said === 20 && opened === true, { said: sb.said, opened });
     ok('C0 every step was reached', unreached.length === 0, unreached);
   });

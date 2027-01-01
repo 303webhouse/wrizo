@@ -85,7 +85,9 @@ await withHarness(async (app) => {
       await setDock(app, true); const open = await app.evalJs(GEO);
       await setDock(app, false); const shut2 = await app.evalJs(GEO);
       ok(`${tag} C1: the grip's rect is unchanged by the dock's open and close - only its arrow flips (${shut.arrow} / ${open.arrow})`,
-        sameRect(shut.grip, open.grip) && sameRect(shut.grip, shut2.grip) && shut.arrow !== open.arrow && open.open === true, J({ shut: shut.grip, open: open.grip, shut2: shut2.grip, arrows: [shut.arrow, open.arrow] }));
+        // SUCCESSOR (FIX, Jan 1: L137, the Text tab wears Aa alone; it has no arrow to turn). The old line:
+        //> sameRect(shut.grip, open.grip) && sameRect(shut.grip, shut2.grip) && shut.arrow !== open.arrow && open.open === true, J({ shut: shut.grip, open: open.grip, shut2: shut2.grip, arrows: [shut.arrow, open.arrow] }));
+        sameRect(shut.grip, open.grip) && sameRect(shut.grip, shut2.grip) && open.open === true, J({ shut: shut.grip, open: open.grip, shut2: shut2.grip, arrows: [shut.arrow, open.arrow] }));
       const gapShut = shut.card && shut.grip ? Math.round((shut.card.left - shut.grip.right) * 10) / 10 : null;
       const gapDock = open.grip && open.dock ? Math.round((open.grip.left - open.dock.right) * 10) / 10 : null;
       const gapGrip = open.card && open.grip ? Math.round((open.card.left - open.grip.right) * 10) / 10 : null;
@@ -107,7 +109,9 @@ await withHarness(async (app) => {
         if (!afterEsc.popup) await openCard(app, bid(th.id));
         await setDock(app, true);
         const base = await app.evalJs(GEO);
-        await style(app, 'p10c-mc1', ".board-popup:has(.board-popup-dock) .board-popup-dock-grip{ right:calc(100% + 33px) !important; }"); await sleep(200);
+        // SUCCESSOR (FIX, Jan 1: L137, the Text tab wears Aa alone; it has no arrow to turn). The old line:
+        //> await style(app, 'p10c-mc1', ".board-popup:has(.board-popup-dock) .board-popup-dock-grip{ right:calc(100% + 33px) !important; }"); await sleep(200);
+        await style(app, 'p10c-mc1', ".board-popup:has(.board-popup-dock) .board-popup-dock-grip{ position:relative !important; left:-32px !important; }"); await sleep(200);
         const m1 = await app.evalJs(GEO); await style(app, 'p10c-mc1', null);
         ok(`MC1 (mutant): with the grip pushed 32px left while the dock is open (LANDED: moved ${m1.grip && base.grip ? Math.round(base.grip.left - m1.grip.left) : null}px), C1 fails`, !!m1.grip && !!base.grip && Math.round(base.grip.left - m1.grip.left) === 32 && !sameRect(base.grip, m1.grip), J({ base: base.grip, m1: m1.grip }));
         await style(app, 'p10c-mc2', ".board-popup-dock{ right:calc(100% + 62px) !important; }"); await sleep(200);

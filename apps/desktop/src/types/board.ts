@@ -178,6 +178,8 @@ export interface Box {
   // textMarks: bold, italic, underline, strike as ranges of offsets into `text`, which stays PLAIN (store/textMarks.ts keeps them on their words through every edit).
   textMarks?: TextMark[];
   deckStep?: { deck: string; step: string };
+  // This note was dealt into its preset's shape (decks/shapes.ts), not into a row: it keeps its place and the height it got there, and the rows' fit leaves it alone. Written once, by the deal; absent on every other note.
+  shaped?: true;
   // A Card made by "Save this talk" holds the Tutor's words (TUTOR-B; Nick, Dec 4, "talk: true"). Additive inside `boxes`, absent on every other card: a copy from it is not recorded as hers (store/voiceWall.ts).
   talk?: true;
   // The writer marks a step FINISHED by hand. One additive optional field inside the board's `boxes` jsonb (zero schema: sync stores the blob whole, like seq / onCanvas / deckStep). `true` = lit; ABSENT = not lit (unmarking REMOVES the key, so there is one way to be unlit), unmarked from the same door. A statement of the writer's, never a measurement: it never counts toward coverage (kindled() ignores it), never completes a Deck and never celebrates (store/guided.ts withLit, store/deckRewards.ts). [index §9]
@@ -226,6 +228,11 @@ export interface Box {
   // A CARD'S SHAPE AND TURN (Nomad N3; Nick's yes, Dec 19). Two additive optional fields inside `boxes` (zero schema); ABSENT = no shape, not turned (None and 0 remove the key). Read and written through store/cardShape.ts:
   // a value this build does not know is kept and draws as an ordinary Card. Only Nomad draws them.
   cardShape?: string;   // 'square' | 'circle' | 'triangle' | 'hexagon'
+  // A NOTE'S OWN SETTINGS (Nick, Dec 31: "Users should be able to make Cards have no outline or heading/footer"). Each absent until she changes it; additive inside `boxes`, zero schema (store/noteParts.ts, components/board/NoteWindow.tsx).
+  head?: 'on' | 'off' | 'hid';   // 'on': she named it; 'hid': named, and the Board does not show it; 'off': it has no name, whatever its first line is
+  bare?: true;           // no outline and no ground of its own: her words stand on the Board
+  footOff?: true;        // its tags and ties are not shown at its foot
+  inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places
   cardTurn?: number;    // whole degrees clockwise, -179 to 180
   // BOARD CONTEXT MENU - a card on the TRASH board that stands for a tombstoned CARD (not a page): where it came from. Derived by the Trash board's reconcile, never authored; the face reads the
   // tombstoned source box. Absent on every real card.

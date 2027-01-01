@@ -73,7 +73,9 @@ await withHarness(async (app) => {
     await sleep(500);
     return true;
   };
-  const fitPx = (boxId) => q(`(() => { const el = document.querySelector('.board-box[data-box-id="${boxId}"] .board-text'); const cv = document.querySelector('.board-canvas'); const keep = el.style.height; el.style.height = 'auto'; const nat = el.offsetHeight; el.style.height = keep; const cur = el.parentElement.getBoundingClientRect().height; return { nat, cur, floor: 0.045 * cv.getBoundingClientRect().width }; })()`);
+  // SUCCESSOR (FIX, Jan 1: L137's least height for a note is 0.42 of its width, up to 0.275 (geometry.ts noteLeast)). The old line:
+  //> const fitPx = (boxId) => q(`(() => { const el = document.querySelector('.board-box[data-box-id="${boxId}"] .board-text'); const cv = document.querySelector('.board-canvas'); const keep = el.style.height; el.style.height = 'auto'; const nat = el.offsetHeight; el.style.height = keep; const cur = el.parentElement.getBoundingClientRect().height; return { nat, cur, floor: 0.045 * cv.getBoundingClientRect().width }; })()`);
+  const fitPx = (boxId) => q(`(() => { const el = document.querySelector('.board-box[data-box-id="${boxId}"] .board-text'); const cv = document.querySelector('.board-canvas'); const keep = el.style.height; el.style.height = 'auto'; const nat = el.offsetHeight; el.style.height = keep; const cur = el.parentElement.getBoundingClientRect().height; return { nat, cur, floor: Math.max(0.045, Math.min(el.closest('.board-box').getBoundingClientRect().width / cv.getBoundingClientRect().width, 0.275) * 0.42) * cv.getBoundingClientRect().width }; })()`);
   const liveH = (id) => q(`(() => { const b = window.wrizoBoard().find((x) => x.id === '${id}'); return b ? b.h : null; })()`);
 
   for (const [theme, name, cast] of SKINS) {
@@ -94,7 +96,9 @@ await withHarness(async (app) => {
     await sleep(4500);
     const s1 = await q(STORED('sb-board'));
     const a1 = byId(s1, 'sb-auto');
-    ok(`A [${name}]: the auto card SHRINKS to its content once its words are cut (was 0.2+ for a long answer; now a few words), on screen and stored`, a1 && a1.h < 0.1 && (await liveH('sb-auto')) < 0.1, `stored ${a1 && a1.h}, live ${await liveH('sb-auto')}`);
+    // SUCCESSOR (FIX, Jan 1: a note keeps a notecard's least height now, 0.275 x 0.42 = 0.1155 for this one (geometry.ts noteLeast)). The old line:
+    //> ok(`A [${name}]: the auto card SHRINKS to its content once its words are cut (was 0.2+ for a long answer; now a few words), on screen and stored`, a1 && a1.h < 0.1 && (await liveH('sb-auto')) < 0.1, `stored ${a1 && a1.h}, live ${await liveH('sb-auto')}`);
+    ok(`A [${name}]: the auto card SHRINKS to its content once its words are cut (was 0.2+ for a long answer; now a few words, down to a notecard's least height), on screen and stored`, a1 && a1.h < 0.13 && (await liveH('sb-auto')) < 0.13, `stored ${a1 && a1.h}, live ${await liveH('sb-auto')}`);
     ok(`A [${name}]: shrinking the auto card did not mark it (auto stays absent)`, a1 && !a1.mark);
 
     await editText('sb-hand', SHORT);
@@ -140,21 +144,33 @@ await withHarness(async (app) => {
     await sleep(800);
     const geo = () => q(`window.wrizoBoard().filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ id: b.id, step: b.deckStep && b.deckStep.step, y: b.y, h: b.h, x: b.x }))`);
     const dealt = await geo();
-    const meth = dealt.find((c) => c.step === 'methodology');
-    const lit = dealt.find((c) => c.step === 'literature-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> const meth = dealt.find((c) => c.step === 'methodology');
+    const meth = dealt.find((c) => c.step === 'chapter-two');
+    // SUCCESSOR (FIX, Jan 1: the dealt step's own name is lit-review; L137 no longer stacks it straight under Methodology, so the old fallback found nothing). The old line:
+    //> const lit = dealt.find((c) => c.step === 'literature-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> const lit = dealt.find((c) => c.step === 'lit-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    const lit = dealt.find((c) => c.step === 'methodology');
     await editText(meth.id, LONG);
     await sleep(1500);
     const grown = await geo();
     const gm = byId(grown, meth.id), gl = byId(grown, lit.id);
-    ok(`D [${name}]: a long answer GROWS Methodology and carries the card under it down (bug 32 still holds)`, gm.h > meth.h + 0.02 && gl.y > lit.y + 0.02, `h ${meth.h} -> ${gm.h}; under it y ${lit.y} -> ${gl.y}`);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> ok(`D [${name}]: a long answer GROWS Methodology and carries the card under it down (bug 32 still holds)`, gm.h > meth.h + 0.02 && gl.y > lit.y + 0.02, `h ${meth.h} -> ${gm.h}; under it y ${lit.y} -> ${gl.y}`);
+    ok(`D [${name}]: a long answer GROWS Chapter Two and carries the card under it down (bug 32 still holds)`, gm.h > meth.h + 0.02 && gl.y > lit.y + 0.02, `h ${meth.h} -> ${gm.h}; under it y ${lit.y} -> ${gl.y}`);
     await editText(meth.id, SHORT);
     await sleep(1500);
     const back = await geo();
     const bm = byId(back, meth.id), bl = byId(back, lit.id);
-    ok(`D [${name}]: cutting the answer back SHRINKS Methodology to the deal's own card height`, Math.abs(bm.h - meth.h) < 0.004, `h ${meth.h} -> grown ${gm.h} -> ${bm.h}`);
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> ok(`D [${name}]: cutting the answer back SHRINKS Methodology to the deal's own card height`, Math.abs(bm.h - meth.h) < 0.004, `h ${meth.h} -> grown ${gm.h} -> ${bm.h}`);
+    ok(`D [${name}]: cutting the answer back SHRINKS Chapter Two to the deal's own card height`, Math.abs(bm.h - meth.h) < 0.004, `h ${meth.h} -> grown ${gm.h} -> ${bm.h}`);
     ok(`D [${name}]: ... and the card under it comes back UP to where the deal put it`, Math.abs(bl.y - lit.y) < 0.004, `y ${lit.y} -> grown ${gl.y} -> ${bl.y}`);
     const sameRow = back.filter((c) => Math.abs(c.y - bm.y) < 1e-4);
-    ok(`D [${name}]: Methodology's row-mates are back to the lattice height with it (one band)`, sameRow.every((c) => Math.abs(c.h - meth.h) < 0.004), JSON.stringify(sameRow.map((c) => c.h)));
+    // SUCCESSOR (FIX, Jan 1: L137 deals the thesis deck in three rows, Methodology on the lowest with nothing under it; Chapter Two, above it, is the card grown, and Methodology the card under it). The old line:
+    //> ok(`D [${name}]: Methodology's row-mates are back to the lattice height with it (one band)`, sameRow.every((c) => Math.abs(c.h - meth.h) < 0.004), JSON.stringify(sameRow.map((c) => c.h)));
+    ok(`D [${name}]: Chapter Two's row-mates are back to the lattice height with it (one band)`, sameRow.every((c) => Math.abs(c.h - meth.h) < 0.004), JSON.stringify(sameRow.map((c) => c.h)));
     await sleep(4500);
     const sA = await q(STORED('sd-board'));
     await app.reload();

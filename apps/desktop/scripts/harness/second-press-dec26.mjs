@@ -13,9 +13,11 @@ let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
 const AT = '2026-05-14T10:00:00.000Z';
 const STATE = `(() => { const d = document.querySelector('.board-popup'), e = document.querySelector('.board-popup-editor'); return { open: !!e, words: e ? e.innerText.replace(/\\u200b/g, '').trim() : null, at: document.activeElement?.className?.toString().slice(0, 40) ?? '', cards: document.querySelectorAll('.board-canvas .board-box').length, hash: location.hash.slice(0, 12) }; })()`;
+// SUCCESSOR (FIX, Jan 1: L137, a note's window has no Kind list; the name field stands where a press can be taken). The old line:
+//> return { kind: mid(d?.querySelector('select')), write: mid(d?.querySelector('[data-card-write]')), ground: b ? { x: Math.round(Math.min(b.right + 60, c.right - 40)), y: Math.round(b.top + b.height / 2) } : null }; })()`;
 const PLACES = `(() => { const mid = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; };
   const d = document.querySelector('.board-popup-editor')?.closest('[role=dialog]'), b = d?.getBoundingClientRect(), c = document.querySelector('.board-canvas').getBoundingClientRect();
-  return { kind: mid(d?.querySelector('select')), write: mid(d?.querySelector('[data-card-write]')), ground: b ? { x: Math.round(Math.min(b.right + 60, c.right - 40)), y: Math.round(b.top + b.height / 2) } : null }; })()`;
+  return { kind: mid(d?.querySelector('[data-note-name]')), write: mid(d?.querySelector('[data-card-write]')), ground: b ? { x: Math.round(Math.min(b.right + 60, c.right - 40)), y: Math.round(b.top + b.height / 2) } : null }; })()`;
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
@@ -51,7 +53,9 @@ try {
       await board(); await once(c); await sleep(900); await app.type('One'); await sleep(300); await once(at.ground); await sleep(900); const shut = await ev(STATE);
       await board(); await once(c); await sleep(900); await once(at.kind); await sleep(400); const kind = await ev("document.activeElement?.tagName");
       //> ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; Kind takes a press`, !shut.open && shut.cards === 1 && kind === 'SELECT', { shut, kind });
-      ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; Kind takes a press`, !shut.open && shut.cards === 2 && kind === 'SELECT', { shut, kind });
+      // SUCCESSOR (FIX, Jan 1: L137, a note's window has no Kind list; the name field stands where a press can be taken). The old line:
+      //> ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; Kind takes a press`, !shut.open && shut.cards === 2 && kind === 'SELECT', { shut, kind });
+      ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; the name takes a press`, !shut.open && shut.cards === 2 && kind === 'TEXTAREA', { shut, kind });
     }
   });
 } catch (e) { ok('the run ended', false, String(e && e.stack || e).slice(0, 500)); }

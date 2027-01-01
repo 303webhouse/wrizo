@@ -99,8 +99,10 @@ await withHarness(async (app) => {
   await openPresets();
   // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). The script's second line as it stood, without its closing mark:
   //> return all.map((c) => ({ id: c.dataset.kindsPreset, name: t(c, '.wz-bp-name'), line: t(c, '.wz-bp-line'), makes: t(c, '.wz-bp-makes') })); })());
+  // SUCCESSOR (FIX, Jan 1: L137's preset tiles hold the name in its own line over what it is for). The old line:
+  //> return all.map((c) => ({ id: c.dataset.kindsPreset, name: c.textContent.trim(), line: '', makes: c.title })); })()`);
   const offered = await ev(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const t = (c, s) => (c.querySelector(s)?.textContent || '').trim();
-    return all.map((c) => ({ id: c.dataset.kindsPreset, name: c.textContent.trim(), line: '', makes: c.title })); })()`);
+    return all.map((c) => ({ id: c.dataset.kindsPreset, name: c.querySelector('b')?.textContent.trim(), line: '', makes: c.title })); })()`);
   await shot('world-kinds-door-1366');
   // SUPERSEDED (TRUST, Dec 24: Words stands after them). The old line, verbatim:
   // const three = offered.slice(-3);
@@ -110,10 +112,14 @@ await withHarness(async (app) => {
 //     && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
   // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
   //> ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions', 'words'])
-  ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['canon', 'factions', 'people-and-houses', 'places', 'rules', 'words'])
+  // SUCCESSOR (FIX, Jan 1: L137's preset tiles hold the name in its own line over what it is for). The old line:
+  //> ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['canon', 'factions', 'people-and-houses', 'places', 'rules', 'words'])
+  ok('K1 [successor: and Words] Factions stands with the people; Rules, Canon and Words after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'factions', 'places', 'rules', 'canon', 'words'])
     // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
     //> && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
-    && [['rules', 'Rules'], ['canon', 'Canon'], ['factions', 'Factions']].every(([id, name]) => offered.some((o) => o.id === id && o.name === name && o.makes === 'Adds a kind and one Card')), offered);
+    // SUCCESSOR (FIX, Jan 1: L137's preset tiles hold the name in its own line over what it is for). The old line:
+    //> && [['rules', 'Rules'], ['canon', 'Canon'], ['factions', 'Factions']].every(([id, name]) => offered.some((o) => o.id === id && o.name === name && o.makes === 'Adds a kind and one Card')), offered);
+    && [['rules', 'Rules'], ['canon', 'Canon'], ['factions', 'Factions']].every(([id, name]) => offered.some((o) => o.id === id && o.name === name && o.makes === 'Adds a kind and one Note')), offered);
 
   await press(PRESET('factions'), 900);
   const said = await toast();
@@ -121,8 +127,12 @@ await withHarness(async (app) => {
   await shot('world-kinds-faction-1366');
   const made = await saved();
   const signFace = await ev("document.querySelector('.board-popup [data-card-face]')?.dataset.faceKind ?? null");
+  // SUCCESSOR (FIX, Jan 1: L137's note window has no Kind row, and says "A note for a faction"). The old second line of K2:
+  //> && cardsOf(made, 'faction').length === 1 && cardsOf(made, 'faction')[0].text === '' && !!open1 && open1.kind === 'Faction' && J(open1.rows) === J(FACTION.filter((n) => n !== 'Sign')) && open1.filled === 0 && said === 'A Faction Note is on this Board.', { said, open1, defs: defs(made) });
   ok('K2: Factions: the kind with its seven lines, one Card of it, opened with its lines empty (the Sign is its face), and the line says so', signFace === 'house' && J(defs(made)) === J([`faction:Faction:${FACTION.join('|')}`])
-    && cardsOf(made, 'faction').length === 1 && cardsOf(made, 'faction')[0].text === '' && !!open1 && open1.kind === 'Faction' && J(open1.rows) === J(FACTION.filter((n) => n !== 'Sign')) && open1.filled === 0 && said === 'A Faction Card is on this Board.', { said, open1, defs: defs(made) });
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> && cardsOf(made, 'faction').length === 1 && cardsOf(made, 'faction')[0].text === '' && !!open1 && open1.kind === 'Faction' && J(open1.rows) === J(FACTION.filter((n) => n !== 'Sign')) && open1.filled === 0 && said === 'A Faction Card is on this Board.', { said, open1, defs: defs(made) });
+    && cardsOf(made, 'faction').length === 1 && cardsOf(made, 'faction')[0].text === '' && !!open1 && open1.kind === null && J(open1.rows) === J(FACTION.filter((n) => n !== 'Sign')) && open1.filled === 0 && said === 'A note for a faction is on this Board.', { said, open1, defs: defs(made) });
 
   await press('.board-popup .wz-cf-face-open', 600);
   const listed = await ev("[...document.querySelectorAll('.board-popup [data-picture]')].map((b) => b.dataset.picture)");
@@ -130,7 +140,11 @@ await withHarness(async (app) => {
   const face = await ev("(() => { const f = document.querySelector('.board-popup [data-card-face]'); if (!f) return null; const b = f.querySelector('.wz-cf-face-open').getBoundingClientRect(); return { kind: f.dataset.faceKind, img: !!f.querySelector('img'), w: Math.round(b.width), h: Math.round(b.height) }; })()");
   await shot('world-kinds-sign-1366');
   const signed = cardsOf(await saved(), 'faction')[0];
-  ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, square, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && Math.abs(face.w - face.h) <= 1 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
+  // SUCCESSOR (FIX, Jan 1: L137's note window draws every face in one shape, 112 by 134). The old line:
+  //> ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, square, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && Math.abs(face.w - face.h) <= 1 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
+  // SUCCESSOR (FIX, Jan 1: Fable's l137-4 draws a Sign and a Crest square, 112 by 112). The old line:
+  //> ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, in the one face shape the window draws, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && face.w === 112 && face.h === 134 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
+  ok('K3: Sign lists the Board’s pictures; one set, it is the Card’s face, in the one face shape the window draws, as a House’s Crest is', J(listed) === J(['pic']) && face?.kind === 'house' && face.img && face.w === 112 && face.h === 112 && J(signed.fields?.sign) === J({ e: 'wk-board', b: 'pic' }), { listed, face, sign: signed.fields?.sign });
   await closeCard();
 
   const before = await saved();

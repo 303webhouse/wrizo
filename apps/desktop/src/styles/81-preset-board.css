@@ -1,0 +1,27 @@
+/* A PRESET ON HER BOARD (components/board/PresetGround.tsx, PresetGuide.tsx; Nick, Dec 31). The shape lies under the notes; a note not written on says its name alone (its question is the guide's to ask); the guide stands at the Board's foot. */
+.wz-ground{ position:absolute; left:0; top:0; z-index:0; pointer-events:none; }
+.wz-ground path{ fill:none; stroke:var(--ground-way, color-mix(in srgb, #5E7A2E 74%, transparent)); stroke-width:3; } .wz-ground path:is([data-k='dash'], [data-k='soft']){ stroke:color-mix(in srgb, var(--ink-on-paper) 26%, transparent); stroke-width:2; } .wz-ground path[data-k='dash']{ stroke-dasharray:11 10; } .wz-ground path[data-k='fill']{ fill:var(--ground-way, #5E7A2E); stroke:none; }
+.wz-ground text{ fill:color-mix(in srgb, var(--ink-on-paper) 54%, transparent); font:500 17px/1 var(--font-contentLabel); text-anchor:middle; }
+:root .board-canvas[data-shaped] .board-box[data-step-no]:not(#_):not([data-has-words]) > .board-text{ display:flex; align-items:center; justify-content:center; text-align:center; min-height:100%; padding:10px 14px; font-family:var(--font-contentLabel); font-weight:600; line-height:1.2; }
+:root .board-canvas[data-shaped] .board-box[data-step-no]:not(#_):not([data-has-words]) > .board-text::after{ content:none; }
+.board-canvas[data-shaped] .board-box[data-step-no]::before{ content:attr(data-step-no); position:absolute; left:8px; top:6px; z-index:1; font:500 12.5px/1 var(--font-contentLabel); color:var(--ink-on-card); opacity:.5; pointer-events:none; }
+.board-canvas[data-shaped] .board-box[data-step-no][data-has-words] > .board-text{ padding-left:26px; }
+:root .board-canvas[data-shaped] .board-box[data-guide-now]:not(#_){ outline:3px solid var(--brass); outline-offset:0; }
+.board-canvas[data-shaped] .board-step-help{ display:none; }
+
+.wz-guide{ position:absolute; left:50%; bottom:18px; z-index:40; transform:translateX(-50%); width:min(1060px, calc(100% - 130px)); background:var(--guide-ground, var(--chrome-surface)); color:var(--text-hi); box-shadow:0 14px 44px rgba(0,0,0,.36); font-family:var(--font-contentLabel); }
+.wz-guide-way{ display:flex; gap:3px; height:20px; align-items:stretch; }
+.wz-guide-way > button{ flex:1; padding:0; border:0; background:none; cursor:pointer; position:relative; } .wz-guide-way > button::before{ content:''; position:absolute; left:0; right:0; top:0; height:6px; background:color-mix(in srgb, var(--text-hi) 20%, transparent); transition:height .12s ease; }
+.wz-guide-way > button[data-done]::before{ background:var(--guide-done, #8EA457); } .wz-guide-way > button[aria-current='step']::before{ height:10px; background:var(--brass); } .wz-guide-way > button:is(:hover, :focus-visible)::before{ height:10px; }
+.wz-guide-x{ position:absolute; right:10px; top:16px; width:34px; height:34px; padding:0; border:0; background:none; color:var(--text-mid); font-size:20px; line-height:1; cursor:pointer; } .wz-guide-x:is(:hover, :focus-visible){ color:var(--text-hi); }
+.wz-guide-in{ display:grid; grid-template-columns:minmax(260px, 1fr) minmax(300px, 1.15fr) auto; gap:30px; align-items:center; padding:6px 58px 22px 28px; }
+.wz-guide-ask > h4{ margin:0 0 4px; font:600 21px/1.2 var(--font-contentLabel); letter-spacing:0; text-transform:none; color:var(--text-hi); } .wz-guide-ask > p{ margin:0; font-size:16px; line-height:1.42; color:color-mix(in srgb, var(--text-hi) 84%, transparent); }
+.wz-guide-eg{ margin-left:10px; padding:0; border:0; background:none; color:var(--text-mid); font:inherit; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .wz-guide-eg:is(:hover, :focus-visible){ color:var(--text-hi); }
+.wz-guide-ask > .wz-guide-said{ margin-top:8px; padding-left:12px; border-left:2px solid color-mix(in srgb, var(--text-hi) 26%, transparent); font-size:14.5px; color:var(--text-mid); }
+:root .wz-guide .board-popup-editor:not(#_){ min-height:78px; max-height:180px; overflow-y:auto; margin:0; padding:13px 16px; border:0; background:var(--card-stock, #FBF6EA); color:var(--ink-on-card); font-size:16px; line-height:1.45; } .wz-guide .board-popup-editor:focus{ outline:2px solid var(--brass); outline-offset:0; }
+.wz-guide-go{ display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.wz-guide-go > button{ height:40px; padding:0 24px; border:0; border-radius:0; font:600 15px/1 var(--font-contentLabel); letter-spacing:0; text-transform:none; cursor:pointer; }
+.wz-guide-next{ order:-1; background:var(--pg-go); color:var(--pg-go-ink); } .wz-guide-open{ background:none; color:var(--text-mid); font-weight:500; height:32px; } :is(.wz-guide-next, .wz-guide-open):is(:hover, :focus-visible){ filter:brightness(1.14); color:#FFFDF2; } .wz-guide-open:is(:hover, :focus-visible){ color:var(--text-hi); }
+.wz-guide-back{ position:absolute; left:50%; bottom:18px; z-index:40; transform:translateX(-50%); height:40px; padding:0 24px; border:0; background:var(--chrome-surface); color:var(--text-hi); font:600 15px/1 var(--font-contentLabel); cursor:pointer; box-shadow:0 8px 26px rgba(0,0,0,.3); }
+/* on the Storyboard and the Outline the guide stands at the foot as well: the last row can be brought clear of it */
+.board-area:has(> .wz-guide) > .board-projection:not(.board-outline){ padding-bottom:230px; box-sizing:border-box; } :root .board-area:has(> .wz-guide) > .board-projection.board-outline:not(#_){ margin-bottom:230px; }

@@ -50,28 +50,28 @@ const COPY = {
   noTick: 'Tick a Page to read.',
   onBoard: 'On This Board',
   add: 'Add to Board',
-  perCard: 'Each Card gets your name and your sentence.',
+  perCard: 'Each Note gets your name and your sentence.',
   asked: 'Asked',
   nothingFound: 'Nothing new to file in those Pages.',
   groupPlaces: 'Places',
   groupPeople: 'People',
   groupTimeline: 'Timeline',
-  hadOne: '1 already has a Card.',
-  hadMany: '{n} already have a Card.',
-  addCards: 'Add Cards',
-  hasCard: '{name} has a Card.',
-  perFiled: 'Each Card gets your words, on its own Board.',
+  hadOne: '1 already has a Note.',
+  hadMany: '{n} already have a Note.',
+  addCards: 'Add Notes',
+  hasCard: '{name} has a Note.',
+  perFiled: 'Each Note gets your words, on its own Board.',
   noQuestions: 'No questions for those Pages.',   // when every line was dropped (WM6); no frame draws it: a placeholder for the Wrizors, like the six
   kind: 'Kind',
   clearWhere: 'Clear Where',
   north: 'North is up',   // the north mark's name to a screen reader
-  notKept: 'Not kept. Answer on a Card or a Page of your own.',
+  notKept: 'Not kept. Answer on a Note or a Page of your own.',
   again: 'Ask Again',
   undo: 'Undo',
   waiting: 'Not Placed Yet',
   busy: 'Reading...',
   tooMany: 'That is more than one press can read. Untick a Page or two.',
-  tooManyCards: 'This Board has more Cards than one press can read.',
+  tooManyCards: 'This Board has more Notes than one press can read.',
   tryLater: 'The AI could not answer. Nothing was changed. Try again in a moment.',
   limit: 'The Tutor has reached its limit for now. Try again later.',
   off: 'This is not turned on yet.',
@@ -299,7 +299,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
         {buttons}
         {added && (
           <div className="wz-studio-added" data-studio-added="">
-            <span>{added.n} {added.n === 1 ? 'Card' : 'Cards'} added</span>
+            <span>{added.n} {added.n === 1 ? 'Note' : 'Notes'} added</span>
             <span aria-hidden="true"> · </span>
             <button type="button" className="wz-studio-link" data-studio-undo="" onClick={undo}>{COPY.undo}</button>
           </div>

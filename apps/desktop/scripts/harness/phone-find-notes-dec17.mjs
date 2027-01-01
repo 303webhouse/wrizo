@@ -125,7 +125,9 @@ try {
     ok('FN3 a deleted note and a note on a Notes Board in the Trash are not found', !names.some((n) => /she deleted|Board in the Trash/.test(n)), names);
     const named = await ask('notes');
     ok('FN3b the Notes Board\'s own name is not a find on its own', named.length === 0, named);
-    ok('FN4 a word on a Card of an ordinary Board is still found as a Card, with its Board\'s name', lamp.some((r) => /the lamp on an ordinary Board/.test(r) && /Weather/.test(r) && /Card/.test(r)), lamp);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> ok('FN4 a word on a Card of an ordinary Board is still found as a Card, with its Board\'s name', lamp.some((r) => /the lamp on an ordinary Board/.test(r) && /Weather/.test(r) && /Card/.test(r)), lamp);
+    ok('FN4 a word on a Card of an ordinary Board is still found as a Note, with its Board\'s name', lamp.some((r) => /the lamp on an ordinary Board/.test(r) && /Weather/.test(r) && /Note/.test(r)), lamp);
 
     await ask('flickers');
     await js("[...document.querySelectorAll('.mc-main .mc-list .mc-row')].find((e) => e.textContent.includes('The lamp flickers'))?.click()");

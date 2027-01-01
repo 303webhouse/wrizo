@@ -88,7 +88,9 @@ try {
       const card = await lines();
       // PARKED, NOT DELETED (NOMAD, Dec 26; Fable, Dec 25, 11:45 pm: "Connect to a Card", over "Connect to a Page"):
       //> ok(`[${name}] C5 a Card: Open; Write This, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
-      ok(`[${name}] C5 a Card: Open; Write This, Connect to a Card, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Card', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok(`[${name}] C5 a Card: Open; Write This, Connect to a Card, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Card', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
+      ok(`[${name}] C5 a Note: Open; Write This, Connect to a Note, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Note', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
       await shut();
       await press("document.querySelector('.board-canvas [data-box-id=\"c2\"]')"); await sleep(600);
       if (await ev("!!document.querySelector('.board-popup')")) await shut();
@@ -101,10 +103,16 @@ try {
       const bare = await lines();
       // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
       //> const want = ['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset'];
-      const want = ['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset'];
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> const want = ['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset'];
+      const want = ['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset'];
       // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
       //> ok(`[${name}] C7 bare ground: Paste, New Card, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
-      ok(`[${name}] C7 bare ground: Paste, New Card, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> ok(`[${name}] C7 bare ground: Paste, New Card, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      // SUCCESSOR (FIX, Jan 1: L137 has one New Note in a Board's list). The old line:
+      //> ok(`[${name}] C7 bare ground: Paste, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 6)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
+      ok(`[${name}] C7 bare ground: Paste, New Note, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
       await clip('a sentence she never typed, from some other place entirely');
       const n0 = await ev("document.querySelectorAll('.board-canvas [data-box-id]').length");
       await pick('Paste'); await sleep(900);
