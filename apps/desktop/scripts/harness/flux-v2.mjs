@@ -112,7 +112,8 @@ const WORDS = {
   actionHeaderFooter: 'Frame', railTemplates: 'Presets', templateOutline: 'Spine', templateBibliography: 'Sources', templateTitlePage: 'Cover', kindNormal: 'Plain', kindScreenplay: 'Script', kindResearch: 'Intel',
   footMenuTypewriter: 'Terminal Mode', twPageScroll: 'Screen Scroll', footMenuProgress: 'Meter', sliverInstrumentsUnit: 'Scale', goalLabel: 'Quota', footProgress: 'Load', footMenuPreferences: 'Config',
   fadeDepthLabel: 'Dissolve', fadeDepthPartial: 'Soft', fadeDepthFull: 'Void', timerLabel: 'Clock', boardModeOpen: 'Live', boardModeStoryboard: 'Sequence', boardModeOutline: 'Spine', boardAddCard: 'Add node',
-  boardPortedBadge: 'From a doc', boardThreadUntitled: 'Unnamed', pageFaceAddTag: 'Add a flag', deskMenuGlyph: 'Terminal menu',
+//>   boardPortedBadge: 'From a doc', boardThreadUntitled: 'Unnamed', pageFaceAddTag: 'Add a flag', deskMenuGlyph: 'Terminal menu',
+  boardPortedBadge: 'From doc', boardThreadUntitled: 'Unnamed', pageFaceAddTag: 'Add flag', deskMenuGlyph: 'Terminal menu',   // no "a" in any menu (Nick, Jan 1, 2027)
   graftAdd: 'Input…', graftGroupCards: 'Nodes', graftGroupBoards: 'Circuits', graftGroupPages: 'Docs', graftSharedTags: 'Shared flags', graftPlanBoard: 'Circuit', graftRemovedLine: 'Input to {title} removed.', graftKnobTip: 'Drag to connect',
 };
 // #13 step 11 (Fable, Nov 5) deletes these table keys from the lexicon: retired UI that no source reads (LX1b / LX5b hold either way)
