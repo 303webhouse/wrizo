@@ -643,6 +643,8 @@ export const CANONICAL_CHROME = {
   noteIsEvent: 'Event',
   noteIsGroup: 'Group',
   noteIsWord: 'Word',
+  noteIsOwn: 'Your Own',
+  noteIsOwnEg: 'Ship, spell, song…',
   noteSize: 'Size',
   noteSizeS: 'Small',
   noteSizeM: 'Medium',

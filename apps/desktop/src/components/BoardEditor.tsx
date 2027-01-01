@@ -162,7 +162,7 @@ import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOL
 import { BoardInkBox, BoardPinBox, BoardTextBox, NoteDrawn } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardBox, type NoteActs, type NoteSize } from './board/NoteWindow';
-import { noteIsNow, withNoteIs } from '../store/noteIs';
+import { noteIsNow, ownKinds, withNoteIs } from '../store/noteIs';
 import { noteParts, noteWords } from '../store/noteParts';
 import { noteIsPage, noteStays, pageFromNote, withPageInPlace } from '../store/notePage';
 import { PresetGround, shapedSets } from './board/PresetGround';
@@ -2309,12 +2309,14 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   // A NOTE'S OWN WINDOW (Nick, Dec 31): every Card of her words, opened over the Board. Beside the people chart, and for a copy of a Page's words, the Card's box is as it was.
   const openNote = !!popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId && !beside && !isSystemBoard ? popupBox : null;
+  // the list of a kind's blanks: beside an older Card's box, and under the blanks themselves in a note's own window
+  const kindPanel = popupBox?.cardKind && !beside && fieldsSetUp.open ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined;
   const setNote = (boxId: string, patch: Partial<Box>) => setBoxes((prev) => prev.map((b) => { if (b.id !== boxId) return b; const next = { ...b, ...patch, updatedAt: new Date().toISOString() }; for (const k of Object.keys(patch) as (keyof Box)[]) if (patch[k] === undefined) delete next[k]; return next; }));
   const shutNote = (then: () => void) => { setSelectedId(openNote!.id); setPopupBoxId(null); requestAnimationFrame(() => then()); };
   // opened from a frame's pencil, a note opens on Ink (components/board/StoryRows.tsx)
   const noteStart = openNote && inkFirst.current === openNote.id ? 'ink' as const : null;
   const noteActs: NoteActs | null = openNote && {
-    is: (what) => setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())),
+    is: (what) => { setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())); if (typeof what === 'object' && 'name' in what) fieldsSetUp.show(true); },   // (a kind just made has no blanks yet: its list opens to take them)
     size: (s) => { const px = NOTE_SIZES[s as 's']; if (!px) { touchedRef.current.add(openNote.id); setNote(openNote.id, { sizedByHand: undefined }); requestAnimationFrame(() => fitCard(openNote.id)); return; } setNote(openNote.id, { w: px[0] / pageWidthPx, h: px[1] / pageWidthPx, sizedByHand: true }); },
     color: (c) => colourCard(openNote.id, c),
     set: (patch) => setNote(openNote.id, patch),
@@ -2336,7 +2338,7 @@ export function BoardEditor({ id }: { id: string }) {
   const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <CardBox
-      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
+      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), kinds: ownKinds(boxes, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
         pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
         onWords: (text: string, head?: 'on' | 'off' | 'hid') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
@@ -2347,6 +2349,7 @@ export function BoardEditor({ id }: { id: string }) {
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
         facts: <><CardFacts key={popupBox.id} bare={!!openNote} setUp={beside ? undefined : fieldsSetUp} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
+          {openNote && kindPanel}
           <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
             connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
             onOpenCard={(board, card) => { const here = board === id ? boxesRef.current.find((b) => b.id === card) : undefined; if (here) openCard(here); else { const to = getJournalEntry(board); if (to) { flushNow(); navigate(routeForEntry(to), { state: { openCardId: card, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } } }} />
@@ -2354,7 +2357,7 @@ export function BoardEditor({ id }: { id: string }) {
           <InterviewOnCard key={`interview-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} sitting={sitting} change={changeSitting}
             addWords={(answer) => commitText(popupBox.id, popupBox.text?.trim() ? `${popupBox.text}\n${answer}` : answer)}
             linkName={(v) => { const to = linkTarget(boxes, v, id); return to.gone ? null : to.name; }} /></>,
-        panel: popupBox.cardKind && !beside && fieldsSetUp.open ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
+        panel: openNote ? undefined : kindPanel,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
       onWrite={boardH && popupBox.kind === 'text' ? () => { const now = boxesRef.current.find(b => b.id === popupBox.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); } : undefined}

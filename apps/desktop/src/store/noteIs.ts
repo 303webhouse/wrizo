@@ -3,17 +3,26 @@
 // filled in stays with the note when she changes her mind. Pure; nothing new is saved.
 import type { Box } from '../types';
 import type { DeskTermId } from './lexicon/terms';
-import { kindsOn, withCardKind, namesAPerson } from './cardKinds';
+import { kindsOn, withCardKind, withKind, namesAPerson } from './cardKinds';
+import { generateId } from './persistence';
 import { eventKindIds, eventKindOn, withEventKind } from './eventKind';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
 import { placeKindId } from './studioFind';
 import { withWorldKind } from './worldKinds';
 
 export type NoteIs = 'note' | 'person' | 'place' | 'event' | 'house' | 'word';
+/** a kind beyond the six: one this Board has already (hers, or one a preset brought), or a new one by the name she gives it */
+export type NoteIsOwn = { id: string } | { name: string };
 type Say = (k: DeskTermId) => string;
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export function withNoteIs(boxes: Box[], cardId: string, what: NoteIs, say: Say, now: string): Box[] {
+export function withNoteIs(boxes: Box[], cardId: string, what: NoteIs | NoteIsOwn, say: Say, now: string): Box[] {
+  if (typeof what === 'object') {
+    if ('id' in what) return withCardKind(boxes, cardId, what.id);
+    const name = what.name.trim(), had = kindsOn(boxes).find((k) => same(k.name, name)); if (!name) return boxes;
+    if (had) return withCardKind(boxes, cardId, had.id);
+    const id = generateId(); return withCardKind(withKind(boxes, { id, name }, now), cardId, id);
+  }
   if (what === 'note') return withCardKind(boxes, cardId, null);
   if (what === 'place') { const out = withPlaces(boxes, say, now); return withCardKind(out, cardId, placeKindId(out)); }
   if (what === 'event') { const out = withEventKind(boxes, say, now), kind = eventKindOn(out, say('eventKind')); return kind ? withCardKind(out, cardId, kind.id) : boxes; }
@@ -35,3 +44,5 @@ export function noteIsNow(boxes: Box[], card: Box, say: Say): NoteIs | null {
   if (card.cardKind === 'house' || same(name, say('peopleKindHouse'))) return 'house';
   return card.cardKind === 'word' ? 'word' : null;
 }
+/** This Board's kinds beyond the six, by name: each is a choice of its own in the note's Settings. */
+export const ownKinds = (boxes: Box[], say: Say): { id: string; name: string }[] => kindsOn(boxes).filter((k) => k.name.trim() && noteIsNow(boxes, { cardKind: k.id } as Box, say) === null).map((k) => ({ id: k.id, name: k.name.trim() })).sort((a, b) => a.name.localeCompare(b.name));

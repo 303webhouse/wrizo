@@ -99,7 +99,7 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
     setNaming(null);
     setUp?.show(true);   // a kind just made has no fields yet: its list opens to take them
   };
-  if (bare && !rows.length && !(setUp && card.cardKind)) return null;
+  if (bare && !rows.length && !rolled && !(setUp && card.cardKind)) return null;
   return (
     <dl className="wz-cf-facts" data-card-facts="">
       {(!bare || naming !== null) && <div className="wz-cf-row" data-kind-row="">
@@ -121,6 +121,7 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
           )}
         </dd>
       </div>}
+      {bare && rolled && <div className="wz-cf-tag"><dt className="wz-cf-rolled" data-rolled="">{t('diceRolled')}</dt></div>}
       {rows.map((row) => (
         <div className="wz-cf-row" key={row.id} data-card-field={row.id}>
           {(row.name === null || namingLost === row.id) && card.cardKind
