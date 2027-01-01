@@ -373,7 +373,11 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const W = width;
   useEffect(() => {
     const b = wanted && W > 0 ? liveBoxes(cur.boxes ?? []).find((x) => x.id === wanted) : null, tall = wrapRef.current?.clientHeight ?? 0;
-    if (b && tall && ((b.y + b.h) * W * cam.s + cam.y > tall || b.y * W * cam.s + cam.y < 0)) setCam((c) => ({ ...c, y: Math.min(0, 24 - b.y * W * c.s) }));
+    if (!b || !tall) return;
+    const low = (b.y + b.h) * W * cam.s + cam.y > tall || b.y * W * cam.s + cam.y < 0, left = b.x * W * cam.s, right = (b.x + b.w) * W * cam.s;
+    // (on a laptop the Board is wider than its side: a picture at its right stood out of sight. It comes in just as far as it must)
+    const x = right + cam.x > side ? Math.max(-(left - 12), side - right - 12) : left + cam.x < 0 ? -(left - 12) : cam.x;
+    if (low || x !== cam.x) setCam((c) => ({ ...c, x: Math.min(0, x), ...(low ? { y: Math.min(0, 24 - b.y * W * c.s) } : {}) }));
   }, [W > 0]);   // eslint-disable-line react-hooks/exhaustive-deps -- once, when the canvas has its size
   // a drag's delta in board units (fractions of the width), the move kept inside the board for every card it carries
   const moveDelta = (ids: string[], dxPx: number, dyPx: number) => {
