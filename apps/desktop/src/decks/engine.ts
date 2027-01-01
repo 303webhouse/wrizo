@@ -3,7 +3,7 @@ import { kindsOn, withKindDef } from '../store/cardKinds';
 import { nameKey } from '../store/cardNames';
 import type { CardKindDef, Stroke } from '../types';
 import { AFTER_HERS, bottomOf } from '../store/visualPresets';
-import { SHAPE_W, shapeOf } from './shapes';
+import type { Shape, Spot } from './shapes';
 
 // her Board's own kind that a dealt kind would stand for: the same id, else the same name
 const kindAlready = (existing: Box[], def: CardKindDef): string | null => {
@@ -24,11 +24,14 @@ export interface MaterializedDeal {
   underTop: string | null;
 }
 
-/** `room`: how much of the Board she sees, its height by its width: a preset's shape is laid to be seen whole in it (decks/shapes.ts). Without it, and for a preset with no shape for that many notes, the deal stands where the deck's own file puts it. */
-export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, existing: Box[], strokes: Stroke[] = [], room?: number): MaterializedDeal {
-  const dealt = deck.deal(answers), shape = room === undefined ? null : shapeOf(deck.id, dealt.length);
-  const k = shape ? Math.min(1, Math.max(0.56, (room! * SHAPE_W) / shape.h)) : 1;   // pressed flatter where the window is, never narrower
-  const specs = shape ? dealt.map((s, i) => { const at = shape.spots[i], h = Math.max(84, at.h * (at.h > 130 ? k : Math.max(k, 0.8))); return { ...s, x: (at.x - at.w / 2) / SHAPE_W, y: Math.max(0.012, (at.y * k - h / 2) / SHAPE_W), w: at.w / SHAPE_W, h: h / SHAPE_W }; }) : dealt;
+/** `room`: how much of the Board she sees, its height by its width (`h`), and who knows the shapes (`of`, drawn `w` wide: decks/shapes.ts, handed in by the Board, so that the first file, which deals a Project's Boards, carries none of them): a preset's shape is laid to be seen whole in it. Without it, and for a preset with no shape for that many notes, the deal stands where the deck's own file puts it. */
+export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, existing: Box[], strokes: Stroke[] = [], room?: { h: number; w: number; of: (id: string, n: number) => Shape | null }): MaterializedDeal {
+  const dealt = deck.deal(answers), shape = room ? room.of(deck.id, dealt.length) : null, SHAPE_W = room?.w ?? 1;
+  let k = shape ? Math.min(1, Math.max(0.56, (room!.h * SHAPE_W) / shape.h)) : 1;   // pressed flatter where the window is, never narrower
+  const tall = (at: Spot) => Math.max(84, at.h * (at.h > 130 ? k : Math.max(k, 0.8)));
+  // and never so flat that one note comes to lie on the next (FIX, Jan 1: the ledger of seven on a laptop): then the Board is scrolled
+  if (shape) for (let n = 0; n < 3; n += 1) for (const a of shape.spots) for (const b of shape.spots) if (b.y - a.y > 1 && Math.abs(a.x - b.x) < (a.w + b.w) / 2) k = Math.max(k, Math.min(1, ((tall(a) + tall(b)) / 2 + 12) / (b.y - a.y)));
+  const specs = shape ? dealt.map((s, i) => { const at = shape.spots[i], h = tall(at); return { ...s, x: (at.x - at.w / 2) / SHAPE_W, y: Math.max(0.012, (at.y * k - h / 2) / SHAPE_W), w: at.w / SHAPE_W, h: h / SHAPE_W }; }) : dealt;
   // A BOARD SHE IS USING (Fable, Dec 23): the whole set goes under the lowest thing of hers, Card or ink, its own shape unchanged; on an empty Board nothing moves
   const hers = bottomOf(existing, strokes);
   const top = specs.reduce<(typeof specs)[number] | null>((hi, s) => (!hi || s.y < hi.y ? s : hi), null);
@@ -47,6 +50,7 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
     // W3 - a guided step's question and its step key ride along as the two optional additive box fields; a card dealt without them gets neither key (byte-identical to before).
     if (spec.prompt) box.prompt = spec.prompt;
     if (spec.deckStep) box.deckStep = spec.deckStep;
+    if (shape) box.shaped = true;
     if (spec.kind) box.cardKind = kindAlready(existing, spec.kind) ?? spec.kind.id;
     return box;
   });

@@ -20,6 +20,7 @@
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-side > .wz-world-head > h2[data-world-name]{ border-bottom-color:var(--world-tab, #8EA457); }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-side > .wz-world-head > .wz-world-spring{ flex:0 0 8px; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-side > .wz-world-head > .wz-world-add{ align-self:center; flex:none; }
+:root .wz-world .wz-world-die > svg{ display:block; width:18px; height:18px; } :root .wz-world .wz-world-die[aria-expanded='true']{ color:var(--text-hi); }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-side > .wz-world-head:has([data-world-close]) > h2[data-world-name]{ flex:1 1 auto; justify-content:flex-start; padding:0 4px 0 2px; font-size:18px; border-bottom-color:transparent; }
 .wz-world-count{ margin-left:0 !important; opacity:.6; font-weight:400; } .wz-world-mark{ flex:none; opacity:.9; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-side > .wz-world-body{ padding-top:14px; }
@@ -32,6 +33,8 @@
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-head > .wz-world-spring{ display:none; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-head > :is(.wz-world-add, .wz-world-pick){ align-self:center; flex:none; margin-left:6px; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-head:has([data-world-close]) > h2[data-world-name]{ flex:1 1 auto; justify-content:flex-start; font-size:17px; border-bottom-color:transparent; }
+/* the older map (a computer without WebGL 2) keeps its zoom in the corner under these marks, not on them (FIX, Jan 1) */
+:root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-split-board-bar{ top:auto; right:6px; bottom:6px; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-map > .wz-world-head .wz-map-looks{ position:absolute; z-index:6; top:calc(100% + 24px); right:12px; gap:2px; margin:0; padding:3px; border:0; background:color-mix(in srgb, var(--mk-ground, var(--paper)) 94%, transparent); }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-map > .wz-world-head .wz-map-looks button{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:36px; width:auto; height:36px; margin:0; padding:0 8px; border:0; background:none; color:color-mix(in srgb, var(--mk-ink, var(--ink-on-paper)) 78%, transparent); font-size:15px; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-map > .wz-world-head .wz-map-looks button:is(:hover, :focus-visible, [aria-pressed='true'], [aria-expanded='true']){ color:var(--mk-ink, var(--ink-on-paper)); } :root:not(#_):not(#_):not(#_) .wz-world[data-tier='narrow'] .wz-world-map > .wz-world-head .wz-map-looks button:is([aria-pressed='true'], [aria-expanded='true']){ background:color-mix(in srgb, var(--mk-ink, var(--ink-on-paper)) 13%, transparent); }

@@ -6,7 +6,6 @@ import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
 import { forgetBoardPlace, keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
-import { noteHere } from '../store/newNote';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
@@ -114,6 +113,7 @@ import { graftTo } from '../store/grafts';
 import { usePlace } from '../store/usePlace';
 import { sectionsOf } from '../store/place';
 import { materializeDeck } from '../decks/engine';
+import { SHAPE_W, shapeOf } from '../decks/shapes';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, visualRowsFor, type VisualRow } from '../decks/visual';
 import { dealParts, herPlans, herScenes, herSections, missingParts, PART_SHEETS } from '../store/dealPages';
@@ -158,7 +158,7 @@ import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
 import { SIZE_DEFAULT } from '../store/fontSize';
 
 import { registerFlush } from '../store/flushRegistry';
-import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, NOTE_LEAST, NOTE_SIZES, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
+import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, noteLeast, NOTE_SIZES, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox, NoteDrawn } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardBox, type NoteActs, type NoteSize } from './board/NoteWindow';
@@ -167,7 +167,6 @@ import { noteParts, noteWords } from '../store/noteParts';
 import { noteIsPage, noteStays, pageFromNote, withPageInPlace } from '../store/notePage';
 import { PresetGround, shapedSets } from './board/PresetGround';
 import { PresetGuide } from './board/PresetGuide';
-import { SHAPED } from '../decks/shapes';
 import { CardFacts, CardKindPanel, CardFace, faceKind, useFieldsSetUp } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { TimelineView } from '../reorg/timeline/TimelineView';
@@ -742,7 +741,7 @@ export function BoardEditor({ id }: { id: string }) {
         const { sizedByHand: _s, ...rest } = b; void _s;
         const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
         if (shape && aspect) { const w = shapeWidthPx(el, shape, shapeLeastPx(shape), pageWidthPx) / pageWidthPx; return keptOnBoard({ ...rest, w, h: w * aspect }, BOARD_MAX_Y); }   // Nomad's shapes keep their proportions
-        return { ...rest, h: Math.max(naturalPx(el), (b.deckStep && !SHAPED.includes(b.deckStep.deck) ? CARD_H : Math.max(MIN_TEXT_H, b.w * NOTE_LEAST)) * pageWidthPx) / pageWidthPx };
+        return { ...rest, h: Math.max(naturalPx(el), (b.shaped ? MIN_TEXT_H : b.deckStep ? CARD_H : noteLeast(b.w)) * pageWidthPx) / pageWidthPx };
       });
       return fitDealtRows(prev, next);
     });
@@ -1223,7 +1222,7 @@ export function BoardEditor({ id }: { id: string }) {
       actionToast.show(t((made.card ? `${world.which}PresetDone` : `${world.which}PresetHeld`) as DeskTermId));
       return;
     }
-    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes, pageWidthPx > 0 && areaRef.current ? Math.max(300, areaRef.current.clientHeight - GUIDE_ROOM) / pageWidthPx : undefined);
+    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes, pageWidthPx > 0 && areaRef.current ? { h: Math.max(300, areaRef.current.clientHeight - GUIDE_ROOM) / pageWidthPx, w: SHAPE_W, of: shapeOf } : undefined);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     showDealt();
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
@@ -1723,8 +1722,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (isSystemBoard) return;
     const items: ContextMenuItem[] = [
       { label: t('menuPaste'), group_: 'make', icon: 'paste', onSelect: () => { void pasteOnto(); } },
-      { label: t('beginNewCard'), onSelect: () => newCardAt(x, y, true, on) },
-      { label: t('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id) },
+      // one New Note (FIX, Jan 1: since a Card is a Note the list said it twice): it is made where she pressed. One in Notes, tied to this Board, is Alt N
+      { label: t('beginNewCard'), group_: 'make', icon: 'add', onSelect: () => newCardAt(x, y, true, on) },
       { label: t('boardEdgePicture'), group_: 'make', icon: 'picture', onSelect: () => pictureFile.current?.click() },
       { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen('boardEdgePage') },
       { label: t('menuFromPreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },
@@ -2760,6 +2759,7 @@ export function BoardEditor({ id }: { id: string }) {
         <input
           className="crumb-here crumb-rename"
           value={nameDraft}
+          placeholder={topTitle}
           autoFocus
           aria-label={t('boardRenameLabel')}
           onChange={ev => setNameDraft(ev.target.value)}
