@@ -3,7 +3,7 @@ export { getProjects, getProject, peekProject, saveProject, createProject, creat
 export { getStoryPlans, getStoryPlan, getStoryPlanByProjectId, saveStoryPlan, createStoryPlan, setBeatStatus, setCurrentBeat } from './persistence/storyPlans';
 export { SCRATCH_DRAFT_ID, getDraft, saveDraft, clearDraft, saveSession, getSessions } from './persistence/drafts';
 export { saveJournalEntry, type JournalPageSeed, createJournalPage, createBinderPage } from './persistence/journal';
-export { createBoardPage, saveBoardBoxes, stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTrashedCards } from './persistence/boards';
+export { createBoardPage, saveBoardBoxes, stashDeletedBoxes, restoreDeletedBox, restoreSame, standsElsewhere, purgeDeletedBox, getTrashedCards } from './persistence/boards';
 export { getPageLinksOf, getPageLinksTo, type LinkPeer, getLinkPeersOfCard, getLinkPeersByCard, addPageLink, removePageLink, toggleEntryLink, livePinFor, isCardLinkedToEntry, getTombstonedBox } from './persistence/links';
 export { portToBoard, appendToBoard, boardAncestors, boardNestChain, wouldNestCycle, type PinSilhouette, pinSilhouetteFor, pinAspectFor, pinPageToBoard, setPinDisplayed, copyCardToBoard, getBoardsPinning, getBoardsConnecting } from './persistence/pins';
 export { saveScriptDoc, appendTutorMessage, advanceTutorCursor, createScriptPage } from './persistence/scriptTutor';

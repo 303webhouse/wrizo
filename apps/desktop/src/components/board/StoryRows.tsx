@@ -81,7 +81,7 @@ export function StoryRows({ boxes, setBoxes, labelFor, readOnly, dimmed, onOpen,
     return withSeqOrder(withLane(prev, h.id, h.lane || undefined), ids);
   });
   const hands = (id: string) => (readOnly ? {} : {
-    onPointerDown: (e: Press<HTMLElement>) => { if (e.button !== 0 || e.pointerType === 'touch' || (e.target as Element).closest('button, select, input')) return; pull.current = { id, x: e.clientX, y: e.clientY, on: false, el: e.currentTarget }; },
+    onPointerDown: (e: Press<HTMLElement>) => { if (e.button !== 0 || e.pointerType === 'touch' || (e.target as Element).closest('button, select, input') || boxes.find((b) => b.id === id)?.locked) return; pull.current = { id, x: e.clientX, y: e.clientY, on: false, el: e.currentTarget }; },
     onPointerMove: (e: Press<HTMLElement>) => {
       const p = pull.current; if (!p || p.id !== id) return;
       const dx = e.clientX - p.x, dy = e.clientY - p.y; if (!p.on) { if (Math.hypot(dx, dy) < 6) return; p.on = true; p.el.setPointerCapture(e.pointerId); }

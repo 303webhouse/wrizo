@@ -231,6 +231,8 @@ export interface Box {
   bare?: true;           // no outline and no ground of its own: her words stand on the Board
   footOff?: true;        // its tags and ties are not shown at its foot
   inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places
+  same?: string;         // ONE NOTE ON SEVERAL BOARDS (store/sameNote.ts): every box that is this note carries the same mark; what is in it is one, where it stands is each Board's own
+  locked?: true;         // she locked it: it is not moved, sized, written in or thrown away until she unlocks it (store/noteLock.ts)
   cardTurn?: number;    // whole degrees clockwise, -179 to 180
   // BOARD CONTEXT MENU - a card on the TRASH board that stands for a tombstoned CARD (not a page): where it came from. Derived by the Trash board's reconcile, never authored; the face reads the
   // tombstoned source box. Absent on every real card.

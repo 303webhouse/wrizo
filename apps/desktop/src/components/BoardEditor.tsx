@@ -1,5 +1,6 @@
 import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
 import { onCardWanted, takeCard } from '../reorg/cardJump';
+import { MenuIcon } from './menu/MenuIcon';
 import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes, tombstone } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
@@ -19,7 +20,7 @@ import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
   patchJournalEntry, getBoardsConnecting, generateId, createLooseHomePage, pinPageToBoard,
   getSystemKind, reconcileSystemBoard, restoreTogether, getJournalEntryIncludingDeleted, subscribe, projectGoneWith, restoreWholeProject,
-  stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox,
+  stashDeletedBoxes, restoreDeletedBox, restoreSame, purgeDeletedBox, getTombstonedBox,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
   getFirstPlanPageId,
@@ -55,7 +56,10 @@ import { useCascade } from './Cascade';
 import { PortToBoardSheet } from './PortToBoardSheet';
 import { PinToBoardSheet } from './PinToBoardSheet';
 import { ExistingPagePicker } from './ExistingPagePicker';
-import { putInNotes } from '../store/noteMoves';
+import { canStandOn, newSame, otherBoards, putOnBoard, takeOffBoard } from '../store/sameNote';
+import { isLocked, looseOf, withLock } from '../store/noteLock';
+import { besideIt, blankLike, copyOf } from '../store/noteCopy';
+import { laid, lies, type Lay } from '../store/noteOrder';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
@@ -376,6 +380,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (view && offeredViews.includes(view)) setBoardMode(view);
   };
   // a card added in the Walk: the Walk lands on it
+  const [boardFor, setBoardFor] = useState<{ box: Box; el: HTMLElement } | null>(null);   // "Add to: Board": the note, and where the list of her Boards hangs
   const [placeFor, setPlaceFor] = useState<{ box: Box; el: HTMLElement } | null>(null);   // W2 "Place a page...": the card and the door it was pressed on (the picker anchors under it)
   const [, setPlacedTick] = useState(0);   // a page was placed: the rail's leaf for the card is read again
   const [walkJumpId, setWalkJumpId] = useState<string | null>(null);   // LIVE boxes only: a deleted card is a tombstone in storage, carried through every save by saveBoardBoxes
@@ -746,6 +751,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
 
   const commitText = (boxId: string, text: string) => {
+    if (isLocked(boxesRef.current.find((b) => b.id === boxId))) return;
     if (boxesRef.current.some(b => b.id === boxId && b.text !== text)) touchedRef.current.add(boxId);   // BUG 32c: an edit that changed the words - the card is now fitted to them
     if (framed) boardDissolve.noteWrite(); // AB1 S3 — see the hook's mount comment above
     setBoxes(prev => prev.map(b => (b.id === boxId ? withCardText(b, text) : b)));
@@ -866,7 +872,9 @@ export function BoardEditor({ id }: { id: string }) {
     const back = tick ? next.map(b => (la.ids.includes(b.id) ? withCardText(b, untick(b.text ?? '', tick)) : b)) : next;
     setBoxes(back);
     lastSavedRef.current = boxesRef.current; // force the autosave effect to see a change
+    const went = restoredIds.map((x) => getTombstonedBox(id, x));
     saveBoardBoxes(id, back, restoredIds);
+    for (const b of went) if (b?.same) restoreSame(id, b);   // it comes back to the other Boards it went from
     lastActionRef.current = null;
     setCanUndo(false);
   };
@@ -892,7 +900,8 @@ export function BoardEditor({ id }: { id: string }) {
   const removeSelected = () => {
     if (!selectedIds.size) return;
     if (isSystemBoard) return;
-    const idsToRemove = selectedIds;
+    const idsToRemove = new Set(looseOf(boxesRef.current, [...selectedIds]));   // a locked one stays
+    if (!idsToRemove.size) { actionToast.show(t('noteLockedSay')); return; }
     snapshot(boxesRef.current.filter(b => idsToRemove.has(b.id) || (b.kind === 'connection' && (idsToRemove.has(b.connA ?? '') || idsToRemove.has(b.connB ?? '')))).map(b => b.id), 'gone');
     saveBoardBoxes(id, boxesRef.current);
     stashDeletedBoxes(id, [...idsToRemove]);
@@ -910,7 +919,8 @@ export function BoardEditor({ id }: { id: string }) {
   // (a system board's cards are derived, so a Delete there is the same quiet no-op as ever - it must not even ask)
   removeSelectedRef.current = () => {
     if (isSystemBoard) return;
-    if (hand.hand.length < 2) { requestDelete(removeSelected); return; }
+    if (!looseOf(boxesRef.current, [...selectedIds]).length) { removeSelected(); return; }   // nothing to ask about
+    if (hand.hand.length < 2) { const one = boxesRef.current.find((b) => selectedIds.has(b.id)), also = one ? otherBoards(id, one) : []; requestDelete(removeSelected, also.length ? { note: t('sameTrashSay').replace('{name}', () => also.map((a) => a.name || t('noteThisBoard')).join(', ')) } : undefined); return; }
     // several are asked for once, and only where one of them holds words; the ask says how many
     if (boxesRef.current.some((b) => selectedIds.has(b.id) && !!b.text?.trim())) requestDelete(removeSelected, { title: t('boardHandTrashAsk').replace('{n}', String(selectedIds.size)) });
     else removeSelected();
@@ -1569,18 +1579,23 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [];
     swatchReturn.current = document.activeElement as HTMLElement | null;
     if (!isSystemBoard) items.push({ label: t('rowActOpen'), onSelect: () => openCard(box) });
+    // ONE LIST FOR A NOTE (Nick, Dec 31 and Jan 1): open · what is made from it · how it looks and lies · off this Board, or thrown away. What is off for a locked note is not in its list.
+    const shut = isLocked(box), worded = box.kind === 'text' && !isSystemBoard, onMap = namedKind === 'map';
     // the line comes out of this Card: a press on another joins them, or the arrows and Enter (board/useCardKeys.ts)
-    const joinCard: ContextMenuItem[] = !atlas && createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) }] : [];
-    if (!isSystemBoard && box.kind === 'text') items.push(
-      { label: t('cardWriteThis'), group_: 'make', icon: 'edit', onSelect: () => { const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); writeThis(now); } },
-      ...joinCard,
-      { label: t('menuConnectPage'), group_: 'make', icon: 'connect', onSelect: () => { const el = (atlas ? document.querySelector<HTMLElement>(`[data-atlas] [data-id="${CSS.escape(box.id)}"]`) : null) ?? canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${box.id}"]`); if (el) setPlaceFor({ box, el }); } },   // (on the new map a place is drawn, and today's box lies elsewhere, out of sight)
-      { ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' },
-    );
-    if (box.kind !== 'text') items.push(...joinCard);
-    if (!isSystemBoard) items.push({ label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCardHere(box.id) });
+    const joinCard: ContextMenuItem[] = !atlas && createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('addToNote'), group_: 'make', icon: 'note', data: { 'data-add-to': 'note' }, onSelect: () => lineRef.current.from?.(box.id) }] : [];
+    if (worded && !shut) items.push({ label: t('noteExpand'), group_: 'open', icon: 'page', onSelect: () => { const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); expandNote(now); } });
+    if (!isSystemBoard) items.push({ label: t('menuDuplicate'), group_: 'make', icon: 'copy', onSelect: () => copyCardHere(box.id) });
+    if (worded) items.push(...(onMap ? [] : [{ label: t('menuDuplicateLike'), group_: 'make' as const, icon: 'blank' as const, onSelect: () => newLike(box.id) }]),
+      { label: t('menuAddTo'), group_: 'make', icon: 'add', more: [...joinCard,
+        { label: t('addToPage'), group_: 'make', icon: 'page', data: { 'data-add-to': 'page' }, onSelect: () => { const el = (atlas ? document.querySelector<HTMLElement>(`[data-atlas] [data-id="${CSS.escape(box.id)}"]`) : null) ?? standOf(box.id); if (el) setPlaceFor({ box, el }); } },   // (on the new map a place is drawn, and today's box lies elsewhere, out of sight)
+        { label: t('addToBoard'), group_: 'make', icon: 'board', data: { 'data-add-to': 'board' }, onSelect: () => { const el = standOf(box.id) ?? canvasRef.current; if (el) setBoardFor({ box, el }); } }] });
+    else items.push(...joinCard.map((j) => (j && 'onSelect' in j ? { ...j, label: t('menuConnectTo'), icon: 'connect' as const } : j)));
+    if (worded && !shut) items.push({ ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' });
+    if (worded && !shut && !onMap && boardMode === 'open' && (namedKind as string) !== 'inside') items.push({ label: t('noteSize'), group_: 'change', icon: 'size', more: (['s', 'm', 'l', 'fit'] as const).map((k) => ({ label: t(({ s: 'noteSizeS', m: 'noteSizeM', l: 'noteSizeL', fit: 'noteSizeFit' } as const)[k]), group_: 'change' as const, checked: noteSizeNow(box) === k, onSelect: () => sizeNote(box.id, k) })) });
+    if (!isSystemBoard && !shut && !onMap && boardMode === 'open' && (namedKind as string) !== 'inside') items.push(...layLines([box.id]));
+    if (!isSystemBoard && !onMap && box.kind !== 'page-pin') items.push({ label: t(shut ? 'menuUnlock' : 'menuLock'), group_: 'change', icon: shut ? 'unlock' : 'lock', onSelect: () => lockThem([box.id], !shut) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
-    if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
+    if (box.groupId && !shut) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
     // Trace Over puts the pen in her hand, since tracing is drawing, and says itself with the pencil like every line here (the walk, Dec 25)
     if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), icon: 'edit', onSelect: () => { const starts = !traced.includes(box.id); toggleTrace(box.id); if (starts && canInk) { setSelectedId(null); takePen(); } } });
     if (isPictureCard(box) && !isSystemBoard && box.file) { const ref = box.file; items.push({ label: t('inkPictureMake'), onSelect: () => { void fileUrl(ref).then((url) => setSwatchPicture(url ? { url } : { failed: true }), () => setSwatchPicture({ failed: true })); } }); }
@@ -1596,12 +1611,15 @@ export function BoardEditor({ id }: { id: string }) {
       items.push({ label: t('boardRestore'), onSelect: () => { restoreDeletedBox(from.boardId, from.boxId); setSelectedId(null); flushNow(); actionToast.show(t('toastCardRestored')); } });
     }
     if (systemKind === 'shelf' && box.kind === 'page-pin' && box.entryId) items.push(...shelfLines.one(box.entryId, () => openCard(box)));   // the Page's own list, as its row in the rail has it
-    const deletable = !isSystemBoard;
+    const deletable = !isSystemBoard && !shut;
+    // a Page that stands here only leaves the Board: the Page itself is where it was. A note leaves it for her Notes, or for the other Boards it stands on
+    const pinned = box.kind === 'page-pin' && !isSystemBoard, leaves = worded && !shut && !onMap && !box.deckStep && (!!box.text?.trim() || !!box.strokes?.length || !!box.file);
     const purgeable = systemKind === 'trash' && !!box.trashedFrom;
     // DELETE FOR GOOD: a trashed PAGE or board, like a trashed card, can now be deleted for good from Trash - and it always asks
     const purgeablePage = systemKind === 'trash' && box.kind === 'page-pin' && !!box.entryId && !box.trashedFrom;
     if (items.length > 0 && (deletable || purgeable || purgeablePage)) items.push(null);
-    if (deletable) items.push({ label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() });
+    if (leaves) items.push({ label: t('noteOff'), group_: 'trash', icon: 'out', onSelect: () => takeOff(box.id) });
+    if (deletable) items.push(pinned ? { label: t('noteOff'), group_: 'trash', icon: 'out', onSelect: () => takeOff(box.id) } : { label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() });
     // Trash only: a permanent delete of a trashed CARD leaves an id-only marker. It always asks - it is the one delete that cannot be undone.
     if (purgeable) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { ...goneForGood.one(t, box.text), always: true }) });
     if (purgeablePage) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { ...goneForGood.one(t, getJournalEntryIncludingDeleted(box.entryId!)?.text), always: true }) });
@@ -1609,7 +1627,8 @@ export function BoardEditor({ id }: { id: string }) {
   };
   // a Card's color, as a slot, through the Board's own state (reorg/assetColour.ts writes the same field from elsewhere): one Undo takes it back
   const colourCard = (boxId: string, c: ColourSlot | null) => colourCards([boxId], c);
-  const colourCards = (ids: readonly string[], c: ColourSlot | null) => {
+  const colourCards = (all: readonly string[], c: ColourSlot | null) => {
+    const ids = looseOf(boxesRef.current, all); if (!ids.length) return;
     const now = new Date().toISOString();
     snapshot(ids, ['color'], undefined, true);
     setBoxes((prev) => prev.map((b) => { if (!ids.includes(b.id)) return b; const { color: _old, ...rest } = b; void _old; return c ? { ...rest, color: c, updatedAt: now } : { ...rest, updatedAt: now }; }));
@@ -1620,7 +1639,7 @@ export function BoardEditor({ id }: { id: string }) {
   const copyCards = (ids: readonly string[]) => {
     const before = boxesRef.current, now = new Date().toISOString(), groups = new Map<string, string>(), top = before.reduce((m, x) => Math.max(m, x.z), 0);
     const copies = before.filter((b) => ids.includes(b.id)).sort((a, b) => a.z - b.z).map((b, i) => {
-      const copy: Box = { ...structuredClone(b), id: generateId(), z: top + 1 + i, updatedAt: now };
+      const copy: Box = copyOf(b, generateId(), b, top + 1 + i, now);
       if (b.groupId) { if (!groups.has(b.groupId)) groups.set(b.groupId, generateId()); copy.groupId = groups.get(b.groupId); }
       return copy;
     });
@@ -1653,27 +1672,46 @@ export function BoardEditor({ id }: { id: string }) {
       return;
     }
     if (isSystemBoard) return;
-    const worded = cards.filter((b) => b.kind === 'text');
+    const free = looseOf(boxesRef.current, ids), worded = cards.filter((b) => b.kind === 'text' && !isLocked(b));
     const loose = cards.filter((b) => !b.groupId).length;
     const items: ContextMenuItem[] = [
       count,
       ...(worded.length ? [{ ...colourPicks(t, colourWorn(worded), worded.every((b) => !b.color), (c) => colourCards(worded.map((b) => b.id), c)), word: t('reorgColour'), icon: 'swatch' as const }] : []),
-      { label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCards(ids) },
+      { label: t('menuDuplicate'), group_: 'make', icon: 'copy', onSelect: () => copyCards(ids) },
+      ...(boardMode === 'open' && free.length ? layLines(free) : []),
+      { label: t(free.length ? 'menuLock' : 'menuUnlock'), group_: 'change', icon: free.length ? 'lock' : 'unlock', onSelect: () => lockThem(free.length ? free : ids, free.length > 0) },
       ...(loose >= 2 ? [{ label: t('boardGroup'), group_: 'change' as const, onSelect: () => groupCards(ids) }] : cards.some((b) => b.groupId) ? [{ label: t('ctxUngroup'), group_: 'change' as const, onSelect: () => ungroupCards(ids) }] : []),
       null,
-      { label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() },
+      ...(free.length ? [{ label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() }] : []),
     ];
     openContextMenu(x, y, items);
   };
-  // Copy: the same Card again, a little down and along; it takes no line and no group with it
-  const copyCardHere = (boxId: string) => {
-    const b = boxesRef.current.find((x) => x.id === boxId);
-    if (!b) return;
-    const { groupId: _g, ...rest } = structuredClone(b); void _g;
-    const copy: Box = { ...rest, id: generateId(), x: Math.min(b.x + 0.02, Math.max(1 - b.w, 0)), y: Math.min(b.y + 0.02, Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - b.h, 0)), z: boxesRef.current.reduce((m, x) => Math.max(m, x.z), 0) + 1, updatedAt: new Date().toISOString() };
-    setBoxes((prev) => [...prev, copy]);
-    setSelectedId(copy.id);
+  // DUPLICATE: the same Card again, at its side where there is room; it takes no line and no group with it. DUPLICATE SETTINGS: a blank note of the same make (store/noteCopy.ts). Each is one Undo
+  const putMade = (made: Box) => {
+    lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (cur) => cur.filter((b) => b.id !== made.id) };
+    setCanUndo(true);
+    setBoxes((prev) => [...prev, made]);
+    setSelectedId(made.id);
+    requestAnimationFrame(() => requestAnimationFrame(() => standOf(made.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })));
   };
+  const topZ = (): number => boxesRef.current.reduce((m, x) => Math.max(m, x.z), 0) + 1, lowest = BOARD_MAX_Y - BOARD_BREATHING_ROOM;
+  const copyCardHere = (boxId: string) => { const b = boxesRef.current.find((x) => x.id === boxId); if (b) putMade(copyOf(b, generateId(), besideIt(b, boxesRef.current, lowest), topZ(), new Date().toISOString())); };
+  const newLike = (boxId: string) => {
+    const b = boxesRef.current.find((x) => x.id === boxId); if (!b) return;
+    const seqs = boxesRef.current.flatMap((x) => (x.seq !== undefined ? [x.seq] : []));
+    putMade(blankLike(b, generateId(), besideIt(b, boxesRef.current, lowest), topZ(), b.seq === undefined ? undefined : Math.max(...seqs) + 1, new Date().toISOString()));
+  };
+  /** where a list about this Card hangs */
+  const standOf = (boxId: string): HTMLElement | null => canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(boxId)}"]`) ?? document.querySelector<HTMLElement>(`[data-board-sb-card="${CSS.escape(boxId)}"], [data-id="${CSS.escape(boxId)}"], [data-ins-room="${CSS.escape(boxId)}"]`);
+  // LOCK (store/noteLock.ts): one Undo each way
+  const lockThem = (ids: readonly string[], on: boolean) => { snapshot(ids, ['locked'], undefined, true); putBoxes(withLock(boxesRef.current, ids, on, new Date().toISOString())); };
+  // ARRANGE (store/noteOrder.ts): to the front, past the next one up, past the next one down, to the back
+  const layThem = (ids: readonly string[], way: Lay) => { const z = laid(boxesRef.current, looseOf(boxesRef.current, ids), way); if (!z.size) return; const now = new Date().toISOString(); snapshot([...z.keys()], ['z'], undefined, true); putBoxes(boxesRef.current.map((b) => (z.has(b.id) ? { ...b, z: z.get(b.id)!, updatedAt: now } : b))); };
+  const layLines = (ids: readonly string[]): ContextMenuItem[] => {
+    const at = lies(boxesRef.current, ids); if (at.front && at.back) return [];   // it is alone here
+    return [{ label: t('menuArrange'), group_: 'change', icon: 'layers', more: ([['front', 'layFront'], ['forward', 'layForward'], ['backward', 'layBackward'], ['back', 'layBack']] as const).map(([way, word]) => ({ label: t(word), group_: 'change' as const, icon: way, disabled: way === 'front' || way === 'forward' ? at.front : at.back, onSelect: () => layThem(ids, way) })) }];
+  };
+  const sizeNote = (boxId: string, s: NoteSize) => { const px = NOTE_SIZES[s as 's']; snapshot([boxId], ['w', 'h', 'sizedByHand'], undefined, true); if (!px) { touchedRef.current.add(boxId); setNote(boxId, { sizedByHand: undefined }); requestAnimationFrame(() => fitCard(boxId)); return; } setNote(boxId, { w: px[0] / pageWidthPx, h: px[1] / pageWidthPx, sizedByHand: true }); };
   // Paste: what is on her clipboard goes through the Board's own paste (useBoardPictures: a picture or a link becomes a Card; words from outside meet the wall)
   const pasteOnto = async () => {
     const data = await readClipboardData();   // store/clipboard.ts
@@ -2021,6 +2059,7 @@ export function BoardEditor({ id }: { id: string }) {
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
               data-bare={box.bare ? '' : undefined}
+              data-locked={box.locked ? '' : undefined}
               data-guide-now={box.id === guideNow ? '' : undefined}
               data-step-no={shaped && box.deckStep ? (shapes.find((x) => x.includes(box))?.indexOf(box) ?? -1) + 1 || undefined : undefined}
               data-has-words={stepsDone.has(box.id) ? '' : undefined}
@@ -2081,6 +2120,7 @@ export function BoardEditor({ id }: { id: string }) {
               {/* W5 - a kindled step on a Deck wears its quiet mark (Arbor: a bronze root line; Flux: the lit edge), and a step the writer marked lit wears her leaf. Both are overlays: no layout of their own. */}
               {deckBoard && box.kind === 'text' && deckKindled.has(box.id) && <KindleMark />}
               {deckBoard && box.kind === 'text' && deckLit.has(box.id) && <LitMark />}
+              {box.locked && <span className="wz-note-lock" title={t('noteLocked')} role="img" aria-label={t('noteLocked')}><MenuIcon name="lock" /></span>}
               {/* CONNECTOR-A - the green tack is RETIRED. The circle below is the card's end of a link: shown only while the card is a target, a peer, or the far end of a link just made. */}
               <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
               {FLUX3 && <FluxNodeRecord box={box} connections={connections} peers={linkPeersByCard.get(box.id)} />}
@@ -2310,13 +2350,13 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   // A NOTE'S OWN WINDOW (Nick, Dec 31): every Card of her words, opened over the Board. Beside the people chart, and for a copy of a Page's words, the Card's box is as it was.
   const openNote = !!popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId && !beside && !isSystemBoard ? popupBox : null;
-  const setNote = (boxId: string, patch: Partial<Box>) => setBoxes((prev) => prev.map((b) => { if (b.id !== boxId) return b; const next = { ...b, ...patch, updatedAt: new Date().toISOString() }; for (const k of Object.keys(patch) as (keyof Box)[]) if (patch[k] === undefined) delete next[k]; return next; }));
+  const setNote = (boxId: string, patch: Partial<Box>) => setBoxes((prev) => prev.map((b) => { if (b.id !== boxId || (isLocked(b) && !('locked' in patch))) return b; const next = { ...b, ...patch, updatedAt: new Date().toISOString() }; for (const k of Object.keys(patch) as (keyof Box)[]) if (patch[k] === undefined) delete next[k]; return next; }));
   const shutNote = (then: () => void) => { setSelectedId(openNote!.id); setPopupBoxId(null); requestAnimationFrame(() => then()); };
   // opened from a frame's pencil, a note opens on Ink (components/board/StoryRows.tsx)
   const noteStart = openNote && inkFirst.current === openNote.id ? 'ink' as const : null;
   const noteActs: NoteActs | null = openNote && {
     is: (what) => setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())),
-    size: (s) => { const px = NOTE_SIZES[s as 's']; if (!px) { touchedRef.current.add(openNote.id); setNote(openNote.id, { sizedByHand: undefined }); requestAnimationFrame(() => fitCard(openNote.id)); return; } setNote(openNote.id, { w: px[0] / pageWidthPx, h: px[1] / pageWidthPx, sizedByHand: true }); },
+    size: (s) => sizeNote(openNote.id, s),
     color: (c) => colourCard(openNote.id, c),
     set: (patch) => setNote(openNote.id, patch),
     strokes: (next) => { touchedRef.current.add(openNote.id); setNote(openNote.id, { strokes: next.length ? next : undefined }); },
@@ -2325,19 +2365,39 @@ export function BoardEditor({ id }: { id: string }) {
     // off this Board and into Notes, as it is (store/noteMoves.ts); a place on a map, a dealt step and a note with its picture's Sheet stay where they are theirs
     ...(namedKind !== 'map' && !openNote.deckStep ? { off: () => shutNote(() => takeOff(openNote.id)) } : {}),
     remove: () => shutNote(() => removeSelectedRef.current()),
+    ...(openNote.locked ? { unlock: () => lockThem([openNote.id], false) } : {}),
   };
+  // REMOVE FROM BOARD (store/sameNote.ts): the note is not thrown away. It goes to her Notes, or stays on the other Boards it stands on; a Page's Card only leaves. One Undo puts it back, as one more box of its own
   const takeOff = (boxId: string): void => {
-    const now = boxesRef.current.find((b) => b.id === boxId); if (!now || !putInNotes(now)) return;
-    const gone = (b: Box) => b.id === boxId || (b.kind === 'connection' && (b.connA === boxId || b.connB === boxId));
-    snapshot(boxesRef.current.filter(gone).map((b) => b.id), 'gone'); saveBoardBoxes(id, boxesRef.current); stashDeletedBoxes(id, [boxId]);
-    setBoxes((prev) => prev.filter((b) => !gone(b))); setSelectedId(null); actionToast.show(t('noteOffDone'));
+    const now = boxesRef.current.find((b) => b.id === boxId); if (!now || isLocked(now)) return;
+    if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); else saveBoardBoxes(id, boxesRef.current);
+    const before = boxesRef.current, gone = (b: Box) => b.id === boxId || (b.kind === 'connection' && (b.connA === boxId || b.connB === boxId)), off = before.filter(gone), done = now.kind === 'page-pin' ? { left: null, back: () => {} } : takeOffBoard(id, now);
+    if (!done) return;
+    if (now.kind === 'page-pin') { stashDeletedBoxes(id, [boxId], true); purgeDeletedBox(id, boxId); }
+    const left = before.filter((b) => !gone(b)), again = new Map(off.map((b) => [b.id, generateId()]));
+    boxesRef.current = left; lastSavedRef.current = left; setBoxes(left); setSelectedId(null);
+    lastActionRef.current = { before, ids: [], fields: [], land: (cur, at) => { done.back(); return [...cur, ...off.map((b) => ({ ...b, id: again.get(b.id)!, updatedAt: at, ...(b.connA ? { connA: again.get(b.connA) ?? b.connA } : {}), ...(b.connB ? { connB: again.get(b.connB) ?? b.connB } : {}) }))]; } };
+    setCanUndo(true);
+    actionToast.show(`${now.kind === 'page-pin' ? t('pinOffDone') : done.left === null ? t('noteOffDone') : t('noteOffStill').replace('{name}', () => done.left || t('noteThisBoard'))}  ·  Ctrl+Z`);
+  };
+  /** the same note on one more Board: this one's box takes the mark first, then the other stands there */
+  const addToBoard = (box: Box, target: string): void => {
+    const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return;
+    const same = now.same ?? newSame();
+    if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current });
+    if (!now.same) { const next = boxesRef.current.map((b) => (b.id === now.id ? { ...b, same, updatedAt: new Date().toISOString() } : b)); boxesRef.current = next; setBoxes(next); }
+    saveBoardBoxes(id, boxesRef.current); lastSavedRef.current = boxesRef.current;
+    const made = putOnBoard(id, { ...now, same }, same, target); if (!made) return;
+    lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (cur) => { made.back(); return now.same ? cur : cur.map((b) => { if (b.id !== now.id) return b; const { same: _s, ...rest } = b; void _s; return rest; }); } };
+    setCanUndo(true);
+    actionToast.show(`${t('sameAlsoOn').replace('{name}', () => boardName(getJournalEntry(target)?.text ?? '', '') || t('noteThisBoard'))}  ·  Ctrl+Z`);
   };
   // the names already on this Board of the same kind, which give a rolled one its sound
   const namesLike = (all: Box[], b: Box): string[] => (b.cardKind ? all.filter((x) => x.id !== b.id && x.kind === 'text' && x.cardKind === b.cardKind).map((x) => firstLine(x.text ?? '')).filter(Boolean) : []);
   const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <CardBox
-      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
+      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, also: otherBoards(id, openNote).map((a) => ({ name: a.name || t('noteThisBoard'), go: () => { setPopupBoxId(null); saveBoardBoxes(id, boxesRef.current); lastSavedRef.current = boxesRef.current; flushNow(); navigate(`/page/${a.boardId}`, { state: { openCardId: a.boxId, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } })), acts: noteActs,
         pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
         onWords: (text: string, head?: 'on' | 'off' | 'hid') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
@@ -2538,6 +2598,10 @@ export function BoardEditor({ id }: { id: string }) {
       onClose={() => setPlaceFor(null)} onPicked={() => setPlacedTick((n) => n + 1)}
       beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />
     );
+  const boardPicker = boardFor && (
+    <GraftPicker mode="boards" title={t('addToBoardHead')} subject={{ entryId: id, boxId: boardFor.box.id }} boxes={boxes} anchor={boardFor.el} cameFrom={null} onClose={() => setBoardFor(null)}
+      stands={(boardId) => !canStandOn(boxes.find((b) => b.id === boardFor.box.id) ?? boardFor.box, boardId)} onBoard={(boardId) => { const at = boardFor.box; setBoardFor(null); addToBoard(at, boardId); }} />
+  );
   // a Board made from a preset of hers is a departure: one tap returns her (the same Back box a Page wears)
   const madeBack = fromPage && (fromSt as { backHere?: boolean }).backHere ? { id: fromPage.id, name: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
 
@@ -2658,7 +2722,7 @@ export function BoardEditor({ id }: { id: string }) {
       )}
       empty={<BeginningsRow surface="projection" doors={beginningDoors} />}
     />
-    {placePicker}
+    {placePicker}{boardPicker}
     </>
   ) : null;
   // W1 - THE JOURNAL AS A BOOK: Flip (one page at a time, the Walk's own chevrons and swipe) and Thumbnails (a grid of tall pages). The pages are the loose Journal in the writer's order (J1); nothing here writes a page or a pin.
@@ -2899,7 +2963,7 @@ export function BoardEditor({ id }: { id: string }) {
         </DeskFrame>
 
         {pageFaceSheets}
-        {boardMode !== 'walk' && placePicker}
+        {boardMode !== 'walk' && placePicker}{boardMode !== 'walk' && boardPicker}
         {actionToast.node}
       </div>
     );
@@ -2928,7 +2992,7 @@ export function BoardEditor({ id }: { id: string }) {
 
       <GoalCelebration celebrating={deckRewards.deck} />
       {boardContent}
-      {boardMode !== 'walk' && placePicker}
+      {boardMode !== 'walk' && placePicker}{boardMode !== 'walk' && boardPicker}
       {presetsWindow}
       {actionToast.node}
     </div>
