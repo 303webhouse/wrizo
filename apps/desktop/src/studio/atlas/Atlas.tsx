@@ -386,6 +386,7 @@ export default function Atlas(p: AtlasProps) {
       k.hidden = !got; if (!got) return; (k.children[0] as HTMLElement).hidden = !mayGrow(S, side); (k.children[1] as HTMLElement).hidden = !mayShrink(S, side); const [x, y] = along[along.length >> 1], [cx, cy] = s.screen(mx, my, 0), far = Math.hypot(x - cx, y - cy) || 1, out = 3; k.style.transform = `translate(${x + ((x - cx) / far) * out}px,${y + ((y - cy) / far) * out}px) translate(-50%,-50%)`;
     });
   };
+  useLayoutEffect(() => { edges.current(); });   // (they are laid by the camera; where they stand anew, after the ruler or another tool, they are laid at once)
 
   // ---------- by the keyboard (Fable, Dec 31): today's map let her reach a place with Tab, as every Card of a Board, and here nothing took the focus ----------
   // each place, Card and word is a stop, from left to right: it says its name and what it is, and is picked as a press picks it. Enter opens it (a word: to write in it), F2 names it, the arrows move it (Shift: farther), Delete takes it, the menu key opens its list
@@ -539,7 +540,7 @@ export default function Atlas(p: AtlasProps) {
       {p.flat || dicing || tool !== 'hand' || empty ? null : <div ref={sides} className="wz-atlas-sides" data-atlas-ui="">{SIDES.map((side) => <div key={side} hidden data-atlas-side={side}><button type="button" data-atlas-grow={side} aria-label={t('atlasAddLand')} onClick={() => grow(side)}><Icon k="more" /><span>{t('atlasAddLand')}</span></button><button type="button" data-atlas-less={side} aria-label={t('atlasRemoveLand')} onClick={() => shrink(side)}><Icon k="less" /><span>{t('atlasRemoveLand')}</span></button></div>)}</div>}
       {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
-      {wide && !p.flat ? null : <div className="wz-atlas-top" data-atlas-ui="">
+      {wide ? null : <div className="wz-atlas-top" data-atlas-ui="">
         {top('dice', t('terrainDoor'), () => { if (dicing) { setDicing(false); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
         {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
@@ -552,9 +553,9 @@ export default function Atlas(p: AtlasProps) {
         {p.addPage ? <button type="button" data-atlas-tool="page" title={t('mapAPage')} onClick={p.addPage}><Icon k="page" /><span>{t('mapAPage')}</span></button> : null}
         {wide && !p.flat ? <><i className="wz-atlas-rule" aria-hidden="true" />{top('dice', t('terrainDoor'), () => { if (dicing) { setDicing(false); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}{top('blank', t('atlasEmpty'), wipe)}</> : null}
       </div>
-      {wide && !p.flat ? (
+      {wide ? (   /* (under the ruler too: there the older row stood at the top again, with the legend on it) */
         <div className="wz-atlas-corner" data-atlas-ui="">
-          {top('sun', t('atlasSun'), () => setLight((v) => !v), light)}
+          {p.flat ? null : top('sun', t('atlasSun'), () => setLight((v) => !v), light)}
           {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
           {top('whole', t('atlasWhole'), () => stage.current?.whole())}
           {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}

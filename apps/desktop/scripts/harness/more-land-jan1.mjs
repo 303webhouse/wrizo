@@ -3,55 +3,21 @@
 //   L2  a press lays a strip of land along that side at once; her land and her places stand where they stood, and the whole map comes into view
 //   L3  a row offers another land, open sea, Remove Land and Done; open sea leaves the same sheet; Done shuts the row
 //   L4  one Undo takes the last press back; Remove Land takes the strip away again, in the row or at the side where it lies, and one Undo brings it back; never the land she began with
-//   L5  a place pressed down on the new land is her Place Card, past the first plot's edge
-//   L6  it is all there when the Board opens again
-//   L7  her Ruler measures from the first plot into the new one; How Long draws the way between two places there
-//   L8  three plots at most one way: then no + on those two sides
-//   L9  beside a Page it goes the same way
-//   L10 nothing of it lies over the tools, the views or the edge of the map, on a large screen and on a laptop, in all five looks
-// RED on L137: all but L6. Run (from apps/desktop; dist-web built; a browser that can draw the map): node scripts/harness/more-land-jan1.mjs.
-process.env.WS_WEBGL = '1';
-import path from 'node:path';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-const { hand, sleep } = await import('../nomad-hand.mjs');
-// her land and its Board, made here by the app's own code
-const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json')), { build } = createRequire(require.resolve('vite'))('esbuild');
-const built = await build({ stdin: { contents: "export { roll } from './studio/atlas/roll'; export { actOn } from './studio/atlas/board';", resolveDir: path.join(DESKTOP, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', define: { 'import.meta.env.DEV': 'false' } });
-globalThis.window ??= { addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } }; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
-const m = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
-const AT = '2026-12-01T00:00:00.000Z', J = JSON.stringify, land = m.roll(7, { shape: 'coast', mountains: 0.6, water: 0.5, woods: 0.5 });
-const bare = { boxes: [{ id: 'ml-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT }, { id: 'kind-place', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'place', name: 'Place', fields: [] } }], strokes: [] };
-let n = 0; const kept = m.actOn(bare, { land: land.d, lines: land.lines }, { now: AT, newId: () => `ml${(n += 1)}`, say: (k) => k });
-// two places of hers, on dry land well inside the first plot
-const dry = (from, to) => { for (let y = 60; y < 150; y += 7) for (let x = from; x < to; x += 7) { const k = (y * 320 + x) * 4; if (land.d[k] > 0.05 && land.d[k] < 0.3) return [x / 200, y / 200]; } return [0.8, 0.5]; }, one = dry(200, 300), two = dry(40, 140);
-const place = (id, text, [x, y], i) => ({ id, kind: 'text', x: x / 1.6, y: (1 - y) / 1.6, w: 0.14, h: 0.06, z: i, seq: i, text, cardKind: 'place', updatedAt: AT });
-const board = { boxes: [...kept.boxes, place('ml-one', 'Saltmere', one, 1), place('ml-two', 'Cold Ford', two, 2)], strokes: kept.strokes };
-await hand('MORE-LAND-JAN1', 22, async (k) => { const { app, ev, ok } = k; await k.window(1536, 864); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await k.fresh();
-  await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'), own = { createdAt: '${AT}', source: 'page', origin: 'project', projectId: set.id }; window.wrizoSetProjectDrawer(set.id, d.id);
-    window.wrizoCreateJournalPage({ id: 'ml-page', text: 'The harbour book. Nobody had counted the boats since the spring.', ...own });
-    window.wrizoCreateJournalPage({ id: 'ml-map', text: 'The Salt Coast', pageType: 'board', ...own, boxes: ${J(board.boxes)}, strokes: ${J(board.strokes)} }); window.wrizoFlushNow(); return null; })()`);
-  const there = (js, label, timeout = 60000) => app.waitFor(js, { label, timeout }).then(() => true, () => false), small = { source: 'window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.5 };' }; await app.cdp('Page.addScriptToEvaluateOnNewDocument', small);   // (read as the map opens: it must stand there before the app does)
-  const go = async (theme, tone = 'light', id = 'ml-map') => { await k.go(id, { theme, tone }); };
-  const open = async (theme, tone) => { await go(theme, tone); const r = await there("!!window.wrizoAtlas && window.wrizoAtlas.stage.extent.w > 0 && !!document.querySelector('.wz-atlas-sides')", 'the map'); await sleep(1400); return r; };
-  const sheet = () => ev("(() => { const s = window.wrizoAtlas.stage.extent; return [s.i0, s.j0, s.cols, s.rows].join(' '); })()"), saved = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'ml-map'), r = e.boxes.find((b) => b.kind === 'board-meta').land; return { more: (r.more || []).map((v) => v.at.join(' ')), held: r.held, places: e.boxes.filter((b) => b.cardKind && !b.deletedAt && b.kind === 'text').map((b) => [b.id, b.text, +b.x.toFixed(4), +b.y.toFixed(4)]) }; })()");
-  const wait = (say) => there(`(() => { const s = window.wrizoAtlas?.stage.extent; return s && [s.i0, s.j0, s.cols, s.rows].join(' ') === '${say}' && !document.querySelector('[data-atlas-again][disabled]'); })()`, say, 45000);
-  const marks = () => ev("[...document.querySelectorAll('[data-atlas-grow]')].filter((e) => !e.hidden && e.getClientRects().length).map((e) => ({ side: e.dataset.atlasGrow, name: e.getAttribute('aria-label') || e.textContent.trim(), r: (({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(e.getBoundingClientRect()) }))");
-  const middle = async () => { const p = await k.at('.wz-atlas canvas'); await app.mouseMove(...p); await sleep(250); }, press = async (side) => { const q = await k.at(`[data-atlas-grow=${side}]`); if (!q) return false; await app.mouseMove(q[0] - 2, q[1]); await sleep(200); await k.press(q, 300); return true; };
-  const at = (id) => ev(`(() => { const v = window.wrizoAtlas.things().find((t) => t.id === '${id}'); return v ? [+v.x.toFixed(4), +v.y.toFixed(4)] : null; })()`), tool = async (name) => { await ev(`document.querySelector('[data-atlas-tool=${name}]')?.click(); null`); await sleep(500); };
-  const undo = async () => { await middle(); await k.key('z', 'KeyZ', 90, 2, 1200); };
-
+// (L5 to L9: more-land-on-jan1.mjs. L10: more-land-looks-jan1.mjs.)
+// RED on L137: every line. Run (from apps/desktop; dist-web built; a browser that can draw the map): node scripts/harness/more-land-jan1.mjs.
+import { seat, sleep, J } from './more-land/land.mjs';
+const { hand } = await import('../nomad-hand.mjs');
+await hand('MORE-LAND-JAN1', 14, async (k) => { const { app, ev, ok } = k, h = await seat(k), { open, tool, middle, marks, press, wait, sheet, at, saved, row, undo } = h;
   // ---- L1 ----
   await open('plateau'); await tool('hand'); await middle(); const four = await marks(); await k.shot('1-arbor-four');
   ok('L1 a + at each side, each with its name', four.map((x) => x.side).sort().join() === 'east,north,south,west' && four.every((x) => x.name === 'Add Land'), four);
-  await tool('land'); ok('L1 none with another tool in hand', (await marks()).length === 0); await tool('hand'); await middle();
+  await tool('land'); const none = (await marks()).length; await tool('hand'); ok('L1 none with another tool in hand, and there again with the Hand', none === 0 && (await marks()).length === 4, [none, (await marks()).length]); await middle();
 
   // ---- L2, L3, L4 ----
   const before = await saved(), stood = [await at('ml-one'), await at('ml-two')];
   await press('east'); const wider = await wait('0 0 2 1'); await sleep(1500); await middle(); await k.shot('2-arbor-east'); ok('L2 a press lays a strip along that side', wider, await sheet());
   ok('L2 her places stand where they stood', J([await at('ml-one'), await at('ml-two')]) === J(stood), [await at('ml-one'), stood]);
   const seen = await ev("(() => { const s = window.wrizoAtlas.stage, S = s.extent, r = document.querySelector('.wz-atlas canvas').getBoundingClientRect(); return [[S.x0, S.y0], [S.x0 + S.w, S.y0], [S.x0, S.y0 + S.h], [S.x0 + S.w, S.y0 + S.h]].map(([x, y]) => s.screen(x, y, 0)).every(([x, y]) => x >= -2 && y >= -2 && x <= r.width + 2 && y <= r.height + 2); })()"); ok('L2 the whole map comes into view', seen);
-  const row = () => ev("(() => { const t = document.querySelector('.wz-atlas-tray[data-tray=added]'); return t && t.getClientRects().length ? [...t.querySelectorAll('button')].map((b) => b.textContent.trim()) : null; })()");
   ok('L3 a row offers another land, open sea, Remove Land and Done', J(await row()) === J(['Randomize', 'Open Sea', 'Remove Land', 'Done']), await row());
   const look = () => ev("(() => { const d = window.wrizoAtlas.land().d, S = window.wrizoAtlas.stage.extent; let w = 0, n = 0; for (let j = 0; j < S.gh; j += 3) for (let i = S.gw - 300; i < S.gw; i += 3) { n += 1; if (d[(j * S.gw + i) * 4] <= 0) w += 1; } return +(w / n).toFixed(3); })()");
   const first = await look(); await k.press('[data-atlas-again]', 400); await wait('0 0 2 1'); await sleep(900); const second = await look(); ok('L3 Randomize gives another land in its place', first !== second && (await sheet()) === '0 0 2 1', [first, second]);
@@ -62,33 +28,5 @@ await hand('MORE-LAND-JAN1', 22, async (k) => { const { app, ev, ok } = k; await
   await sleep(2400); ok('L4 what is kept is what was kept', J(await saved()) === J(before), (await saved()).more);
   await undo(); await wait('0 0 2 1'); const came = await sheet(); await away('east'); await wait('0 0 1 1'); ok('L4 one Undo brings the strip back', came === '0 0 2 1' && (await sheet()) === '0 0 1 1', [came, await sheet()]); await sleep(900); await middle();
   await press('north'); await wait('0 0 1 2'); await sleep(700); await k.press('[data-atlas-added-less]', 700); await wait('0 0 1 1'); ok('L4 Remove Land in the row, at once', (await sheet()) === '0 0 1 1' && (await row()) === null, [await sheet(), await row()]); await sleep(900); await middle();
-
-  // ---- L5, L6 ----
-  await press('west'); await wait('-1 0 2 1'); await k.press('[data-atlas-added-done]', 500); ok('L3 Done shuts the row', (await row()) === null); await middle(); await press('south'); await wait('-1 -1 2 2'); await k.press('[data-atlas-added-done]', 500); await sleep(700);
-  const spot = await ev("(() => { const d = window.wrizoAtlas.land().d, S = window.wrizoAtlas.stage.extent; for (let j = 290; j < S.gh - 30; j += 5) for (let i = 60; i < 260; i += 5) { const h = d[(j * S.gw + i) * 4]; if (h > 0.04 && h < 0.3) { const x = S.x0 + i / 200, y = S.y0 + j / 200, r = document.querySelector('.wz-atlas canvas').getBoundingClientRect(), q = window.wrizoAtlas.stage.screen(x, y, 0); return { x, y, p: [Math.round(r.left + q[0]), Math.round(r.top + q[1])] }; } } return null; })()");
-  await tool('site'); const q2 = spot && await ev(`(() => { const r = document.querySelector('.wz-atlas canvas').getBoundingClientRect(), q = window.wrizoAtlas.stage.screen(${spot.x}, ${spot.y}, 0); return [Math.round(r.left + q[0]), Math.round(r.top + q[1])]; })()`); if (q2) await k.press(q2, 900); await there("window.wrizoAtlas.things().filter((v) => v.is === 'place').length === 3", 'a third place', 15000); await tool('hand'); await sleep(2600); const s5 = await saved(), new5 = s5.places.find((v) => !['ml-one', 'ml-two'].includes(v[0]));
-  ok('L5 a place on the new land is her Place Card, past the first plot', !!new5 && new5[2] < 0, { spot, new5 }); ok('L5 two strips are three plots more, and the first is kept as it was', s5.more.slice().sort().join() === '-1 -1,-1 0,0 -1' && s5.held === before.held, s5.more);
-  await open('plateau'); await sleep(800); ok('L6 it is all there when the Board opens again', (await sheet()) === '-1 -1 2 2' && !!(await at(new5?.[0] ?? '')) && J(await at('ml-one')) === J(stood[0]), [await sheet(), await at('ml-one')]); await k.shot('3-arbor-four-plots');
-
-  // ---- L7 ----
-  await ev("document.querySelector('[data-board-ruler] button')?.click(); null"); await there("!!document.querySelector('[data-ruler-sheet]')", 'the ruler', 15000); await sleep(1600);
-  const on = (x, y) => ev(`(() => { const r = document.querySelector('.wz-atlas canvas').getBoundingClientRect(), q = window.wrizoAtlas.stage.screen(${x}, ${y}, 0); return [Math.round(r.left + q[0]), Math.round(r.top + q[1])]; })()`), cover = await ev("(() => { const a = document.querySelector('[data-ruler-sheet]').getBoundingClientRect(), s = window.wrizoAtlas.stage, S = s.extent, r = document.querySelector('.wz-atlas canvas').getBoundingClientRect(), [x0, y1] = s.screen(S.x0, S.y0, 0), [x1, y0] = s.screen(S.x0 + S.w, S.y0 + S.h, 0); return [a.left - r.left - x0, a.top - r.top - y0, a.right - r.left - x1, a.bottom - r.top - y1].map(Math.round); })()");
-  ok('L7 the ruler lies over the whole map', cover.every((v) => Math.abs(v) <= 3), cover);
-  const p1 = await on(0.4, 0.5), p2 = await on(-0.4, 0.5); await app.mouseMove(...p1); await app.mouseDown(...p1); for (let i = 1; i <= 8; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p1[0] + ((p2[0] - p1[0]) * i) / 8, y: p1[1], button: 'left', buttons: 1 }); await sleep(30); } await app.mouseUp(...p2); await sleep(700);
-  const asks = await there("!!document.querySelector('[data-ruler-ask] input')", 'the question', 8000); if (asks) { await app.typeKeys('40 miles'); await ev("document.querySelector('[data-ruler-ask] button[type=submit]').click(); null"); await sleep(900); }
-  const line = await ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((v) => v.id === 'ml-map'); return null; })()"); void line;
-  const a1 = await on(...(await at('ml-two'))), b1 = await on(...(await at(new5?.[0] ?? 'ml-one'))); await k.press(a1, 500); await k.press(b1, 500); const long = await there("document.querySelectorAll('[data-howlong-end]').length === 2 && !!document.querySelector('[data-howlong-said]')?.textContent.trim()", 'the way', 20000), way = await ev("(() => ({ said: document.querySelector('[data-howlong-said]')?.textContent.trim(), ends: [...document.querySelectorAll('[data-howlong-end]')].map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }), path: [...document.querySelectorAll('[data-howlong-land], [data-howlong-water]')].map((e) => e.getTotalLength()) }))()"); await k.shot('4-arbor-how-long');
-  ok('L7 How Long draws the way from the first plot to the new one, and says it', asks && long && way.ends.length === 2 && Math.hypot(way.ends[0][0] - a1[0], way.ends[0][1] - a1[1]) < 8 && Math.hypot(way.ends[1][0] - b1[0], way.ends[1][1] - b1[1]) < 8 && /\d/.test(way.said || ''), { asks, a1, b1, ...way });
-  await ev("document.querySelector('[data-board-ruler] button')?.click(); null"); await sleep(900);
-
-  // ---- L8 ----
-  await tool('hand'); await middle(); await press('east'); await wait('-1 -1 3 2'); await k.press('[data-atlas-added-done]', 600); await middle(); const two8 = (await marks()).map((x) => x.side).sort().join(); ok('L8 three plots one way: no + on those two sides', two8 === 'north,south', two8); await k.shot('5-arbor-six-plots'); await sleep(2300);
-
-  // ---- L10 ----
-  const clear = async () => { await middle(); return ev("(() => { const R = (e) => e.getBoundingClientRect(), seen = (e) => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', hits = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, box = R(document.querySelector('.wz-atlas')); const ours = [...document.querySelectorAll('[data-atlas-grow], .wz-atlas-tray[data-tray=added]')].filter(seen), others = [...document.querySelectorAll('.wz-atlas-dock, .wz-atlas-top, .wz-atlas-legend, [data-board-ruler], [data-map-view], [data-map-look], .wz-atlas-dock button, .reorg-rail-glyph')].filter(seen), bad = []; for (const a of ours) { const r = R(a); if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1) bad.push(['out', a.dataset.atlasGrow || 'row']); for (const b of others) if (!a.contains(b) && !b.contains(a) && hits(r, R(b))) bad.push([a.dataset.atlasGrow || 'row', b.className || b.getAttribute('aria-label') || Object.keys(b.dataset)[0]]); } return { n: ours.length, bad }; })()"); };
-  const over = []; let most = 0; for (const [W, H] of [[2046, 1003], [1366, 768]]) { await k.window(W, H); for (const [theme, tone] of [['plateau', 'light'], ['machina', 'light'], ['flux', 'light'], ['nomad', 'dark'], ['volant', 'dark']]) { await open(theme, tone); await tool('hand'); await middle(); const c = await clear(); if (await press('north')) await there("!!document.querySelector('.wz-atlas-tray[data-tray=added]')", 'the row', 30000); await sleep(1800); const d = await clear(); most = Math.max(most, c.n, d.n); if (c.bad.length || d.bad.length) over.push([W, theme, c.bad.slice(0, 3), d.bad.slice(0, 3)]); await k.shot(`6-${theme}-${W}`); await sleep(400); await ev("document.querySelector('[data-atlas-added-done]')?.click(); null"); await undo(); await sleep(2300); } } await k.window(1536, 864);
-  ok('L10 nothing of it lies over the tools, the views or the edge, in five looks on two screens', most > 2 && !over.length, over);
-
-  // ---- L9 ----
-  await go('plateau', 'light', 'ml-page'); await ev("window.wrizoSplit.open('ml-page', { entryId: 'ml-map' }); null"); await there("!!document.querySelector('[data-split-atlas] canvas, .wz-split .wz-atlas canvas')", 'the map beside her Page'); await there("!!window.wrizoAtlas && window.wrizoAtlas.stage.extent.cols === 3", 'its plots'); await sleep(2400); await tool('hand'); await middle(); const beside = await marks(), was9 = await sheet(); await k.shot('7-beside'); if (beside.some((x) => x.side === 'north')) { await press('north'); await there("window.wrizoAtlas.stage.extent.rows === 3", 'a third row', 45000); await sleep(1800); } await k.shot('8-beside-more'); ok('L9 beside a Page it goes the same way', beside.length === 2 && (await sheet()) === '-1 -1 3 3', [beside, was9, await sheet()]);
+  await press('west'); await wait('-1 0 2 1'); await k.press('[data-atlas-added-done]', 500); ok('L3 Done shuts the row, and the land stays', (await row()) === null && (await sheet()) === '-1 0 2 1', [await row(), await sheet()]);
 });
