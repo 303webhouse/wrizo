@@ -595,7 +595,7 @@ const ROOM_NOTE = `(() => {
 function makeApp(base, cdp, waitEvent, tap) {
   const evalJs = async (expression) => {
     const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error('page eval: ' + JSON.stringify(r.exceptionDetails));
+    if (r.exceptionDetails) throw new Error('page eval: ' + String(r.exceptionDetails.exception?.description ?? '').slice(0, 160) + ' <= ' + String(expression).slice(0, 200) + ' ' + JSON.stringify(r.exceptionDetails));
     return r.result.value;
   };
   const injectHelpers = () => evalJs(PAGE_HELPERS);

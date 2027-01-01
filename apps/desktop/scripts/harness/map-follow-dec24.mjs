@@ -125,6 +125,8 @@ await withHarness(async (app) => {
   ok('F3 two ways, three stops numbered in the Timeline’s order, her Card put away', one.legs.length === 2 && one.stops.light?.numbers === '1' && one.stops.ford?.numbers === '2' && one.stops.stair?.numbers === '3' && shut, J({ one, shut }));
   await shot('one-road-2560');
 
+  const tab = async (n) => { await ev(`document.querySelector('[data-world-other="${n}"]')?.click(); null`); await sleep(600); };   // DIAGNOSTIC (chat1): one list shows at a time since L137
+  await tab('timeline');
   // F4: off the map (Dec 31: People and the Timeline share the map's right side, so the Timeline's foot is reached by scrolling its list)
   await ev("document.querySelector('[data-follow-off-press]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(200);
   await press('[data-follow-off-press]', 400);
@@ -152,6 +154,7 @@ await withHarness(async (app) => {
     J({ first: [first.line, first.lit, first.legs.length], second: [second.line, second.lit, second.legs.length], stopped: stopped.line, later: later.line, pressed }));
   await key(' ', 'Space', 32); await sleep(3200);
 
+  await tab('people');
   // F7: two roads
   await press(who('tam'), 900);
   await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 4", 8000);
@@ -224,6 +227,7 @@ await withHarness(async (app) => {
     await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 2", 8000);
     await press('[data-follow-play]', 300); await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length === 1", 6000); await key(' ', 'Space', 32); await app.mouseMove(5, 5); await sleep(500);   // stopped at the second stop: at the first no way is drawn yet (Fable, Dec 24)
     seen[theme] = await ev(READABLE);
+    await ev(`document.querySelector('[data-world-other="timeline"]')?.click(); null`); await sleep(700); { const w = await ev(READABLE); if (seen[theme] && w) seen[theme].lit = w.lit; } await ev(`document.querySelector('[data-world-other="people"]')?.click(); null`); await sleep(700);   // DIAGNOSTIC (chat1)
     marks[theme] = await ev(MARKED(await app.screenshot()));
     await shot(`theme-${theme}-2560`);
     if (theme === 'machina') { await press(who('tam'), 1500); await app.mouseMove(5, 5); await sleep(600); await shot('two-roads-machina-2560'); }
