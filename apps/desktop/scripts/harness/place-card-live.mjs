@@ -120,8 +120,12 @@ await withHarness(async (app) => {
     await isA('place');
     const rows = await rowsNow();
     const face = await ev("(() => { const f = document.querySelector('.board-popup [data-card-face]'); if (!f) return null; const b = f.querySelector('.wz-cf-face-open').getBoundingClientRect(); return { kind: f.dataset.faceKind, initial: f.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height), faces: document.querySelectorAll('.board-popup [data-card-face]').length }; })()");
-    ok(`F [${size[0]}]: a Place Card shows its initial in a face wider than tall, and Also Called, Size, Condition, Terrain, Weather, History`,
-      !!face && face.kind === 'place' && face.initial === 'V' && face.faces === 1 && face.w === (size[0] >= 2560 ? 208 : 112) && face.h === Math.round(face.w * 3 / 4) && J(rows) === J(['Also Called', 'Size', 'Condition', 'Terrain', 'Weather', 'History']), { face, rows });
+    // SUCCESSOR (FIX, Jan 1: L137 stands a place's picture by its name, as a person's portrait). The old line:
+    //> ok(`F [${size[0]}]: a Place Card shows its initial in a face wider than tall, and Also Called, Size, Condition, Terrain, Weather, History`,
+    ok(`F [${size[0]}]: a Place Card shows its initial in a portrait by its name, and Also Called, Size, Condition, Terrain, Weather, History`,
+      // SUCCESSOR (FIX, Jan 1: L137 stands a place's picture by its name, as a person's portrait). The old line:
+      //> !!face && face.kind === 'place' && face.initial === 'V' && face.faces === 1 && face.w === (size[0] >= 2560 ? 208 : 112) && face.h === Math.round(face.w * 3 / 4) && J(rows) === J(['Also Called', 'Size', 'Condition', 'Terrain', 'Weather', 'History']), { face, rows });
+      !!face && face.kind === 'place' && face.initial === 'V' && face.faces === 1 && face.w === 112 && face.h === 134 && J(rows) === J(['Also Called', 'Size', 'Condition', 'Terrain', 'Weather', 'History']), { face, rows });
     await closeCard();
     if (!first) continue;
     first = false;
