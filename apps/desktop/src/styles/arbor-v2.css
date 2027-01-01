@@ -551,12 +551,12 @@
 /* ==========================================================================================================================================
    r7 · §2d - ARBOR'S DARK PAGE (Fable, Oct 31). The EXISTING Page: Dark preference (data-page='dark'; no new data) now darkens the PAGE in
    Arbor, in BOTH rooms (the room still follows the tone until the mockup's Room switch overrides it, so a dark page by day is that switch):
-     paper #1A1510 · paper-dim #150F0B · border #3A2D22 · ink #EFE4CB (14.35:1) · low ink #B9AA8C · caret brass · selection a brass outline.
+     paper #1A1510 · paper-dim #150F0B · border #3A2D22 · ink #EFE4CB (14.35:1) · low ink #B9AA8C · caret brass · selection a brass wash.
    PAGE ONLY: boards and cards keep their cream stock - the board canvas paints itself with --paper and the card ink is derived from
    --ink-on-paper at the root, so both are given back their light values here. Typewriter stays unframed: paper.ts's hard sheet reads the
    page's own --paper, so the zoomed page is the dark paper with no edge.
-   THE SELECTION "BRASS OUTLINE": ::selection can only paint colour, background and text decoration (no outline, no border), so the outline is
-   drawn as a brass rule ABOVE and BELOW each selected line (overline + underline, 1.5 px) over a faint brass wash; the text keeps its own ink.
+   WHAT SHE SELECTS (Nick, Jan 1: "Highlighting in dark mode hides the text and creates weird orange lines"): a brass wash, and the words in the page's brightest ink. It was a brass rule above and below each line, with color:inherit, which takes
+   the color of the selection round it (the dark ink that stands on full brass everywhere else), not the word's own: dark words on a dark page.
    ========================================================================================================================================== */
 :root[data-arbor2][data-theme='plateau'][data-page='dark']{
   --paper:#1A1510; --paper-dim:#150F0B; --paper-border:#3A2D22;
@@ -573,8 +573,7 @@
 /* (the editor sets its caret INLINE from the pen ink in Free Write, so the brass caret needs !important - run 41246620757 measured it cream; the ink
    instrument's own transparent caret is left alone) */
 :root[data-arbor2][data-theme='plateau'][data-page='dark'] .mode-page:not([data-instrument='ink']) .forward-only-editor{ caret-color:var(--brass) !important; }
-:root[data-arbor2][data-theme='plateau'][data-page='dark'] .mode-page ::selection{ background:rgba(255, 152, 0, .16); color:inherit;
-  text-decoration-line:underline overline; text-decoration-color:var(--brass); text-decoration-thickness:1.5px; }
+:root[data-arbor2][data-theme='plateau'][data-page='dark'] .mode-page ::selection{ background:rgba(255, 152, 0, .34); color:#FFF8E8; }
 /* §19.2 - THE LIGHT PAGE'S CARET. NICK RULED (Nov 14, 8:15 pm, via Fable): the drawn caret is SCRAPPED - the browser's own caret, brass on the dark
    page (the rule above), ink #241A10 on the light page. (Was, Nov 9: brass with a 1 px ink edge, drawn over the native caret by
    src/arbor2/edgedCaret.tsx and re-placed at every key - box A/B, Nov 15: it cost 3 steady keys over 40 ms against none without it.) The light page

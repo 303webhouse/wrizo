@@ -95,8 +95,8 @@
 [data-theme='machina'] .sprint-nav .page-plan-door{ color:var(--text-mid); }
 [data-theme='machina'] .sprint-nav .page-plan-door:hover{ color:var(--text-hi); }
 /* THE SPARKS (NEUTRAL only, foundations §5): the selection wash on the page. COOL keeps the house's own grey selection. */
-:root[data-theme='machina'][data-cast='neutral'][data-page='dark'] .mode-scroll ::selection { background: rgba(255, 152, 0, .22); }
-:root[data-theme='machina'][data-cast='neutral'][data-page='light'] .mode-scroll ::selection { background: rgba(255, 152, 0, .28); }
+:root[data-theme='machina'][data-cast='neutral'][data-page='dark'] .mode-scroll ::selection { background: rgba(255, 152, 0, .34); color: #FFFFFF; }
+:root[data-theme='machina'][data-cast='neutral'][data-page='light'] .mode-scroll ::selection { background: rgba(255, 152, 0, .28); color: #141414; }
 /* the mark: WRIZ in the content-label face and the outlined square in the active carrier (steel in COOL, orange in NEUTRAL); Arbor's PNG mask is switched off as Flux's is [machina §4] */
 [data-theme='machina'] .brand-mark{ top:10px; left:14px; bottom:auto; right:auto; width:auto; aspect-ratio:auto; opacity:1; -webkit-mask:none; mask:none; background:none; filter:none;
   color:var(--text-hi); font-family:var(--font-contentLabel); font-weight:600; font-size:13px; letter-spacing:.08em; line-height:1; }
