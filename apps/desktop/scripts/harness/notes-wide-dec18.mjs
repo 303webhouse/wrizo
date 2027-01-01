@@ -65,12 +65,17 @@ try {
         await sleep(1200);
         const home = await ev(`(() => { const g = ${GRID}; const cards = [...document.querySelectorAll('[data-notes-home] [data-note-card]')]; const top = cards[0]?.getBoundingClientRect().top; g.shown = cards.length; g.firstRow = cards.filter((c) => Math.abs(c.getBoundingClientRect().top - top) < 4).length; return g; })()`);
         // (Nomad's own line, below: its Notes home is picture 08a's, four across at both sizes, from Dec 22; the tag's view stays with the others)
-        if (theme.id === 'nomad') ok(`[nomad, ${W}] the Notes home is four across, in a column that fills the window, and nothing runs off the page [08a successor]`, home.shown === 8 && home.tracks === 4 && home.firstRow === 4 && home.colW >= (wide ? 1900 : 1180) && home.fits, home);
-        else ok(wide
-          ? `[${theme.name}, ${W}] the Notes home draws six Cards to a row, each 300-380 px, in a column that fills the window, and nothing runs off the page`
-          : `[${theme.name}, ${W}] the Notes home is as it was at 1366: four Cards to a row, about 265 px each, in a column of 1180 px or less`,
-          wide ? home.shown === 8 && home.tracks === 6 && home.firstRow === 6 && home.cardW >= 300 && home.cardW <= 380 && home.colW >= 1900 && home.fits
-               : home.shown === 8 && home.tracks === 4 && home.cardW >= 255 && home.cardW <= 275 && home.colW <= 1180 && home.fits, home);
+        // SUCCESSOR (FIX, Jan 1: L137 gives Notes a room of her own (Nick, Dec 31): a column of 1560 at most, a blank note that waits first, four to a row). The old lines:
+        //> if (theme.id === 'nomad') ok(`[nomad, ${W}] the Notes home is four across, in a column that fills the window, and nothing runs off the page [08a successor]`, home.shown === 8 && home.tracks === 4 && home.firstRow === 4 && home.colW >= (wide ? 1900 : 1180) && home.fits, home);
+        if (theme.id === 'nomad') ok(`[nomad, ${W}] the Notes home is four across (the blank note and three of hers), in a column of 1560 px or less, and nothing runs off the page`, home.shown === 8 && home.tracks === 4 && home.firstRow === 3 && home.colW <= 1560 && home.fits, home);
+        // SUCCESSOR (FIX, Jan 1: L137 gives Notes a room of her own (Nick, Dec 31): a column of 1560 at most, a blank note that waits first, four to a row). The old lines:
+        //> else ok(wide
+        //> ? `[${theme.name}, ${W}] the Notes home draws six Cards to a row, each 300-380 px, in a column that fills the window, and nothing runs off the page`
+        //> : `[${theme.name}, ${W}] the Notes home is as it was at 1366: four Cards to a row, about 265 px each, in a column of 1180 px or less`,
+        //> wide ? home.shown === 8 && home.tracks === 6 && home.firstRow === 6 && home.cardW >= 300 && home.cardW <= 380 && home.colW >= 1900 && home.fits
+        //> : home.shown === 8 && home.tracks === 4 && home.cardW >= 255 && home.cardW <= 275 && home.colW <= 1180 && home.fits, home);
+        else ok(`[${theme.name}, ${W}] the Notes home is four to a row (the blank note and three of hers), each ${wide ? '300-380' : '255-300'} px, in a column of 1560 px or less, and nothing runs off the page`,
+          home.shown === 8 && home.tracks === 4 && home.firstRow === 3 && home.cardW >= (wide ? 300 : 255) && home.cardW <= (wide ? 380 : 300) && home.colW <= 1560 && home.fits, home);
         // a tag's own view
         await open('/tags/mara', "!!document.querySelector('.wz-tagview-grid')");
         const tag = await ev(GRID);
