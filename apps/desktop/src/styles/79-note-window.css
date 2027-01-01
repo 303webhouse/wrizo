@@ -76,6 +76,7 @@
 :root .board-box[data-bare]:not(#_):not([data-selected='true']):not([data-target='true']){ background:none; border-color:transparent; box-shadow:none; }
 :root .board-box[data-bare]:not(#_) > .board-text{ background:none; }
 :root .board-box[data-foot-off]:not(#_) > .board-card-footer{ display:none; }
+:is(.wz-head, .wz-tagsline)[data-hid]{ display:none; }   /* her name, or her line of tags, kept and not shown on the Board */
 .wz-nw-words{ white-space:pre-wrap; overflow-wrap:anywhere; }
 .wz-note-drawing{ display:block; width:100%; aspect-ratio:1000 / 380; margin-top:6px; }
 @media (max-width:1100px){ :root:root[data-theme] .board-popup.wz-nw > .board-popup-dock{ right:auto; left:0; width:min(336px, 90vw); z-index:4; } }

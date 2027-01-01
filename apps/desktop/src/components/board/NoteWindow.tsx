@@ -111,7 +111,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   acts: NoteActs;
   pen: InkPen; onPick: (next: Partial<InkPen>) => void; eraserArmed: boolean; onToggleEraser: () => void;
   boardId: string;
-  onWords: (text: string, head?: 'on' | 'off') => void;
+  onWords: (text: string, head?: 'on' | 'off' | 'hid') => void;
   /** a name made up at a press, for a person or a place: the dice, where a name is asked for (Nick, Dec 31: it stood at every Board's foot, and nothing said what for). The names on this Board give it its sound */
   names?: readonly string[];
 }) {
@@ -120,7 +120,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   const [name, setName] = useState(first.name), [tags, setTags] = useState(first.tags), [body, setBody] = useState(first.body);
   const [tab, setTab] = useState<NoteTab | null>(start), [more, setMore] = useState(false);
   const now = useRef({ name, tags, body }), hold = useRef<HTMLDivElement | null>(null), nameRef = useRef<HTMLTextAreaElement | null>(null), foot = useRef<HTMLDivElement | null>(null);
-  const say = (next: Partial<typeof now.current>, head?: 'on' | 'off') => { now.current = { ...now.current, ...next }; onWords(noteWords(now.current), head); };
+  const say = (next: Partial<typeof now.current>, head?: 'on' | 'off' | 'hid') => { now.current = { ...now.current, ...next }; onWords(noteWords(now.current), head); };
   const among = tagsIn(body).map((x) => x.tag);
   // the name is one line that turns over where it is long; it grows, it never scrolls
   useLayoutEffect(() => { const el = nameRef.current; if (!el) return; el.style.height = '0'; el.style.height = `${el.scrollHeight}px`; }, [name]);
@@ -174,7 +174,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
           </div>
           {!loose && <>
           <h4>{t('noteShows')}</h4>
-          {row('noteShowName', box.head !== 'off', () => acts.set({ head: box.head === 'off' ? (now.current.name ? 'on' : undefined) : 'off' }), 'name')}
+          {!!name.trim() && row('noteShowName', box.head !== 'hid', () => acts.set({ head: box.head === 'hid' ? 'on' : 'hid' }), 'name')}
           {row('noteShowLine', !box.bare, () => acts.set({ bare: box.bare ? undefined : true }), 'line')}
           {row('noteShowFoot', !box.footOff, () => acts.set({ footOff: box.footOff ? undefined : true }), 'foot')}
           </>}
@@ -183,7 +183,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
       head: (
         <div className="wz-nw-head">
           <textarea ref={nameRef} className="wz-nw-name" data-note-name="" data-curls="" rows={1} value={name} maxLength={120} placeholder={t('noteName')} aria-label={t('noteName')}
-            onChange={(e) => { const v = e.target.value.replace(/\n/g, ' '); setName(v); say({ name: v }, v.trim() ? 'on' : 'off'); }}
+            onChange={(e) => { const v = e.target.value.replace(/\n/g, ' '); setName(v); say({ name: v }, !v.trim() ? 'off' : box.head === 'hid' ? 'hid' : 'on'); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.closest('.board-popup')?.querySelector<HTMLElement>('.board-popup-editor')?.focus(); } }} />
           {(isNow === 'person' || isNow === 'place') && <button type="button" className="wz-nw-die" data-note-die="" aria-label={t('noteRollName')} title={t('noteRollName')} onMouseDown={(e) => e.preventDefault()} onClick={rollName}><I d="M4 4h16v16H4zM8.600 8.600h.01M12 12h.01M15.400 15.400h.01" size={20} /></button>}
           <button type="button" className="board-popup-close board-popup-done" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={editor.onClose}><I d="M6 6l12 12M18 6L6 18" size={18} /></button>

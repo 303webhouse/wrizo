@@ -44,12 +44,12 @@ export const PresetPicture = memo(function PresetPicture({ of, full }: { of: Pic
   );
 });
 
-export const SmallMap = memo(function SmallMap({ of }: { of: CardMapShape }) {
+export const SmallMap = memo(function SmallMap({ of: { threads, boxes: blocks, lines } }: { of: CardMapShape }) {
   return (
     <svg className="wz-shape" viewBox={`-2 -2 ${MAP_W + 4} ${MAP_H + 4}`} data-small="" aria-hidden="true">
-      {of.threads.map((l, i) => <path key={`t${i}`} d={`M${l[0]} ${l[1]}L${l[2]} ${l[3]}`} data-k="way" />)}
-      {of.boxes.map((b, i) => <rect key={i} x={b[0]} y={b[1]} width={b[2]} height={b[3]} />)}
-      {of.lines.map((l, i) => <path key={`l${i}`} d={l.map((p, j) => `${j ? 'L' : 'M'}${p[0]} ${p[1]}`).join('')} data-k="in" />)}
+      {threads.map((l, i) => <path key={`t${i}`} d={`M${l[0]} ${l[1]}L${l[2]} ${l[3]}`} data-k="way" />)}
+      {blocks.map((b, i) => <rect key={i} x={b[0]} y={b[1]} width={b[2]} height={b[3]} />)}
+      {lines.map((l, i) => <path key={`l${i}`} d={l.map((p, j) => `${j ? 'L' : 'M'}${p[0]} ${p[1]}`).join('')} data-k="in" />)}
     </svg>
   );
 });

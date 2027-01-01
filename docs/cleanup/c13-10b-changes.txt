@@ -211,3 +211,9 @@
 +   big?: number;     // its size on the map
 +   turn?: number;    // turned, in degrees
 +   roll?: number;    // the number of its layout
+# A NOTE'S OWN SETTINGS (Nick, Dec 31: a name, no outline, no heading or footer; L137): four small fields on the note's own box, each absent until she changes it.
++   // A NOTE'S OWN SETTINGS (Nick, Dec 31: "Users should be able to make Cards have no outline or heading/footer"). Each absent until she changes it; additive inside `boxes`, zero schema (store/noteParts.ts, components/board/NoteWindow.tsx).
++   head?: 'on' | 'off' | 'hid';   // 'on': she named it; 'hid': named, and the Board does not show it; 'off': it has no name, whatever its first line is
++   bare?: true;           // no outline and no ground of its own: her words stand on the Board
++   footOff?: true;        // its tags and ties are not shown at its foot
++   inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places

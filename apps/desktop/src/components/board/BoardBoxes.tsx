@@ -5,7 +5,7 @@ import { boardDrawerLine } from '../../store/pageHome';
 import { darkSheetInk, inkColor, onBrushes, renderStroke, strokeWidth } from '../../store/ink';
 import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
-import { hasHead, withHead } from '../../store/cardHead';
+import { hasHead, withHead, withoutTags } from '../../store/cardHead';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { dayWord } from '../../store/dayWord';
@@ -185,9 +185,10 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means, named, head, drawing,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means, named, head, footOff, drawing,
 }: {
-  head?: 'on' | 'off';   // her name for the note, given or taken away (store/noteParts.ts)
+  head?: 'on' | 'off' | 'hid';   // her name for the note, given, hidden or taken away (store/noteParts.ts)
+  footOff?: boolean;   // her line of tags is not shown
   drawing?: React.ReactNode;   // what she has drawn on the note (NoteWindow.tsx), under her words; the face holds no text of it
   named?: boolean;   // a person's or a place's Card: its first line is a name, a head even alone (store/cardHead.ts)
   means?: string;   // a Word's Card: What It Means, drawn under her word by CSS as `prompt` is, so it is never her text (reorg/boardFace.tsx)
@@ -229,7 +230,7 @@ export function BoardTextBox({
   const face = useRef<HTMLDivElement | null>(null);
   const faceRef = (el: HTMLDivElement | null) => { face.current = el; measureRef(boxId, el); };
   // her first line, where more stands under it, is the Card's head (store/cardHead.ts)
-  const headed = useMemo(() => (hasHead(initialText, named, head) ? withHead(html) : html), [html, initialText, named, head]);
+  const headed = useMemo(() => { const h = footOff ? withoutTags(html, initialText, named, head) : html; return hasHead(initialText, named, head) ? withHead(h, head === 'hid') : h; }, [html, initialText, named, head, footOff]);
   useTickPress(face, chips, headed, onTick);
   useTagPress(face, chips && door, onTag);
   const words = (): { __html: string } => ({ __html: headed });

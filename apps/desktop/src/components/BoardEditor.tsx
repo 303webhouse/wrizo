@@ -164,6 +164,7 @@ import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardBox, type NoteActs, type NoteSize } from './board/NoteWindow';
 import { noteIsNow, withNoteIs } from '../store/noteIs';
 import { noteParts, noteWords } from '../store/noteParts';
+import { noteIsPage, noteStays, pageFromNote, withPageInPlace } from '../store/notePage';
 import { PresetGround, shapedSets } from './board/PresetGround';
 import { PresetGuide } from './board/PresetGuide';
 import { SHAPED } from '../decks/shapes';
@@ -2061,6 +2062,7 @@ export function BoardEditor({ id }: { id: string }) {
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   head={box.head}
+                  footOff={box.footOff}
                   drawing={box.strokes?.length ? <NoteDrawn strokes={box.strokes} /> : undefined}
                   fromPage={placeChip(id, boxes, box)}
                   prompt={greyToShow(box)}
@@ -2319,7 +2321,7 @@ export function BoardEditor({ id }: { id: string }) {
     set: (patch) => setNote(openNote.id, patch),
     strokes: (next) => { touchedRef.current.add(openNote.id); setNote(openNote.id, { strokes: next.length ? next : undefined }); },
     ...(boxes.some((b) => b.id !== openNote.id && LINKABLE.has(b.kind)) ? { connect: () => shutNote(() => lineRef.current.from?.(openNote.id)) } : {}),
-    expand: () => { const now = boxesRef.current.find((b) => b.id === openNote.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); },
+    expand: () => { const now = boxesRef.current.find((b) => b.id === openNote.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); expandNote(now); },
     // off this Board and into Notes, as it is (store/noteMoves.ts); a place on a map, a dealt step and a note with its picture's Sheet stay where they are theirs
     ...(namedKind !== 'map' && !openNote.deckStep ? { off: () => shutNote(() => takeOff(openNote.id)) } : {}),
     remove: () => shutNote(() => removeSelectedRef.current()),
@@ -2337,7 +2339,7 @@ export function BoardEditor({ id }: { id: string }) {
     <CardBox
       {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, acts: noteActs,
         pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
-        onWords: (text: string, head?: 'on' | 'off') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
+        onWords: (text: string, head?: 'on' | 'off' | 'hid') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
       key={beside ? `${popupBox.id}:${aside ? rewrites : 0}:${sitting.wrote}` : sitting.wrote ? `${popupBox.id}:${sitting.wrote}` : undefined}   // an answer put into its words draws the Card's box again, with them
       beside={beside}
@@ -2510,6 +2512,17 @@ export function BoardEditor({ id }: { id: string }) {
     // a picture Card she writes from goes with her: her Page opens with this Board beside it and the Card lit (Fable, Dec 26)
     // Draft, not Free Write: a Free Write page takes the whole window, and the Board beside it would be a sliver
     navigate(box.file ? `${plan.href}&in=text` : plan.href, { state: box.file ? { ...plan.state, besideBoard: { boardId: id, boxId: box.id } } : plan.state });
+  };
+  // EXPAND (store/notePage.ts): a plain note becomes the Page, which stands where it stood; one with more to it than words stays, tied to its Page; one with no words yet opens a blank Page for her first, as Write This does
+  const expandNote = (box: Box) => {
+    const named = namedKind === 'map' || !!box.deckStep || (!!box.cardKind && !!faceKind(boxesRef.current, box)), stays = namedKind === 'map' || noteStays(box);
+    if (!noteParts(box.text, named, box.head).body.trim()) { writeThis(box); return; }
+    if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); else saveBoardBoxes(id, boxesRef.current);
+    const at = { boardId: id, boardTitle: title, setId: project?.id ?? null, origin: initialEntry?.origin === 'journal' ? 'journal' as const : 'loose' as const }, page = pageFromNote(at, box, named, stays);
+    if (!page) return;
+    if (!stays) { const next = withPageInPlace(boxesRef.current, box.id, page); saveBoardBoxes(id, next); noteIsPage(id, box); boxesRef.current = next; setBoxes(next); }
+    lastSavedRef.current = boxesRef.current; flushNow();
+    navigate(`/page/${page}`, { state: planWriteThis(at, box).state });
   };
   // PLACE A PAGE: the graft picker, filtered to pages (a press grafts; nothing is placed without one), anchored under the door. An overlay: the Walk never moves.
   const walkDoors = [
@@ -2874,7 +2887,7 @@ export function BoardEditor({ id }: { id: string }) {
                     onDoubleClick={() => openCard(box)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}>
                     {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
                       : box.kind === 'page-pin' ? <BoardPinBox box={box} />
-                      : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={() => {}} sourceEntryId={box.sourceEntryId} talk={box.talk}
+                      : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} head={box.head} footOff={box.footOff} textMarks={box.textMarks} file={box.file} measureRef={() => {}} sourceEntryId={box.sourceEntryId} talk={box.talk}
                           typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
                           onTick={box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)} onTag={openTag} />}
                   </div>

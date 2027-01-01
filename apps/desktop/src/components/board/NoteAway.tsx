@@ -15,6 +15,7 @@ import { noteIsNow, withNoteIs } from '../../store/noteIs';
 import { requestDelete } from '../../store/deleteGate';
 import { withCardText } from '../../store/textMarks';
 import { putInNotes } from '../../store/noteMoves';
+import { noteIsPage, noteStays, pageFromNote, withPageInPlace } from '../../store/notePage';
 import { faceKind } from '../../reorg/CardFields';
 import { CardBox, type NoteBits } from './NoteWindow';
 
@@ -34,7 +35,7 @@ export function NoteAway({ at, onClose, onPlace, scoped }: { at: { boardId: stri
   const write = useCallback((change: (all: Box[]) => Box[]) => { const next = change(boxesNow()); saveBoardBoxes(at.boardId, next); setBoxes(next); }, [at.boardId, boxesNow]);
   const patch = (p: Partial<Box>): void => write((all) => all.map((b) => { if (b.id !== at.boxId) return b; const next = { ...b, ...p, updatedAt: new Date().toISOString() }; for (const k of Object.keys(p) as (keyof Box)[]) if (p[k] === undefined) delete next[k]; return next; }));
   // her words: saved a moment after she stops, and at once when the window shuts, the tab is hidden or she signs out
-  const pending = useRef<{ text: string; head?: 'on' | 'off' } | null>(null), timer = useRef(0);
+  const pending = useRef<{ text: string; head?: 'on' | 'off' | 'hid' } | null>(null), timer = useRef(0);
   const save = useCallback(() => {
     window.clearTimeout(timer.current); const p = pending.current; pending.current = null;
     if (p) write((all) => all.map((b) => (b.id === at.boxId ? { ...withCardText(b, p.text), ...(p.head ? { head: p.head } : {}) } : b)));
@@ -74,7 +75,13 @@ export function NoteAway({ at, onClose, onPlace, scoped }: { at: { boardId: stri
           color: (c) => patch({ color: c ?? undefined }),
           set: (p) => patch(p),
           strokes: (next) => patch({ strokes: next.length ? next : undefined }),
-          expand: () => { save(); flushNow(); const plan = planWriteThis({ boardId: at.boardId, boardTitle: inNotes ? t('drawerPlaceNotes') : boardName(board?.text ?? '', ''), setId: board?.projectId ?? null, origin: 'loose' }, { id: box.id, text: boxesNow().find((b) => b.id === box.id)?.text ?? '' }); navigate(plan.href, { state: plan.state }); },
+          expand: () => {
+            save(); flushNow(); const now = boxesNow().find((b) => b.id === box.id) ?? box, stays = noteStays(now), where = { boardId: at.boardId, boardTitle: inNotes ? t('drawerPlaceNotes') : boardName(board?.text ?? '', ''), setId: board?.projectId ?? null, origin: 'loose' as const }, plan = planWriteThis(where, now);
+            const page = pageFromNote(where, now, !!now.deckStep || (!!now.cardKind && !!faceKind(boxes, now)), stays);
+            if (!page) { navigate(plan.href, { state: plan.state }); return; }
+            if (!stays) { if (!inNotes) write((all) => withPageInPlace(all, now.id, page)); noteIsPage(at.boardId, now); }
+            flushNow(); navigate(`/page/${page}`, { state: plan.state });
+          },
           ...(onPlace ? { place: () => { shut(); onPlace(); } } : {}),
           ...(hers ? { off: () => { save(); const now = boxesNow().find((b) => b.id === box.id); if (now && putInNotes(now)) gone(); onClose(); } } : {}),
           remove: () => { shut(); requestDelete(gone); },

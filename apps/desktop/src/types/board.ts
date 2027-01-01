@@ -227,7 +227,7 @@ export interface Box {
   // a value this build does not know is kept and draws as an ordinary Card. Only Nomad draws them.
   cardShape?: string;   // 'square' | 'circle' | 'triangle' | 'hexagon'
   // A NOTE'S OWN SETTINGS (Nick, Dec 31: "Users should be able to make Cards have no outline or heading/footer"). Each absent until she changes it; additive inside `boxes`, zero schema (store/noteParts.ts, components/board/NoteWindow.tsx).
-  head?: 'on' | 'off';   // 'on': she named it; 'off': it has no name, whatever its first line is
+  head?: 'on' | 'off' | 'hid';   // 'on': she named it; 'hid': named, and the Board does not show it; 'off': it has no name, whatever its first line is
   bare?: true;           // no outline and no ground of its own: her words stand on the Board
   footOff?: true;        // its tags and ties are not shown at its foot
   inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places

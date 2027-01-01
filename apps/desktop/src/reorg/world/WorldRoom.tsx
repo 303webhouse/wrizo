@@ -245,7 +245,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   // nothing is listed before the room has been measured: that first drawing shows no panel
   const people: PersonRow[] = peopleBoard && width ? peopleRows(peopleBoard, boards) : [];
   const events: EventRow[] = timelineBoard && width ? timelineRows(timelineBoard, boards, words) : [];
-  const places = mapBoard && width ? placesOn(mapBoard.boxes) : [];
+  const places = mapBoard && width ? placesOn(liveBoxes(mapBoard.boxes)) : [];
   const counts: Record<Side | 'places', number> = { people: people.length, places: places.length, map: 0, timeline: events.length };
   const carried = tag !== null && width ? carrying(tag, { has: true, people: { board: peopleBoard?.id ?? null, others: [] }, map: { board: mapBoard?.id ?? null, others: [] }, timeline: { board: timelineBoard?.id ?? null, others: [] } }, boards) : null;
   const off = (slot: Side, card: string): '' | undefined => (carried && !carried[slot].includes(card) ? '' : undefined);
