@@ -76,7 +76,9 @@ try {
     //   ok('LO3 the second press writes it, with the chapters\' words in it', !!anyway && [ONE, TWO].every((s) => wordsOf(anyway).includes(s)) && !wordsOf(anyway).includes(DED), { written: !!anyway, has: anyway && [ONE, TWO, DED].map((s) => wordsOf(anyway).includes(s)) });
     const quiet = () => ev(`document.querySelector('${W} [data-bx-line="behind"]')?.textContent ?? null`);
     const anyway = await out(20000), two = await look(), said = await quiet();
-    ok('LO2 As a Submission: written at the first press, and Before You Export says quietly that the Dedication stays behind', !!anyway && two?.left === null && /Dedication/.test(said ?? '') && /Behind: a Manuscript Has Its Own Title Page/.test(said ?? '') && !/Chapter/.test(said ?? '') && !/Anyway/.test(two?.go ?? ''), { written: !!anyway, two, said });
+    // SUCCESSOR (FIX, Jan 1: L138 takes "a" out of names, buttons and lists). The old line:
+    //> ok('LO2 As a Submission: written at the first press, and Before You Export says quietly that the Dedication stays behind', !!anyway && two?.left === null && /Dedication/.test(said ?? '') && /Behind: a Manuscript Has Its Own Title Page/.test(said ?? '') && !/Chapter/.test(said ?? '') && !/Anyway/.test(two?.go ?? ''), { written: !!anyway, two, said });
+    ok('LO2 As a Submission: written at the first press, and Before You Export says quietly that the Dedication stays behind', !!anyway && two?.left === null && /Dedication/.test(said ?? '') && /Behind: Manuscripts Have Their Own Title Page/.test(said ?? '') && !/Chapter/.test(said ?? '') && !/Anyway/.test(two?.go ?? ''), { written: !!anyway, two, said });
     ok('LO3 that file has the chapters\' words in it, and not the Dedication\'s', !!anyway && [ONE, TWO].every((s) => wordsOf(anyway).includes(s)) && !wordsOf(anyway).includes(DED), { has: anyway && [ONE, TWO, DED].map((s) => wordsOf(anyway).includes(s)) });
     await press(`${W} [data-export-part="n-ded"] input`, 1200);
     const three = await look(), without = await out(20000);

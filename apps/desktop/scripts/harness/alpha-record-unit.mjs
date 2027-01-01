@@ -169,7 +169,9 @@ function notice(text) {
   //>dated: T.PRIVACY.updated === 'Last changed: December 16, 2026',
     // SUCCESSOR (CHAT 1, Dec 31, at L134; the old line, verbatim):
     //> dated: T.PRIVACY.updated === 'Last changed: December 24, 2026',
-    dated: T.PRIVACY.updated === 'Last changed: December 31, 2026',
+    // SUCCESSOR (FIX, Jan 1: the notice says Notes where it said Cards, so its date moved (Nick, Jan 1)). The old line:
+    //> dated: T.PRIVACY.updated === 'Last changed: December 31, 2026',
+    dated: T.PRIVACY.updated === 'Last changed: January 1, 2027',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }

@@ -139,7 +139,9 @@ await withHarness(async (app) => {
   const only = await ev("({ at: document.querySelector('[data-new-window] [data-need-door][aria-current=\"true\"]')?.getAttribute('data-need-door') ?? null, groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] b')].map((e) => e.firstChild?.textContent || ''), search: !!document.querySelector('[data-new-search]') })");
   // SUCCESSOR (FIX, Jan 1: the same). The old line:
   //> ok('N12 Board\'s list ends in "More…", onto the Board presets alone', tail.length === 7 && tail[6] === 'More…' && JSON.stringify(only.groups) === JSON.stringify(['board']) && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
-  ok('N12 Board\'s list ends in "More…", onto the gallery at the Board presets', tail.length === 7 && tail[6] === 'More…' && only.at === 'board' && only.groups.includes('board') && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
+  // SUCCESSOR (FIX, Jan 1: Interior Map joins the Board list, so it is eight long (L138)). The old line:
+  //> ok('N12 Board\'s list ends in "More…", onto the gallery at the Board presets', tail.length === 7 && tail[6] === 'More…' && only.at === 'board' && only.groups.includes('board') && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
+  ok('N12 Board\'s list ends in "More…", onto the gallery at the Board presets', tail.length === 8 && tail.includes('Interior Map') && tail[7] === 'More…' && only.at === 'board' && only.groups.includes('board') && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
   await press('[data-new-close]');
 
   // every button of what stands in New: scrolled to inside its own box, then the point in its middle must be its own

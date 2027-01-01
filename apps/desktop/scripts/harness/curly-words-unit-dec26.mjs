@@ -88,7 +88,9 @@ const studio = (text) => {
 };
 const feedback = fs.readFileSync(path.join(DESKTOP, 'src/reorg/backMenu/StudioFeedback.tsx'), 'utf8');
 ok('CW5: the two Studio notices that name a button write it as the button does, with no straight mark', studio(feedback).length === 0, studio(feedback));
-ok('CW5 reads them: one straight mark put back is seen', studio(feedback.split('this Board’s Cards').join("this Board's Cards")).includes('travelsMissing'), null);
+// SUCCESSOR (FIX, Jan 1: the notice says Notes where it said Cards (Nick, Jan 1)). The old line:
+//> ok('CW5 reads them: one straight mark put back is seen', studio(feedback.split('this Board’s Cards').join("this Board's Cards")).includes('travelsMissing'), null);
+ok('CW5 reads them: one straight mark put back is seen', studio(feedback.split('this Board’s Notes').join("this Board's Notes")).includes('travelsMissing'), null);
 
 // ---- CW2, CW3: the two searches, on the app's own list of presets and structures
 let n = 0;
