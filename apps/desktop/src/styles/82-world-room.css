@@ -2,11 +2,11 @@
    its own two or three marks stand in its corner; at its right one list shows at a time under three even tabs. Each theme keeps its own colours and letters (63-world.css and its siblings). */
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid']{ gap:20px; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] > .wz-world-rule{ display:none; }
-:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head{ position:absolute; z-index:6; top:12px; right:12px; flex:none; width:auto; height:auto; gap:2px; margin:0; padding:3px; border:0; background:color-mix(in srgb, var(--chrome-surface) 92%, transparent); box-shadow:none; }
+:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head{ position:absolute; z-index:6; top:12px; right:12px; flex:none; width:auto; height:auto; gap:2px; margin:0; padding:3px; border:0; background:color-mix(in srgb, var(--paper) 94%, transparent); box-shadow:none; }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head > :is(h2, .wz-world-spring){ display:none; }
-:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head :is(.wz-map-looks button, .wz-world-add, .wz-world-pick){ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:38px; width:auto; height:38px; margin:0; padding:0 9px; border:0; background:none; color:var(--text-mid); font-size:15px; }
-:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head :is(.wz-map-looks button, .wz-world-add):is(:hover, :focus-visible){ color:var(--text-hi); }
-:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head .wz-map-looks button:is([aria-pressed='true'], [aria-expanded='true']){ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 13%, transparent); }
+:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head :is(.wz-map-looks button, .wz-world-add, .wz-world-pick){ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:38px; width:auto; height:38px; margin:0; padding:0 9px; border:0; background:none; color:color-mix(in srgb, var(--ink-on-paper) 78%, transparent); font-size:15px; }
+:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head :is(.wz-map-looks button, .wz-world-add):is(:hover, :focus-visible){ color:var(--ink-on-paper); }
+:root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head .wz-map-looks button:is([aria-pressed='true'], [aria-expanded='true']){ color:var(--ink-on-paper); background:color-mix(in srgb, var(--ink-on-paper) 13%, transparent); }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head .wz-map-looks{ gap:2px; }
 
 /* three even tabs over the list; the + at their end */
