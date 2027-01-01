@@ -79,7 +79,9 @@ await withHarness(async (app) => {
   const all = (f) => seen.length === 9 && seen.every((s) => { try { return !!f(s); } catch { return false; } });
   // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: its head is "Add a Page", and in a list the new one comes last with its plus). As it stood:
   //> ok('W1 the window is headed "A Page", and + New Page is its first row and holds the keyboard', all((s) => s.at.head === 'A Page' && s.at.first && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
-  ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add a Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add a Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
+  ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
   // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: a window's head is in the Export window's letter, its rows in the menus'). As it stood:
   //> ok('W2 its title and every row are written in the menus\' face', all((s) => s.at.faces), say((s) => s.at.face));
   ok('W2 its title is written in the windows\' letter and every row in the menus\' face', all((s) => s.at.titled && s.at.faces), say((s) => s.at.face));

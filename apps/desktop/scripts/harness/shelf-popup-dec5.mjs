@@ -92,7 +92,9 @@ await withHarness(async (app) => {
     ok(`ICONS [successor] [${label}] a Shelf row's ⋯ stands on it, pressable, named with the page's title`, !!more && more.w >= 24 && more.h >= 24 && more.name.includes('A loose page'), more);
     await rowMenu(app, 'fi-loose');
     const words = await ev(WORDS);
-    ok(`HOVER [successor] [${label}] its list holds Add to a Project… and Trash`, words.includes('Add to a Project…') && words.includes('Trash'), words);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok(`HOVER [successor] [${label}] its list holds Add to a Project… and Trash`, words.includes('Add to a Project…') && words.includes('Trash'), words);
+    ok(`HOVER [successor] [${label}] its list holds Add to a Project… and Trash`, words.includes('Add to Project…') && words.includes('Trash'), words);
     await shutMenu(app);
     await ev("document.querySelector('[data-onelist] [data-entry-id=\"fi-loose\"] > button').focus(); null");
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'F10', code: 'F10', windowsVirtualKeyCode: 121, modifiers: 8 });
@@ -100,7 +102,9 @@ await withHarness(async (app) => {
     await sleep(500);
     const keyed = await ev(WORDS);
     ok(`KEY [successor] [${label}] Shift+F10 on the row opens the same list`, JSON.stringify(keyed) === JSON.stringify(words), keyed);
-    await pick(app, '/^Add to a Project…$/'); await sleep(500);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> await pick(app, '/^Add to a Project…$/'); await sleep(500);
+    await pick(app, '/^Add to Project…$/'); await sleep(500);
     // SUPERSEDED (Fable, Dec 26: the one window that adds, moves and copies, reorg/PageActDialog.tsx, in place of the old Add to sheet), verbatim:
     //> const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
     //> ok(`PRESS [successor] [${label}] Add to a Project… opens the Add to sheet`, sheet === true, { sheet });

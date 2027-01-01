@@ -53,7 +53,9 @@ export async function pick(app, re) {
 
 // SUPERSEDED (Fable, Dec 26, L125: the line for a Page in no Project). As it stood:
 //> const WORD = { move: /^Move…$/, copy: /^Copy To…$/, trash: /^Trash$/, export: /^Export$/, pin: /^(Pin|Unpin)$/ };
-const WORD = { move: /^(Move…|Add to a Project…)$/, copy: /^Copy To…$/, trash: /^Trash$/, export: /^Export$/, pin: /^(Pin|Unpin)$/ };
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//> const WORD = { move: /^(Move…|Add to a Project…)$/, copy: /^Copy To…$/, trash: /^Trash$/, export: /^Export$/, pin: /^(Pin|Unpin)$/ };
+const WORD = { move: /^(Move…|Add to Project…)$/, copy: /^Copy To…$/, trash: /^Trash$/, export: /^Export$/, pin: /^(Pin|Unpin)$/ };
 
 /** One of the old This Page buttons (Move, Copy To, Trash, Export), in the look that stands: Nomad's button, or the current row's menu. */
 export async function pageAct(app, verb) {
@@ -91,7 +93,9 @@ export async function pageActs(app) {
   // SUPERSEDED (Fable, Dec 26, L125: added or moved, never both). As it stood:
   //> const ID = { 'Move…': 'move', 'Copy To…': 'copy', Export: 'export', Trash: 'trash' };
   // a Page in no Project has nothing to be moved from: the same line, asked in the same window, says Add to a Project… there
-  const ID = { 'Move…': 'move', 'Add to a Project…': 'move', 'Copy To…': 'copy', Export: 'export', Trash: 'trash' };
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> const ID = { 'Move…': 'move', 'Add to a Project…': 'move', 'Copy To…': 'copy', Export: 'export', Trash: 'trash' };
+  const ID = { 'Move…': 'move', 'Add to Project…': 'move', 'Copy To…': 'copy', Export: 'export', Trash: 'trash' };
   // (in the old buttons' order: the shared row menu groups them its own way)
   const have = new Set((words || []).map((w) => ID[w]));
   return ['move', 'copy', 'export', 'trash'].filter((id) => have.has(id));

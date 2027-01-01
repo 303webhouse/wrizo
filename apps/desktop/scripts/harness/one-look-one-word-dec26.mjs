@@ -12,7 +12,9 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1200)}`}`); };
 const LOOKS = [['machina', 'Machina'], ['plateau', 'Arbor'], ['flux', 'Flux'], ['nomad', 'Nomad']];
 const ONE = { actionCopy: 'Copy All', reorgUntitled: 'Untitled', boardThreadUntitled: 'Untitled', reorgPlanOpenPart: 'Open Section', reorgPartPrevTo: 'Previous Section: {part}', reorgPartNextTo: 'Next Section: {part}', reorgPartJoinNo: 'Not merged.',
-  reorgSplitOpen: 'Open Beside', reorgSplitLabel: 'Opened Beside', reorgAddSearchBoards: 'Find a Board', templateTitlePage: 'Title Page', reorgSpecialTitle: 'Title Page', reorgPubFrozen: 'Your words rest in Publish. Go back to Revise to change them.',
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> reorgSplitOpen: 'Open Beside', reorgSplitLabel: 'Opened Beside', reorgAddSearchBoards: 'Find a Board', templateTitlePage: 'Title Page', reorgSpecialTitle: 'Title Page', reorgPubFrozen: 'Your words rest in Publish. Go back to Revise to change them.',
+  reorgSplitOpen: 'Open Beside', reorgSplitLabel: 'Opened Beside', reorgAddSearchBoards: 'Find Board', templateTitlePage: 'Title Page', reorgSpecialTitle: 'Title Page', reorgPubFrozen: 'Your words rest in Publish. Go back to Revise to change them.',
   reorgTopConnect: 'Connect Page', reorgPresetGroupWeb: 'Web and Journalism', reorgSprintAnother: 'Another Prompt', tutorFreeWritePrompt: 'Writing Prompt', reorgLensAskOwn: 'Ask Your Own', reorgColourHex: 'Hex Color', reorgColourThisPart: 'This Section',
   reorgColourNone: 'No Color', reorgOwnColour: 'Your Own Color', graftSharedTags: 'Shared tags', timerLabel: 'Timer', reorgSessionTimer: 'Timer', reorgSessionProgress: 'Progress', cascadePageNewPage: 'New Page', reorgSearchLineProject: 'Its Pages and Boards',
   reorgSearchLineAll: 'Every Project and Shelf', doorItMakes: 'It Makes', modeNoticeTurnOff: 'Turn Off', templateScreenplay: 'Screenplay', kindScreenplay: 'Screenplay', reorgPresetGroupScreenplay: 'Screenplay' };

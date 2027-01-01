@@ -69,10 +69,12 @@ async function open(app, theme, id, ready) {
 }
 
 // what she can see right now: the template doors, and the words of the kind menu's open fold
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//>   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
 const SEEN = `(() => {
   const vis = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const doors = [...document.querySelectorAll('.wz-sliver [data-template]')].filter(vis).map((e) => e.getAttribute('data-template'));
-  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const sub = document.querySelector('[data-doc-sub]');
   const sub = document.querySelector('[data-doc-sub=presets]');
   return { doors, fold: sub ? [...sub.querySelectorAll('button')].filter(vis).map((b) => (b.textContent || '').trim()) : [] };
@@ -194,7 +196,9 @@ await withHarness(async (app) => {
   // const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const ruled = (w) => !!w && w.kind === 'Presets' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
-  const ruled = (w) => !!w && w.kind === 'From a Preset' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> const ruled = (w) => !!w && w.kind === 'From a Preset' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  const ruled = (w) => !!w && w.kind === 'From Preset' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
   ok("B1-B [successor]: Machina, an empty screenplay: no template door in the drawer, as in Arbor, and Presets offers the four screenplay presets", ruled(got['machina-empty']), got['machina-empty']);
   ok("B2-B [successor]: Arbor, an empty screenplay: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-empty']), got['arbor-empty']);
   ok("B3-B [successor]: Arbor, a screenplay with words: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-words']), got['arbor-words']);
@@ -203,7 +207,9 @@ await withHarness(async (app) => {
     // const base = { kind: 'Screenplay', reach: [], items: ['setup', 'presets'], folds: { presets: SCRIPT_PRESETS } };
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> const base = { kind: 'Presets', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
-    const base = { kind: 'From a Preset', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const base = { kind: 'From a Preset', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
+    const base = { kind: 'From Preset', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
     ok('MUT-B2-B a template door on a screenplay goes RED, and so does a kind menu that lost its presets', ruled(base) && !ruled({ ...base, reach: ['outline'] }) && !ruled({ ...base, folds: { presets: [] } }), '');
   }
   parked.push({ name: 'PARKED (was "B2 Arbor, an empty screenplay: ... can each be reached") - ruled out until Convert exists; live successor: B2-B', pass: ruled(got['arbor-empty']), detail: '' });

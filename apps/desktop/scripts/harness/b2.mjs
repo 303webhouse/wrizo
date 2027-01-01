@@ -276,8 +276,12 @@ await withHarness(async (app) => {
   //> ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Delete (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Delete'), JSON.stringify(shelfMenuLabels));
   // SUCCESSOR (TRUST, Dec 26: a Card on the Shelf has the whole menu of its row, the Trash with it (Nick, Dec 1; Fable, Dec 26)). As it stood, verbatim:
   //> ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Trash and no Delete for Good (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Trash') && !shelfMenuLabels.includes('Delete for Good'), JSON.stringify(shelfMenuLabels));
-  ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and Trash with it, never Delete for Good', shelfMenuLabels.includes('Pin to a Board…') && shelfMenuLabels.includes('Trash') && !shelfMenuLabels.includes('Delete for Good'), JSON.stringify(shelfMenuLabels));
-  await ctxPick(app, 'Pin to a Board…');
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and Trash with it, never Delete for Good', shelfMenuLabels.includes('Pin to a Board…') && shelfMenuLabels.includes('Trash') && !shelfMenuLabels.includes('Delete for Good'), JSON.stringify(shelfMenuLabels));
+  ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and Trash with it, never Delete for Good', shelfMenuLabels.includes('Pin to Board…') && shelfMenuLabels.includes('Trash') && !shelfMenuLabels.includes('Delete for Good'), JSON.stringify(shelfMenuLabels));
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await ctxPick(app, 'Pin to a Board…');
+  await ctxPick(app, 'Pin to Board…');
   // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
   //> await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (Shelf)' });
   await app.waitFor("!!document.querySelector('[data-page-act-dialog]')", { label: 'Pin sheet open (Shelf)' });
@@ -1068,7 +1072,9 @@ if (process.env.HARNESS_PARKED === '1') {
         && lexiconTermsNow.addExisting === '+ Filed Pages'
         && lexiconTermsNow.placesTitle === 'Places'
         && lexiconTermsNow.placesLoose === 'Loose'
-        && lexiconTermsNow.newDrawer === 'File to a new drawer…'
+        // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+        //> && lexiconTermsNow.newDrawer === 'File to a new drawer…'
+        && lexiconTermsNow.newDrawer === 'File to new drawer…'
         && lexiconTermsNow.boardsTitle === 'Also grafted to…',
       JSON.stringify(lexiconTermsNow));
 

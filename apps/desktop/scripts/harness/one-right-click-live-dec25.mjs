@@ -105,7 +105,9 @@ try {
       //> const want = ['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset'];
       // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
       //> const want = ['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset'];
-      const want = ['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset'];
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> const want = ['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset'];
+      const want = ['Paste', 'New Note', 'Picture', 'Page', 'From Preset'];
       // SUCCESSOR (FIX; Nick, Dec 30: New Note is in the right-click menu (and Alt + N)). The old line, verbatim:
       //> ok(`[${name}] C7 bare ground: Paste, New Card, Picture, A Page, From a Preset, and no Delete board`, JSON.stringify(bare.slice(0, 5)) === JSON.stringify(want) && !bare.some((w) => /delete/i.test(w)), bare);
       // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:

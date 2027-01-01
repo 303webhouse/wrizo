@@ -442,7 +442,9 @@ await withHarness(async (app) => {
       const pin = /^\[data-reorg-pin-toggle="(.+)"\]$/.exec(sel);
       if (pin) return !!(await rowMenu(app, pin[1])) && pick(app, '/^(Pin|Unpin)$/');
       const act = /^\[data-unfiled-(file|trash)="(.+)"\]$/.exec(sel);
-      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to Project…$/' : '/^Trash$/');
       if (sel === '.wz-reorg-box-settings-head') { await boxHead(app); return true; }
     }
     return app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);

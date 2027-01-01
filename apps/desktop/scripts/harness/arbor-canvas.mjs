@@ -20,9 +20,15 @@ const J = (v) => JSON.stringify(v);
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
 // key -> [Board wording (default), Canvas wording (Arbor under the redesign)]
 const LIST = {
-  walkReadoutPlan: ['Board', 'Canvas'], boardRenameLabel: ['Rename this board', 'Rename this canvas'], pageFacePortToBoard: ['Port to a Board…', 'Port to a Canvas…'],
-  pageFacePin: ['Pin to a Board…', 'Pin to a Canvas…'], stripPlan: ['Boards', 'Canvases'], cascadePlanBoardsConnected: ['Boards grafted', 'Canvases grafted'],
-  cascadePlanRelationOwn: ['its own plan board', 'its own plan canvas'], cascadeCardCopyTo: ['Copy to a board…', 'Copy to a canvas…'], cascadeCardCopyTitle: ['Copy to Board', 'Copy to Canvas'],
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> walkReadoutPlan: ['Board', 'Canvas'], boardRenameLabel: ['Rename this board', 'Rename this canvas'], pageFacePortToBoard: ['Port to a Board…', 'Port to a Canvas…'],
+  walkReadoutPlan: ['Board', 'Canvas'], boardRenameLabel: ['Rename this board', 'Rename this canvas'], pageFacePortToBoard: ['Port to Board…', 'Port to Canvas…'],
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> pageFacePin: ['Pin to a Board…', 'Pin to a Canvas…'], stripPlan: ['Boards', 'Canvases'], cascadePlanBoardsConnected: ['Boards grafted', 'Canvases grafted'],
+  pageFacePin: ['Pin to Board…', 'Pin to Canvas…'], stripPlan: ['Boards', 'Canvases'], cascadePlanBoardsConnected: ['Boards grafted', 'Canvases grafted'],
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> cascadePlanRelationOwn: ['its own plan board', 'its own plan canvas'], cascadeCardCopyTo: ['Copy to a board…', 'Copy to a canvas…'], cascadeCardCopyTitle: ['Copy to Board', 'Copy to Canvas'],
+  cascadePlanRelationOwn: ['its own plan board', 'its own plan canvas'], cascadeCardCopyTo: ['Copy to board…', 'Copy to canvas…'], cascadeCardCopyTitle: ['Copy to Board', 'Copy to Canvas'],
   // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
   //> cascadeCardCopyNote: ['A copy is a new card owned by the board it lands on. Its threads do not come with it, and edits do not follow.', 'A copy is a new card owned by the canvas it lands on. Its threads do not come with it, and edits do not follow.'],
   cascadeCardCopyNote: ['A copy is a new note owned by the board it lands on. Its threads do not come with it, and edits do not follow.', 'A copy is a new note owned by the canvas it lands on. Its threads do not come with it, and edits do not follow.'],

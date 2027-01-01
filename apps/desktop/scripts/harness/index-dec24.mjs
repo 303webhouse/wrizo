@@ -126,7 +126,9 @@ await withHarness(async (app) => {
   ok('N1 Special Sections lists Index last and makes a Section named Index, last, with the two offers and no editor',
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
     //> list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Cards', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
-    list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Notes', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Notes', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
+    list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Notes', 'Add Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
   const indexId = made.hash.split('/page/')[1];
 
   // N9

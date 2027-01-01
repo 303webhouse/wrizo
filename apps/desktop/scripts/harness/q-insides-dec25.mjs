@@ -75,11 +75,15 @@ await withHarness(async (app) => {
   await one('Q3', async () => {
     await up('ch-1'); await tab('plan');
     const e = await plan();
-    ok('Q3 an empty Plan: her one sentence, one line to type in, From a Preset and From My Sections; no "no Plan yet", no button that does what the line does', !!e && !!e.empty && e.empty.startsWith('A Plan is what you mean to write. Sections are what you have written.') && !/no Plan yet|Type the First Row/i.test(e.empty) && e.lines === 1 && JSON.stringify(e.buttons) === JSON.stringify(['From a Preset', 'From My Sections']), e);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('Q3 an empty Plan: her one sentence, one line to type in, From a Preset and From My Sections; no "no Plan yet", no button that does what the line does', !!e && !!e.empty && e.empty.startsWith('A Plan is what you mean to write. Sections are what you have written.') && !/no Plan yet|Type the First Row/i.test(e.empty) && e.lines === 1 && JSON.stringify(e.buttons) === JSON.stringify(['From a Preset', 'From My Sections']), e);
+    ok('Q3 an empty Plan: her one sentence, one line to type in, From a Preset and From My Sections; no "no Plan yet", no button that does what the line does', !!e && !!e.empty && e.empty.startsWith('A Plan is what you mean to write. Sections are what you have written.') && !/no Plan yet|Type the First Row/i.test(e.empty) && e.lines === 1 && JSON.stringify(e.buttons) === JSON.stringify(['From Preset', 'From My Sections']), e);
     for (const row of ['The kitchen', 'The third stair']) { await press('[data-plan-add]', 300); await app.typeKeys(row); await app.key('Enter'); await sleep(800); }
     const r = await plan();
     ok('Q4 the window, split and Presets marks stand in the menu\'s head beside the ×; no second "Plan", no "Presets" word at the top', !!r && r.tools.full && r.tools.split && r.tools.presets && r.words.filter((w) => w === 'Presets').length === 0 && r.words.length <= 1 && !!e && !e.words.includes('Presets') && e.words.length <= 1, { rows: r && r.tools, words: r && r.words, emptyWords: e && e.words });
-    ok('Q5 with rows: the rows, From a Preset at the foot, and no "of N rows have Sections" while none has one', !!r && r.rows === 2 && r.foot === 'From a Preset' && !r.ofRows, r);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('Q5 with rows: the rows, From a Preset at the foot, and no "of N rows have Sections" while none has one', !!r && r.rows === 2 && r.foot === 'From a Preset' && !r.ofRows, r);
+    ok('Q5 with rows: the rows, From a Preset at the foot, and no "of N rows have Sections" while none has one', !!r && r.rows === 2 && r.foot === 'From Preset' && !r.ofRows, r);
   });
 
   await one('Q6', async () => {

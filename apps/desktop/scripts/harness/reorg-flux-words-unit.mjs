@@ -73,7 +73,9 @@ const EXACT = {
   reorgBackTabsLabel: 'Spine, inputs and the Operator',
   reorgNoProjectHeading: 'Docs in Orphans',
   reorgUnfiledEmpty: 'No orphans.',
-  reorgFile: 'File {name} to a drive…',
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> reorgFile: 'File {name} to a drive…',
+  reorgFile: 'File {name} to drive…',
   reorgDefaults: 'Doc defaults · every doc',
   reorgTopPlaceNoDoc: 'Circuit · no doc yet',
   reorgTopPlaceOne: 'Circuit · {name}',
@@ -123,7 +125,9 @@ const ANSWERS = { reorgDocPageSetup: 'Frame settings', reorgTypewriter: 'Wire In
 //> const ANSWERS = { reorgDocPageSetup: 'Frame settings', reorgTypewriter: 'Wire In', reorgSplitNoTypewriter: 'Wire In is off in a split: unplug first.', reorgProgressBars: 'Show the meter', plainTrackerSwitch: "Use the skin's meter", reorgLensAskPlaceholder: 'Query this doc…' };   // [successor]
 // SUPERSEDED (POLISH, Dec 23; Fable, 12:00 am: "It is Style Guide everywhere."). As it stood, verbatim:
 // const CASE = { reorgAddNewBoard: 'New circuit', reorgAddExistingBoard: 'Existing circuit', reorgAddSearchBoards: 'Find a circuit', reorgAddNewDoc: 'New Doc', reorgAddSearchDocs: 'Find a Doc', reorgAssetsAdd: 'Add an input', reorgAssetsAddTo: 'Add an input to {part}', reorgPubTxt: 'Plain text', reorgPlanOpenPart: 'Open track', reorgSprintAnother: 'Another prompt', reorgDocStyleGuide: 'Style guide', reorgSearchReachProject: 'This drive', reorgPartPrevTo: 'Previous track: {part}', reorgSearchLineProject: 'Its Docs and circuits' };
-const CASE = { reorgAddNewBoard: 'New circuit', reorgAddExistingBoard: 'Existing circuit', reorgAddSearchBoards: 'Find a circuit', reorgAddNewDoc: 'New Doc', reorgAddSearchDocs: 'Find a Doc', reorgAssetsAdd: 'Add an input', reorgAssetsAddTo: 'Add an input to {part}', reorgPubTxt: 'Plain text', reorgPlanOpenPart: 'Open track', reorgSprintAnother: 'Another prompt', reorgDocStyleGuide: 'Style Guide', reorgSearchReachProject: 'This drive', reorgPartPrevTo: 'Previous track: {part}', reorgSearchLineProject: 'Its Docs and circuits' };
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//> const CASE = { reorgAddNewBoard: 'New circuit', reorgAddExistingBoard: 'Existing circuit', reorgAddSearchBoards: 'Find a circuit', reorgAddNewDoc: 'New Doc', reorgAddSearchDocs: 'Find a Doc', reorgAssetsAdd: 'Add an input', reorgAssetsAddTo: 'Add an input to {part}', reorgPubTxt: 'Plain text', reorgPlanOpenPart: 'Open track', reorgSprintAnother: 'Another prompt', reorgDocStyleGuide: 'Style Guide', reorgSearchReachProject: 'This drive', reorgPartPrevTo: 'Previous track: {part}', reorgSearchLineProject: 'Its Docs and circuits' };
+const CASE = { reorgAddNewBoard: 'New circuit', reorgAddExistingBoard: 'Existing circuit', reorgAddSearchBoards: 'Find circuit', reorgAddNewDoc: 'New Doc', reorgAddSearchDocs: 'Find Doc', reorgAssetsAdd: 'Add input', reorgAssetsAddTo: 'Add input to {part}', reorgPubTxt: 'Plain text', reorgPlanOpenPart: 'Open track', reorgSprintAnother: 'Another prompt', reorgDocStyleGuide: 'Style Guide', reorgSearchReachProject: 'This drive', reorgPartPrevTo: 'Previous track: {part}', reorgSearchLineProject: 'Its Docs and circuits' };
 
 function suite(src) {
   const R = {};

@@ -83,7 +83,9 @@ await withHarness(async (app) => {
     await sleep(2500);
     const sheet = await js(app, "(() => { const b = document.querySelector('.wz-ppl-sheet svg')?.getBoundingClientRect(); return b ? { x: b.left, y: b.top, w: b.width, h: b.height } : null; })()");
     if (sheet) { const x = Math.round(sheet.x + sheet.w * 0.37), y = Math.round(sheet.y + sheet.h * 0.6); await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(1500); }
-    const kept = await press(app, "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Keep as a New Person')");
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const kept = await press(app, "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Keep as a New Person')");
+    const kept = await press(app, "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Keep as New Person')");
     await sleep(2000);
     const got = await js(app, "(() => { const cards = [...document.querySelectorAll('.board-canvas .board-box')].map((c) => c.getBoundingClientRect()); const squares = [...document.querySelectorAll('.wz-edge')].map((e) => e.getBoundingClientRect()); const hit = cards.filter((c) => squares.some((s) => c.left < s.right && s.left < c.right && c.top < s.bottom && s.top < c.bottom)); return { cards: cards.length, squares: squares.length, under: hit.length, at: cards.map((c) => [Math.round(c.left), Math.round(c.top)]) }; })()");
     ok('W2: a person kept from the Silhouettes lands clear of the squares on the Board\'s edges', kept && got.cards === 1 && got.squares >= 2 && got.under === 0, { kept, sheet: !!sheet, ...got });

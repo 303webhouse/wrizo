@@ -22,7 +22,9 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 
-const NAMES = ['A Reader', 'Before Sending'];
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//> const NAMES = ['A Reader', 'Before Sending'];
+const NAMES = ['Reader', 'Before Sending'];
 const PROMPTS = {
   reader: ['What would a first reader ask?', 'Where might a reader stop?', 'What would a reader think this is about?'],
   sending: ['What should I ask my readers?', 'What must a reader know first?', 'What still looks unfinished?'],

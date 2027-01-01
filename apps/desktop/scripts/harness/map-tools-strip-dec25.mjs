@@ -156,7 +156,9 @@ await withHarness(async (app) => {
   const words = await ev("({ named: document.querySelector('[data-map-tools]')?.hasAttribute('data-named'), words: [...document.querySelectorAll('[data-map-tool]')].map((b) => b.textContent.trim()), tips: document.querySelectorAll('[data-map-tool][data-tip]').length })");
   await shot('named-1366');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null");
-  ok('S9 Rail Names off: a tip names a square on the keyboard\'s focus; on: each square wears its word', tip.focus === 'shape' && tip.tip === 'Shape' && !tip.named && words.named && words.tips === 0 && words.words.join('|') === 'Land|Shape|River|Place|Road|Border|Name|Pen|Ruler|New Card|A Page', { tip, words });
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('S9 Rail Names off: a tip names a square on the keyboard\'s focus; on: each square wears its word', tip.focus === 'shape' && tip.tip === 'Shape' && !tip.named && words.named && words.tips === 0 && words.words.join('|') === 'Land|Shape|River|Place|Road|Border|Name|Pen|Ruler|New Card|A Page', { tip, words });
+  ok('S9 Rail Names off: a tip names a square on the keyboard\'s focus; on: each square wears its word', tip.focus === 'shape' && tip.tip === 'Shape' && !tip.named && words.named && words.tips === 0 && words.words.join('|') === 'Land|Shape|River|Place|Road|Border|Name|Pen|Ruler|New Card|Page', { tip, words });
 
   // PARKED (MAPS, Dec 25, the menus joined: in the Board's frame a Map's left menu is its Ink; it stands beside the strip, opened by Pen, and there is no handle to open it by), verbatim:
   //>// a menu lies over the map and its tools: never under them

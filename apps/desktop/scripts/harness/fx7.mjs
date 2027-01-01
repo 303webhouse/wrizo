@@ -118,7 +118,9 @@ const dealtBoard = async (app, width = 1400, height = 900) => {
   await freshDesk(app, width, height);
   await app.goto('/project/new');
   await app.waitFor("!!document.querySelector('button')", { label: 'CreateProject picker (deck door)' });
-  await app.click('Start from a deck…');
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await app.click('Start from a deck…');
+  await app.click('Start from deck…');
   await sleep(200);
   // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open. The former wait, verbatim:
   //>await app.waitFor("!!document.querySelector('[data-deck-id=\"character-study\"]')", { label: 'deck library open' });
@@ -717,7 +719,9 @@ await withHarness(async (app) => {
   await freshDesk(app, LAPTOP_W, 900);
   await app.goto('/project/new');
   await app.waitFor("!!document.querySelector('button')", { label: 'CreateProject picker (S9 door 1)' });
-  await app.click('Start from a deck…');
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await app.click('Start from a deck…');
+  await app.click('Start from deck…');
   await sleep(200);
   const door1Shape = await app.evalJs(`(() => ({
     hasBackdrop: !!document.querySelector('.deck-wizard-backdrop'),
@@ -751,7 +755,9 @@ await withHarness(async (app) => {
   // (this file runs with the switch off, so the Tools row still says "From a deck…": the old press stands, only what it opens is new)
   await openSliver(app);
   await sleep(200);
-  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…')?.click()");
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…')?.click()");
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From deck…')?.click()");
   await sleep(900);
   const door2 = await app.evalJs(`(() => ({ window: !!document.querySelector('.wz-new-over [data-new-window][data-view="board"]'), rows: document.querySelectorAll('[data-new-window] [data-deck-id]').length, second: !!document.querySelector('.deck-wizard-dialog') }))()`);
   ok('S9 [board-every successor]: B3\'s own door 2 (the Board\'s Presets) opens New\'s own Every Preset over the Board, with what makes one, and no second picker',

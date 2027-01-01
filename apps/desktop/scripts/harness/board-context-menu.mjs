@@ -643,7 +643,9 @@ await withHarness(async (app) => {
     //> ok('K10 [one right-click]: a right-click on empty board offers Paste, New Card, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> ok('K10 [one right-click]: a right-click on empty board offers Paste, New Card, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
-    ok('K10 [one right-click]: a right-click on empty board offers Paste, New Note, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('K10 [one right-click]: a right-click on empty board offers Paste, New Note, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
+    ok('K10 [one right-click]: a right-click on empty board offers Paste, New Note, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Note', 'Picture', 'Page', 'From Preset', '---', 'Save as Preset']), JSON.stringify(me));
     const before = (await liveIds(app)).length;
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> await pick(app, 'New Card'); await sleep(450);
@@ -891,7 +893,9 @@ await withHarness(async (app) => {
   //> else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Card and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
   // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
   //> else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Card and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Card', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
-  else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Note and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Note and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Note', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
+  else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Note and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Note', 'Picture', 'Page', 'From Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept

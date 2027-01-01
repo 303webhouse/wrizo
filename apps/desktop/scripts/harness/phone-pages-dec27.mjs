@@ -75,7 +75,9 @@ try {
     await shot('pages');
     ok('PG1 the Page she worked in last stands first, with its last lines and its Project', top?.id === 'p-count' && /nobody on the ferry/.test(top.says) && /Twelve, he said/.test(top.says) && /On Your Desk/.test(top.says) && /The Tide Book/.test(top.says), top);   // (the Page on her desk says so, where another says its Project: the approved drawing)
     const shelf = await js("[...document.querySelectorAll('[data-sheaf]')].map((s) => ({ name: s.querySelector('.mc-pt')?.textContent.trim(), pages: [...s.querySelectorAll('[data-page]')].map((e) => ({ id: e.dataset.page, h: Math.round(e.querySelector('.mc-pcs').getBoundingClientRect().height), w: Math.round(e.getBoundingClientRect().width) })), boards: [...s.querySelectorAll('[data-board]')].map((e) => ({ id: e.dataset.board, w: Math.round(e.getBoundingClientRect().width) })) }))");
-    const ferry = shelf.find((s) => s.name === 'The Ferry Letters'), loose = shelf.find((s) => s.name === 'Not in a Project');
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const ferry = shelf.find((s) => s.name === 'The Ferry Letters'), loose = shelf.find((s) => s.name === 'Not in a Project');
+    const ferry = shelf.find((s) => s.name === 'The Ferry Letters'), loose = shelf.find((s) => s.name === 'Not in Project');
     ok('PG2 her Projects with Pages standing and Boards lying, then what is in none; no note among them', ferry?.pages.length === 1 && ferry.boards.length === 1 && ferry.pages.every((p) => p.w < p.h) && ferry.boards[0].w > ferry.pages[0].w && loose?.pages.map((p) => p.id).join() === 'p-loose' && !shelf.some((s) => s.pages.some((p) => p.id === 'n-one')), shelf);
     ok('PG3 no tabs and no Find box over it: Search is its own place', !(await js("!!document.querySelector('[role=\"tablist\"], .mc-find')")));
     const small = await js("document.querySelector('[data-page=\"p-loose\"] .mc-tiny')?.textContent ?? ''");
