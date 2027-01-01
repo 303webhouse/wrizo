@@ -58,7 +58,7 @@ export class AtlasStage {
   view: MapView; shown: Shown;
   private things: AtlasThing[] = []; private land: AtlasLand = blank(); private over: SVGSVGElement; private ring: HTMLElement; private ends: (() => void)[] = [];
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' }); private fence = svg('path', { class: 'atlas-around atlas-kept' });
-  private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; private slow = 0; private last = 0; private drawn = 0; private touched = 0;
+  private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; /** dots to a pixel: the most this screen can show, and what it gets while the view moves */ private best: number; private quick: number; private slow = 16; private brushed = 16; private ran = false; private at4 = ''; private tried = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(GW * GH); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
   private fixed = false; private long = 0; private lived = false; heavy = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
@@ -70,7 +70,7 @@ export class AtlasStage {
   constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, over: SVGSVGElement, private asks: Asks, shown: Shown, size: { tw?: number; jw?: number; ratio?: number; /** exactly this many dots to a pixel, whatever the screen: a picture made off it */ fixed?: boolean } = {}) {
     this.fixed = !!size.fixed;
     this.over = over; this.shown = shown; this.paper.width = 2048; this.paper.height = 1280; this.view = new MapView(canvas, { tw: size.tw ?? (this.touch ? 1024 : 1536), jw: size.jw ?? (this.touch ? 512 : 768) });
-    this.ratio = size.fixed ? size.ratio ?? 1 : Math.min(size.ratio ?? (this.touch ? 2 : 1.75), window.devicePixelRatio || 1) * (size.ratio && size.ratio < 1 ? size.ratio : 1); this.ring = document.createElement('div'); this.ring.className = 'atlas-ring'; this.ring.hidden = true; host.append(this.ring); this.touched = performance.now(); this.sun(0.3);
+    this.ratio = size.fixed ? size.ratio ?? 1 : Math.min(size.ratio ?? (this.touch ? 2 : 1.75), window.devicePixelRatio || 1) * (size.ratio && size.ratio < 1 ? size.ratio : 1); this.best = this.quick = this.ratio; if (size.ratio) this.tried = 2; this.ring = document.createElement('div'); this.ring.className = 'atlas-ring'; this.ring.hidden = true; host.append(this.ring); this.touched = performance.now(); this.sun(0.3);
     const on = <K extends keyof HTMLElementEventMap>(at: EventTarget, k: K | string, f: (e: never) => void, how?: AddEventListenerOptions) => { at.addEventListener(k, f as EventListener, how); this.ends.push(() => at.removeEventListener(k, f as EventListener, how)); };
     on(host, 'contextmenu', (e: MouseEvent) => { if (this.mine(e)) e.preventDefault(); }); on(host, 'mousedown', (e: MouseEvent) => { if (this.mine(e)) e.preventDefault(); });
     on(host, 'pointerdown', this.press); on(host, 'pointermove', this.move); on(host, 'pointerup', this.lift); on(host, 'pointercancel', this.lift); on(host, 'pointerleave', () => { this.ring.hidden = true; }); on(host, 'wheel', this.wheel, { passive: false });
@@ -78,7 +78,8 @@ export class AtlasStage {
     on(window, 'keydown', (e: KeyboardEvent) => { if (e.key === ' ' && !/INPUT|TEXTAREA|BUTTON|SELECT/.test((e.target as HTMLElement).tagName) && !(e.target as HTMLElement).isContentEditable && host.isConnected && host.matches(':hover, :focus-within')) { this.space = true; host.dataset.space = ''; e.preventDefault(); } }); on(window, 'keyup', (e: KeyboardEvent) => { if (e.key === ' ') { this.space = false; delete host.dataset.space; } });
     // a phone takes the graphics back while she is in another app: when it is given again everything is made anew, from what is held here
     on(canvas, 'webglcontextlost', (e: Event) => { e.preventDefault(); this.lost = true; }); on(canvas, 'webglcontextrestored', () => { const o = this.view; this.view = new MapView(canvas, { tw: o.tw, jw: o.jw }); Object.assign(this.view, { cam: o.cam, pad: o.pad, style: o.style, night: o.night, seed: o.seed, sun: o.sun, relief: o.relief, frame: o.frame }); this.due = 'all'; this.dueLines = true; this.dueBuilt = true; this.raised.clear(); this.lost = false; this.dirty = true; });
-    const watch = new ResizeObserver(() => this.fit()); watch.observe(host); this.ends.push(() => watch.disconnect()); this.set(shown); this.fit(); const c = this.view.whole(shown.view === '3d' ? 0.86 : 0, shown.view === '3d' ? -0.22 : 0); Object.assign(this.view.cam, c); this.frame = requestAnimationFrame(this.tick);
+    // a canvas that changes its size is empty until it is drawn again: it is drawn in the same moment, before the window is shown, or the map goes out and comes back with every step of the divider beside a Page (Nick, Dec 31: "It jittered")
+    const watch = new ResizeObserver(() => { this.fit(); if (this.stood && !this.lost) this.paint(performance.now()); }); watch.observe(host); this.ends.push(() => watch.disconnect()); this.set(shown); this.fit(); const c = this.view.whole(shown.view === '3d' ? 0.86 : 0, shown.view === '3d' ? -0.22 : 0); Object.assign(this.view.cam, c); this.frame = requestAnimationFrame(this.tick);
   }
   end(): void { cancelAnimationFrame(this.frame); clearTimeout(this.settling); this.ends.forEach((f) => f()); this.ring.remove(); this.over.textContent = ''; this.view.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 
@@ -281,15 +282,39 @@ export class AtlasStage {
   private at(x: number, y: number): AtlasThing | null { let best: AtlasThing | null = null, least = 1e9; for (const t of this.things) { const g = this.drawings.get(t), r = g?.getBoundingClientRect(), m = this.touch ? 9 : 4; if (!g || !r || Number(g.style.opacity) < 0.3) continue; if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) { const s = r.width * r.height; if (s < least) { least = s; best = t; } } } return best; }
 
   // ---------- the clock ----------
+  /** the map as it is now, on the canvas and with what stands over it */
+  private paint(now: number): void {
+      this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.walked(this.land.lines)); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
+      if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }
+      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits);
+  }
+  /** so many of the screen's own dots to a pixel; where she looks stays where it is */
+  private grain(r: number): void { const c = this.canvas; this.ratio = r; if (c.clientWidth && c.clientHeight) { c.width = Math.round(c.clientWidth * r); c.height = Math.round(c.clientHeight * r); } }
+  /** how long one picture takes, the graphics chip's own work in it */
+  private time(f: (ms: number) => void): void { const gl = this.view.gl, t0 = performance.now(); this.paint(t0); const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); const ask = () => { if (!s || this.lost || !this.host.isConnected || gl.isContextLost()) return; const r = gl.clientWaitSync(s, 0, 0); if (r === gl.TIMEOUT_EXPIRED) { if (performance.now() - t0 < 1000) setTimeout(ask, 4); return; } gl.deleteSync(s); if (r !== gl.WAIT_FAILED) f(performance.now() - t0); }; setTimeout(ask, 4); }
   private tick = (now: number): void => {
     if (this.rise < 1 && this.stood) { const u = clamp((now - this.risen) / this.riseMs, 0, 1); this.rise = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3); this.view.relief = 0.155 * this.rise; this.dirty = true; }
     // where four frames running take more than a seventh of a second each (a computer that draws without a graphics chip), the map stands still from then on and is drawn only when something on it changes: what she types beside it must not wait for the sea (Fable, Dec 31)
     // a map standing up is alive: its sea breathes and the shadows of clouds go over it, about twenty times a second, until she has left it alone for half a minute
-    const live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && this.shown.look !== 'fugue' && LOOKS.indexOf(this.shown.look) < 5 && !document.hidden && now - this.touched < 30000, a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, -0.02, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
+    const brisk = this.quick >= this.best, live = !this.calm.matches && !this.heavy && this.shown.view === '3d' && this.shown.look !== 'machina' && this.shown.look !== 'fugue' && LOOKS.indexOf(this.shown.look) < 5 && !document.hidden && now - this.touched < (brisk ? 30000 : 400), a = this.view.alive, next = clamp(a + clamp((live ? 1 : 0) - a, brisk ? -0.02 : -0.2, 0.02), 0, 1); if (next !== a && (live || this.dirty || a > 0)) { this.view.alive = next; if (!live) this.dirty = true; }
+    // Where the computer cannot keep up the map is drawn coarser WHILE ITS VIEW MOVES, and never for longer: at rest it is as sharp as her screen can show it. What is measured is pictures that follow each other with nothing else to be worked out between them, and one long wait (the app busy with something else) counts as one picture, not as proof. (Until Dec 31 one slow second at the opening left the map coarse for good: Nick's "a bit fuzzy/low-res".)
     if (!this.lost && (this.dirty || (live && now - this.drawn > 48))) {
-      this.dirty = false; this.drawn = now; if (this.due === 'all') this.view.setLand(this.land.d); else if (this.due) this.view.setPart(this.land.d, ...this.due); this.due = null; if (this.dueLines) { inkLines(this.paper, this.walked(this.land.lines)); this.view.setLines(this.paper); this.dueLines = false; this.dueRoads = this.dueBuilt = true; }
-      if (this.dueBuilt) { this.dueBuilt = false; this.raiseAll(); }
-      const ready = this.view.draw(now / 1000); if (!ready) this.dirty = true; else if (!this.stood) { this.stood = true; this.host.dataset.stands = ''; this.risen = now; this.asks.stands?.(); } this.place(); this.asks.camera?.(this.view.cam.tilt, this.fits); const gap = now - this.last; if (live && this.lived && !this.fixed) { this.long = gap > 140 ? this.long + 1 : 0; if (this.long > 3) { this.heavy = true; this.view.spare = true; this.view.alive = 0; this.dirty = true; } } if (gap < 400) this.slow = this.slow * 0.92 + gap * 0.08; if (this.slow > 60 && !this.fixed) this.view.spare = true; if (this.slow > 70 && this.ratio > 1 && !this.fixed) { this.ratio = Math.max(1, this.ratio - 0.35); this.slow = 30; this.fit(); }
+      const c = this.view.cam, at = [c.x, c.y, c.zoom, c.tilt, c.turn].join(' '), moves = at !== this.at4, part = !!this.due && this.due !== 'all', plain = !this.due && !this.dueLines && !this.dueBuilt, gap = now - this.last; this.at4 = at;
+      if (moves && this.ratio > this.quick) this.grain(this.quick);
+      this.paint(now);
+      if (live && this.lived && !this.fixed) { this.long = gap > 140 ? this.long + 1 : 0; if (this.long > 3) { this.heavy = true; this.view.spare = true; this.view.alive = 0; this.dirty = true; } }
+      if (this.ran && plain) this.slow = this.slow * 0.92 + Math.min(gap, 160) * 0.08; else if (this.ran && part) this.brushed = this.brushed * 0.9 + Math.min(gap, 160) * 0.1;
+      if (!this.fixed) {
+        if (this.slow > 60) this.view.spare = true;
+        if (this.slow > 45 && this.quick > 1) { this.quick = Math.max(1, this.quick - 0.35); this.slow = 24; if (moves) { this.grain(this.quick); this.paint(now); } }
+        if (this.brushed > 50 && this.view.tw > 1536) { this.view.finer(1536); this.dirty = true; }   // her brush must not wait for the finer land
+      }
+      this.ran = true;
+    } else {
+      this.ran = false;
+      if (!this.lost && this.stood && this.ratio < this.best && !this.heavy && this.slow < 130 && now - this.drawn > 160) { this.grain(this.best); this.paint(now); }
+      // One picture is timed, once everything stands. A quick computer works the land out twice as fine. One that draws without a graphics chip (a quarter of a second and more, twice running) keeps to the coarser picture and to still water, so that what she types is never kept waiting
+      else if (this.tried < 2 && !this.fixed && !this.touch && !this.lost && this.stood && this.rise >= 1 && now - this.drawn > 700) { this.tried += 1; this.time((ms) => { if (ms > 250) { if (this.tried > 1) { this.heavy = this.view.spare = true; this.best = this.quick = Math.min(1, this.best); if (this.ratio > this.best) { this.grain(this.best); this.paint(performance.now()); } } return; } this.tried = 2; if (ms < 30 && this.view.tw === 1536) { this.view.finer(3072); this.dirty = true; } }); }
     }
     this.last = now; this.lived = live; this.frame = requestAnimationFrame(this.tick);
   };

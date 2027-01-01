@@ -1529,10 +1529,7 @@ export function BoardEditor({ id }: { id: string }) {
           { key: 'newCard', label: t('beginNewCard'), onOpen: onAddCard },
         ]
       : boardMode === 'outline'
-        ? [
-            { key: 'newCard', label: t('beginNewCard'), onOpen: onAddCard },
-            { key: 'loadDeck', label: t('beginLoadDeck'), onOpen: onAddFromDeck },
-          ]
+        ? []   // its waiting line is the beginning (components/BoardProjection.tsx), and the star among the tools opens every preset
         : [
             // an empty Map offers its land first (Fable, Dec 23, 8:05 pm)
             ...(namedKind === 'map' ? [{ key: 'terrain' as const, label: t('terrainDoor'), onOpen: () => setTerrainOpen(true) }, { key: 'draw' as const, label: t('drawDoor'), onOpen: () => { pickBrush('land'); takeMapTool('draw'); } }] : []),

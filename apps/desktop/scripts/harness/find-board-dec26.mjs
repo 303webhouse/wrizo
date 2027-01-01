@@ -54,7 +54,9 @@ try {
       for (const [id, word] of EDGE) { const r = await press(word, `board-${id}`); got[id] = r.offered && r.lit?.edge === id && r.lit.on !== 'true' ? true : r; }
       const after = await stored();
       ok(`B1 [${theme}] Card, Line, Draw, Picture, A Page and Preset are lit on the Board's edge, and nothing is made`, Object.values(got).every((x) => x === true) && after === before, got);
-      const bring = await press('Bring In', 'board-bring'), at1 = await now(), feed = await press('Feedback', 'feedback'), at2 = await now();
+      // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "The "Bring In" menu should just say "Import""; its panel is a list with four kinds at its head, components/board/ImportHere.tsx). The old line, verbatim:
+      //> const bring = await press('Bring In', 'board-bring'), at1 = await now(), feed = await press('Feedback', 'feedback'), at2 = await now();
+      const bring = await press('Import', 'board-bring'), at1 = await now(), feed = await press('Feedback', 'feedback'), at2 = await now();
       ok(`B2 [${theme}] Bring In and Feedback open at their own tab and are lit there`, bring.lit?.edge === 'bring' && bring.lit.on === 'true' && feed.lit?.edge === 'feedback' && feed.lit.on === 'true' && at1.panel !== at2.panel, { bring, at1, feed, at2 });
     }
     await boot('machina'); await open('bd');

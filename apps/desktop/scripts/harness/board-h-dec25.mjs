@@ -107,11 +107,15 @@ await withHarness(async (app) => {
   await ev("[...document.querySelectorAll('.wz-ctx-item')].find((b) => b.textContent.trim() === 'Connect Page')?.click(); null"); await sleep(500);
   const listA = await ev("!!document.querySelector('[data-top-connect-list]')"); await esc();
   await press('[data-board-edge="bring"]', 'Bring In');
-  await soft("!!document.querySelector('[data-bring-connect]')", 'the Bring In row');
-  await press('[data-bring-connect]', 'Connect Page under Bring In');
-  const listB = await ev("!!document.querySelector('[data-top-connect-list]')"); await esc(); await esc();
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: Import on a Board is a list, components/board/ImportHere.tsx: a press on one of her Pages there joins it to the Board; the row that opened a second window is gone). The old line, verbatim:
+  //> await soft("!!document.querySelector('[data-bring-connect]')", 'the Bring In row');
+  //> await press('[data-bring-connect]', 'Connect Page under Bring In');
+  //> const listB = await ev("!!document.querySelector('[data-top-connect-list]')"); await esc(); await esc();
+  const listB = await soft("!!document.querySelector('[data-import-here=\"page\"] .wz-imp-list')", 'her Pages under Import');
   await press('[data-board-edge="bring"]', 'Bring In, to shut'); await sleep(500);   // the lit square shuts its menu
-  ok('H4 Connect Page is off the top row, with no hole, on the right-click and under Bring In, and both open its list', !!hole && hole.shown === 0 && hole.gap !== null && hole.gap <= 16 && rc.includes('Connect Page') && listA && listB, { hole, rc, listA, listB });
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: Import on a Board is a list, components/board/ImportHere.tsx: a press on one of her Pages there joins it to the Board; the row that opened a second window is gone). The old line, verbatim:
+  //> ok('H4 Connect Page is off the top row, with no hole, on the right-click and under Bring In, and both open its list', !!hole && hole.shown === 0 && hole.gap !== null && hole.gap <= 16 && rc.includes('Connect Page') && listA && listB, { hole, rc, listA, listB });
+  ok('H4 Connect Page is off the top row, with no hole, on the right-click, which opens its list, and Import has her Pages themselves', !!hole && hole.shown === 0 && hole.gap !== null && hole.gap <= 16 && rc.includes('Connect Page') && listA && listB, { hole, rc, listA, listB });
 
   // H5 a Card from the strip
   await open('bh-plain');

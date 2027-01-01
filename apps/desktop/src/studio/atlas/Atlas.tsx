@@ -117,7 +117,7 @@ export default function Atlas(p: AtlasProps) {
   /** what lies over the map: the room it leaves clear, and where the list and the row stand */
   const clear = useRef({ l: 16, r: 16, t: 60, b: 62 }), laying = useRef<[HTMLElement, number, number, number, number, string][]>([]);
   const off = useMemo(() => offLand(p.boxes, (id) => props.current.pinName(id)), [p.boxes]);
-  const showKey = legend ?? (p.room ? false : wide || off.length > 0);   // in her World the Places list is the legend (reorg/world/WorldRoom.tsx)
+  const showKey = legend ?? (p.room ? false : (wide && !p.scoped) || off.length > 0);   // in her World the Places list is the legend (reorg/world/WorldRoom.tsx); beside a Page the map has the room, and its legend waits to be asked for
   const [light, setLight] = useState(false);   // the sun and the tilt, opened from the map's corner
 
   // her Board as the map wants it; the land is worked out again only when the land she keeps is another one
@@ -498,7 +498,7 @@ export default function Atlas(p: AtlasProps) {
       {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       {wide && !p.flat ? null : <div className="wz-atlas-top" data-atlas-ui="">
-        {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
+        {top('dice', t('terrainDoor'), () => { if (dicing) { setDicing(false); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
         {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}
@@ -508,7 +508,7 @@ export default function Atlas(p: AtlasProps) {
         {TOOLS.map((k) => <button key={k} type="button" data-atlas-tool={k} aria-pressed={!dicing && tool === k} title={names[k]} onClick={() => pickTool(k)}><Icon k={k} /><span>{names[k]}</span></button>)}
         <button type="button" data-atlas-tool="card" title={t('beginNewCard')} onClick={p.newCard}><Icon k="card" /><span>{t('beginNewCard')}</span></button>
         {p.addPage ? <button type="button" data-atlas-tool="page" title={t('mapAPage')} onClick={p.addPage}><Icon k="page" /><span>{t('mapAPage')}</span></button> : null}
-        {wide && !p.flat ? <><i className="wz-atlas-rule" aria-hidden="true" />{top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}{top('blank', t('atlasEmpty'), wipe)}</> : null}
+        {wide && !p.flat ? <><i className="wz-atlas-rule" aria-hidden="true" />{top('dice', t('terrainDoor'), () => { if (dicing) { setDicing(false); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}{top('blank', t('atlasEmpty'), wipe)}</> : null}
       </div>
       {wide && !p.flat ? (
         <div className="wz-atlas-corner" data-atlas-ui="">

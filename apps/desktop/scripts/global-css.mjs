@@ -83,6 +83,7 @@ export const MODULE_PARTS = {
     'components/board/useDiceHost.ts',   // STUDIO's dice: what the tray at a Board's foot may read and write
     'components/board/PlaceSign.tsx',   // part F: a place on the land stands as a sign and a name
     'components/board/BoardFilter.tsx',   // T5: the filter row at the Board's head
+    'components/board/ImportHere.tsx',   // Import, on a Board (Nick, Dec 31): the list in the right-hand menu
     'components/board/tagChips.ts',   // T1: a tag on a Card's face, drawn as a chip
     'components/board/TagPicker.tsx',   // T2: the "#" list in a Card's editor
   ],
