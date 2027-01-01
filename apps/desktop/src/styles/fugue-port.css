@@ -1,4 +1,4 @@
-/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 481 of those). */
+/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 482 of those). */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-fugue] .wz-reorg-where, :root[data-fugue] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-fugue] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -803,6 +803,7 @@
 /* ---- from 83-board-views.css ---- */
 :root[data-fugue]:not([data-page='light']) :is(.wz-srow, .board-outline){ --card-stock: #23272B; --ink-on-card: #E6E8EA; }
 :root[data-fugue][data-page='light'] :is(.wz-srow, .board-outline){ --card-stock: #FFFFFF; --ink-on-card: #141414; }
+:root[data-fugue] .walk-side{ transition: none; }
 /* ---- from 84-page-sheets.css ---- */
 :root[data-fugue]:not([data-page='light']) .wz-pgs{ --card-stock: #23272B; --ink-on-card: #E6E8EA; }
 :root[data-fugue][data-page='light'] .wz-pgs{ --card-stock: #FFFFFF; --ink-on-card: #141414; }
