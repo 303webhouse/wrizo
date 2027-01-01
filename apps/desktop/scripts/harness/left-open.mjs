@@ -77,7 +77,10 @@ await withHarness(async (app) => {
   const after = await stored();
   await q("location.hash = '#/page/page-road'"); await waitSoft("!!document.querySelector('[data-world-door]')", 'the door'); await sleep(900);
   await press('[data-world-door]');
-  await waitSoft("!!document.querySelector('[data-world-card=\"ilse\"]')", 'the room'); await sleep(900);
+  // SUCCESSOR (FIX, Jan 1: since L137 the World shows one list at a time, and this Board's people stand in the Timeline's, behind its tab). The old line:
+  //> await waitSoft("!!document.querySelector('[data-world-card=\"ilse\"]')", 'the room'); await sleep(900);
+  await waitSoft("!!document.querySelector('[data-world-other=\"timeline\"]')", 'the room'); await sleep(900); await press('[data-world-other="timeline"]');
+  await waitSoft("!!document.querySelector('[data-world-card=\"ilse\"]')", 'the person'); await sleep(900);
   await press('[data-world-card="ilse"]');
   await press('.board-popup-backdrop [data-left-open-row]');
   const room = await seen();
