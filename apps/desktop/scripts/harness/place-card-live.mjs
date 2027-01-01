@@ -83,6 +83,8 @@ await withHarness(async (app) => {
   };
   const closeCard = async () => { await press('.board-popup-done', 900); };
   const choose = async (sel, label) => { const done = await ev(`(() => { const s = document.querySelector(${J(sel)}); if (!s) return false; const o = [...s.options].find((x) => x.textContent === ${J(label)}); if (!o) return [...s.options].map((x) => x.textContent); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`); await sleep(700); return done; };
+  // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list): the helper that stands for choose('[data-card-kind]', ...)
+  const isA = async (kind) => { await press('.board-popup [data-note-tab="settings"]'); const did = await ev(`(() => { const b = document.querySelector('.board-popup [data-note-is="${kind}"]'); if (!b) return false; b.click(); return true; })()`); await sleep(500); await press('.board-popup [data-note-tab="settings"]'); return did; };
   const toast = () => ev("(() => { const e = document.querySelector('.action-toast[data-shown=\"true\"]'); return e ? e.textContent.trim() : null; })()");
   const kinds = (boxes) => boxes.filter((b) => b.cardKindDef).map((b) => `${b.cardKindDef.id}:${b.cardKindDef.name}:${b.cardKindDef.fields.length}`).sort();
   const saved = async () => { await sleep(2600); return ev(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'pl-board') || {}).boxes || []; })()`); };
@@ -113,7 +115,9 @@ await withHarness(async (app) => {
         && boxes.filter((b) => b.kind === 'text').length === 4 && again === 'This Board already has Place.' && J(kinds(after)) === J(kinds(boxes)), { offered, said, kinds: kinds(boxes), again });
     }
     await openCard('a');
-    await choose('[data-card-kind]', 'Place');
+    // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list). The old line:
+    //> await choose('[data-card-kind]', 'Place');
+    await isA('place');
     const rows = await rowsNow();
     const face = await ev("(() => { const f = document.querySelector('.board-popup [data-card-face]'); if (!f) return null; const b = f.querySelector('.wz-cf-face-open').getBoundingClientRect(); return { kind: f.dataset.faceKind, initial: f.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height), faces: document.querySelectorAll('.board-popup [data-card-face]').length }; })()");
     ok(`F [${size[0]}]: a Place Card shows its initial in a face wider than tall, and Also Called, Size, Condition, Terrain, Weather, History`,
@@ -124,12 +128,16 @@ await withHarness(async (app) => {
 
     await take(PEOPLE);
     await openCard('h');
-    await choose('[data-card-kind]', 'House');
+    // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list). The old line:
+    //> await choose('[data-card-kind]', 'House');
+    await isA('house');
     const seat = await ev("[...(document.querySelector('.board-popup [data-card-place-pick]')?.options || [])].map((o) => o.textContent)");
     await closeCard();
     ok('S: a House’s Seat lists that Place', J(seat).includes('"Varn"'), seat);
     await openCard('b');
-    await choose('[data-card-kind]', 'Person');
+    // SUCCESSOR (FIX, Jan 1: L137 says what a note is under its Settings tab; the window has no Kind list). The old line:
+    //> await choose('[data-card-kind]', 'Person');
+    await isA('person');
     const person = await rowsNow();
     await closeCard();
     ok('A: a Person shows Also Called first under her words', person[0] === 'Also Called' && person[1] === 'Parent', person);
