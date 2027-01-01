@@ -207,7 +207,9 @@ await withHarness(async (app) => {
       await closeCard();
 
       await openCard('hesper');
-      const end = await ev("(() => { const ed = document.querySelector('.board-popup-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+      // SUCCESSOR (FIX, Jan 1: L137 gives a person's note a name field of its own, and the words stand under it). The old line:
+      //> const end = await ev("(() => { const ed = document.querySelector('.board-popup-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+      const end = await ev("(() => { const n = document.querySelector('.board-popup [data-note-name]'); if (!n) return false; n.focus(); n.setSelectionRange(n.value.length, n.value.length); return document.activeElement === n; })()");
       await app.cdp('Input.insertText', { text: ' the Elder' });
       await sleep(900);
       await closeCard();

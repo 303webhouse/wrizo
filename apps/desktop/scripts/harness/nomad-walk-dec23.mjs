@@ -77,7 +77,9 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768); await go('nk-page', '.forward-only-editor', 'dark'); await world(); await press('[data-world-split="all"]', 2600); await looked(); await sleep(900); const beside = await ev("(() => { const w = document.querySelector('.wz-split-world'); return w ? wk.head(w) : null; })()");
 
   const all = (f) => S.length === 4 && S.every((s) => { try { return !!f(s); } catch { return false; } }), say = (f) => J(S.map((s) => { try { return [s.tag, f(s)]; } catch (e) { return [s.tag, String(e).slice(0, 70)]; } }));
-  const clean = (h, tag) => h && h.on.length === 0 && h.out.length === 0 && /name/.test(h.order) && /looks.*zoom.*split/.test(h.order) && (!tag || /tag looks/.test(h.order));
+  // SUCCESSOR (FIX, Jan 1: L137's room hides the Map's name wherever the Map stands beside a list). The old line:
+  //> const clean = (h, tag) => h && h.on.length === 0 && h.out.length === 0 && /name/.test(h.order) && /looks.*zoom.*split/.test(h.order) && (!tag || /tag looks/.test(h.order));
+  const clean = (h, tag) => h && h.on.length === 0 && h.out.length === 0 && (h.tier !== 'narrow' || /name/.test(h.order)) && /looks.*zoom.*split/.test(h.order) && (!tag || /tag looks/.test(h.order));
   ok('K1 the heading in its order, nothing on anything', all((s) => s.pressed && clean(s.plain) && clean(s.tagged, true)) && narrow?.tier === 'narrow' && clean(narrow) && beside && beside.on.length === 0 && beside.out.length === 0 && /name.*looks/.test(beside.order) && /zoom/.test(beside.order), J({ wide: S.map((s) => [s.tag, s.plain?.on, s.tagged?.order, s.tagged?.on, s.tagged?.out]), narrow, beside }));
   const alone = (l) => l.slice(0, 3).every((m) => m && m.sign && !m.dot && !m.ring) && l[3] && !l[3].sign && l[3].dot;
   ok('K2 a sign stands alone, a ring round it when chosen, a Card with none keeps its point', all((s) => alone(s.board) && alone(s.room) && s.chosen.ring && s.chosen.round.off <= 1.5 && s.chosen.round.wide > s.chosen.round.sign), say((s) => [s.board.map((m) => m && [m.sign, m.dot, m.ring]), s.room.map((m) => m && [m.sign, m.dot, m.ring]), s.chosen]));

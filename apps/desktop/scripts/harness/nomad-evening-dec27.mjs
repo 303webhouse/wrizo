@@ -37,7 +37,9 @@ try {
       ['Free Write', async (t) => { await page(t, 'freewrite'); await press('[data-mode-key="freewrite"]', 2400); return ev("!!document.querySelector('.wz-dictate-mic')"); }, '.wz-dictate'],
       ["a Board's More", async (t) => { await at(app, '#/page/zb', t); return press(said('More')); }, '.wz-view-menu'],
       ["a Card's shapes", async (t) => { await at(app, '#/page/zb', t); return press('.board-box[data-box-id="c2"]', 1400); }, '.nomad-shape-strip'],
-      ["a Card's Styling", async (t) => { await at(app, '#/page/zb', t); await sign('card'); return press(said('Open Styling')); }, '.board-popup-dock'],
+      // SUCCESSOR (FIX, Jan 1: L137's new note opens in its own window, where the Styling stands under the Aa tab). The old line:
+      //> ["a Card's Styling", async (t) => { await at(app, '#/page/zb', t); await sign('card'); return press(said('Open Styling')); }, '.board-popup-dock'],
+      ["a Card's Styling", async (t) => { await at(app, '#/page/zb', t); await sign('card'); await sleep(900); if (!(await ev("!!document.querySelector('.board-popup-dock')"))) await press('[data-note-tab="text"]', 900); return ev("!!document.querySelector('.board-popup-dock')"); }, '.board-popup-dock'],
       ['the Guide', async (t) => { await at(app, '#/page/zb', t); await sign('preset'); return press(said('Not Sure?'), 1800); }, '.help-panel'],
       ['a Card, opened', async (t) => { await at(app, '#/page/zb', t); await openCard(app, 'c2'); return true; }, '.board-popup'],
       ['her Notes', async (t) => { await at(app, '#/page/nn-notes', t); return true; }, '.wz-noteshome'],
