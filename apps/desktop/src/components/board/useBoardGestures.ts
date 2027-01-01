@@ -352,7 +352,7 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
       const ox = ((createOrigin as { x: number; y: number }).x - cr.left) / W;
       const oy = ((createOrigin as { x: number; y: number }).y - cr.top) / W;
       let x: number, y: number, w: number, h: number;
-      if (!createDragged) { x = ox; y = oy; w = newCardW(boxesRef.current, pageWidthPx); h = NEW_CARD_H; }
+      if (!createDragged) { x = ox; y = oy; w = newCardW(boxesRef.current, W); h = NEW_CARD_H; }   // by the width the Board has NOW: this hand was set up before the Board was measured, and a first Card came out a third of his screen wide (Nick, Dec 31: "sizing")
       else {
         const px = (clientX - cr.left) / W, py = (clientY - cr.top) / W;
         x = Math.min(ox, px); y = Math.min(oy, py); w = Math.abs(px - ox); h = Math.abs(py - oy);

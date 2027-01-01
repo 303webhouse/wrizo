@@ -1,10 +1,14 @@
 import { useState, useEffect, useLayoutEffect, useRef, type MutableRefObject, type Dispatch, type SetStateAction } from 'react';
 import { type Box } from '../../types';
-import { naturalPx, MIN_TEXT_H, MEASURE_TOLERANCE_PX, BOARD_MAX_Y } from './geometry';
+import { SHAPED } from '../../decks/shapes';
+import { NOTE_LEAST, naturalPx, MIN_TEXT_H, MEASURE_TOLERANCE_PX, BOARD_MAX_Y } from './geometry';
 import { drawnShape, keptOnBoard, SHAPE_ASPECT } from '../../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './shapeFit';
 import { CARD_H } from '../../decks/layout';
 import { fitDealtRows } from '../../decks/rowFit';
+
+/** dealt in rows, as every preset was until Dec 31; one that stands in a shape (decks/shapes.ts) has no rows to keep level */
+const inRows = (b: Box): boolean => !!b.deckStep && !SHAPED.includes(b.deckStep.deck);
 
 export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId }: {
   pageWidthPx: number;
@@ -68,7 +72,7 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
     // (nothing touched yet) shrinks nothing. A card the writer sized by hand keeps its size whatever its words do (it still grows when its words would be clipped).
     const touched = touchedRef.current;
     const rowOf = (b: Box) => Math.round(b.y * 1e4);
-    const touchedRows = new Set(boxes.filter(b => b.deckStep && touched.has(b.id)).map(rowOf));
+    const touchedRows = new Set(boxes.filter(b => inRows(b) && touched.has(b.id)).map(rowOf));
     const noted = new Map<string, number | null>();   // what each Card stood at before, written only if this pass is shown
     const next = boxes.map(b => {
       if (b.kind !== 'text') return b;
@@ -88,9 +92,9 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
         if (Math.abs(wPx - b.w * pageWidthPx) <= MEASURE_TOLERANCE_PX && Math.abs(wPx * aspect - storedPx) <= MEASURE_TOLERANCE_PX) return b;
         return keptOnBoard({ ...b, w: wPx / pageWidthPx, h: (wPx * aspect) / pageWidthPx }, BOARD_MAX_Y);
       }
-      if (!b.sizedByHand && !b.sourceEntryId && (touched.has(b.id) || (!!b.deckStep && touchedRows.has(rowOf(b))))) {
+      if (!b.sizedByHand && !b.sourceEntryId && (touched.has(b.id) || (inRows(b) && touchedRows.has(rowOf(b))))) {
         noted.set(b.id, null);
-        const targetPx = Math.max(naturalPx(el), (b.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx);   // content height, never below the deal's own card height (a dealt card) or the least a text card can be
+        const targetPx = Math.max(naturalPx(el), (inRows(b) ? CARD_H : Math.max(MIN_TEXT_H, b.w * NOTE_LEAST)) * pageWidthPx);   // content height, never below the deal's own card height (a dealt card) or the least a text card can be
         if (Math.abs(targetPx - storedPx) <= MEASURE_TOLERANCE_PX) return b;
         return { ...b, h: targetPx / pageWidthPx };
       }

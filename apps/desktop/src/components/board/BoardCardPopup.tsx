@@ -41,8 +41,10 @@ function PopupPicture({ file }: { file: string }) {
 }
 
 export function BoardCardPopup({
-  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face, picture,
+  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face, picture, chrome,
 }: {
+  // A NOTE'S OWN WINDOW (NoteWindow.tsx; Nick, Dec 31): what stands round the words in place of the strip, the handle and Write This: her name for it and its tags at the head, three tabs at the left edge, a drawing under the words, a foot. Absent, the Card's box is as it was.
+  chrome?: { tab: 'text' | 'ink' | 'settings' | null; tabs: ReactNode; pane: ReactNode; head: ReactNode; under?: ReactNode; foot: ReactNode };
   // A PICTURE CARD OPENS ON ITS PICTURE (Fable, Dec 26, the comic walk): as large as the window gives, with its words under it to write in, then Kind and Write This.
   picture?: string;
   // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
@@ -87,7 +89,7 @@ export function BoardCardPopup({
   // user-facing string is themable, never a literal in JSX).
   const { t: dt } = useDeskLexicon();
   // the styling dock starts closed (the Sliver's useState(false) at card scale); declared with the hooks, above any early return [BoardEditor §11]
-  const [dockOpen, setDockOpen] = useState(false);
+  const [dockSet, setDockOpen] = useState(false), dockOpen = chrome ? chrome.tab === 'text' : dockSet;
   // THE TEXT MENU'S TWO LINES BESIDE THE CARD (EXPORT; Fable, Dec 25, 4:11 am), where the new menus are; Nomad keeps its box until it has its pictures. What her line and her caret wear is read only while the box is open.
   const textLines = edgeHere(worn) && worn !== 'nomad';
   const dockRef = useRef<HTMLDivElement>(null);
@@ -645,7 +647,9 @@ export function BoardCardPopup({
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
-        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}${picture ? ' board-popup--picture' : ''}`}
+        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}${picture ? ' board-popup--picture' : ''}${chrome ? ' wz-nw' : ''}`}
+        data-note-window={chrome ? '' : undefined}
+        data-note-pane={chrome?.tab ?? undefined}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal={beside ? undefined : true}
@@ -672,7 +676,8 @@ export function BoardCardPopup({
             a mousedown that moved focus would collapse the very selection the
             next click is about to style. */}
         {/* THE LITTLE HANDLE LEAVES THE CARD'S SIDE (Fable, Dec 25, 4:00 am): in Machina, Arbor and Flux the same button stands at the window's head beside its ×, marked Aa, and opens the same tools. Nomad keeps it on the side */}
-        {!inHead && dockGrip}
+        {chrome ? chrome.tabs : !inHead && dockGrip}
+        {chrome?.pane && <div className="board-popup-dock wz-nw-pane" data-drawn="" onMouseDown={e => { if (!(e.target instanceof Element && e.target.closest('input'))) e.preventDefault(); }}>{chrome.pane}</div>}
         {dockOpen && textLines && (
         <div ref={dockRef} className="board-popup-dock" data-drawn="" data-text-lines="" onMouseDown={e => { if (!(e.target instanceof Element && e.target.closest('input'))) e.preventDefault(); }}>
           <InkTip root={dockRef} />
@@ -696,14 +701,14 @@ export function BoardCardPopup({
             scope={cardScope} />
         </div>
         )}
-        <div className="board-popup-strip">
+        {chrome ? chrome.head : <div className="board-popup-strip">
           <span className="eyebrow board-popup-eyebrow">{where ? `Card · ${where}` : 'Card'}</span>
           {inHead && dockGrip}
           {/* the pop-up closes from an X at the strip's right end; it keeps the old Close button's class, board-popup-done, so every driver still finds it; Esc and the backdrop are unchanged [BoardEditor §19] */}
           <button type="button" className="board-popup-close board-popup-done" aria-label={dt('boardPopupClose')} title={dt('boardPopupClose')} onClick={onClose}>
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
-        </div>
+        </div>}
         {picture && <PopupPicture file={picture} />}
         {!picture && face}
         <div
@@ -717,11 +722,13 @@ export function BoardCardPopup({
           style={cardTypeStyle(fontFace, fontSize)}
         />
         {picture && face}
+        {chrome?.under}
         {/* AN OPENED CARD SAYS HER OWN WORDS FIRST (Fable, Dec 26): Kind, its fields, Where Did I Say That? and What Did You Leave Open? come after them, on every kind of Card */}
         {facts}
         {panel}
         {tagList}
-        {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}
+        {chrome?.foot}
+        {onWrite && !chrome && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}
         {/* CD4.1's foot "Close" button retired by card-close-x: the X in the strip above
             is the close control now (it carries the class board-popup-done). */}
       </div>

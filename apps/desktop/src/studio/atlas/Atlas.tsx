@@ -52,6 +52,8 @@ export interface AtlasProps extends MapData {
   rename: (name: string) => void;
   /** her ruler is in hand: the map lies flat and whole, and `onSheet` is told of a sheet lying exactly over its land, on which today's ruler and How Long work as they are */
   flat: boolean;
+  /** it stands in her World, whose Places list says what its signs are: the legend waits to be asked for */
+  room?: boolean;
   onSheet: (sheet: AtlasSheet | null) => void;
   /** told how to make her map as a picture, for Save as Picture */
   onPicture: (make: ((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null) => void;
@@ -68,7 +70,7 @@ const ICON: Record<string, string> = {
   words: 'M5 19L11 5h2l6 14M7.5 14h9', rub: 'M8 20l-4.5-4.5 10-11L20 11l-8.5 9zM8 9.5l6.5 6.5M8 20h12', dice: 'M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
   key: 'M4 5h4v4H4zM4 15h4v4H4zM11 7h9M11 17h9', turn: 'M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4', less: 'M6 12h12', more: 'M6 12h12M12 6v12', bin: 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6',
   undo: 'M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9', blank: 'M5 4h14v16H5zM9 12h6', whole: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
-  back: 'M14 6l-6 6 6 6', card: 'M4 5h16v14H4zM8 10h8M8 14h5', page: 'M6 3h8l5 5v13H6zM14 3v5h5',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800', back: 'M14 6l-6 6 6 6', card: 'M4 5h16v14H4zM8 10h8M8 14h5', page: 'M6 3h8l5 5v13H6zM14 3v5h5',
 };
 const Icon = ({ k }: { k: string }) => <svg className="wz-atlas-ic" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[k]} /></svg>;
 const cap = (w: string): string => w[0].toUpperCase() + w.slice(1);
@@ -115,7 +117,8 @@ export default function Atlas(p: AtlasProps) {
   /** what lies over the map: the room it leaves clear, and where the list and the row stand */
   const clear = useRef({ l: 16, r: 16, t: 60, b: 62 }), laying = useRef<[HTMLElement, number, number, number, number, string][]>([]);
   const off = useMemo(() => offLand(p.boxes, (id) => props.current.pinName(id)), [p.boxes]);
-  const showKey = legend ?? (wide || off.length > 0);
+  const showKey = legend ?? (p.room ? false : wide || off.length > 0);   // in her World the Places list is the legend (reorg/world/WorldRoom.tsx)
+  const [light, setLight] = useState(false);   // the sun and the tilt, opened from the map's corner
 
   // her Board as the map wants it; the land is worked out again only when the land she keeps is another one
   const record = landRecord(liveBoxes(p.boxes).find((b) => b.kind === 'board-meta')?.land);
@@ -133,11 +136,11 @@ export default function Atlas(p: AtlasProps) {
     tool: tool === 'peak' ? (mode.flat ? 'flatten' : 'raise') : tool === 'woods' ? (mode.wet ? 'marsh' : 'woods') : tool === 'road' ? (mode.border ? 'border' : 'road') : tool === 'site' ? 'place' : tool === 'words' ? (mode.boxed ? 'box' : mode.hand ? 'pen' : 'name') : tool,
     size: sizes[tool] ?? .1, around: mode.around, take, sign: site, built,
   });
-  const room = () => { const h = host.current!, key = h.querySelector<HTMLElement>('.wz-atlas-key'), side = h.querySelector<HTMLElement>('.wz-atlas-dock'), top = h.querySelector<HTMLElement>('.wz-atlas-top'), foot = h.querySelector<HTMLElement>('.wz-atlas-tray'); const narrow = h.clientWidth < 700, l = narrow || !side ? 0 : side.offsetLeft + side.offsetWidth + 8, t = (top?.offsetHeight ?? 44) + 16, b = (foot?.offsetHeight ?? 0) + (narrow ? (side?.offsetHeight ?? 0) + 16 : 62);
-    // the legend stands beside the map or, in a tall room (the World beside her Page), over it: whichever leaves the map larger
-    const under = key ? key.offsetTop + key.offsetHeight + 12 : 0, fits = (w: number, tall: number): number => Math.min(w, tall * A), beside = key ? h.clientWidth - key.offsetLeft + 8 : 16;
-    const over = !narrow && !!key && fits(h.clientWidth - l - 16, h.clientHeight - under - b) > fits(h.clientWidth - l - beside, h.clientHeight - t - b);
-    return { l, r: narrow ? 0 : over ? 16 : beside, t: over ? under : t, b }; };
+  // THE MAP HAS THE ROOM (Nick, Dec 31: "the maps seem kind of small ... a lot of cramped or overlapping menus"). In a wide window the tools are one strip of marks at its left and a few more in its corner, and both the options of a tool and the legend lie over the map: nothing else takes from it.
+  // While the five lands are chosen from, their tray stands under it, since it is the map she is looking at. In a narrow one the tools are along the foot, as they were.
+  const room = () => { const h = host.current!, side = h.querySelector<HTMLElement>('.wz-atlas-dock'), top = h.querySelector<HTMLElement>('.wz-atlas-top'), foot = h.querySelector<HTMLElement>('.wz-atlas-tray');
+    if (h.clientWidth < 700) return { l: 0, r: 0, t: (top?.offsetHeight ?? 44) + 16, b: (foot?.offsetHeight ?? 0) + (side?.offsetHeight ?? 0) + 16 };
+    return { l: side ? side.offsetLeft + side.offsetWidth + 12 : 0, r: 16, t: 16, b: dicing ? (foot?.offsetHeight ?? 0) + 34 : 16 }; };
 
   const follow = () => {
     const b = bar.current, h = host.current, r = rect.current; if (!b || !h || !r) return;
@@ -424,6 +427,8 @@ export default function Atlas(p: AtlasProps) {
   const size = () => slider(t('drawSize'), 'size', sizes[tool], .03, .4, (v) => setSizes((s) => ({ ...s, [tool]: v })));
   const ways = (brush: string) => chips([[brush, !mode.around, () => setMode((m) => ({ ...m, around: false }))], [t('atlasDrawAround'), mode.around, () => setMode((m) => ({ ...m, around: true }))]]);
 
+  const suns = () => <>{slider(t('atlasSun'), 'sun', sun, 0, 1, setSun)}{p.view === '3d' ? slider(t('atlasTilt'), 'tilt', stage.current?.view.cam.tilt ?? .86, .2, 1.24, (v) => stage.current?.tilt(v)) : null}</>;
+
   let tray: React.ReactNode = null;
   if (dicing) tray = <>
     <div className="wz-atlas-five">
@@ -448,7 +453,7 @@ export default function Atlas(p: AtlasProps) {
       {marking ? <p>{t('atlasLockSay')}</p> : null}
     </div>
   </>;
-  else if (tool === 'hand') tray = <>{slider(t('atlasSun'), 'sun', sun, 0, 1, setSun)}{p.view === '3d' ? slider(t('atlasTilt'), 'tilt', stage.current?.view.cam.tilt ?? .86, .2, 1.24, (v) => stage.current?.tilt(v)) : null}</>;
+  else if (tool === 'hand') tray = wide ? null : suns();
   else if (tool === 'land' || tool === 'water') tray = <>{ways(t('atlasBrush'))}{mode.around ? null : size()}</>;
   else if (tool === 'peak') tray = <>{chips([[t('drawRaise'), !mode.flat, () => setMode((m) => ({ ...m, flat: false }))], [t('atlasFlatten'), mode.flat, () => setMode((m) => ({ ...m, flat: true }))]])}{size()}</>;
   else if (tool === 'woods') tray = <>{chips([[t('drawWoods'), !mode.wet, () => setMode((m) => ({ ...m, wet: false }))], [t('drawMarsh'), mode.wet, () => setMode((m) => ({ ...m, wet: true }))]])}{ways(t('atlasBrush'))}{mode.around ? null : size()}</>;
@@ -492,18 +497,28 @@ export default function Atlas(p: AtlasProps) {
       </div>}
       {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
-      <div className="wz-atlas-top" data-atlas-ui="">
+      {wide && !p.flat ? null : <div className="wz-atlas-top" data-atlas-ui="">
         {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
         {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}
         {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}
-      </div>
+      </div>}
       <div className="wz-atlas-dock" data-atlas-ui="" role="toolbar" aria-label={t('mapTools')}>
         {TOOLS.map((k) => <button key={k} type="button" data-atlas-tool={k} aria-pressed={!dicing && tool === k} title={names[k]} onClick={() => pickTool(k)}><Icon k={k} /><span>{names[k]}</span></button>)}
         <button type="button" data-atlas-tool="card" title={t('beginNewCard')} onClick={p.newCard}><Icon k="card" /><span>{t('beginNewCard')}</span></button>
         {p.addPage ? <button type="button" data-atlas-tool="page" title={t('mapAPage')} onClick={p.addPage}><Icon k="page" /><span>{t('mapAPage')}</span></button> : null}
+        {wide && !p.flat ? <><i className="wz-atlas-rule" aria-hidden="true" />{top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}{top('blank', t('atlasEmpty'), wipe)}</> : null}
       </div>
+      {wide && !p.flat ? (
+        <div className="wz-atlas-corner" data-atlas-ui="">
+          {top('sun', t('atlasSun'), () => setLight((v) => !v), light)}
+          {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
+          {top('whole', t('atlasWhole'), () => stage.current?.whole())}
+          {top('key', t('atlasLegend'), () => setLegend(!showKey), showKey)}
+        </div>
+      ) : null}
+      {wide && !p.flat && light ? <div className="wz-atlas-sunbox" data-atlas-ui="">{suns()}</div> : null}
       {showKey ? (
         <div className="wz-atlas-key" data-atlas-ui="">
           <input maxLength={40} placeholder={t('atlasNameMap')} aria-label={t('atlasNameMap')} value={name ?? p.title} onChange={(ev) => setName(ev.target.value)} onBlur={named} onKeyDown={(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') ev.currentTarget.blur(); else if (ev.key === 'Escape') setName(null); }} />

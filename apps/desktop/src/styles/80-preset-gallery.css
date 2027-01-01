@@ -1,0 +1,39 @@
+/* THE PRESETS' GALLERY (reorg/newWindow/BoardNew.tsx; Nick, Dec 31). Three parts in one window: where she stands, at the left; the presets as pictures, in the middle; the one she points at, large, at the right. */
+:root .wz-new[data-view='board']{ display:flex; flex-direction:column; width:min(1720px, calc(100vw - 80px)); height:min(900px, calc(100vh - 56px)); max-height:none; padding:30px 0 0; overflow:hidden; }
+.wz-new[data-view='board'] .wz-new-head{ flex:none; margin:0 36px 22px; }
+.wz-pg{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:292px minmax(0, 1fr) clamp(340px, 27vw, 480px); border-top:1px solid color-mix(in srgb, var(--text-hi) 12%, transparent); }
+.wz-pg-needs{ overflow-y:auto; padding:22px 14px 22px 22px; display:flex; flex-direction:column; gap:2px; }
+.wz-pg-needs .wz-new-search{ flex:none; height:42px; margin:0 0 14px; }
+.wz-new .wz-pg-need{ flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:11px 14px; border:0; background:none; color:var(--text-hi); font-family:var(--font-contentLabel); text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; }
+.wz-pg-need > b{ font-size:16.5px; font-weight:600; line-height:1.2; } .wz-pg-need > span{ font-size:13.5px; line-height:1.3; color:var(--text-mid); }
+.wz-new .wz-pg-need:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 7%, transparent); outline:none; }
+.wz-new .wz-pg-need[aria-current='true']{ background:color-mix(in srgb, var(--text-hi) 10%, transparent); }
+.wz-pg-mine{ margin-top:auto; padding:16px 14px 0; display:flex; flex-wrap:wrap; gap:4px 22px; }
+.wz-pg-list{ position:relative; overflow-y:auto; padding:22px 22px 60px; }
+.wz-pg-list section{ margin:0 0 30px; }
+.wz-new .wz-pg-list h3{ margin:0 0 12px; font-family:var(--font-contentLabel); font-size:19px; font-weight:600; line-height:1.2; color:var(--text-hi); text-transform:none; letter-spacing:0; }
+.wz-pg-tiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(232px, 1fr)); gap:12px; margin:0; padding:0; list-style:none; }
+.wz-new .wz-pg-tile{ display:flex; flex-direction:column; align-items:stretch; width:100%; height:100%; box-sizing:border-box; padding:0 0 15px; border:0; border-radius:0; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); box-shadow:none; color:var(--text-hi); font-family:var(--font-contentLabel); text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; }
+.wz-pg-tile > .wz-shape{ width:100%; height:148px; margin-bottom:13px; padding:10px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 4%, transparent); }
+.wz-pg-tile > b{ padding:0 15px; font-size:16.5px; font-weight:600; line-height:1.25; } .wz-pg-tile > span{ padding:3px 15px 0; font-size:13.5px; line-height:1.35; color:var(--text-mid); }
+.wz-new .wz-pg-tile[data-shown]{ background:color-mix(in srgb, var(--text-hi) 10%, var(--chrome-surface)); }
+.wz-new .wz-pg-tile:focus-visible{ outline:2px solid var(--choice); outline-offset:-2px; }
+.wz-pg-look{ display:flex; flex-direction:column; min-height:0; overflow-y:auto; padding:26px 30px 26px; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); font-family:var(--font-contentLabel); }
+.wz-pg-big{ flex:none; display:grid; place-items:center; } .wz-pg-big > .wz-shape{ width:100%; height:auto; max-height:min(330px, 36vh); }
+.wz-new .wz-pg-look > h3{ margin:22px 0 4px; font-family:var(--font-contentLabel); font-size:25px; font-weight:600; line-height:1.15; color:var(--text-hi); text-transform:none; letter-spacing:0; }
+.wz-pg-look > p{ margin:0; font-size:16px; line-height:1.45; color:var(--text-mid); }
+.wz-new .wz-pg-asks h4{ margin:22px 0 8px; font-family:var(--font-contentLabel); font-size:15px; font-weight:600; line-height:1.35; color:var(--text-hi); text-transform:none; letter-spacing:0; }
+.wz-pg-asks ol{ margin:0; padding:0; list-style:none; counter-reset:a; } .wz-pg-asks li{ counter-increment:a; display:grid; grid-template-columns:24px 1fr; padding:6px 0; font-size:15px; line-height:1.45; color:color-mix(in srgb, var(--text-hi) 82%, transparent); } .wz-pg-asks li::before{ content:counter(a); color:var(--text-mid); }
+.wz-pg-go{ display:flex; align-items:center; gap:10px; margin-top:auto; padding-top:24px; }
+.wz-new .wz-pg-start{ height:46px; padding:0 40px; border:0; border-radius:0; background:var(--pg-go, #3F5526); color:#FFFDF2; font:600 16px/1 var(--font-contentLabel); text-transform:none; letter-spacing:0; cursor:pointer; } .wz-new .wz-pg-start:is(:hover, :focus-visible){ filter:brightness(1.14); }
+
+/* the shape itself: her theme's inks. The way is the app's own green, or the theme's colour for what is the app's; brass is hers and is not used here */
+.wz-shape{ --s-note:color-mix(in srgb, var(--text-hi) 88%, var(--chrome-surface)); --s-way:var(--shape-way, #8EA457); --s-soft:color-mix(in srgb, var(--text-hi) 34%, transparent); fill:none; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.wz-shape > path{ stroke:var(--s-way); stroke-width:9; } .wz-shape > path:is([data-k='dash'], [data-k='soft']){ stroke:var(--s-soft); stroke-width:6; } .wz-shape > path[data-k='dash']{ stroke-dasharray:20 18; } .wz-shape > path[data-k='fill']{ fill:var(--s-way); stroke:none; }
+.wz-shape .wz-shape-note > rect, .wz-shape[data-small] > rect{ fill:var(--s-note); stroke:none; } .wz-shape .wz-shape-note > path{ stroke:var(--chrome-surface); stroke-opacity:.42; stroke-width:13; stroke-linecap:butt; }
+.wz-shape[data-full] > path{ stroke-width:5; } .wz-shape[data-full] > path:is([data-k='dash'], [data-k='soft']){ stroke-width:3; }
+.wz-shape foreignObject > div{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:100%; height:100%; padding:6px 10px; color:#1E160D; font:600 27px/1.08 var(--font-contentLabel); text-align:center; overflow-wrap:anywhere; }
+.wz-shape > text{ fill:var(--text-mid); font:500 34px/1 var(--font-contentLabel); text-anchor:middle; }
+.wz-shape[data-small] > path{ stroke-width:.9; } .wz-shape[data-small] > path[data-k='in']{ stroke:var(--s-way); stroke-width:1; }
+@media (max-width:1240px){ .wz-pg{ grid-template-columns:240px minmax(0, 1fr); } .wz-pg-look{ display:none; } }
+@media (max-width:1620px){ .wz-pg{ grid-template-columns:250px minmax(0, 1fr) 350px; } .wz-pg-tiles{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } .wz-pg-tile > .wz-shape{ height:122px; } }

@@ -97,8 +97,8 @@ export default function MapLooks({ held, cover, view, raised, look, mapOf, onSee
     <div className={`wz-map-looks${className ? ` ${className}` : ''}`} style={style} data-map-looks="" onPointerDown={stop} onDoubleClick={stop}>
       {/* a star chart or a town is flat: no 2D or 3D to choose */}
       {sceneKind(held) ? null : <>
-        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view || raised) onSee({ view: null }); }}>{t('mapView2d')}</button>
-        <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
+        <button type="button" data-map-view="2d" aria-label={t('mapView2d')} title={t('mapView2d')} aria-pressed={view !== '3d'} onClick={() => { if (view || raised) onSee({ view: null }); }}><ViewMark d="M4 7.500l5.300-2 5.400 2 5.300-2v11l-5.300 2-5.400-2-5.300 2zM9.300 5.500v11M14.700 7.500v11" /></button>
+        <button type="button" data-map-view="3d" aria-label={t('mapView3d')} title={t('mapView3d')} aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}><ViewMark d="M12 3.500l7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700zM4.500 7.700L12 12l7.500-4.300M12 12v8.500" /></button>
       </>}
       <button type="button" ref={door} data-map-look-door="" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? shut() : setOpen(true))}>{t('mapLook')} <span aria-hidden="true">▾</span></button>
     </div>
@@ -114,6 +114,9 @@ export default function MapLooks({ held, cover, view, raised, look, mapOf, onSee
     </>
   );
 }
+
+// 2D and 3D are two marks in the map's corner (Nick, Dec 31: "2D and 3D could just be icons in a corner of the map somewhere"): a folded sheet, and a block
+const ViewMark = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
 /** SAVE AS 3D FILE's window: one line and the button */
 function File3D({ map, state, onSave, onShut }: { map: HTMLElement; state: 'open' | 'now' | 'failed'; onSave: () => void; onShut: () => void }) {

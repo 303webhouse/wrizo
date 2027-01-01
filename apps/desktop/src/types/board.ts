@@ -226,6 +226,11 @@ export interface Box {
   // A CARD'S SHAPE AND TURN (Nomad N3; Nick's yes, Dec 19). Two additive optional fields inside `boxes` (zero schema); ABSENT = no shape, not turned (None and 0 remove the key). Read and written through store/cardShape.ts:
   // a value this build does not know is kept and draws as an ordinary Card. Only Nomad draws them.
   cardShape?: string;   // 'square' | 'circle' | 'triangle' | 'hexagon'
+  // A NOTE'S OWN SETTINGS (Nick, Dec 31: "Users should be able to make Cards have no outline or heading/footer"). Each absent until she changes it; additive inside `boxes`, zero schema (store/noteParts.ts, components/board/NoteWindow.tsx).
+  head?: 'on' | 'off';   // 'on': she named it; 'off': it has no name, whatever its first line is
+  bare?: true;           // no outline and no ground of its own: her words stand on the Board
+  footOff?: true;        // its tags and ties are not shown at its foot
+  inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places
   cardTurn?: number;    // whole degrees clockwise, -179 to 180
   // BOARD CONTEXT MENU - a card on the TRASH board that stands for a tombstoned CARD (not a page): where it came from. Derived by the Trash board's reconcile, never authored; the face reads the
   // tombstoned source box. Absent on every real card.

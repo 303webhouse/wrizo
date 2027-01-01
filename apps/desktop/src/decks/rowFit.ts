@@ -1,4 +1,5 @@
 import type { Box } from '../types';
+import { SHAPED } from './shapes';
 
 // BUG 32 - a dealt deck's rows FIT THEIR CARDS. A deal lays its cards on a fixed lattice (decks/layout.ts); a card whose words need more room grows (BoardEditor's reflow floor), and before this
 // the rows under it stayed where the deal put them, so the grown card ran under the next row and its words were clipped. This is the one rule that closes that, pure and skin-independent
@@ -10,7 +11,7 @@ import type { Box } from '../types';
 // It acts only on DEALT cards (the ones carrying `deckStep`: the board's own freeform cards are never moved), only on a pass in which a dealt card's height changed, and only ever changes a height or
 // a y: it adds no field, and a pass in which nothing changed returns the same array.
 const EPS = 1e-4;
-const live = (b: Box) => b.kind === 'text' && !!b.deckStep && !b.deletedAt && !b.purgedAt;
+const live = (b: Box) => b.kind === 'text' && !!b.deckStep && !SHAPED.includes(b.deckStep.deck) && !b.deletedAt && !b.purgedAt;   // (a preset that stands in a shape has no rows: its notes grow where they are, and the lines follow)
 const sideways = (a: Box, b: Box) => a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS;
 
 /** `before` is the board as it stood, `grown` the same boxes after the reflow raised (or lowered) some `h`. Returns the boxes with the dealt rows fitted (the same array when no dealt card's height changed). */

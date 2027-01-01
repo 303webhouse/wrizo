@@ -14,7 +14,7 @@ import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { whenLent } from '../../store/mapLines';
-import { notecardExcerpt } from './geometry';
+import { NOTE_DRAW, notecardExcerpt } from './geometry';
 import { chipHtml } from './tagChips';
 import { useTagPress } from './useTagPress';
 import { notesIn } from '../../store/notesGate';
@@ -87,6 +87,28 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     return onBrushes(() => { ctx.clearRect(0, 0, canvas.width, canvas.height); paint(); });
   }, [box.strokes, box.w, box.h, box.sheet, pageWidthPx]);
   return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
+}
+
+/** What she has drawn on a note, on its face: the window's own drawing made small (NoteWindow.tsx). */
+export function NoteDrawn({ strokes }: { strokes: Stroke[] }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current, ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return undefined;
+    const paint = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      const k = (w / NOTE_DRAW.w) * dpr;
+      ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, NOTE_DRAW.w, NOTE_DRAW.h);
+      for (const s of strokes) renderStroke(ctx, s, NOTE_DRAW.w, inkColor(), undefined, darkSheetInk(canvas));
+    };
+    paint();
+    const ro = new ResizeObserver(paint); ro.observe(canvas);
+    const off = onBrushes(paint);
+    return () => { ro.disconnect(); off(); };
+  }, [strokes]);
+  return <canvas ref={ref} aria-hidden="true" className="wz-note-drawing" />;
 }
 
 /** A pin whose Page is a drawing and no words says which drawing: the drawing itself, made small (MOBILE-B's walk, 8: two cards both read "A sketch") */
@@ -163,8 +185,10 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means, named,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means, named, head, drawing,
 }: {
+  head?: 'on' | 'off';   // her name for the note, given or taken away (store/noteParts.ts)
+  drawing?: React.ReactNode;   // what she has drawn on the note (NoteWindow.tsx), under her words; the face holds no text of it
   named?: boolean;   // a person's or a place's Card: its first line is a name, a head even alone (store/cardHead.ts)
   means?: string;   // a Word's Card: What It Means, drawn under her word by CSS as `prompt` is, so it is never her text (reorg/boardFace.tsx)
   portrait?: React.ReactNode;   // her Portrait, a House's mark or a kept person at the Card's left (reorg/boardFace.tsx); absent, the Card is as it always was
@@ -205,7 +229,7 @@ export function BoardTextBox({
   const face = useRef<HTMLDivElement | null>(null);
   const faceRef = (el: HTMLDivElement | null) => { face.current = el; measureRef(boxId, el); };
   // her first line, where more stands under it, is the Card's head (store/cardHead.ts)
-  const headed = useMemo(() => (hasHead(initialText, named) ? withHead(html) : html), [html, initialText, named]);
+  const headed = useMemo(() => (hasHead(initialText, named, head) ? withHead(html) : html), [html, initialText, named, head]);
   useTickPress(face, chips, headed, onTick);
   useTagPress(face, chips && door, onTag);
   const words = (): { __html: string } => ({ __html: headed });
@@ -234,6 +258,14 @@ export function BoardTextBox({
       <div ref={faceRef} className="board-text board-face-card" data-talk-card={talk ? '' : undefined} style={typeStyle} data-prompt={prompt ?? undefined} data-studio-from={fromPage ?? undefined} data-marked={textMarks?.length ? '' : undefined}>
         {portrait}
         <div className="board-face-words" dangerouslySetInnerHTML={words()} />
+      </div>
+    );
+  }
+  if (drawing) {
+    return (
+      <div ref={faceRef} className="board-text wz-note-drawn" style={typeStyle} data-prompt={prompt ?? undefined} data-marked={textMarks?.length ? '' : undefined}>
+        <div className="wz-nw-words" dangerouslySetInnerHTML={words()} />
+        {drawing}
       </div>
     );
   }

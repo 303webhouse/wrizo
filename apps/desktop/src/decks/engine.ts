@@ -3,6 +3,7 @@ import { kindsOn, withKindDef } from '../store/cardKinds';
 import { nameKey } from '../store/cardNames';
 import type { CardKindDef, Stroke } from '../types';
 import { AFTER_HERS, bottomOf } from '../store/visualPresets';
+import { SHAPE_W, shapeOf } from './shapes';
 
 // her Board's own kind that a dealt kind would stand for: the same id, else the same name
 const kindAlready = (existing: Box[], def: CardKindDef): string | null => {
@@ -23,8 +24,11 @@ export interface MaterializedDeal {
   underTop: string | null;
 }
 
-export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, existing: Box[], strokes: Stroke[] = []): MaterializedDeal {
-  const specs = deck.deal(answers);
+/** `room`: how much of the Board she sees, its height by its width: a preset's shape is laid to be seen whole in it (decks/shapes.ts). Without it, and for a preset with no shape for that many notes, the deal stands where the deck's own file puts it. */
+export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, existing: Box[], strokes: Stroke[] = [], room?: number): MaterializedDeal {
+  const dealt = deck.deal(answers), shape = room === undefined ? null : shapeOf(deck.id, dealt.length);
+  const k = shape ? Math.min(1, Math.max(0.56, (room! * SHAPE_W) / shape.h)) : 1;   // pressed flatter where the window is, never narrower
+  const specs = shape ? dealt.map((s, i) => { const at = shape.spots[i], h = Math.max(84, at.h * (at.h > 130 ? k : Math.max(k, 0.8))); return { ...s, x: (at.x - at.w / 2) / SHAPE_W, y: Math.max(0.012, (at.y * k - h / 2) / SHAPE_W), w: at.w / SHAPE_W, h: h / SHAPE_W }; }) : dealt;
   // A BOARD SHE IS USING (Fable, Dec 23): the whole set goes under the lowest thing of hers, Card or ink, its own shape unchanged; on an empty Board nothing moves
   const hers = bottomOf(existing, strokes);
   const top = specs.reduce<(typeof specs)[number] | null>((hi, s) => (!hi || s.y < hi.y ? s : hi), null);
@@ -54,7 +58,7 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
   const seenPairs = new Set<string>();
   let threadZ = maxZ + 1 + cardBoxes.length;
   for (const spec of specs) {
-    if (!spec.threadTo || spec.threadTo.length === 0) continue;
+    if (shape || !spec.threadTo || spec.threadTo.length === 0) continue;   // a shape's own lines say what follows what
     const fromId = idByKey.get(spec.key);
     if (!fromId) continue;
     for (const otherKey of spec.threadTo) {

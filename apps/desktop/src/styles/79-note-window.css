@@ -1,0 +1,75 @@
+/* A NOTE, OPENED (components/board/NoteWindow.tsx; Nick, Dec 31). Her name for it, her tags, her words, a foot; three tabs at its left edge, as on a Page. It is paper, so its colours are the Card's own (--card-stock, --ink-on-card) in every theme;
+   its tabs and panes are the app's, so theirs are the drawn look's (58-drawn-look.css). One measure: 32 at the sides, 20 between its parts. */
+:root .board-popup.wz-nw{ --nw-side:32px; --nw-tab:44px; --wz-card-half:360px; position:relative; display:flex; flex-direction:column; width:min(720px, calc(100vw - 120px)); min-height:min(440px, 70vh); padding:0; overflow:visible; }
+:root .board-popup.wz-nw.board-popup--fields{ width:min(760px, calc(100vw - 120px)); --wz-card-half:380px; }
+
+/* the head: the name, as large as a title; the way out at its right */
+.wz-nw-head{ display:grid; grid-template-columns:1fr auto; column-gap:12px; padding:26px 18px 0 var(--nw-side); }
+.wz-nw-name{ grid-column:1; box-sizing:border-box; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--ink-on-card); font-family:var(--font-contentLabel); font-weight:600; font-size:27px; line-height:1.25; letter-spacing:0; text-transform:none; }
+.wz-nw-name::placeholder{ color:var(--ink-on-card); opacity:.42; font-weight:500; }
+.wz-nw-name:focus{ outline:none; }
+.wz-nw-head .board-popup-close{ grid-column:2; grid-row:1; align-self:start; width:36px; height:36px; display:grid; place-items:center; margin:-1px 0 0; }
+
+/* her tags */
+.wz-nw-tags{ grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; font-family:var(--font-contentLabel); font-size:14px; line-height:1; color:var(--ink-on-card); }
+.wz-nw-tag{ display:inline-flex; align-items:center; gap:2px; height:28px; padding:0 4px 0 11px; background:color-mix(in srgb, var(--ink-on-card) 9%, transparent); }
+.wz-nw-tag[data-among]{ padding-right:11px; }
+.wz-nw-tag > button{ width:22px; height:28px; padding:0; border:0; background:none; color:inherit; font-size:16px; line-height:1; opacity:.5; cursor:pointer; }
+.wz-nw-tag > button:is(:hover, :focus-visible){ opacity:1; }
+.wz-nw-tagadd, .wz-nw-near > button{ height:28px; padding:0 11px; border:0; background:none; color:inherit; font:inherit; opacity:.66; cursor:pointer; }
+.wz-nw-tagadd{ margin-left:-11px; } .wz-nw-tag ~ .wz-nw-tagadd{ margin-left:0; }
+.wz-nw-tagadd:is(:hover, :focus-visible), .wz-nw-near > button:is(:hover, :focus-visible){ opacity:1; background:color-mix(in srgb, var(--ink-on-card) 9%, transparent); }
+.wz-nw-tagin{ width:130px; height:28px; box-sizing:border-box; padding:0 10px; border:0; border-bottom:2px solid var(--accent-rest, var(--brass)); background:color-mix(in srgb, var(--ink-on-card) 6%, transparent); color:inherit; font:inherit; }
+.wz-nw-tagin:focus{ outline:none; }
+.wz-nw-near{ display:inline-flex; gap:2px; }
+
+/* her words */
+:root .board-popup.wz-nw > .board-popup-editor{ flex:1 1 auto; min-height:170px; margin:0; padding:20px var(--nw-side) 24px; border:0; font-size:17px; line-height:1.55; }
+:root .board-popup.wz-nw > .board-popup-picture{ width:100%; max-height:44vh; object-fit:contain; margin-top:18px; }
+.wz-nw-draw{ position:relative; flex:none; margin:0 var(--nw-side) 22px; overflow:hidden; }
+.wz-nw-draw[data-live]{ background:color-mix(in srgb, var(--ink-on-card) 5%, transparent); }
+.wz-nw-draw > .wz-sheet-draw{ transform-origin:0 0; background:none; box-shadow:none; }
+.wz-nw .wz-cf-facts{ margin:0 var(--nw-side) 20px; padding:0; }
+
+/* the foot: where it is at the left, what it can become at the right */
+.wz-nw-foot{ flex:none; display:flex; align-items:center; gap:4px; min-height:64px; padding:0 16px 0 calc(var(--nw-side) - 10px); border-top:1px solid var(--card-hairline); color:var(--ink-on-card); font-family:var(--font-contentLabel); font-size:14.5px; }
+.wz-nw-where, .wz-nw-also{ display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 10px; min-width:0; border:0; background:none; color:inherit; font:inherit; opacity:.72; }
+.wz-nw-where > span{ max-width:22ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-nw-also{ cursor:pointer; opacity:.5; }
+.wz-nw-also:is(:hover, :focus-visible){ opacity:1; background:color-mix(in srgb, var(--ink-on-card) 7%, transparent); }
+.wz-nw-also[aria-pressed='true']{ opacity:1; background:color-mix(in srgb, var(--ink-on-card) 9%, transparent); }
+.wz-nw-go{ position:relative; display:flex; margin-left:auto; }
+.wz-nw-save, .wz-nw-more{ height:40px; border:0; cursor:pointer; background:var(--nw-go, #3F5526); color:var(--nw-go-ink, #FFFDF2); font:600 15px/1 var(--font-contentLabel); }
+.wz-nw-save{ padding:0 24px; } .wz-nw-more{ width:38px; display:grid; place-items:center; padding:0; border-left:1px solid color-mix(in srgb, var(--nw-go-ink, #FFFDF2) 28%, transparent); }
+:is(.wz-nw-save, .wz-nw-more):is(:hover, :focus-visible, [aria-expanded='true']){ filter:brightness(1.12); }
+.wz-nw-menu{ position:absolute; right:0; bottom:calc(100% + 6px); z-index:3; display:flex; flex-direction:column; width:236px; padding:6px; background:var(--card-stock); box-shadow:0 10px 34px rgba(0,0,0,.34), 0 0 0 1px var(--card-hairline); }
+.wz-nw-menu > button{ display:flex; align-items:center; gap:12px; height:42px; padding:0 12px; border:0; background:none; color:var(--ink-on-card); font:500 15px/1 var(--font-contentLabel); text-align:left; cursor:pointer; }
+.wz-nw-menu > button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--ink-on-card) 8%, transparent); outline:none; }
+
+/* the tabs, flush against its left edge, and the pane that opens past them */
+.wz-nw-tabs{ position:absolute; right:100%; top:26px; display:flex; flex-direction:column; gap:3px; }
+:root .wz-nw-tabs > .wz-nw-tab:not(#_){ position:static; transform:none; display:grid; place-items:center; width:var(--nw-tab); height:var(--nw-tab); margin:0; padding:0; border:0; border-radius:0; opacity:1; background:var(--nw-tab-ground, var(--ink-800)); color:var(--nw-tab-ink, var(--text-hi)); font:600 16px/1 var(--font-contentLabel); cursor:pointer; }
+:root .wz-nw-tabs > .wz-nw-tab:not(#_) > b{ font-weight:600; }
+:root .wz-nw-tabs > .wz-nw-tab:not(#_):is(:hover, :focus-visible){ filter:brightness(1.14); }
+:root .wz-nw-tabs > .wz-nw-tab:not(#_)[aria-expanded='true']{ background:var(--brass); color:#1B1206; }
+:root:root[data-theme] .board-popup.wz-nw > .board-popup-dock{ position:absolute; right:calc(100% + var(--nw-tab)); left:auto; top:26px; bottom:auto; transform:none; box-sizing:border-box; width:min(336px, calc(50vw - var(--wz-card-half) - var(--nw-tab) - 10px)); max-width:none; max-height:calc(100vh - 80px); overflow-y:auto; margin:0; padding:18px; border:0; border-radius:0; background:var(--drawn-ground); color:var(--drawn-ink); box-shadow:0 10px 34px rgba(0,0,0,.28); }
+.wz-nw-set > h4{ margin:20px 0 8px; font:600 14px/1.2 var(--font-contentLabel); letter-spacing:0; text-transform:none; color:var(--drawn-ink); } .wz-nw-set > h4:first-child{ margin-top:0; }
+.wz-nw-kinds{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; }
+:root .wz-nw-set:not(#_) .wz-nw-kinds > .drawn-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; height:78px; padding:0 4px; border:0; font:500 13.5px/1.1 var(--font-contentLabel); cursor:pointer; }
+.wz-nw-sizes{ display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; }
+:root .wz-nw-set:not(#_) .wz-nw-sizes > .drawn-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; height:60px; padding:0 2px; border:0; font:500 13px/1.1 var(--font-contentLabel); cursor:pointer; }
+.wz-nw-colors{ display:flex; gap:6px; }
+.wz-nw-colors > button{ flex:1; height:30px; padding:0; border:0; cursor:pointer; background:var(--reorg-tag-fill, var(--drawn-fill)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--drawn-ink) 20%, transparent); }
+.wz-nw-colors > button[data-note-color='']{ background:linear-gradient(to top right, transparent calc(50% - 1px), var(--drawn-quiet) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--drawn-fill); }
+.wz-nw-colors > button[aria-checked='true']{ box-shadow:0 0 0 2px var(--drawn-ground), 0 0 0 4px var(--brass); }
+.wz-nw-switch{ display:flex; align-items:center; justify-content:space-between; width:100%; height:38px; padding:0; border:0; background:none; color:var(--drawn-ink); font:500 14.5px/1 var(--font-contentLabel); text-align:left; cursor:pointer; }
+.wz-nw-switch > i{ position:relative; width:36px; height:20px; background:color-mix(in srgb, var(--drawn-ink) 26%, transparent); } .wz-nw-switch > i::after{ content:''; position:absolute; top:3px; left:3px; width:14px; height:14px; background:var(--drawn-ground); transition:transform .14s ease; }
+.wz-nw-switch[aria-checked='true'] > i{ background:var(--brass); } .wz-nw-switch[aria-checked='true'] > i::after{ transform:translateX(16px); background:#1B1206; }
+
+/* on the Board: a note with no outline is her words on the Board; a drawing lies under the words; a foot she has put away */
+:root .board-box[data-bare]:not(#_):not([data-selected='true']):not([data-target='true']){ background:none; border-color:transparent; box-shadow:none; }
+:root .board-box[data-bare]:not(#_) > .board-text{ background:none; }
+:root .board-box[data-foot-off]:not(#_) > .board-card-footer{ display:none; }
+.wz-nw-words{ white-space:pre-wrap; overflow-wrap:anywhere; }
+.wz-note-drawing{ display:block; width:100%; aspect-ratio:1000 / 380; margin-top:6px; }
+@media (max-width:1100px){ :root:root[data-theme] .board-popup.wz-nw > .board-popup-dock{ right:auto; left:0; width:min(336px, 90vw); z-index:4; } }

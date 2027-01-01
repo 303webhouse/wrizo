@@ -45,6 +45,7 @@ export interface InkOpts {
   onNewSheet?: (shape: SheetShape) => void;
   /** an open Sheet only: the Frames row (VISUAL 2.2). */
   onSheet?: boolean;
+  onNote?: boolean;   // a note's own window: the pen, its colours and its brushes, and no more (Nick, Dec 31: "fewer options to match the needs of Cards")
   /** the Lettering row (VISUAL 2.3): an open Sheet, and a Board's own drawing. */
   lettering?: boolean;
   /** a Map Board's drawing: a name may stand along a line she draws (MAPS) */
@@ -185,7 +186,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
   const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
   // the open row is one setting for every ink tab: one this tab does not offer counts as none, or its Studio would list nothing
-  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' || opts.onSheet) && (r.id !== 'lettering' || opts.lettering)) && (r.id !== 'guides' || opts.onSheet));
+  const rows = ROWS.filter((r) => (!opts.onNote || !['frames', 'guides', 'sheets', 'lettering'].includes(r.id)) && (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' || opts.onSheet) && (r.id !== 'lettering' || opts.lettering)) && (r.id !== 'guides' || opts.onSheet));
   const guides = useGuides();   // for as long as she is on this Sheet (ink/guideTool.ts)
   const row = rows.some((r) => r.id === openRow) ? openRow : null;
   const [brushes, setBrushes] = useState(false);

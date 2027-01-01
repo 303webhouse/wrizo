@@ -42,6 +42,8 @@ import { WhereSaidOnCard } from '../WhereSaid';
 import { useWorldTrip, worldTrip } from './worldTrip';
 import { landRecord } from '../../store/boardLand';
 import { lookInForce } from '../../studio/map/looks/names';
+import { placesOn } from '../../studio/atlas/board';
+import { SITE } from '../../studio/atlas/signs';
 import { atlasOn } from '../../studio/atlas/gate';   // the new map has its own two presses on an empty Map (MAPS)
 import { sceneKind } from '../../store/sceneKind';
 import { useArriving } from '../../studio/world/arriving';
@@ -55,10 +57,14 @@ import { useRoomSearch } from '../search/RoomSearch';
 // NO CARD COVERS THE MAP: an opened Card stands in a side panel's place (the pop-up's own "beside" seat).
 
 // a person's road across the Map (MAPS; studio/map/follow/), loaded once she has chosen a person
+import '../../styles/82-world-room.css';
 const WorldFollow = lazy(() => import('../../studio/map/follow/WorldFollow'));
 
 type Side = WorldSlot;
-const NAMES: Record<Side, DeskTermId> = { people: 'guideProjBoardTtPeople', map: 'boardKindMap', timeline: 'guideProjBoardTimeline' };
+/** what may stand at the Map's right: one at a time, three tabs (Nick, Dec 31: "Let's have People, Places, and Timelines be three tabs that a User switches between instead of having them on top of each other"). Places is the Map's own Board, read as a list */
+type Listed = 'people' | 'places' | 'timeline';
+const LISTS: readonly Listed[] = ['people', 'places', 'timeline'];
+const NAMES: Record<Side | 'places', DeskTermId> = { people: 'guideProjBoardTtPeople', places: 'worldPlaces', map: 'boardKindMap', timeline: 'guideProjBoardTimeline' };
 const MID = 1000;    // the Map and its right side
 const TALL = 740;    // room for both lists, one above the other
 const SAVE_MS = 600;
@@ -153,6 +159,11 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 interface Opened { slot: Side; board: string | null; card: string; draft?: Box; trial?: Box[]; tried?: ((was: Box[]) => Box[])[] }
 interface Seat { top: number; right: number; width: number; bottom: number }
 
+const LIST_MARK: Record<Side | 'places', string> = {
+  people: 'M12 11.500a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200zM5 20c.5-3.800 3.300-5.700 7-5.700s6.500 1.900 7 5.700', places: 'M12 21s6.300-6.200 6.300-11.100a6.300 6.300 0 1 0-12.600 0C5.700 14.800 12 21 12 21zM12 12.300a2.400 2.400 0 1 0 0-4.800 2.400 2.400 0 0 0 0 4.800z',
+  timeline: 'M6 3.500v17M6 7.500h.01M10.500 7.500h9M6 12.500h.01M10.500 12.500h6M6 17.500h.01M10.500 17.500h8', map: 'M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13',
+};
+const ListMark = ({ of }: { of: Side | 'places' }) => <svg className="wz-world-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LIST_MARK[of]} /></svg>;
 const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
 
 /** The whole World beside her Page (the brief, 3a; reorg/split/SplitHost.tsx): the same table, laid out by the width of the split's side. Her Page saves as she types; this draws again only when a Board of her
@@ -180,11 +191,11 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     return () => watch.disconnect();
   }, [table]);
   const theme = useTheme(), named = useRailNames() && theme === 'plateau';   // Arbor's rail has its words beside it: with them on, the room begins after them (CHAT 1 saw them printed over the first head, Dec 31)
-  const tier = width < MID ? 'narrow' : height >= TALL ? 'both' : 'mid';
+  const tier = (width < MID ? 'narrow' : 'mid') as 'narrow' | 'mid' | 'both';   // (until Dec 31 a tall window stacked the two lists, 'both')
   // sizes go by the width the room is given: 0 at a 1366 screen's, 1 at a 2560's, even between (the stylesheet's --wt)
   const given = Math.min(1, Math.max(0, (width - 1366) / 1194));
-  const [side, setSide] = useState<'people' | 'timeline'>('people');
-  const [one, setOne] = useState<Side>('map');
+  const [side, setSide] = useState<Listed>('people');
+  const [one, setOne] = useState<Side | 'places'>('map');
   const [open, setOpen] = useState<Opened | null>(null);
   const [seat, setSeat] = useState<Seat | null>(null);
 
@@ -234,7 +245,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   // nothing is listed before the room has been measured: that first drawing shows no panel
   const people: PersonRow[] = peopleBoard && width ? peopleRows(peopleBoard, boards) : [];
   const events: EventRow[] = timelineBoard && width ? timelineRows(timelineBoard, boards, words) : [];
-  const counts: Record<Side, number> = { people: people.length, map: 0, timeline: events.length };
+  const places = mapBoard && width ? placesOn(mapBoard.boxes) : [];
+  const counts: Record<Side | 'places', number> = { people: people.length, places: places.length, map: 0, timeline: events.length };
   const carried = tag !== null && width ? carrying(tag, { has: true, people: { board: peopleBoard?.id ?? null, others: [] }, map: { board: mapBoard?.id ?? null, others: [] }, timeline: { board: timelineBoard?.id ?? null, others: [] } }, boards) : null;
   const off = (slot: Side, card: string): '' | undefined => (carried && !carried[slot].includes(card) ? '' : undefined);
   const quietOnMap = carried && mapBoard ? new Set(liveBoxes(mapBoard.boxes).filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && !carried.map.includes(b.id)).map((b) => b.id)) : undefined;
@@ -242,9 +254,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
 
   // where an opened Card stands: it takes a panel's place whole (picture 06a), never the Map's: where both lists show, the other one's, and more of the side than that list had, so that the list she pressed stays in sight; else the list that shows
   // narrow: one panel at a time, the Map first; a list's opened Card keeps its list in view while the grip narrows the room
-  const shown: Side = open && open.slot !== 'map' && tier === 'narrow' ? open.slot : one;
-  const seatSlot: Side = tier === 'both' ? (open?.slot === 'timeline' ? 'people' : 'timeline') : tier === 'mid' ? side : shown;
-  const pickNarrow = (s: Side) => { setOne(s); if (s !== 'map') setSide(s); };
+  const shown: Side | 'places' = open && open.slot !== 'map' && tier === 'narrow' ? open.slot : one;
+  const seatSlot: Side | 'places' = tier === 'both' ? (open?.slot === 'timeline' ? 'people' : 'timeline') : tier === 'mid' ? side : shown;
+  const pickNarrow = (s: Side | 'places') => { setOne(s); if (s !== 'map') setSide(s); };
   const seatAt = (): void => {
     const at = table?.querySelector<HTMLElement>(`[data-world-panel="${seatSlot}"] [data-world-body]`);
     if (!at) return;
@@ -366,10 +378,10 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   useFacesKeeper(dice.keep, peopleBoard?.id);   // Faces, asked for from Find in her World, keeps here
 
   // the pressed tag stands by the Map's name; where the Map is not shown, by the name that is
-  const chipIn: Side = tier === 'narrow' && shown !== 'map' ? side : 'map';
-  const head = (panel: Side, names: Side[], on: Side, pick: (s: Side) => void, add?: { label: string; act: () => void }) => {
-    const here = standing(panel);
-    const choices = [room[panel].board, ...room[panel].others].map(byId).filter((b): b is WorldBoard => !!b);
+  const chipIn: Side | 'places' = tier === 'narrow' && shown !== 'map' ? side : 'map';
+  const head = (panel: Side | 'places', names: readonly (Side | 'places')[], on: Side | 'places', pick: (s: Side | 'places') => void, add?: { label: string; act: () => void }) => {
+    const slot: Side = panel === 'places' ? 'map' : panel, here = standing(slot);
+    const choices = panel === 'places' ? [] : [room[slot].board, ...room[slot].others].map(byId).filter((b): b is WorldBoard => !!b);
     const split = came && here && <button type="button" className="wz-world-add" data-world-split={panel} aria-label={t('reorgSplitOpen')} title={t('reorgSplitOpen')} onClick={() => beside(here.id)}>
       <SplitMark />
     </button>;
@@ -388,22 +400,22 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
         <header className="wz-world-head">
           {names.map((n) => (n === on
             ? <Fragment key={n}>
-                <h2 data-world-name={n}>{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
-                {choices.length > 1 && <button type="button" className="wz-world-pick" data-world-pick={panel} aria-haspopup="menu" aria-expanded={menu === panel} aria-label={t('worldOtherBoard')} title={t('worldOtherBoard')} onClick={() => setMenu(menu === panel ? null : panel)}>▾</button>}
+                <h2 data-world-name={n}>{names.length > 1 && <ListMark of={n} />}{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
+                {choices.length > 1 && <button type="button" className="wz-world-pick" data-world-pick={panel} aria-haspopup="menu" aria-expanded={menu === panel} aria-label={t('worldOtherBoard')} title={t('worldOtherBoard')} onClick={() => setMenu(menu === slot ? null : slot)}>▾</button>}
               </Fragment>
-            : <button key={n} type="button" className="wz-world-other" data-world-other={n} onClick={() => pick(n)}>{t(NAMES[n])}</button>))}
+            : <button key={n} type="button" className="wz-world-other" data-world-other={n} onClick={() => pick(n)}><ListMark of={n} />{t(NAMES[n])}</button>))}
           {panel === chipIn && tag !== null && <button type="button" className="wz-world-tagoff" data-world-tag-off="" aria-label={`#${tag}: ${t('boardPopupClose')}`} title={t('boardPopupClose')} onClick={() => setTag(null)}>#{tag} <span aria-hidden="true">×</span></button>}
           <span className="wz-world-spring" />
           {panel === 'timeline' && on === 'timeline' && agedRow && <button type="button" className="wz-world-builtin" data-world-ages-off="" title={t('boardPopupClose')} onClick={() => setAged(null)}>{t('worldBuiltIn')} <span aria-hidden="true">×</span></button>}
           {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
           {split}
         </header>
-        {menu === panel && (
+        {menu === slot && panel !== 'places' && (
           <div className="wz-world-menu" data-world-menu="" role="menu">
-            {choices.map((b) => <button key={b.id} type="button" role="menuitemradio" aria-checked={here?.id === b.id} data-world-board={b.id} onClick={() => { flushRef.current(); setOpen(null); setPicked((p) => ({ ...p, [panel]: b.id })); setMenu(null); }}>{b.name}</button>)}
+            {choices.map((b) => <button key={b.id} type="button" role="menuitemradio" aria-checked={here?.id === b.id} data-world-board={b.id} onClick={() => { flushRef.current(); setOpen(null); setPicked((p) => ({ ...p, [slot]: b.id })); setMenu(null); }}>{b.name}</button>)}
           </div>
         )}
-        {here && here.id !== room[panel].board && <p className="wz-world-note" data-world-note={panel}>{t('worldBackNext').replace('{name}', () => t(NAMES[panel]))}</p>}
+        {here && here.id !== room[slot].board && <p className="wz-world-note" data-world-note={panel}>{t('worldBackNext').replace('{name}', () => t(NAMES[panel]))}</p>}
       </>
     );
   };
@@ -473,7 +485,22 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     </div>
   );
 
-  const panel = (slot: Side, names: Side[], pick: (s: Side) => void) => {
+  // HER PLACES, each with the sign it wears on the map: the map's own legend, and the way to a place. A press opens its note; the map brings it into view (studio/atlas)
+  const placesList = () => (
+    <div className="wz-world-body" data-world-body="" data-world-rows="places">
+      {places.map((r) => (
+        <div key={r.card} className="wz-world-row wz-world-place" data-world-off={off('map', r.card)} data-world-lit={open?.card === r.card ? '' : undefined}>
+          <button type="button" className="wz-world-open" data-world-card={r.card} aria-pressed={open?.card === r.card} onClick={() => press('map', mapBoard!.id, r.card)}>
+            <span className="wz-world-sign" aria-hidden="true"><svg viewBox="-1 -4 50 50" dangerouslySetInnerHTML={{ __html: (SITE[r.sign] ?? SITE.village).art }} /></span>
+            <span className="wz-world-words"><span className="wz-world-name">{plain(r.name) || t('reorgUntitled')}</span><span className="wz-world-house">{(SITE[r.sign] ?? SITE.village).name}</span>{r.words && <span className="wz-world-line">{plain(r.words)}</span>}</span>
+          </button>
+        </div>
+      ))}
+      {!places.length && <p className="wz-world-none">{t('worldNoPlaces')}</p>}
+    </div>
+  );
+
+  const panel = (slot: Side | 'places', names: readonly (Side | 'places')[], pick: (s: Side | 'places') => void) => {
     if (slot === 'map') {
       const map = mapBoard ? getJournalEntry(mapBoard.id) : null;
       return (
@@ -483,15 +510,15 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} plain={roadStands} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet; a land is something on it (it is held in the Board's settings, not as a stroke or a Card) */}
             {!land?.held && !(map && atlasOn()) && (!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
-            {STUDIO_GATE && <DiceDoor key={drawerId} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
+            {STUDIO_GATE && <DiceDoor key={drawerId} mark={false} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
           </div>
         </section>
       );
     }
     return (
       <section key={tier === 'both' ? slot : 'side'} className={`wz-world-panel wz-world-side wz-world-${slot}`} data-world-panel={slot} aria-label={t(NAMES[slot])}>
-        {head(slot, names, slot, pick, slot === 'people' ? { label: t('worldAddPerson'), act: addPerson } : { label: t('worldAddEvent'), act: () => addEvent(events[events.length - 1]?.card ?? null) })}
-        {slot === 'people' ? peopleList() : timelineList()}
+        {head(slot, names, slot, pick, slot === 'places' ? undefined : slot === 'people' ? { label: t('worldAddPerson'), act: addPerson } : { label: t('worldAddEvent'), act: () => addEvent(events[events.length - 1]?.card ?? null) })}
+        {slot === 'people' ? peopleList() : slot === 'places' ? placesList() : timelineList()}
       </section>
     );
   };
@@ -501,10 +528,10 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
       <div className="wz-world-rule" data-world-rule="" aria-hidden="true" />
       {/* two places that keep their keys through every width, so the grip never makes the Map again: a place not shown is not drawn over */}
       {width > 0 && [
-        <div key="map" className="wz-world-mapcell" hidden={tier === 'narrow' && shown !== 'map'}>{panel('map', tier === 'narrow' ? ['people', 'map', 'timeline'] : ['map'], pickNarrow)}</div>,
+        <div key="map" className="wz-world-mapcell" hidden={tier === 'narrow' && shown !== 'map'}>{panel('map', tier === 'narrow' ? ['map', ...LISTS] : ['map'], pickNarrow)}</div>,
         tier === 'both' ? <div key="p" className="wz-world-cell" data-lists={open && openBox ? (seatSlot === 'timeline' ? 'people' : 'timeline') : 'both'}>{panel('people', ['people'], () => {})}{panel('timeline', ['timeline'], () => {})}</div>
-          : tier === 'mid' ? <div key="p" className="wz-world-cell">{panel(side, ['people', 'timeline'], (s) => setSide(s as 'people' | 'timeline'))}</div>
-            : <div key="p" className="wz-world-cell" hidden={shown === 'map'}>{panel(shown === 'map' ? side : shown, ['people', 'map', 'timeline'], pickNarrow)}</div>,
+          : tier === 'mid' ? <div key="p" className="wz-world-cell">{panel(side, LISTS, (s) => setSide(s as Listed))}</div>
+            : <div key="p" className="wz-world-cell" hidden={shown === 'map'}>{panel(shown === 'map' ? side : shown, ['map', ...LISTS], pickNarrow)}</div>,
       ]}
       {width > 0 && chose.current && <Suspense fallback={null}><WorldFollow onStands={setRoadStands} room={table} boards={boards} people={peopleBoard?.id ?? null} map={mapBoard?.id ?? null} timeline={timelineBoard?.id ?? null}
         chosen={aged} asked={asked} onStart={() => shutRef.current()} /></Suspense>}

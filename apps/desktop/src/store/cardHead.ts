@@ -1,11 +1,10 @@
+import { isNamed, type NoteHead } from './noteParts';
+
 // A CARD HAS A HEAD (Fable, Dec 26, 12:39). Where a Card has a first line and more under it, that line is its head in every look, at 600. A person's and a place's name is a head even alone.
 // A Card of one paragraph has none. The line is HERS, ended by her own break, never where the screen turns it over (so no ::first-line can say it).
 
-/** Whether these words have a head. `named`: a person's or a place's Card, whose first line is a name. */
-export function hasHead(text: string | undefined, named = false): boolean {
-  const lines = (text ?? '').split('\n');
-  return !!lines[0].trim() && (named || lines.slice(1).some((l) => !!l.trim()));
-}
+/** Whether these words have a head (store/noteParts.ts isNamed: one rule for the Board and for the note's own window). `named`: a person's or a place's Card, whose first line is a name. */
+export const hasHead = (text: string | undefined, named = false, head?: NoteHead): boolean => isNamed(text, named, head);
 
 /** The drawn words with their first line wrapped. Marks that run on past her line break (bold, an underline) are shut before it and opened again after, and not one character is added or lost. */
 export function withHead(html: string): string {

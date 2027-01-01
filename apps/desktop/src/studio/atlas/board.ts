@@ -171,6 +171,14 @@ const recordOn = (boxes: readonly Box[]): BoardLand | null => landRecord(liveBox
 const seaOn = (d: Float32Array | null) => (x: number, y: number): boolean => !d || d[(clamp(Math.floor(y * GH), 0, GH - 1) * GW + clamp(Math.floor((x / A) * GW), 0, GW - 1)) * 4] < 0;
 
 /** where a box stands: a place by its foot, any other by its middle */
+/** Her places, as the World's own list shows them (reorg/world/WorldRoom.tsx): each with the sign it wears on the map, by name. */
+export function placesOn(all: readonly Box[]): { card: string; name: string; sign: string; words: string; text: string }[] {
+  const boxes = liveBoxes(all);
+  return boxes.filter((b) => isPlace(boxes, b)).map((b) => {
+    const field = sizeField(boxes, b.cardKind!), lines = plainLines(b.text ?? ''), at = lines.findIndex((l) => l.trim());
+    return { card: b.id, name: placeName(b.text ?? ''), sign: signOf(field ? b.fields?.[field.id] : undefined), words: lines.slice(at + 1).join(' ').replace(TAGS, '').replace(/\s+/g, ' ').trim(), text: b.text ?? '' };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
 const standsAt = (boxes: readonly Box[], b: Box): [number, number] => (isPlace(boxes, b) ? [b.x, b.y] : [b.x + b.w / 2, b.y + b.h / 2]);
 /** HER CARDS THAT LIE OFF THE LAND: under the sheet's foot or past a side, where today's map had them in sight and this one draws nothing. The legend names them, and each opens from there (Fable, Dec 31) */
 export function offLand(all: readonly Box[], pinName: (entryId: string) => string = () => ''): { id: string; name: string }[] {

@@ -157,9 +157,15 @@ import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
 import { SIZE_DEFAULT } from '../store/fontSize';
 
 import { registerFlush } from '../store/flushRegistry';
-import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
-import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
+import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, NOTE_LEAST, NOTE_SIZES, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
+import { BoardInkBox, BoardPinBox, BoardTextBox, NoteDrawn } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
+import { CardBox, type NoteActs, type NoteSize } from './board/NoteWindow';
+import { noteIsNow, withNoteIs } from '../store/noteIs';
+import { noteParts, noteWords } from '../store/noteParts';
+import { PresetGround, shapedSets } from './board/PresetGround';
+import { PresetGuide } from './board/PresetGuide';
+import { SHAPED } from '../decks/shapes';
 import { CardFacts, CardKindPanel, CardFace, faceKind, useFieldsSetUp } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { TimelineView } from '../reorg/timeline/TimelineView';
@@ -185,6 +191,8 @@ import { useBoardKeys } from './board/useBoardKeys';
 import type { LastAction } from './board/geometry';
 import { useCardKeys, type LineHands } from './board/useCardKeys';
 import { LINKABLE, movedBy } from './board/cardKeys';
+
+const GUIDE_ROOM = 190;   // what the guide at a preset's foot takes of the Board (board/PresetGuide.tsx), and the air over it
 // FLUX3 S1 - the Schema Live view's two mount points (src/flux3/): the layer and readouts in the board frame, a node record on each card; both render only under ?flux3=1 in Flux
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
@@ -493,6 +501,12 @@ export function BoardEditor({ id }: { id: string }) {
   const deckLit = new Set(deckSteps.filter(b => isLit(b)).map(b => b.id));
   // a SUB-STEP (a card nested under a step by `parentId`) is walked and begun on its own, but the gaps line names MAIN steps only and a Deck completes when every main step is kindled (children never block it)
   const deckMain = deckSteps.filter(b => !b.parentId);
+  // THE GUIDE AT A PRESET'S FOOT (board/PresetGuide.tsx), on the Board's own view: the step she has chosen, else the one the guide is on, else the first with nothing in it
+  const [guideOff, setGuideOff] = useState(false), [guideId, setGuideId] = useState<string | null>(null), guideFresh = useRef(false);
+  const shapes = boardMode === 'open' && !isSystemBoard && boxes.some((b) => b.deckStep) ? shapedSets(boxes) : [], shaped = shapes.length > 0;
+  const guideSteps = shapes.find((x) => x.some((b) => b.id === selectedId)) ?? shapes.find((x) => x.some((b) => b.id === guideId)) ?? shapes[shapes.length - 1] ?? [];
+  const guided = shaped && !guideOff && !popupBoxId && !deckWizardOpen && !narrowBoard, stepsDone = new Set(shapes.flat().filter((b) => kindled(id, b, boxes)).map((b) => b.id));
+  const guideNow = !guided ? null : guideSteps.find((b) => b.id === selectedId)?.id ?? guideSteps.find((b) => b.id === guideId)?.id ?? guideSteps.find((b) => !stepsDone.has(b.id))?.id ?? guideSteps[0]?.id ?? null;
   const deckRewards = useDeckRewards(id, deckBoard, deckSteps.map(b => b.id), deckKindled, deckMain.map(b => b.id));
   const [walkCurId, setWalkCurId] = useState<string | null>(null);
   const [canUndo, setCanUndo] = useState(false);
@@ -720,7 +734,7 @@ export function BoardEditor({ id }: { id: string }) {
         const { sizedByHand: _s, ...rest } = b; void _s;
         const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
         if (shape && aspect) { const w = shapeWidthPx(el, shape, shapeLeastPx(shape), pageWidthPx) / pageWidthPx; return keptOnBoard({ ...rest, w, h: w * aspect }, BOARD_MAX_Y); }   // Nomad's shapes keep their proportions
-        return { ...rest, h: Math.max(naturalPx(el), (b.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx) / pageWidthPx };
+        return { ...rest, h: Math.max(naturalPx(el), (b.deckStep && !SHAPED.includes(b.deckStep.deck) ? CARD_H : Math.max(MIN_TEXT_H, b.w * NOTE_LEAST)) * pageWidthPx) / pageWidthPx };
       });
       return fitDealtRows(prev, next);
     });
@@ -1190,7 +1204,7 @@ export function BoardEditor({ id }: { id: string }) {
       actionToast.show(t((made.card ? `${world.which}PresetDone` : `${world.which}PresetHeld`) as DeskTermId));
       return;
     }
-    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes);
+    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes, pageWidthPx > 0 && areaRef.current ? Math.max(300, areaRef.current.clientHeight - GUIDE_ROOM) / pageWidthPx : undefined);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     showDealt();
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
@@ -1199,6 +1213,7 @@ export function BoardEditor({ id }: { id: string }) {
     const presetBorn = !!unbornRef.current?.descriptor.deck;
     const dealtBoxes = result.boxes;   // ONE read of the deck result's boxes (box-tombstones T11 counts raw `.boxes` readers; the ternary below used to read it twice)
     setBoxes(prev => { const next = [...prev, ...dealtBoxes]; return presetBorn ? withHomeView(next, doorHome('preset').homeView, generateId) : next; });
+    setGuideOff(false); setGuideId(result.firstCardId); guideFresh.current = true;   // the guide asks its first question
     armStartHere(id, result.firstCardId, result.dealtIds);
     setStartHereCardId(result.firstCardId);
     if (result.underTop) showFrom(result.underTop);
@@ -1816,6 +1831,7 @@ export function BoardEditor({ id }: { id: string }) {
           className="board-canvas"
           data-line-look={namedKind === 'map' ? lookInForce(mapLand.tried ?? mapLand.look, theme) : undefined}
           data-card-sizes=""
+          data-shaped={shaped ? '' : undefined}
           data-thread-armed={threadArmedFrom != null ? 'true' : 'false'}
           data-dragging={isDragging ? 'true' : 'false'}
           style={{ position: 'relative', width: pageWidthPx, height: canvasHeightPx, background: 'var(--paper)', ...cardSizeVars(theme, pageWidthPx) }}
@@ -1879,6 +1895,7 @@ export function BoardEditor({ id }: { id: string }) {
               dashed olive line, hidden until a thread-drag is in progress
               — its own endpoint is updated imperatively (never through
               React state) by the pointer-effect above. */}
+          {shaped && <PresetGround boxes={boxes} width={pageWidthPx} height={canvasHeightPx} />}
           <svg
             className="board-connections"
             data-thread-armed={threadArmedFrom != null ? 'true' : 'false'}
@@ -1990,6 +2007,11 @@ export function BoardEditor({ id }: { id: string }) {
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
+              data-bare={box.bare ? '' : undefined}
+              data-guide-now={box.id === guideNow ? '' : undefined}
+              data-step-no={shaped && box.deckStep ? (shapes.find((x) => x.includes(box))?.indexOf(box) ?? -1) + 1 || undefined : undefined}
+              data-has-words={stepsDone.has(box.id) ? '' : undefined}
+              data-foot-off={box.footOff ? '' : undefined}
               data-on-drawing={onDrawing?.has(box.id) ? '' : undefined}
               {...look.marks}
               data-selected={selected ? 'true' : 'false'}
@@ -2026,6 +2048,8 @@ export function BoardEditor({ id }: { id: string }) {
                   sourceEntryId={box.sourceEntryId}
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
+                  head={box.head}
+                  drawing={box.strokes?.length ? <NoteDrawn strokes={box.strokes} /> : undefined}
                   fromPage={placeChip(id, boxes, box)}
                   prompt={greyToShow(box)}
                   means={meanings.get(box.id)}
@@ -2270,15 +2294,33 @@ export function BoardEditor({ id }: { id: string }) {
   const aside = asideRef.current.at;
   const beside = boardMode === 'chart' && chartAt ? chartAt : aside ?? undefined;
   // the Card's own box: drawn over the canvas, and over the Table
+  // A NOTE'S OWN WINDOW (Nick, Dec 31): every Card of her words, opened over the Board. Beside the people chart, and for a copy of a Page's words, the Card's box is as it was.
+  const openNote = !!popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId && !beside && !isSystemBoard ? popupBox : null;
+  const setNote = (boxId: string, patch: Partial<Box>) => setBoxes((prev) => prev.map((b) => { if (b.id !== boxId) return b; const next = { ...b, ...patch, updatedAt: new Date().toISOString() }; for (const k of Object.keys(patch) as (keyof Box)[]) if (patch[k] === undefined) delete next[k]; return next; }));
+  const shutNote = (then: () => void) => { setSelectedId(openNote!.id); setPopupBoxId(null); requestAnimationFrame(() => then()); };
+  const noteActs: NoteActs | null = openNote && {
+    is: (what) => setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())),
+    size: (s) => { const px = NOTE_SIZES[s as 's']; if (!px) { touchedRef.current.add(openNote.id); setNote(openNote.id, { sizedByHand: undefined }); requestAnimationFrame(() => fitCard(openNote.id)); return; } setNote(openNote.id, { w: px[0] / pageWidthPx, h: px[1] / pageWidthPx, sizedByHand: true }); },
+    color: (c) => colourCard(openNote.id, c),
+    set: (patch) => setNote(openNote.id, patch),
+    strokes: (next) => { touchedRef.current.add(openNote.id); setNote(openNote.id, { strokes: next.length ? next : undefined }); },
+    ...(boxes.some((b) => b.id !== openNote.id && LINKABLE.has(b.kind)) ? { connect: () => shutNote(() => lineRef.current.from?.(openNote.id)) } : {}),
+    expand: () => { const now = boxesRef.current.find((b) => b.id === openNote.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); },
+    remove: () => shutNote(() => removeSelectedRef.current()),
+  };
+  const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (
-    <BoardCardPopup
+    <CardBox
+      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), sizeNow: noteSizeNow(openNote), acts: noteActs,
+        pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
+        onWords: (text: string, head?: 'on' | 'off') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
       key={beside ? `${popupBox.id}:${aside ? rewrites : 0}:${sitting.wrote}` : sitting.wrote ? `${popupBox.id}:${sitting.wrote}` : undefined}   // an answer put into its words draws the Card's box again, with them
       beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
-        facts: <><CardFacts key={popupBox.id} setUp={beside ? undefined : fieldsSetUp} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
+        facts: <><CardFacts key={popupBox.id} bare={!!openNote} setUp={beside ? undefined : fieldsSetUp} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
           <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
             connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
@@ -2470,7 +2512,7 @@ export function BoardEditor({ id }: { id: string }) {
 
   // W5 - THE GAPS LINE, in a Deck's header (the Walk and Open views): names of the steps with nothing yet, never a count; gone when every step is kindled. One line that never wraps, so the header's height - and with it
   // the page's place - cannot change when it appears or goes. In the Walk it reads on from the current step; in Open, from the first.
-  const gapsLine = deckBoard && (boardMode === 'walk' || boardMode === 'open')
+  const gapsLine = deckBoard && !shaped && (boardMode === 'walk' || boardMode === 'open')
     ? <DeckGaps order={deckMain} kindledIds={deckKindled} fromIndex={boardMode === 'walk' ? deckMain.findIndex(b => b.id === (deckSteps.find(s => s.id === walkCurId)?.parentId ?? walkCurId)) : -1} deckName={title} flux={theme === 'flux'} onJump={jumpToGap} />
     : null;
 
@@ -2784,6 +2826,9 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
+            {guided && guideNow && <PresetGuide steps={guideSteps} done={stepsDone} now={guideNow} focusFirst={guideFresh.current} onShut={() => setGuideOff(true)} onNow={(next) => { setSelectedId(null); setGuideId(next); }} onOpen={(next) => { const b = boxesRef.current.find((x) => x.id === next); if (b) openCard(b); }}
+              onAnswer={(next, body) => { const b = boxesRef.current.find((x) => x.id === next); if (b) commitText(next, noteWords({ ...noteParts(b.text, true, b.head), body })); }} />}
+            {shaped && guideOff && !popupBoxId && !narrowBoard && <button type="button" className="wz-guide-back" data-guide-back="" onClick={() => { guideFresh.current = true; setGuideOff(false); }}>{t('stepGuideBack')}</button>}
             {boardH && <BoardEdge strip={!holdsLand || boardMode !== 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={() => { lineDown(); onAddCard(); }}
               onLine={() => { if (lineWaits || threadArmedFrom != null) lineDown(); else if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = true; setLineWaits(true); } }}
