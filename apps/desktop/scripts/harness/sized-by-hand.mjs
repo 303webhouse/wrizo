@@ -145,7 +145,9 @@ await withHarness(async (app) => {
     const geo = () => q(`window.wrizoBoard().filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ id: b.id, step: b.deckStep && b.deckStep.step, y: b.y, h: b.h, x: b.x }))`);
     const dealt = await geo();
     const meth = dealt.find((c) => c.step === 'methodology');
-    const lit = dealt.find((c) => c.step === 'literature-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    // SUCCESSOR (FIX, Jan 1: the dealt step's own name is lit-review; L137 no longer stacks it straight under Methodology, so the old fallback found nothing). The old line:
+    //> const lit = dealt.find((c) => c.step === 'literature-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
+    const lit = dealt.find((c) => c.step === 'lit-review') || dealt.find((c) => c.y > meth.y && Math.abs(c.x - meth.x) < 1e-6);
     await editText(meth.id, LONG);
     await sleep(1500);
     const grown = await geo();
