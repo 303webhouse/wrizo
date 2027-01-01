@@ -6,6 +6,7 @@ import { actOn, freeOnLand, offLand, readAtlas, type BoardAct, type Done, type E
 import { onPaper, type AtlasLook } from './gate';
 import { blank, dice, reshape, rivers, type AtlasLand, type AtlasLine, type Pt, type RollShape } from './roll';
 import { endRolling, keepIn, keepRivers, rollAside, stays } from './lands';
+import { DEFS } from './defs';
 import { FLAT, SITE, SITES } from './signs';
 import { ONE, toBoard, type Sheet } from './measure';
 import { cut } from './brushes';
@@ -80,6 +81,7 @@ const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(
 
 interface Typing { box: boolean; at: Pt; x: number; y: number; sea: boolean; value: string; old?: AtlasThing }
 interface Pad { at: Pt; x: number; y: number }
+const SHADES = { __html: DEFS };
 /** one of the five she chooses from; its picture belongs to the look it was made in */
 interface Rolling { seed: number; shape: RollShape; land: AtlasLand | null; small: string; of: string }
 const PLAIN = { sea: 0, hills: 0, woods: 0 };
@@ -527,10 +529,7 @@ export default function Atlas(p: AtlasProps) {
   return (
     <div ref={host} className="wz-atlas" data-atlas="" data-board-foot={p.scoped || p.room ? undefined : ''} data-own={p.own || undefined} data-look={p.look} data-night={dusk} data-wide={wide} style={{ zIndex: p.zTop }}
       tabIndex={p.scoped ? -1 : undefined} onPointerDown={(e) => { e.stopPropagation(); if (p.scoped && !(e.target as Element).closest('input,textarea,button')) e.currentTarget.focus({ preventScroll: true }); }} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
-      <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs>
-        <linearGradient id="gf"><stop offset=".25" stopColor="var(--paper)" /><stop offset="1" stopColor="var(--shade)" /></linearGradient>
-        <linearGradient id="gr"><stop offset=".2" stopColor="var(--roof)" /><stop offset="1" stopColor="var(--roof2)" /></linearGradient>
-      </defs></svg>
+      <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs dangerouslySetInnerHTML={SHADES} /></svg>
       <svg ref={shadow} className="wz-atlas-shadow" aria-hidden="true"><polygon /></svg>
       <canvas ref={canvas} />
       <svg ref={over} className="wz-atlas-over" />

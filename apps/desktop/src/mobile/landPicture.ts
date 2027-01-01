@@ -7,6 +7,20 @@ import { painter } from '../studio/map/looks/door';
 import { coloursFor } from '../studio/map/looks/MapPicture';
 import { PLAIN } from '../studio/map/looks/plain';
 import type { LookName } from '../studio/map/looks/names';
+import type { Box, Stroke } from '../types';
+
+/** her map as the new map draws it (studio/atlas), with its places and what she wrote on it, in the look it has: for a land she made or changed there, and the only way to see land she has added at its sides. Null where this phone
+ *  cannot draw it, and for an older land: then the one below draws it. `only`: a Place's own page marks that place alone */
+export async function wholeLand(boxes: Box[], strokes: Stroke[], look: LookName, night: boolean, only?: string): Promise<string | null> {
+  const { atlasLook, atlasOn, onPaper } = await import('../studio/atlas/gate'), as = atlasLook(look);
+  if (!as || !atlasOn()) return null;
+  const [{ readAtlas }, { atlasPicture }, { wholeMap }] = await Promise.all([import('../studio/atlas/board'), import('../studio/atlas/picture'), import('../store/worldMap')]);
+  const map = readAtlas(only ? wholeMap(boxes, [...strokes].filter((s) => !s.letter), (id) => id === only) : { boxes, strokes });
+  if (!map?.land) return null;
+  const made = await atlasPicture({ look: as, night: night && !onPaper(as), view: '2d', land: { d: map.land, lines: map.lines, sheet: map.sheet }, things: map.things.filter((t) => t.is !== 'card'), seed: 21 }, false, { wide: 560, times: 3 });
+  const png = made ? await new Promise<Blob | null>((done) => made.toBlob(done, 'image/png')) : null;
+  return png ? URL.createObjectURL(png) : null;
+}
 
 /** The sheet's shape: 1600 by 1000. */
 const WIDE = 1200, TALL = 750;

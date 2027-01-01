@@ -1,0 +1,2 @@
+/** the two shades every building of the map is painted with; their colours are the look's (atlas.css). The map holds them, and so does a picture of it made where no map is open (picture.ts) */
+export const DEFS = '<linearGradient id="gf"><stop offset=".25" stop-color="var(--paper)" /><stop offset="1" stop-color="var(--shade)" /></linearGradient><linearGradient id="gr"><stop offset=".2" stop-color="var(--roof)" /><stop offset="1" stop-color="var(--roof2)" /></linearGradient>';

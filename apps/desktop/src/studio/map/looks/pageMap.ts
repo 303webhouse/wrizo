@@ -4,12 +4,14 @@
 import '@fontsource-variable/eb-garamond';
 import '@fontsource-variable/eb-garamond/wght-italic.css';
 import InlineWorker from './worker.ts?worker&inline';
-import { brushesFor, renderStroke, strokeWidth } from '../../../store/ink';
-import type { Stroke } from '../../../types';
+import { brushesFor } from '../../../store/ink';
+import type { Box, Stroke } from '../../../types';
 import { windowOf } from '../ground';
 import { ROSE_R } from '../arbor/spots';
-import { borderOps, roseOps, strapOps, type Op } from './pageFrame';
-import { inkStrokes, pageSize, titleWords, PAGE_INK, type PageAsk, type Placed } from './pagePlan';
+import { borderOps, roseOps } from './pageFrame';
+import { inkStrokes, pageSize, titleWords, type PageAsk } from './pagePlan';
+import { cutAndTurn, FACE, layDrawing, layOps, layRing, layTitle, layWords, sheet } from './pageDraw';
+import type { LookName } from './names';
 import type { Done, Job } from './worker';
 
 export { pageMapInches } from './pagePlan';
@@ -30,10 +32,12 @@ export interface PageMapWish {
   turned?: boolean;
   /** how long the map is printed, its longer side, in inches (pageMapInches) */
   inches: number;
+  /** her map as her Board keeps it, with nothing in it but what she let in: for one with land added at its sides, and for one shown in color (pageWhole.ts) */
+  whole?: { boxes: Box[]; strokes: Stroke[] };
+  /** In Color: the look it has on her Board; none: the one ink */
+  look?: LookName;
 }
 export interface PageMapPicture { png: Blob; width: number; height: number }
-
-const FACE = "'EB Garamond Variable', Georgia, serif";
 
 /** the land, drawn in the worker, which ends when it has answered */
 function drawn(job: Job): Promise<Done | null> {
@@ -47,14 +51,10 @@ function drawn(job: Job): Promise<Done | null> {
   });
 }
 
-const sheet = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  return [c, c.getContext('2d')!];
-};
-
 /** the picture of her map for her Page, a PNG at 300 dots an inch at the size asked; null if it could not be drawn */
 export async function pageMap(wish: PageMapWish): Promise<PageMapPicture | null> {
+  // all of her land, or her map in color, is drawn by the new map itself; a machine that cannot draw that has her first plot engraved, as before
+  if (wish.whole) { const { pageWhole } = await import('./pageWhole'), all = await pageWhole(wish as PageMapWish & { whole: NonNullable<PageMapWish['whole']> }); if (all) return all; }
   try {
     const z = pageSize(wish.inches), { u } = z, size = 22 * u;
     const nameFont = `600 ${size}px ${FACE}`, labelFont = `italic 500 ${size}px ${FACE}`;
@@ -82,58 +82,14 @@ export async function pageMap(wish: PageMapWish): Promise<PageMapPicture | null>
 
     const [canvas, ctx] = sheet(z.wr, z.hr);
     ctx.putImageData(new ImageData(made.pixels as Uint8ClampedArray<ArrayBuffer>, z.wr, z.hr), 0, 0);
-    // her drawing, on a sheet of its own, so that an erase takes only her ink; then all of it in the one ink. Her pen is as wide as it was on a 2560 screen (the sheet 1619 across)
-    if (drawing.length) {
-      const [layer, l] = sheet(z.wr, z.hr);
-      const across = 1600 * win.k, per = across / 1619;
-      l.translate(-win.x0 * win.k, -win.y0 * win.k);
-      for (const s of drawing) renderStroke(l, s, across, PAGE_INK, strokeWidth(s) * per);
-      l.setTransform(1, 0, 0, 1, 0, 0);
-      l.globalCompositeOperation = 'source-in';
-      l.fillStyle = PAGE_INK;
-      l.fillRect(0, 0, z.wr, z.hr);
-      ctx.drawImage(layer, 0, 0);
-    }
-    const lay = (ops: Op[]) => ops.forEach((op) => {
-      const path = new Path2D(op.d);
-      if (op.fill) { ctx.globalAlpha = op.alpha ?? 1; ctx.fillStyle = op.fill; ctx.fill(path); ctx.globalAlpha = 1; }
-      if (op.stroke) { ctx.strokeStyle = op.stroke; ctx.lineWidth = op.width ?? 1; ctx.lineCap = op.round ? 'round' : 'butt'; ctx.lineJoin = 'round'; ctx.stroke(path); }
-    });
-    lay(roseOps(plan.rose.x, plan.rose.y, (ROSE_R * win.k) / 1.012, u));
-    // a place is a plain ring, on ground left clear round it
-    const dot = (x: number, y: number, r: number, fill: string) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
-    for (const d of plan.dots) {
-      dot(d.x, d.y, 9 * u, '#FFFFFF');
-      ctx.beginPath(); ctx.arc(d.x, d.y, 6.2 * u, 0, Math.PI * 2); ctx.strokeStyle = PAGE_INK; ctx.lineWidth = 1.4 * u; ctx.stroke();
-      dot(d.x, d.y, 2.2 * u, PAGE_INK);
-    }
-    // every line stops short of her words: the white set round them on white paper shows nothing but the gap
-    const words = (text: string, at: Placed, font: string) => {
-      ctx.font = font; ctx.textAlign = at.align; ctx.textBaseline = 'alphabetic';
-      ctx.lineJoin = 'round'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5 * u; ctx.strokeText(text, at.x, at.y);
-      ctx.fillStyle = PAGE_INK; ctx.fillText(text, at.x, at.y);
-    };
-    plan.names.forEach((at, i) => { if (at) words(places[i].name, at, nameFont); });
-    plan.labels.forEach((at, i) => words(labels[i].text, at, labelFont));
-    if (plan.title && title.half) {
-      ctx.save();
-      ctx.translate(plan.title.x, plan.title.y);
-      lay(strapOps(title.half, u));
-      // her title in spaced capitals, letter by letter so that every browser spaces it the same
-      ctx.font = `600 ${title.size}px ${FACE}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = PAGE_INK;
-      const gap = title.size * 0.095, letters = [...caps], steps = letters.map((c) => ctx.measureText(c).width);
-      let x = -(steps.reduce((a, b) => a + b, 0) + gap * (letters.length - 1)) / 2;
-      letters.forEach((c, i) => { ctx.fillText(c, x, title.size * 0.34); x += steps[i] + gap; });
-      ctx.restore();
-    }
-    lay(borderOps(z.wr, z.hr, u, win.k));
-
-    // the edge outside the border comes off; turned, the whole goes round a quarter and reads from the bottom up
-    const [out, o] = sheet(wish.turned ? z.h : z.w, wish.turned ? z.w : z.h);
-    if (wish.turned) { o.translate(0, z.w); o.rotate(-Math.PI / 2); }
-    o.drawImage(canvas, z.cut, z.cut, z.w, z.h, 0, 0, z.w, z.h);
-    const png = await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png'));
-    return png ? { png, width: out.width, height: out.height } : null;
+    layDrawing(ctx, drawing, win);
+    layOps(ctx, roseOps(plan.rose.x, plan.rose.y, (ROSE_R * win.k) / 1.012, u));
+    for (const d of plan.dots) layRing(ctx, d, u);
+    plan.names.forEach((at, i) => { if (at) layWords(ctx, places[i].name, at, nameFont, u); });
+    plan.labels.forEach((at, i) => layWords(ctx, labels[i].text, at, labelFont, u));
+    if (plan.title && title.half) layTitle(ctx, plan.title, title, caps, u);
+    layOps(ctx, borderOps(z.wr, z.hr, u, win.k));
+    return await cutAndTurn(canvas, z.cut, z.w, z.h, wish.turned);
   } catch {
     return null;
   }

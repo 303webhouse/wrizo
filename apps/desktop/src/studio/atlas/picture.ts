@@ -2,14 +2,16 @@
 // moves: the land and what is built on it from the graphics chip, then her places, names, boxes and handwriting laid over, letter by letter where the screen put each one. Nothing is written and nothing is sent.
 import { AtlasStage, type Shown } from './stage';
 import { ONE } from './measure';
+import { DEFS } from './defs';
 import './atlas.css';
 
-let TIMES = 2.5;   // dots to each of the picture's own points: one plot is 1200 by 750 of them, so 3000 by 1875 dots; a larger map is as wide, and as high as it is
+/** how large it is drawn: its width in points, and the dots to each. One plot is 1200 by 750 points, so 3000 by 1875 dots; a larger map is as wide, and as high as it is. On a Page the map is drawn on fewer points, so that its names can be read in print */
+export interface Drawn { wide: number; times: number; /** told where the land's edges lie in the picture, in its dots: left, top, right, bottom */ at?: { land?: [number, number, number, number] } }
 const PAINTS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'paint-order', 'display', 'visibility'];
 const NS = 'http://www.w3.org/2000/svg';
 
 /** what stands on the land, drawn: each shape as an SVG picture of its own, painted with the colours it has in the page, then each name's letters */
-async function lay(to: CanvasRenderingContext2D, over: SVGSVGElement, WIDE: number, HIGH: number): Promise<void> {
+async function lay(to: CanvasRenderingContext2D, over: SVGSVGElement, WIDE: number, HIGH: number, TIMES: number): Promise<void> {
   const clone = over.cloneNode(true) as SVGSVGElement, was = [...over.querySelectorAll<SVGElement>('*')], now = [...clone.querySelectorAll<SVGElement>('*')];
   was.forEach((el, i) => {
     const cs = getComputedStyle(el);
@@ -46,17 +48,16 @@ async function lay(to: CanvasRenderingContext2D, over: SVGSVGElement, WIDE: numb
 }
 
 /** `bare`: the land alone, flat and cut to its own edges, for the 3D file's skin */
-export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, bare = false): Promise<HTMLCanvasElement | null> {
+export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, bare = false, size?: Drawn): Promise<HTMLCanvasElement | null> {
   if (bare) shown = { ...shown, view: '2d', things: [] };
-  TIMES = 2.5 * (((window as unknown as { wrizoAtlasSize?: { ratio?: number } }).wrizoAtlasSize?.ratio) ?? 1);   // (the checks draw it small, as they do the map)
-  const S = shown.land?.sheet ?? ONE, WIDE = S.cols > 1 ? 1600 : 1200, HIGH = Math.round((WIDE / S.w) * S.h);
+  const S = shown.land?.sheet ?? ONE, WIDE = size?.wide ?? (S.cols > 1 ? 1600 : 1200), HIGH = Math.round((WIDE / S.w) * S.h), TIMES = (size?.times ?? 2.5) * (((window as unknown as { wrizoAtlasSize?: { ratio?: number } }).wrizoAtlasSize?.ratio) ?? 1);   // (the checks draw it small, as they do the map)
   const host = document.createElement('div'), canvas = document.createElement('canvas'), over = document.createElementNS(NS, 'svg') as SVGSVGElement;
   host.className = 'wz-atlas'; host.dataset.look = shown.look; host.dataset.night = String(shown.night); host.setAttribute('aria-hidden', 'true');
   host.style.cssText = `position:fixed;left:-20000px;top:0;right:auto;bottom:auto;width:${WIDE}px;height:${HIGH}px;pointer-events:none`;
-  const defs = document.querySelector('.wz-atlas-defs');
-  if (!defs) return null;
+  const defs = document.createElementNS(NS, 'svg');
+  defs.setAttribute('class', 'wz-atlas-defs'); defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.innerHTML = `<defs>${DEFS}</defs>`;
   over.classList.add('wz-atlas-over');
-  host.append(defs.cloneNode(true), canvas, over);
+  host.append(defs, canvas, over);
   document.body.appendChild(host);
   let stage: AtlasStage | null = null;
   try {
@@ -78,7 +79,8 @@ export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, b
       land.getContext('2d')!.drawImage(out, x0 * TIMES, y0 * TIMES, (x1 - x0) * TIMES, (y1 - y0) * TIMES, 0, 0, land.width, land.height);
       return land;
     }
-    await lay(to, over, WIDE, HIGH);
+    if (size?.at) { const [x0, y0] = s.screen(S.x0, S.y0 + S.h, 0), [x1, y1] = s.screen(S.x0 + S.w, S.y0, 0); size.at.land = [x0 * TIMES, y0 * TIMES, x1 * TIMES, y1 * TIMES]; }
+    await lay(to, over, WIDE, HIGH, TIMES);
     return out;
   } catch (e) {
     console.warn('Save as Picture', e);

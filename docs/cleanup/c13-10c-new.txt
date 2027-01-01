@@ -5586,3 +5586,6 @@ atlasRemoveLand=Remove Land
 worldRoll=Roll Names and People
 noteIsOwn=Your Own
 noteIsOwnEg=Ship, spell, song…
+worldDrawn=Drawn
+worldInInk=In Black Ink
+worldInColor=In Color

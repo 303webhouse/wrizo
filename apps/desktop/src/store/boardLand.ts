@@ -7,6 +7,17 @@ export function landRecord(v: unknown): BoardLand | null {
   return r && typeof r === 'object' && typeof r.held === 'string' && typeof r.at === 'string' ? r : null;
 }
 
+/** her land's edges in the Board's measure: shares of its first plot's width, from that plot's top left. Land she added to the west or the north lies under nought, to the east past one, to the south past 0.625 */
+export interface LandReach { x0: number; x1: number; y0: number; y1: number }
+const DEEP = 0.625;
+export function landReach(r: BoardLand | null): LandReach {
+  const out = { x0: 0, x1: 1, y0: 0, y1: DEEP };
+  for (const m of Array.isArray(r?.more) ? r!.more : []) { const [i, j] = Array.isArray(m?.at) ? m.at : [0, 0]; out.x0 = Math.min(out.x0, i); out.x1 = Math.max(out.x1, i + 1); out.y0 = Math.min(out.y0, -j * DEEP); out.y1 = Math.max(out.y1, (1 - j) * DEEP); }
+  return out;
+}
+/** how wide her map is for its height: 1.6 for one plot */
+export const landRatio = (r: BoardLand | null): number => { const e = landReach(r); return (e.x1 - e.x0) / (e.y1 - e.y0); };
+
 /** whose land a finer one is: a short sum of the land and the woods every older copy reads. An older copy that changes either leaves a sum that no longer fits */
 export function landSum(held: string, cover: string | undefined): string {
   const s = `${held}\n${cover ?? ''}`;

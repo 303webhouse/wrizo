@@ -3,7 +3,7 @@
 // family, and every line about them in the Pages that are already on the phone, each a press from its Page. To read, not to change."). The figure first; the lines are read after the page stands, so a long book never
 // holds the rest back. Every reader is the desk's own: the family chart's, and Where Did I Say That?'s. Nothing is written.
 import { useEffect, useState, type ReactNode } from 'react';
-import type { Box } from '../types';
+import type { Box, Stroke } from '../types';
 import { getJournalEntries, getJournalEntry, subscribe } from '../store/persistence';
 import { nameKey } from '../store/cardNames';
 import { placeSign } from '../store/placeSigns';
@@ -33,15 +33,15 @@ export function ownPage(boardId: string, boxes: Box[], cardId: string): { name: 
 }
 
 /** Where a Place stands on a map: on its own Board's land, else on a land in the same Project that holds a Place of the same name. */
-function spotOf(boardId: string, boxes: Box[], card: Box, name: string): { live: Box[]; id: string } | null {
-  if (placeSign(boxes, card)) return { live: boxes, id: card.id };
+function spotOf(boardId: string, boxes: Box[], card: Box, name: string): { live: Box[]; strokes?: Stroke[]; id: string } | null {
+  if (placeSign(boxes, card)) return { live: boxes, strokes: getJournalEntry(boardId)?.strokes, id: card.id };
   const project = getJournalEntry(boardId)?.projectId;
   if (!project) return null;
   for (const e of getJournalEntries()) {
     if (e.id === boardId || e.pageType !== 'board' || e.projectId !== project || e.deletedAt || e.purgedAt) continue;
     const there = liveBoxes(e.boxes);
     const hit = there.find((b) => nameKey(firstPlainLine(b.text ?? '')) === nameKey(name) && placeSign(there, b));
-    if (hit) return { live: there, id: hit.id };
+    if (hit) return { live: there, strokes: e.strokes, id: hit.id };
   }
   return null;
 }
@@ -141,7 +141,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
           {face ? <Face picture={face} card={card} of={boardId} own /> : portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} of={boardId} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
         </div>
       )}
-      {spot && <PhoneLand t={t} boxes={spot.live} only={spot.id} />}
+      {spot && <PhoneLand t={t} boxes={spot.live} strokes={spot.strokes} only={spot.id} />}
       {words && <p className="mc-person-words">{words}</p>}
       {rest.length > 0 && <dl className="mc-facts">{rest.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? photo(f.file) : f.text}</dd></div>)}</dl>}
       {kin.length > 0 && (

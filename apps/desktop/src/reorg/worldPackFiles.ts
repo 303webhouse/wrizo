@@ -5,7 +5,8 @@ import { deskTerm } from '../store/deskLexicon';
 import { getDrawer, getJournalEntry, getPageLinksOf } from '../store/persistence';
 import { isDefaultRoot } from '../store/place';
 import { liveBoxes } from '../store/boxTombstones';
-import { landRecord } from '../store/boardLand';
+import { landRatio, landRecord } from '../store/boardLand';
+import { wholeMap } from '../store/worldMap';
 import { placeSign, heldLand } from '../store/placeSigns';
 import { boardName } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
@@ -89,7 +90,8 @@ async function mapFigure(id: string, name: string, world: string): Promise<OutFi
   for (const s of entry.strokes ?? []) if (s.letter) labels.push({ x: (s.letter.a.x + s.letter.b.x) / 2, y: (s.letter.a.y + s.letter.b.y) / 2, text: s.letter.text });
   const { pageMap, pageMapInches } = await import('../studio/map/looks/pageMap');
   const title = mapTitle(name, [deskTerm('boardKindMap'), deskTerm('reorgUntitled')], world);
-  const picture = await pageMap({ held, cover: land?.cover, drawing: entry.strokes, places, labels, title, inches: pageMapInches(6.5, 9, false) });
+  const record = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land), ratio = landRatio(record);
+  const picture = await pageMap({ held, cover: land?.cover, drawing: entry.strokes, places, labels, title, inches: pageMapInches(6.5, 9, false, ratio), ...(record?.more?.length ? { whole: wholeMap(boxes, entry.strokes ?? [], () => true) } : {}) });
   const art = picture ? await asArt(picture.png) : null;
   return art ? drawn('picture', title, { art }) : null;
 }

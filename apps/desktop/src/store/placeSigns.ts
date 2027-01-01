@@ -2,7 +2,7 @@
 // (the Wrizors' signs.py, seen from straight above; the other looks bring their own). Nothing is moved and nothing new is saved: the sign's middle is the Card's own x, y. The land itself is read only by the drawing
 // (the bytes of its heights, for the coast), so nothing of its arithmetic is loaded here. Which names stand and on which side is MOBILE-B's plan (studio/map/zoomPlan.ts).
 import { kindsOn } from './cardKinds';
-import { landRecord } from './boardLand';
+import { landReach, landRecord } from './boardLand';
 import { liveBoxes } from './boxTombstones';
 import { plainLines } from './entryText';
 import { tagsIn } from './cardTags';
@@ -10,7 +10,7 @@ import { zoomPlan, STEPS, type ZoomName } from '../studio/map/zoomPlan';
 import type { Box } from '../types';
 
 /** the sheet is 1.6 wide for 1 high: in a Board's units (of its width) it ends here */
-export const SHEET_FOOT = 0.625;
+const SHEET_FOOT = 0.625;
 export type SignKind = 'hamlet' | 'village' | 'town' | 'city' | 'tower' | 'bridge' | 'ruin' | 'plain';
 export interface PlaceSignOf { kind: SignKind | 'words'; name: string; size?: string }
 
@@ -26,7 +26,9 @@ const nameOf = (text: string): string => (plainLines(text).find((l) => l.trim())
 
 /** How `card` stands on its Board's land: a Place Card as a sign and its name, her #scale Card as words; null for every Card that stays a Card */
 export function placeSign(boxes: readonly Box[], card: Box): PlaceSignOf | null {
-  if (card.kind !== 'text' || !heldLand(boxes) || card.x < 0 || card.x > 1 || card.y < 0 || card.y > SHEET_FOOT) return null;
+  if (card.kind !== 'text') return null;
+  const land = landRecord(liveBoxes(boxes as Box[]).find((b) => b.kind === 'board-meta')?.land), on = landReach(land);
+  if (!land?.held || card.x < on.x0 || card.x > on.x1 || card.y < on.y0 || card.y > on.y1) return null;   // (all of her land: the plots she added at its sides too)
   const text = card.text ?? '';
   if (tagsIn(text).some((t) => t.key === 'scale')) return { kind: 'words', name: plainLines(text).join(' ').replace(/#scale\b/i, '').replace(/\s+/g, ' ').trim() };
   const kind = kindsOn(boxes as Box[]).find((k) => k.id === card.cardKind);

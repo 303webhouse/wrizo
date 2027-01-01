@@ -5,13 +5,14 @@ import { flushNow, getJournalEntry, saveJournalEntry, subscribe } from '../store
 import { liveBoxes } from '../store/boxTombstones';
 import { buildsOf, type Builds } from '../store/worldSections';
 import { mapCast } from '../store/worldMap';
+import { atlasOn } from '../studio/atlas/gate';
 import { projectOfEntry } from './railData';
 import { worldIn } from './world/worldData';
 import { MoveMark, TrashMark } from './menuMarks';
 
 // WHAT SHOWS, FOR HER MAP (TRUST; Fable, Dec 24; world-sections-build-brief-dec23.md section 3, picture 05): the Map Section's own tools in the Sections tab, her map in full view beside them. Which
 // Board, how it stands, its title; then the places her Page names, those it doesn't (off until she ticks), and what she lettered; and one line to look her drawing over. Nothing is written into the
-// Section but her presses (pageSettings.builds). Page Ink is the look for now; As on the Board comes after.
+// Section but her presses (pageSettings.builds). Drawn: in black ink, as a book's map is, or in color, as her Board shows it (studio/map/looks/pageWhole.ts; Nick, Dec 23: "Not sure why we need to limit figures to black and white only").
 
 export function MapShows({ entry, onBack, onUp, onDown, onTrash, canUp, canDown }: {
   entry: JournalEntry; onBack: () => void; onUp: () => void; onDown: () => void; onTrash: () => void; canUp: boolean; canDown: boolean;
@@ -46,7 +47,7 @@ export function MapShows({ entry, onBack, onUp, onDown, onTrash, canUp, canDown 
     </>
   ));
   const named = (cast?.places ?? []).filter((p) => p.named), others = (cast?.places ?? []).filter((p) => !p.named).sort((a, b) => a.name.localeCompare(b.name));
-  const turned = builds.stands?.v === 'turned';
+  const turned = builds.stands?.v === 'turned', inColor = { can: atlasOn() };   // (a machine that cannot draw the new map has the black ink alone)
   return (
     <div className="wz-shows" data-map-shows="">
       <div className="wz-shows-head">
@@ -71,6 +72,12 @@ export function MapShows({ entry, onBack, onUp, onDown, onTrash, canUp, canDown 
           {(['upright', 'turned'] as const).map((v) => <button key={v} type="button" className="wz-shows-part" data-map-stands={v} aria-pressed={turned === (v === 'turned')} onClick={() => press((b, at) => ({ ...b, stands: { v, at } }))}>{t(v === 'turned' ? 'worldTurned' : 'worldUpright')}</button>)}
         </span>
       </div>
+      {inColor.can && <div className="wz-shows-from">
+        <span>{t('worldDrawn')}</span>
+        <span className="wz-shows-parts">
+          {(['ink', 'board'] as const).map((v) => <button key={v} type="button" className="wz-shows-part" data-map-drawn={v} aria-pressed={(builds.look?.v ?? 'ink') === v} onClick={() => press((b, at) => ({ ...b, look: { v, at } }))}>{t(v === 'board' ? 'worldInColor' : 'worldInInk')}</button>)}
+        </span>
+      </div>}
       <div className="wz-shows-field">
         <span><span>{t('worldTitle')}</span></span>
         <input type="text" data-map-title="" defaultValue={cast?.wish.title ?? ''} key={`title-${builds.title?.at ?? ''}`} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cast?.wish.title ?? '')) press((b, at) => ({ ...b, title: { v, at } })); }} />

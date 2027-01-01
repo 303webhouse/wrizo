@@ -56,7 +56,7 @@ async function chartArt(svg: string): Promise<Art | null> {
 async function drawMap(f: OutFigure): Promise<Art | null> {
   if (!f.map) return null;
   const m = await import('../studio/map/looks/pageMap');
-  const made = await m.pageMap({ ...f.map.wish, inches: m.pageMapInches(f.map.textW, f.map.textH, f.map.wish.turned) });
+  const made = await m.pageMap({ ...f.map.wish, inches: m.pageMapInches(f.map.textW, f.map.textH, f.map.wish.turned, f.map.wish.ratio) });
   if (!made) return null;
   const image = await createImageBitmap(made.png);
   const art = await jpegOf(image, image.width, image.height);
