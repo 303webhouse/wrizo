@@ -348,8 +348,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the top rail's line reads "Section n of m"): the original, verbatim:
   // ok('N1 "New part" opens a fresh empty page (nothing stored at the press); her first word births it as Ledger\'s last Part',
   //   /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Part 4 of 4', n1);
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sec 2/3"; the whole words stay on its title). The old line:
+  //> ok('N1 "New Section" opens a fresh empty page (nothing stored at the press); her first word births it as Ledger\'s last Section',
+  //> /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Section 4 of 4', n1);
   ok('N1 "New Section" opens a fresh empty page (nothing stored at the press); her first word births it as Ledger\'s last Section',
-    /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Section 4 of 4', n1);
+    /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Sec 4/4', n1);
 
   await open(app, 'machina', true, 'pu-lone'); await stage(app, 'draft'); await partsTab(app);
   await flushed(app);
@@ -368,8 +371,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the top rail's line reads "Section n of m"): the original, verbatim:
   // ok('N2 on a lone page "New part" makes it its own Doc (one set, named after it, the page moved in) and opens a fresh page there; her first word makes it Part 2 of 2',
   //   made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Part 2 of 2', n2);
+  // SUCCESSOR (FIX, Jan 1: L136 says the count short in the top row, "Sec 2/3"; the whole words stay on its title). The old line:
+  //> ok('N2 on a lone page "New Section" makes it its own set of Sections (one set, named after it, the page moved in) and opens a fresh page there; her first word makes it Section 2 of 2',
+  //> made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Section 2 of 2', n2);
   ok('N2 on a lone page "New Section" makes it its own set of Sections (one set, named after it, the page moved in) and opens a fresh page there; her first word makes it Section 2 of 2',
-    made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Section 2 of 2', n2);
+    made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Sec 2/2', n2);
 
   // ---- PAGE ------------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'pu-1'); await stage(app, 'draft');
