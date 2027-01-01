@@ -5,7 +5,7 @@
 //   N3  Settings: what it is, its size, its color, and what shows on the Board; each takes at a press
 //   N4  a size is the note's size on the Board; no outline, no name, no foot show there at once
 //   N5  Ink: a drawing stands in the note
-//   N6  the menu beside Save: Connect, Expand Into a Page, Take Off the Board, Trash
+//   N6  the menu beside Save: Connect, Expand Into Page, Remove from Board, Trash
 //   N7  Expand makes a Page with the same name and words; the note goes, one Undo brings it back
 //   N8  Take Off the Board: the note is in Notes; Trash asks first
 //   N9  it stands whole in a laptop's window, its tab panel too
@@ -34,7 +34,7 @@ await hand('NOTE-WINDOW-DEC31', 14, async (k) => { const { app, ev, ok } = k; aw
   await k.press('[data-note-tab="ink"]', 1400); const d = await ev("(() => { const r = document.querySelector('.wz-nw-draw')?.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; })()");
   if (d) { await app.mouseMove(d[0] + 60, d[1] + d[3] * .6); await app.mouseDown(d[0] + 60, d[1] + d[3] * .6); for (let i = 1; i <= 16; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: d[0] + 60 + i * 14, y: d[1] + d[3] * (.6 + .1 * Math.sin(i)), button: 'left', buttons: 1 }); await sleep(12); } await app.mouseUp(d[0] + 284, d[1] + d[3] * .6); await sleep(500); }
   await k.press('[data-note-save]', 900); b = await last(); ok('N5 a drawing stands in the note', (b.strokes?.length ?? 0) >= 1, { d, strokes: b.strokes?.length });
-  await reopen(); await k.press('[data-note-more]', 350); const acts = await ev("[...document.querySelectorAll('[data-note-act]')].map((e) => e.textContent.trim()).join('|')"); ok('N6 the menu beside Save', acts === 'Connect|Expand Into a Page|Take Off the Board|Trash', acts);
+  await reopen(); await k.press('[data-note-more]', 350); const acts = await ev("[...document.querySelectorAll('[data-note-act]')].map((e) => e.textContent.trim()).join('|')"); ok('N6 the menu beside Save', acts === 'Connect|Expand Into Page|Remove from Board|Trash', acts);
   const all = () => ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries')).filter((e) => !e.deletedAt); })()"), live = (e) => e.boxes.filter((x) => !x.deletedAt && !x.purgedAt);
   await k.press('[data-note-act="expand"]', 3000); let es = await all(), page = es.find((e) => e.pageSettings?.name === 'The Six Ferry'), at = await ev('location.hash'); let bd = es.find((e) => e.id === 'nw');
   ok('N7 Expand makes a Page with its name, its words and its tags, and opens it', page?.text === 'The boat left at ten past six.' && (page.tags ?? []).join() === 'harbor,act-one' && at.includes(page.id), { page: page && { text: page.text, tags: page.tags }, at });
