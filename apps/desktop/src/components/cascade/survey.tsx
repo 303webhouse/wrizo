@@ -24,7 +24,7 @@ function boardCardItem(box: Box, currentEntryId: string): SurveyItem {
     if (!entry) return { id: box.id, title: 'Missing page' };
     return { id: box.id, title: itemTitle(entry), excerpt: itemExcerpt(entry), current: entry.id === currentEntryId };
   }
-  if (box.kind === 'ink') return { id: box.id, title: 'A sketch' };
+  if (box.kind === 'ink') return { id: box.id, title: 'Sketch' };
   const lines = plainLines(box.text ?? '');   // a card's title and excerpt are plain text [CascadePanels §18]
   if (lines.length === 0) return { id: box.id, title: 'Untitled' };
   return { id: box.id, title: lines[0].slice(0, 60), excerpt: lines.slice(1, 3).join(' ').slice(0, 140) || undefined };

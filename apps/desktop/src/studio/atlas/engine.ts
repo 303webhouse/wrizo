@@ -1,6 +1,6 @@
 // THE MAP, DRAWN AGAIN (Fable, Dec 30, 2026; Nick: "make the maps look more precise and beautiful"). One picture for drawing and for looking: whatever she does to the land is painted, finished, in the same moment.
 // Raw WebGL2, no package. Every line here is written for Wrizo: no code was taken from anybody. Ideas only: relief shading with open valleys (Jenny 2021, Imhof), standing hills in a flat map (Patterson), gullies as stripes that run down the slope.
-import { GW, GH, A } from './measure';
+import { GH, ONE, sameSheet, type Sheet } from './measure';
 import { Models } from './models';
 import { Forest, WOODS } from './forest';
 import { NOISE } from './noise';
@@ -19,12 +19,11 @@ out vec2 uv; void main(){ vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexI
 // 1. THE SHAPE: her heights, smoothed; a hand's wobble on every edge; hills; ranges; and gullies that run down each slope and branch
 const SHAPE = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-in vec2 uv; out vec4 o; uniform sampler2D land,lines,towns; uniform vec2 gs; uniform float seed,rough,gully; float calm=0.;
-const float A=${A.toFixed(4)};
+in vec2 uv; out vec4 o; uniform sampler2D land,lines,towns; uniform vec2 gs,K,org; uniform float seed,rough,gully; float calm=0.;   // K: the sheet's width and height; org: its south-west corner (measure.ts)
 ${NOISE}
 vec4 spline(vec2 u){ vec2 x=u*gs-.5, f=fract(x); x-=f; vec2 f2=f*f,f3=f2*f, w0=(1.-3.*f+3.*f2-f3)/6., w1=(4.-6.*f2+3.*f3)/6., w3=f3/6., w2=1.-w0-w1-w3; vec2 s0=w0+w1,s1=w2+w3, p0=(x-.5+w1/s0+0.)/gs+vec2(0.), p1=(x+1.5+w3/s1)/gs;
   return (texture(land,vec2(p0.x,p0.y))*s0.x+texture(land,vec2(p1.x,p0.y))*s1.x)*s0.y+(texture(land,vec2(p0.x,p1.y))*s0.x+texture(land,vec2(p1.x,p1.y))*s1.x)*s1.y; }
-vec4 painted(vec2 p){ vec2 w=vec2(fbm(p*4.5+11.,3),fbm(p*4.5+47.,3))*.030+vec2(fbm(p*19.+5.,3),fbm(p*19.+71.,3))*.0110+vec2(gn(p*64.+3.),gn(p*64.+37.))*.0026; return spline((p+w*rough)/vec2(A,1.)); }
+vec4 painted(vec2 p){ vec2 w=vec2(fbm(p*4.5+11.,3),fbm(p*4.5+47.,3))*.030+vec2(fbm(p*19.+5.,3),fbm(p*19.+71.,3))*.0110+vec2(gn(p*64.+3.),gn(p*64.+37.))*.0026; return spline((p+w*rough-org)/K); }
 float rise(vec2 p,out vec4 b){ b=painted(p); float h=b.r, m=smoothstep(.13,.46,h);
   h+=fbm(p*30.,3)*.020*rough*(1.-smoothstep(.0,.12,abs(h)));
   h+=((fbm(p*6.5+3.,4)*1.05+.24)*.074+max(fbm(p*15.+21.,3),0.)*.050)*smoothstep(.012,.085,h)*(1.-m*.6);
@@ -35,12 +34,12 @@ float rise(vec2 p,out vec4 b){ b=painted(p); float h=b.r, m=smoothstep(.13,.46,h
 vec3 stripes(vec2 p,vec2 side){ ivec2 i=ivec2(floor(p)); vec2 f=fract(p); vec3 s=vec3(0.); float n=0.; 
   for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 r=vec2(x,y)+.5+(h2(i+ivec2(x,y))-.5)*.9-f; float k=max(0.,1.-dot(r,r)*.62); k*=k*k; float a=dot(r,side)*6.2831853; s+=k*vec3(cos(a),sin(a)*side*6.2831853); n+=k; }
   return s/max(n,1e-4); }
-void main(){ vec2 p=uv*vec2(A,1.); vec4 b,t; calm=smoothstep(0.,.95,texture(towns,uv).r)*.86; float e=.0016, h=rise(p,b), hx=rise(p+vec2(e,0.),t), hy=rise(p+vec2(0.,e),t); vec2 s=vec2(hx-h,hy-h)/e; float cut=0.;
+void main(){ vec2 p=uv*K+org; vec4 b,t; calm=smoothstep(0.,.95,texture(towns,uv).r)*.86; float e=.0016, h=rise(p,b), hx=rise(p+vec2(e,0.),t), hy=rise(p+vec2(0.,e),t); vec2 s=vec2(hx-h,hy-h)/e; float cut=0.;
   float on=smoothstep(.055,.25,h)*gully*(1.-calm); float fr=17., am=.058;
   for(int k=0;k<5;k++){ float l=length(s); vec2 side=vec2(-s.y,s.x)/max(l,1e-3); vec3 g=stripes(p*fr+float(k)*13.7,side); float a=am*on*smoothstep(.05,1.3,l); h+=a*(g.x*.72-.10); s+=a*fr*g.yz*.72; cut+=a*g.x; fr*=2.03; am*=.47; }
   float river=textureLod(lines,uv,2.5).r;
   // a river runs in a valley: the hills beside it sink towards the land's own broad rise, and its bed lies a little under that (it was a trench cut half the height of the land)
-  float dale=0.; for(int i=0;i<6;i++){ float a=float(i)*1.0472; dale+=textureLod(lines,uv+vec2(cos(a),sin(a))*.013/vec2(A,1.),4.4).r; } dale=smoothstep(.02,.52,dale+river*.8); float low=max(b.r*.80,.010);
+  float dale=0.; for(int i=0;i<6;i++){ float a=float(i)*1.0472; dale+=textureLod(lines,uv+vec2(cos(a),sin(a))*.013/K,4.4).r; } dale=smoothstep(.02,.52,dale+river*.8); float low=max(b.r*.80,.010);
   h=mix(h,min(h,mix(h,low,.82)),dale*smoothstep(0.,.03,h)); h=mix(h,min(h,max(.008,h-.022)),clamp(river*1.7,0.,1.)*smoothstep(0.,.03,h));
   float bare=1.-smoothstep(.05,.45,calm); o=vec4(h,b.g*bare,cut*12.*bare,b.b*bare); }`;
 
@@ -49,12 +48,12 @@ const SEEDJ = `#version 300 es
 precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform sampler2D shape; uniform vec2 ts;
 void main(){ float c=step(0.,textureLod(shape,uv,0.).r); float d=0.; vec2 e=1./ts; d+=abs(c-step(0.,textureLod(shape,uv+vec2(e.x,0.),0.).r)); d+=abs(c-step(0.,textureLod(shape,uv+vec2(0.,e.y),0.).r)); d+=abs(c-step(0.,textureLod(shape,uv-vec2(e.x,0.),0.).r)); d+=abs(c-step(0.,textureLod(shape,uv-vec2(0.,e.y),0.).r)); o=d>.5?vec4(uv,0.,1.):vec4(-9.,-9.,0.,1.); }`;
 const FLOOD = `#version 300 es
-precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform sampler2D was; uniform vec2 ts; uniform float hop; const vec2 K=vec2(${A.toFixed(4)},1.);
+precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform sampler2D was; uniform vec2 ts,K; uniform float hop;
 void main(){ vec2 best=vec2(-9.); float bd=1e9; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 q=textureLod(was,uv+vec2(x,y)*hop/ts,0.).xy; vec2 d=(q-uv)*K; float l=dot(d,d); if(l<bd){bd=l;best=q;} } o=vec4(best,0.,1.); }`;
 
 // 3. THE LIGHT: what stands in the sun's way, how open each place lies to the sky, and the distance to the shore
 const LIGHT = `#version 300 es
-precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform sampler2D shape,near; uniform vec3 sun; uniform float zs; const vec2 K=vec2(${A.toFixed(4)},1.);
+precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform sampler2D shape,near; uniform vec3 sun; uniform float zs; uniform vec2 K;
 float H(vec2 u){ return max(textureLod(shape,u,0.).r,0.); }
 void main(){ float h=textureLod(shape,uv,0.).r, z=max(h,0.)*zs, sh=1., t=.0025; vec2 dir=normalize(sun.xy); float rise=sun.z/length(sun.xy);
   for(int i=0;i<30;i++){ vec2 q=uv+dir*t/K; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) break; float gap=z+rise*t-H(q)*zs; sh=min(sh,.5+gap*9./(t+.010)); t*=1.145; if(sh<=0.) break; }
@@ -63,21 +62,21 @@ void main(){ float h=textureLod(shape,uv,0.).r, z=max(h,0.)*zs, sh=1., t=.0025; 
 
 // THE HEX MAP STANDS IN HEXAGONS OF ITS OWN (Fable, Dec 31: "let the edge follow the side"): each a prism, drawn over the flat board, so that a wood or a cliff ends along a side and not in a saw along the land's mesh
 const PRISMS = `#version 300 es
-precision highp float; precision highp int; precision highp sampler2D; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
+precision highp float; precision highp int; precision highp sampler2D; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up; uniform vec2 K,org,begin;   // begin: the first column and row of hexagons (they are counted from the first plot's top left, so none moves when land is added)
 ${HEXES}
-void main(){ int cols=int(A*1000./HW)+3, i=gl_InstanceID, v=gl_VertexID, k; vec2 m=vec2(float(i%cols-1)*HW+mod(float(i/cols),2.)*HW*.5,float(i/cols)*HR), o=vec2(0.); float top=1.;
+void main(){ int cols=int(K.x*1000./HW)+3, i=gl_InstanceID, v=gl_VertexID, k; float row=begin.y+float(i/cols); vec2 m=vec2((begin.x+float(i%cols))*HW+mod(row,2.)*HW*.5,row*HR), o=vec2(0.); float top=1.;
   if(v<18){ int j=v%3; k=v/3+(j==2?1:0); if(j>0) o=vec2(cos(1.0471976*float(k)-1.5707963),sin(1.0471976*float(k)-1.5707963))*HS; }
   else { int w=v-18, j=w%6, q=j==0?0:j==1?1:j==2?2:j==3?2:j==4?1:3; k=w/6+q%2; top=q<2?1.:0.; o=vec2(cos(1.0471976*float(k)-1.5707963),sin(1.0471976*float(k)-1.5707963))*HS; }
-  vec2 s=m+o, p=clamp(vec2(s.x*.001,1.-s.y*.001),vec2(.018),vec2(A-.018,.982)), mid=clamp(vec2(m.x*.001,1.-m.y*.001),vec2(.001),K-.001);
-  float z=level(textureLod(shape,mid/K,5.).r)*up*smoothstep(.026,.060,min(min(p.x,A-p.x),min(p.y,1.-p.y)))*top;
-  uv=(v<18?p:mix(p,mid,.03))/K; side=0.; wp=vec3(p.x-A*.5,p.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
+  vec2 s=m+o, p=clamp(vec2(s.x*.001,1.-s.y*.001),org+.018,org+K-.018), mid=clamp(vec2(m.x*.001,1.-m.y*.001),org+.001,org+K-.001), in_=p-org;
+  float z=level(textureLod(shape,(mid-org)/K,5.).r)*up*smoothstep(.026,.060,min(min(in_.x,K.x-in_.x),min(in_.y,K.y-in_.y)))*top;
+  uv=((v<18?p:mix(p,mid,.03))-org)/K; side=0.; wp=vec3(in_-K*.5,z); gl_Position=mvp*vec4(wp,1.); }`;
 
 // 4. THE MAP
 const VERT = `#version 300 es
-precision highp float; precision highp sampler2D; layout(location=0) in vec3 at; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up,floorz,hexed; const float A=${A.toFixed(4)};
-void main(){ uv=at.xy; side=at.z; vec2 q=min(uv,1.-uv)*vec2(A,1.); float h=max(textureLod(shape,uv,0.).r,0.)*up*smoothstep(.026,.060,min(q.x,q.y))*(1.-hexed); float z=at.z>1.5?floorz:h; wp=vec3((uv.x-.5)*A,uv.y-.5,z); gl_Position=mvp*vec4(wp,1.); }`;
+precision highp float; precision highp sampler2D; layout(location=0) in vec3 at; out vec2 uv; out float side; out vec3 wp; uniform sampler2D shape; uniform mat4 mvp; uniform float up,floorz,hexed; uniform vec2 K;
+void main(){ uv=at.xy; side=at.z; vec2 q=min(uv,1.-uv)*K; float h=max(textureLod(shape,uv,0.).r,0.)*up*smoothstep(.026,.060,min(q.x,q.y))*(1.-hexed); float z=at.z>1.5?floorz:h; wp=vec3((uv-.5)*K,z); gl_Position=mvp*vec4(wp,1.); }`;
 const HEAD = `#version 300 es
-precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,night,frame,time,alive,grown,up; uniform vec3 rose; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
+precision highp float; precision highp int; precision highp sampler2D; in vec2 uv; in float side; in vec3 wp; out vec4 o; uniform sampler2D shape,light,lines; uniform vec2 ts; uniform vec3 sun; uniform float zs,seed,night,frame,time,alive,grown,up; uniform vec3 rose; uniform vec2 K,org;
 ${NOISE}
 vec3 hex(int c){ vec3 v=vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.; return pow(v,vec3(2.2)); }
 float H(vec2 u){ return textureLod(shape,u,0.).r; }
@@ -102,7 +101,7 @@ vec3 arbor(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, e=clamp(h,
     c=mix(c,hex(0x6C9A95)*(.75+.5*lam),smoothstep(.35,.65,ln.r)); c=mix(c,hex(0x241A10),smoothstep(.10,.35,ln.r)*(1.-smoothstep(.35,.6,ln.r))*.55); }
   else { float t=smoothstep(0.,.5,-h); c=mix(hex(0x6F9C96),hex(0x416C6F),smoothstep(0.,.05,-d)); c=mix(c,hex(0x22474F),t*.9); c*=1.+fbm(p*vec2(9.,22.),4)*.16; float r=0.; for(int k=1;k<5;k++){ float a=float(k)*.0088+.0012*float(k*k)*.35+sin(time*.9-float(k)*1.3+gn(p*4.)*5.)*.0011*alive; r+=line(-d-a-gn(p*26.)*.0016,1.1)*(1.-float(k)*.2); } c=mix(c,hex(0xB9D0C4),r*.55); c=mix(c,hex(0x8FB0A6),exp(d*70.)*.40); c*=mix(.80,1.,L.r); }
   c=mix(c,hex(0x1D140B),shore(h,1.5)*.88); c=mix(c,hex(0x3A2413),smoothstep(.4,.7,ln.g)*.0); float rd=ln.g; c=mix(c,hex(0x2C1A0E),smoothstep(.25,.55,rd)*.92*step(0.,h)); c=mix(c,hex(0x7A2B1C),smoothstep(.45,.75,ln.b)*.85*step(0.,h));
-  float fib=gn(p*vec2(420.,60.))*gn(p*vec2(60.,420.)); c*=1.+fib*.10+gn(p*3.)*.05; vec2 k=abs(uv-vec2(.5)); float cr=exp(-abs(fract(uv.x*4.)-.0)*0.)*0.; float f1=min(abs(uv.x-.25),min(abs(uv.x-.5),abs(uv.x-.75)))*A, f2=abs(uv.y-.5); c*=1.-.10*exp(-f1*420.)-.10*exp(-f2*420.)+.07*exp(-abs(f1-.0032)*520.)+.07*exp(-abs(f2-.0032)*520.);
+  float fib=gn(p*vec2(420.,60.))*gn(p*vec2(60.,420.)); c*=1.+fib*.10+gn(p*3.)*.05; float f1=abs(fract(p.x/.4+.5)-.5)*.4, f2=abs(fract(p.y)-.5); c*=1.-.10*exp(-f1*420.)-.10*exp(-f2*420.)+.07*exp(-abs(f1-.0032)*520.)+.07*exp(-abs(f2-.0032)*520.);
   return c; }`;
 const NOMAD = `
 vec3 nomad(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, g=fbm(p*8.,4), gr=h2(ivec2(p*(pix<.00034?7600.:1900.))).x; vec3 c=hex(0xF4E6C9), dark=hex(0xDCC59C); vec3 m=n; float w;
@@ -123,7 +122,7 @@ const FLUX = `
 vec3 flux(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot(n,sun),0.); vec3 c, cy=hex(0x2AA7E0), hi=hex(0xA9ECFF), vi=hex(0xB06CFF); 
   if(h>0.){ float e=clamp(h,0.,1.); c=mix(hex(0x0C1F2E),hex(0x123A52),smoothstep(.0,.5,e)); c*=.40+1.15*lam*mix(.45,1.,L.r); c=mix(c,hex(0x12415A),smoothstep(.35,.8,1.-n.z)*.7); float q=max(soft(uv,2.8),0.)*22.; float w=max(fwidth(q),1e-5), up1=smoothstep(.1,.45,q); float f=abs(fract(q-.5)-.5); float a=up1*(1.-smoothstep(.4,1.4,f/w))*(1.-smoothstep(.30,.9,w)), gl=up1*exp(-f/w*.55)*(1.-smoothstep(.2,.7,w)); vec3 lc=mix(cy,vi,smoothstep(.25,.70,e)); lc=mix(lc,hi,smoothstep(.65,.95,e)); c+=lc*(a*.95+gl*.24); c+=lc*pow(1.-n.z,1.2)*.20; vec4 tr=wood(p,smoothstep(.12,.75,S.g+fbm(p*8.,3)*.35)*.62,110.,0.); if(tr.z>.62) c+=hex(0x7FF0CB)*.62; }
   else { c=mix(hex(0x0B1B2A),hex(0x08131D),smoothstep(0.,.5,-h)); vec2 g=p*24.; float gl=max(line(fract(g.x-.5)-.5,.8),line(fract(g.y-.5)-.5,.8)); c+=cy*gl*.13; float r=-d; c+=cy*exp(-r*46.)*.34; for(int k=1;k<5;k++) c+=cy*line(r-float(k)*.0105-sin(time*.6+float(k))*.0006,1.)*(.42-.09*float(k)); }
-  c+=hi*shore(h,1.7)*1.1+cy*exp(-abs(d)*260.)*.45; c+=hex(0x7FD8F5)*smoothstep(.35,.65,ln.r)*step(0.,h)*1.1; c+=hex(0xFFB65C)*smoothstep(.25,.55,ln.g)*step(0.,h)*.9; c+=hex(0xFF5C8A)*smoothstep(.45,.75,ln.b)*step(0.,h)*.8; float sc=fract(time*.07)*1.3-.15; c+=cy*exp(-abs(uv.x-sc)*90.)*.22; return c; }`;
+  c+=hi*shore(h,1.7)*1.1+cy*exp(-abs(d)*260.)*.45; c+=hex(0x7FD8F5)*smoothstep(.35,.65,ln.r)*step(0.,h)*1.1; c+=hex(0xFFB65C)*smoothstep(.25,.55,ln.g)*step(0.,h)*.9; c+=hex(0xFF5C8A)*smoothstep(.45,.75,ln.b)*step(0.,h)*.8; float sc=fract(time*.07)*1.3-.15; c+=cy*exp(-abs(uv.x-sc)*56.25*K.x)*.22; return c; }`;
 const FUGUE = `
 // one white land under one light: no colour, no line of ink, no frame. A road is a thin line, a border a broken one, water is the room's own tone
 vec3 fugue(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(dot(n,sun),0.); bool dk=night>.5; float s=lam/max(sun.z,.30)*mix(.34,1.,L.r)*mix(.66,1.,L.g); vec3 sea=dk?hex(0x090A0C):hex(0xCBCDCA), mark=dk?hex(0x8B9299):hex(0x5E656B), c;
@@ -131,12 +130,12 @@ vec3 fugue(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, lam=max(do
     float cover=smoothstep(.12,.75,S.g+fbm(p*8.,3)*.35)*(1.-smoothstep(.15,.34,1.-n.z)); vec4 tr=wood(p,cover*.9,120.,0.), t2=wood(p,cover*.9,120.,.62); if(tr.z>0.){ vec3 tn=normalize(vec3(tr.xy*.9+n.xy*.5,.75)); float tl=max(dot(tn,sun),0.)/max(sun.z,.30)*mix(.4,1.,L.r); c=dk?mix(hex(0x14171B),hex(0x7E858C),smoothstep(.2,1.5,tl)):mix(hex(0x8F959A),hex(0xF4F4F1),smoothstep(.1,1.25,tl)); } else if(t2.z>0.) c*=dk?.62:.80;
     if(S.a>.15) c=mix(c,sea,step(.62,sin(p.y*620.)*.5+.5)*step(.0,sin(p.x*160.+floor(p.y*98.7)*2.1))*.85);
     c=mix(c,sea*(dk?.9:.93),smoothstep(.35,.65,ln.r)); c=mix(c,mark,smoothstep(.30,.60,ln.g)*.95); c=mix(c,mark,smoothstep(.45,.75,ln.b)*step(.42,fract((p.x+p.y*.5)*46.))); }
-  else { float t=smoothstep(0.,.45,-h), q=dot(p-vec2(A*.5,.5),vec2(.894,.447)), band=smoothstep(-.26,-.12,q)*(1.-smoothstep(.10,.24,q)); c=mix(sea,dk?hex(0x050607):hex(0xBFC2C0),t); c=mix(c,dk?hex(0x14171B):hex(0xDCDDDA),band*.55); c*=1.-(dk?.55:.20)*exp(d*150.); }
+  else { float t=smoothstep(0.,.45,-h), q=dot(p-org-K*.5,vec2(.894,.447)), band=smoothstep(-.26,-.12,q)*(1.-smoothstep(.10,.24,q)); c=mix(sea,dk?hex(0x050607):hex(0xBFC2C0),t); c=mix(c,dk?hex(0x14171B):hex(0xDCDDDA),band*.55); c*=1.-(dk?.55:.20)*exp(d*150.); }
   c=mix(c,dk?hex(0x9AA0A6):hex(0xFFFFFF),shore(h,dk?1.2:1.)*(dk?.55:.0)); return c; }`;
 const MAIN = `
 vec3 wall(){ float th=(style>4.5&&style<6.5)?.021:.085, t=clamp((wp.z+th)/th,0.,1.); vec3 c; if(style<.5){ c=mix(hex(0x5A3A1E),hex(0x9A6C3A),t)*(1.+gn(vec2((uv.x+uv.y)*90.,wp.z*260.))*.25); c=mix(c,hex(0xC9A46B),smoothstep(.86,.9,t)*(1.-smoothstep(.94,.98,t))*.8);} else if(style<1.5){ c=mix(hex(0xB98F5E),hex(0xE3C795),t)*(1.+gn(vec2((uv.x+uv.y)*140.,wp.z*900.))*.10+sin(wp.z*700.+gn(uv*30.)*3.)*.06);} else if(style<2.5){ float k=step(.5,fract(wp.z*120.)); c=night>.5?mix(hex(0x2A2E32),hex(0x383D42),k):mix(hex(0xC9CAC6),hex(0xE9E9E5),k);} else if(style<3.5){ c=hex(0x0C2233)+hex(0x2AA7E0)*(line(fract(wp.z*90.)-.5,1.)*.5+smoothstep(.93,1.,t)); } else if(style>4.5) c=(style<5.5?mix(hex(0xC9BFA8),hex(0xF5EFE1),t):style<6.5?mix(hex(0xC7C2AE),hex(0xF6F4EA),t):mix(hex(0x2B241B),hex(0x6B5A3E),t))*(1.+gn(vec2((uv.x+uv.y)*120.,wp.z*700.))*.08); else c=night>.5?mix(hex(0x0C0E11),hex(0x23272D),t):mix(hex(0xA9ADAE),hex(0xD3D5D2),t); float l=side<2.5?.0:1.; float pale=style>3.5&&style<6.5?1.:0.; return c*mix(pale>.5?.86:.62,pale>.5?1.:.95,abs(uv.x-.5)>.499?0.4:1.); }
 void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
-  vec2 p=uv*K, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); if(style<2.5||style>4.5) ln.g=0.; float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
+  vec2 p=uv*K+org, e=1./ts; vec4 S=textureLod(shape,uv,0.), L=texture(light,uv), ln=texture(lines,uv+vec2(gn(p*95.),gn(p*95.+17.))*.0012); if(style<2.5||style>4.5) ln.g=0.; float h=S.r; vec2 s=vec2(max(H(uv+vec2(e.x,0.)),0.)-max(H(uv-vec2(e.x,0.)),0.),max(H(uv+vec2(0.,e.y)),0.)-max(H(uv-vec2(0.,e.y)),0.))/(2.*e*K); vec3 n=normalize(vec3(-s*zs,1.));
   vec3 bare=n;
   // come closer and the ground has a grain of its own: worked out here, point by point, so it stays sharp however near she is
   pix=length(vec2(length(dFdx(p)),length(dFdy(p)))); float near=(1.-smoothstep(.0006,.0016,pix))*step(0.,h); if(near>.01){ float steep=smoothstep(.06,.40,1.-n.z); vec2 g=vec2(gn(p*240.),gn(p*240.+31.))*.5+vec2(gn(p*530.),gn(p*530.+7.))*.34+vec2(gn(p*1150.),gn(p*1150.+3.))*.22; n=normalize(vec3(n.xy+g*near*mix(.10,.42,steep)*n.z,n.z)); }
@@ -154,6 +153,7 @@ void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
     else if(style>6.5){ float w=.018; if(b<w){ c=hex(0x2B241B)*(1.+gn((q.x<q.y?p.yx:p)*vec2(30.,420.))*.25); c=mix(c,hex(0xC9B894),line(b-w*.55,1.2)*.8); } else c*=1.-.35*exp(-(b-w)*70.); } }
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
+const HEX_ROW = 54 / Math.sqrt(3) * 1.5;   // from one row of hexagons to the next, as papers.ts HEXES has it
 const LOOK = [ARBOR, NOMAD, MACHINA, FLUX, FUGUE, INKWASH, SEACHART, HEXES + HEXLAND], FOV = 28 * Math.PI / 180;
 /** a texture, and what is drawn into one */
 const texture = (gl: WebGL2RenderingContext, w: number, h: number, ifmt: number, fmt: number, type: number, min: number, mag: number, mip?: number): WebGLTexture => { const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); if (mip) gl.texStorage2D(gl.TEXTURE_2D, mip, ifmt, w, h); else gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
@@ -165,22 +165,38 @@ export class MapView {
   /** where her places and names stand: a sea chart's rose keeps clear of them */
   set keep(at: readonly (readonly [number, number])[]) { const key = at.join(' '); if (key === this.kept) return; this.kept = key; this.clear = at; this.rose = null; }
   private kept = ''; private clear: readonly (readonly [number, number])[] = []; private ground: Float32Array | null = null; private rose: [number, number, number] | null = null;
+  /** her map's plots: how large the land is, and where its corner lies */ sheet: Sheet = ONE; /** dots across one plot, as it was asked for; a larger sheet gets as many as it can */ private fine = 1536; private shore = 768;
   stale = true; part: Rect | null = null; m: Float32Array | null = null; private forest: Forest | null = null; /** a machine that is slow at this: fewer trees, and later (stage.ts says so) */ spare = false; /** the land alone, with nothing of hers built on it: a small picture of another land */ plain = false; private ahead: { COMPLETION_STATUS_KHR: number } | null; private making: Record<string, { p: WebGLProgram; S: WebGLShader[] }> = {}; private stood = ''; private models: Models | null = null;
   constructor(canvas: HTMLCanvasElement, { tw = 1536, jw = 768 }: { tw?: number; jw?: number } = {}) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, stencil: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no webgl2'); this.gl = gl; this.canvas = canvas;
     gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
-    this.tw = tw; this.th = Math.round(tw / A); this.jw = jw; this.jh = Math.round(jw / A);
+    this.fine = tw; this.shore = jw; this.sized();
     this.ahead = gl.getExtension('KHR_parallel_shader_compile');
     for (const [k, f] of [['shape', SHAPE], ['seedj', SEEDJ], ['flood', FLOOD], ['light', LIGHT]]) this.begin(k, QUAD, f);
     const tex = (...a: [number, number, number, number, number, number, number, number?]) => texture(gl, ...a), fb = (t: WebGLTexture) => target(gl, t);
     const HF = gl.HALF_FLOAT, F16 = gl.RGBA16F, LIN = gl.LINEAR;
-    this.T = { land: tex(GW, GH, gl.RGBA16F, gl.RGBA, gl.FLOAT, LIN, LIN), shape: tex(this.tw, this.th, F16, gl.RGBA, HF, gl.LINEAR_MIPMAP_LINEAR, LIN, 8), a: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), b: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), light: tex(this.tw, this.th, F16, gl.RGBA, HF, LIN, LIN), lines: tex(2048, 1280, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, LIN), towns: tex(GW, GH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN), none: tex(4, 4, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN) };
+    this.T = { land: tex(ONE.gw, ONE.gh, gl.RGBA16F, gl.RGBA, gl.FLOAT, LIN, LIN), shape: tex(this.tw, this.th, F16, gl.RGBA, HF, gl.LINEAR_MIPMAP_LINEAR, LIN, 8), a: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), b: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), light: tex(this.tw, this.th, F16, gl.RGBA, HF, LIN, LIN), lines: tex(2048, 1280, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, LIN), towns: tex(ONE.gw, ONE.gh, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN), none: tex(4, 4, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN) };
     gl.bindTexture(gl.TEXTURE_2D, this.T.lines); gl.generateMipmap(gl.TEXTURE_2D);
     this.F = { shape: fb(this.T.shape), a: fb(this.T.a), b: fb(this.T.b), light: fb(this.T.light) }; if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) throw new Error('no half floats to draw into'); this.empty = gl.createVertexArray(); this.mesh(640, 400);
-    this.sun = [-.55, .60, .62]; this.seed = 3; this.rough = 1; this.gully = 1; this.zs = .25; this.style = 0; this.night = 0; this.frame = 1; this.cam = { x: A / 2, y: .5, zoom: 1, tilt: 0, turn: 0 }; this.relief = .155; this.pad = { l: 0, r: 0, t: 0, b: 0 };
+    this.sun = [-.55, .60, .62]; this.seed = 3; this.rough = 1; this.gully = 1; this.zs = .25; this.style = 0; this.night = 0; this.frame = 1; this.cam = { x: ONE.w / 2, y: .5, zoom: 1, tilt: 0, turn: 0 }; this.relief = .155; this.pad = { l: 0, r: 0, t: 0, b: 0 };
   }
   /** The land worked out with so many points across: the same land, finer or coarser. It is worked out anew at the next picture. */
-  finer(tw: number): void { if (tw === this.tw) return; const gl = this.gl; this.tw = tw; this.th = Math.round(tw / A); for (const k of ['shape', 'light'] as const) { gl.deleteFramebuffer(this.F[k]); gl.deleteTexture(this.T[k]); this.T[k] = texture(gl, this.tw, this.th, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, k === 'shape' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, k === 'shape' ? 8 : undefined); this.F[k] = target(gl, this.T[k]); } this.stale = true; }
+  finer(tw: number): void { if (tw === this.fine) return; this.fine = tw; const was = this.tw; this.sized(); if (this.tw !== was) this.again(); }
+  /** how fine the land is asked for: dots across one plot */
+  get asked(): number { return this.fine; }
+  /** how many dots the whole sheet gets: as many to a plot as one plot has, while that is no more than a graphics chip holds gladly */
+  private sized(): void { const S = this.sheet, most = S.cols * S.rows > 1 ? (this.fine > 1536 ? 4096 : 3072) : 99999, k = Math.min(1, most / (this.fine * S.cols), (most * 0.75) / ((this.fine / ONE.w) * S.h)); this.tw = Math.round(this.fine * S.cols * k); this.th = Math.round((this.tw / S.w) * S.h); const q = Math.min(1, 1536 / (this.shore * S.cols), 1536 / ((this.shore / ONE.w) * S.h)); this.jw = Math.round(this.shore * S.cols * q); this.jh = Math.round((this.jw / S.w) * S.h); }
+  /** The sheet has grown, or is another: everything that is as large as the land is made anew. Nothing of it can be drawn until the land, its lines and the ground its places take have been given again. */
+  lay(S: Sheet): boolean {
+    if (sameSheet(S, this.sheet)) return false; const gl = this.gl; this.sheet = S; this.sized(); this.again();
+    for (const k of ['a', 'b'] as const) { gl.deleteFramebuffer(this.F[k]); gl.deleteTexture(this.T[k]); this.T[k] = texture(gl, this.jw, this.jh, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.NEAREST, gl.NEAREST); this.F[k] = target(gl, this.T[k]); }
+    gl.deleteTexture(this.T.land); this.T.land = texture(gl, S.gw, S.gh, gl.RGBA16F, gl.RGBA, gl.FLOAT, gl.LINEAR, gl.LINEAR); gl.deleteTexture(this.T.towns); this.T.towns = texture(gl, S.gw, S.gh, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR, gl.LINEAR);
+    const [lw, lh] = this.inked(); gl.deleteTexture(this.T.lines); this.T.lines = texture(gl, lw, lh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
+    this.mesh(Math.min(1280, 640 * S.cols), Math.min(800, 400 * S.rows)); this.rose = null; this.ground = null; this.part = null; return true;
+  }
+  /** the size her rivers, roads and borders are drawn at, for the whole sheet */
+  inked(): [number, number] { const S = this.sheet, k = Math.min(1, 4096 / (2048 * S.cols), 4096 / (1280 * S.rows)); return [Math.round(2048 * S.cols * k), Math.round(1280 * S.rows * k)]; }
+  private again(): void { const gl = this.gl; for (const k of ['shape', 'light'] as const) { gl.deleteFramebuffer(this.F[k]); gl.deleteTexture(this.T[k]); this.T[k] = texture(gl, this.tw, this.th, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, k === 'shape' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, k === 'shape' ? 8 : undefined); this.F[k] = target(gl, this.T[k]); } this.stale = true; }
   // A GRAPHICS DRIVER CAN TAKE SECONDS OVER A PROGRAM (Windows above all), and must not hold her window while it does. So each is begun and left alone, each look is a program of its own, begun when it is first asked for,
   // and until it is ready the look before it stands.
   begin(k: string, v: string, f: string): void { const gl = this.gl, p = gl.createProgram()!, S = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, text]) => { const o = gl.createShader(t as number)!; gl.shaderSource(o, text as string); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); this.making[k] = { p, S }; }
@@ -190,24 +206,25 @@ export class MapView {
     if (!gl.getProgramParameter(m.p, gl.LINK_STATUS)) throw new Error(`${k}: ${gl.getProgramInfoLog(m.p)} ${m.S.map((o) => gl.getShaderInfoLog(o)).join(' ')}`);
     const u: Record<string, WebGLUniformLocation> = {}, n = gl.getProgramParameter(m.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i += 1) { const a = gl.getActiveUniform(m.p, i)!.name; u[a] = gl.getUniformLocation(m.p, a)!; } this.P[k] = { p: m.p, u }; delete this.making[k]; return true;
   }
-  mesh(nx: number, ny: number): void { const gl = this.gl, v: number[] = [], ix: number[] = []; for (let j = 0; j <= ny; j += 1) for (let i = 0; i <= nx; i += 1) v.push(i / nx, j / ny, 0); for (let j = 0; j < ny; j += 1) for (let i = 0; i < nx; i += 1) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
+  private bufs: (WebGLBuffer | null)[] = [];
+  mesh(nx: number, ny: number): void { const gl = this.gl, v: number[] = [], ix: number[] = []; if (this.vao) gl.deleteVertexArray(this.vao); for (const o of this.bufs) gl.deleteBuffer(o); for (let j = 0; j <= ny; j += 1) for (let i = 0; i <= nx; i += 1) v.push(i / nx, j / ny, 0); for (let j = 0; j < ny; j += 1) for (let i = 0; i < nx; i += 1) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
     const edge = (f: (t: number) => [number, number], n: number) => { let at = v.length / 3; for (let i = 0; i <= n; i += 1) { const [x, y] = f(i / n); v.push(x, y, 1, x, y, 2); if (i) { const k = at + i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } } }; edge((t) => [t, 0], nx); edge((t) => [t, 1], nx); edge((t) => [0, t], ny); edge((t) => [1, t], ny);
-    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(ix), gl.STATIC_DRAW); this.count = ix.length; gl.bindVertexArray(null); }
-  use(k: string, map: Give = {}): void { const gl = this.gl, { p, u } = this.P[k]; gl.useProgram(p); let i = 0; for (const [n, v] of Object.entries(map)) { const at = u[n]; if (at === undefined) continue; if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at, i); i += 1; } else if (typeof v === 'number') gl.uniform1f(at, v); else if (v.length === 2) gl.uniform2fv(at, v); else if (v.length === 3) gl.uniform3fv(at, v); else gl.uniformMatrix4fv(at, false, v); } }
-  pass(k: string, f: WebGLFramebuffer, w: number, h: number, map: Give, part?: Rect | null): void { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); if (part) { const x = Math.max(0, Math.floor(part[0] / A * w)), y = Math.max(0, Math.floor(part[1] * h)); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(1, Math.min(w, Math.ceil(part[2] / A * w)) - x), Math.max(1, Math.min(h, Math.ceil(part[3] * h)) - y)); } this.use(k, map); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); if (part) gl.disable(gl.SCISSOR_TEST); }
-  setLand(rgba: Float32Array): void { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.T.land); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GW, GH, gl.RGBA, gl.FLOAT, rgba); this.ground = rgba; this.rose = null; this.stale = true; }
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(ix), gl.STATIC_DRAW); this.count = ix.length; this.bufs = [b, e]; gl.bindVertexArray(null); }
+  use(k: string, given: Give = {}): void { const gl = this.gl, { p, u } = this.P[k], S = this.sheet, map: Give = { K: [S.w, S.h], org: [S.x0, S.y0], ...given }; gl.useProgram(p); let i = 0; for (const [n, v] of Object.entries(map)) { const at = u[n]; if (at === undefined) continue; if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at, i); i += 1; } else if (typeof v === 'number') gl.uniform1f(at, v); else if (v.length === 2) gl.uniform2fv(at, v); else if (v.length === 3) gl.uniform3fv(at, v); else gl.uniformMatrix4fv(at, false, v); } }
+  pass(k: string, f: WebGLFramebuffer, w: number, h: number, map: Give, part?: Rect | null): void { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); if (part) { const S = this.sheet, x = Math.max(0, Math.floor((part[0] - S.x0) / S.w * w)), y = Math.max(0, Math.floor((part[1] - S.y0) / S.h * h)); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(1, Math.min(w, Math.ceil((part[2] - S.x0) / S.w * w)) - x), Math.max(1, Math.min(h, Math.ceil((part[3] - S.y0) / S.h * h)) - y)); } this.use(k, map); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); if (part) gl.disable(gl.SCISSOR_TEST); }
+  setLand(rgba: Float32Array): void { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.T.land); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.sheet.gw, this.sheet.gh, gl.RGBA, gl.FLOAT, rgba); this.ground = rgba; this.rose = null; this.stale = true; }
   // under the brush only a part of the land has changed: those rows go up, and only that part (and what its shade can reach) is worked out again
-  setPart(rgba: Float32Array, x0: number, y0: number, x1: number, y1: number): void { this.ground = rgba; this.rose = null; const gl = this.gl, j0 = Math.max(0, Math.floor(y0 * GH) - 1), j1 = Math.min(GH, Math.ceil(y1 * GH) + 1); if (j1 <= j0) return; gl.bindTexture(gl.TEXTURE_2D, this.T.land); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, j0, GW, j1 - j0, gl.RGBA, gl.FLOAT, rgba.subarray(j0 * GW * 4, j1 * GW * 4)); this.part = [x0, y0, x1, y1]; }
+  setPart(rgba: Float32Array, x0: number, y0: number, x1: number, y1: number): void { this.ground = rgba; this.rose = null; const gl = this.gl, S = this.sheet, j0 = Math.max(0, Math.floor((y0 - S.y0) * GH) - 1), j1 = Math.min(S.gh, Math.ceil((y1 - S.y0) * GH) + 1); if (j1 <= j0) return; gl.bindTexture(gl.TEXTURE_2D, this.T.land); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, j0, S.gw, j1 - j0, gl.RGBA, gl.FLOAT, rgba.subarray(j0 * S.gw * 4, j1 * S.gw * 4)); this.part = [x0, y0, x1, y1]; }
   /** What stands on the land, and the ground it takes (`calm`: one byte for each of the land's points, 0 to 255). `part`: only there has the ground changed. */
-  setParts(parts: Packed, calm?: Uint8Array, part?: Rect | null): void { const gl = this.gl; (this.models ??= new Models(this)).set(parts); if (!calm) return; gl.bindTexture(gl.TEXTURE_2D, this.T.towns); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GW, GH, gl.RED, gl.UNSIGNED_BYTE, calm); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); if (part && !this.stale) this.part = this.part ? [Math.min(part[0], this.part[0]), Math.min(part[1], this.part[1]), Math.max(part[2], this.part[2]), Math.max(part[3], this.part[3])] : part; else this.stale = true; }
+  setParts(parts: Packed, calm?: Uint8Array, part?: Rect | null): void { const gl = this.gl; (this.models ??= new Models(this)).set(parts); if (!calm) return; gl.bindTexture(gl.TEXTURE_2D, this.T.towns); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.sheet.gw, this.sheet.gh, gl.RED, gl.UNSIGNED_BYTE, calm); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); if (part && !this.stale) this.part = this.part ? [Math.min(part[0], this.part[0]), Math.min(part[1], this.part[1]), Math.max(part[2], this.part[2]), Math.max(part[3], this.part[3])] : part; else this.stale = true; }
   setLines(canvas: HTMLCanvasElement): void { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.T.lines); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); this.stale = true; }
-  work(): void { const gl = this.gl, T = this.T, P = this.stale ? null : this.part, by = (m: number): Rect | null => P && [P[0] - m, P[1] - m, P[2] + m, P[3] + m], l = Math.hypot(...this.sun), sun = this.sun.map((v) => v / l); this.sunN = sun; this.pass('shape', this.F.shape, this.tw, this.th, { land: T.land, lines: T.lines, towns: this.plain ? T.none : T.towns, gs: [GW, GH], seed: this.seed, rough: this.rough, gully: this.gully }, by(.075)); gl.bindTexture(gl.TEXTURE_2D, T.shape); gl.generateMipmap(gl.TEXTURE_2D);
-    this.pass('seedj', this.F.a, this.jw, this.jh, { shape: T.shape, ts: [this.jw, this.jh] }); let from = 'a', to = 'b'; for (let hop = 512; hop >= 1; hop /= 2) { this.pass('flood', this.F[to], this.jw, this.jh, { was: T[from], ts: [this.jw, this.jh], hop }); [from, to] = [to, from]; }
+  work(): void { const gl = this.gl, T = this.T, P = this.stale ? null : this.part, by = (m: number): Rect | null => P && [P[0] - m, P[1] - m, P[2] + m, P[3] + m], l = Math.hypot(...this.sun), sun = this.sun.map((v) => v / l); this.sunN = sun; this.pass('shape', this.F.shape, this.tw, this.th, { land: T.land, lines: T.lines, towns: this.plain ? T.none : T.towns, gs: [this.sheet.gw, this.sheet.gh], seed: this.seed, rough: this.rough, gully: this.gully }, by(.075)); gl.bindTexture(gl.TEXTURE_2D, T.shape); gl.generateMipmap(gl.TEXTURE_2D);
+    this.pass('seedj', this.F.a, this.jw, this.jh, { shape: T.shape, ts: [this.jw, this.jh] }); let from = 'a', to = 'b'; for (let hop = this.jw > 1024 || this.jh > 1024 ? 1024 : 512; hop >= 1; hop /= 2) { this.pass('flood', this.F[to], this.jw, this.jh, { was: T[from], ts: [this.jw, this.jh], hop }); [from, to] = [to, from]; }
     this.pass('light', this.F.light, this.tw, this.th, { shape: T.shape, near: T[from], sun, zs: this.zs }, by(.23)); this.stale = false; this.part = null; }
   /** where a sea chart's rose stands: in the widest open water, never touching a coast, the map's edge, a place or a name of hers; where several are as wide, the upper right. No water wide enough: none */
   private roseAt(): [number, number, number] {
-    const g = this.ground; if (!g) return [0, 0, 0];
-    const far = new Float32Array(GW * GH), at = (x: number, y: number) => y * GW + x, one = 1 / GH, two = one * Math.SQRT2;
+    const g = this.ground, S = this.sheet, GW = S.gw, GH = S.gh, U = 200; if (!g) return [0, 0, 0];
+    const far = new Float32Array(GW * GH), at = (x: number, y: number) => y * GW + x, one = 1 / U, two = one * Math.SQRT2;
     for (let y = 0; y < GH; y += 1) for (let x = 0; x < GW; x += 1) far[at(x, y)] = g[at(x, y) * 4] < 0 && x > 6 && y > 6 && x < GW - 7 && y < GH - 7 ? 9 : 0;
     const near = (x: number, y: number, dx: number, dy: number, d: number) => { const v = far[at(x + dx, y + dy)] + d; if (v < far[at(x, y)]) far[at(x, y)] = v; };
     for (let y = 1; y < GH - 1; y += 1) for (let x = 1; x < GW - 1; x += 1) if (far[at(x, y)]) { near(x, y, -1, 0, one); near(x, y, 0, -1, one); near(x, y, -1, -1, two); near(x, y, 1, -1, two); }
@@ -215,7 +232,7 @@ export class MapView {
     const R = 0.085, REACH = 1.35;   // its north point stands out past its rings
     let best: [number, number, number] = [0, 0, 0], high = -1;
     for (let j = 2; j < GH; j += 4) for (let i = 2; i < GW; i += 4) {
-      const x = ((i + 0.5) / GW) * A, y = (j + 0.5) / GH;
+      const x = (i + 0.5) / U + S.x0, y = (j + 0.5) / U + S.y0;
       let room = far[at(i, j)]; for (const [px, py] of this.clear) room = Math.min(room, Math.hypot(x - px, y - py) - 0.05);
       const r = Math.min(R, room / REACH); if (r < 0.04) continue;
       const rank = Math.round(r * 500) * 10 + x + y * 1.4; if (rank > high) { high = rank; best = [x, y, r]; }
@@ -224,10 +241,14 @@ export class MapView {
   }
   // The camera. `pad` is what the page keeps clear at each side (in screen pixels), so that nothing lies over the map at rest.
   size(): [number, number] { const c = this.canvas; return [c.clientWidth || c.width, c.clientHeight || c.height]; }
-  far(): number { const [W, H] = this.size(), p = this.pad, fw = (W - p.l - p.r) / W, fh = (H - p.t - p.b) / H; return .5 * 1.03 * Math.max(1 / fh, A / (this.canvas.width / this.canvas.height * fw)) / this.cam.zoom / Math.tan(FOV / 2); }
+  far(): number { const [W, H] = this.size(), p = this.pad, fw = (W - p.l - p.r) / W, fh = (H - p.t - p.b) / H; return .5 * 1.03 * Math.max(this.sheet.h / fh, this.sheet.w / (this.canvas.width / this.canvas.height * fw)) / this.cam.zoom / Math.tan(FOV / 2); }
+  /** her zoom, as it would be called on a map of one plot: what is drawn by it (signs, names, her pen) keeps its size on the land while the sheet grows */
+  near(): number { const [W, H] = this.size(), p = this.pad, fw = (W - p.l - p.r) / W, fh = (H - p.t - p.b) / H, a = this.canvas.width / this.canvas.height * fw; return this.cam.zoom * Math.max(1 / fh, ONE.w / a) / Math.max(this.sheet.h / fh, this.sheet.w / a); }
+  /** the middle of the sheet */
+  get mid(): [number, number] { const S = this.sheet; return [S.x0 + S.w / 2, S.y0 + S.h / 2]; }
   unit(): number { return 2 * this.far() * Math.tan(FOV / 2) / this.size()[1]; } // how much of the map one screen pixel is, at the middle of the view
   matrix(): Float32Array {
-    const { canvas, cam, pad } = this, [W, H] = this.size(), asp = canvas.width / canvas.height, t = cam.tilt, cx = cam.x - A / 2, cy = cam.y - .5, dist = this.far();
+    const { canvas, cam, pad } = this, [W, H] = this.size(), asp = canvas.width / canvas.height, t = cam.tilt, [mx, my] = this.mid, cx = cam.x - mx, cy = cam.y - my, dist = this.far();
     const mul = (a: Float32Array, b: Float32Array) => { const o = new Float32Array(16); for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) { let s = 0; for (let k = 0; k < 4; k += 1) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
     const n = dist * .1, f = dist * 6 + 4, q = 1 / Math.tan(FOV / 2), ct = Math.cos(-t), st = Math.sin(-t), cr = Math.cos(cam.turn), sr = Math.sin(cam.turn);
     const P = new Float32Array([q / asp, 0, 0, 0, 0, q, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]);
@@ -237,10 +258,10 @@ export class MapView {
   }
   // where the eye is, in the map's own measure (for hiding what stands behind a mountain)
   eye(): [number, number, number] { const { cam } = this, r = this.far(), s = -Math.sin(cam.tilt) * r; return [cam.x + Math.sin(cam.turn) * s, cam.y + Math.cos(cam.turn) * s, Math.cos(cam.tilt) * r]; }
-  project(x: number, y: number, h = 0): [number, number] { const m = this.m ?? this.matrix(), X = x - A / 2, Y = y - .5, Z = Math.max(h, 0) * this.up(), w = m[3] * X + m[7] * Y + m[11] * Z + m[15]; return [(m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w * .5 + .5, .5 - (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w * .5]; }
+  project(x: number, y: number, h = 0): [number, number] { const m = this.m ?? this.matrix(), [mx, my] = this.mid, X = x - mx, Y = y - my, Z = Math.max(h, 0) * this.up(), w = m[3] * X + m[7] * Y + m[11] * Z + m[15]; return [(m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w * .5 + .5, .5 - (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w * .5]; }
   // the camera that shows the whole map inside the clear part of the page
-  whole(tilt: number, turn: number): Camera { const was = { ...this.cam }, [W, H] = this.size(), p = this.pad, L = p.l, R = W - p.r, T = p.t, B = H - p.b; Object.assign(this.cam, { x: A / 2, y: .5, zoom: 1, tilt, turn });
-    for (let k = 0; k < 7; k += 1) { this.m = this.matrix(); const C = [[0, 0, 0], [A, 0, 0], [0, 1, 0], [A, 1, 0], [A / 2, .86, .6]].map(([x, y, h]) => this.project(x, y, h)), xs = C.map((c) => c[0] * W), ys = C.map((c) => c[1] * H), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys) + (tilt > .02 ? 26 : 0); const s = Math.max(.02, Math.min((R - L) / (x1 - x0), (B - T) / (y1 - y0))) /* a pane narrower than its own tools, for the moment before they are laid out: never a zoom under nothing */, px = (x1 - x0) / 2.2; this.cam.zoom *= s * .985; const dx = ((x0 + x1) - (L + R)) / 2 / px, dy = ((y0 + y1) - (T + B)) / 2 / px * (1 / Math.max(.4, Math.cos(tilt))), c = Math.cos(turn), q = Math.sin(turn); this.cam.x += dx * c - dy * q; this.cam.y += -dx * q - dy * c; }
+  whole(tilt: number, turn: number): Camera { const was = { ...this.cam }, [W, H] = this.size(), p = this.pad, L = p.l, R = W - p.r, T = p.t, B = H - p.b, S = this.sheet, [mx, my] = this.mid; Object.assign(this.cam, { x: mx, y: my, zoom: 1, tilt, turn });
+    for (let k = 0; k < 7; k += 1) { this.m = this.matrix(); const C = [[S.x0, S.y0, 0], [S.x0 + S.w, S.y0, 0], [S.x0, S.y0 + S.h, 0], [S.x0 + S.w, S.y0 + S.h, 0], [mx, S.y0 + S.h - .14, .6]].map(([x, y, h]) => this.project(x, y, h)), xs = C.map((c) => c[0] * W), ys = C.map((c) => c[1] * H), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys) + (tilt > .02 ? 26 : 0); const s = Math.max(.02, Math.min((R - L) / (x1 - x0), (B - T) / (y1 - y0))) /* a pane narrower than its own tools, for the moment before they are laid out: never a zoom under nothing */, px = (x1 - x0) / (2.2 * S.w / ONE.w); this.cam.zoom *= s * .985; const dx = ((x0 + x1) - (L + R)) / 2 / px, dy = ((y0 + y1) - (T + B)) / 2 / px * (1 / Math.max(.4, Math.cos(tilt))), c = Math.cos(turn), q = Math.sin(turn); this.cam.x += dx * c - dy * q; this.cam.y += -dx * q - dy * c; }
     const got = { ...this.cam }; Object.assign(this.cam, was); this.m = this.matrix(); return got; }
   /** From far off a lighthouse would be a speck. What stands on the map is drawn larger then, and comes down to its own size as she comes closer. */
   swell(): number { return Math.min(2.5, Math.max(1, 5.2 / (UNIT / this.unit()))); }
@@ -253,7 +274,7 @@ export class MapView {
     // so near that a wood is trees (forest.ts): the domes sink and the trees stand up out of them
     const near = Math.min(1, Math.max(0, ((this.spare ? 0.00036 : 0.00056) - this.unit()) / 0.00010)) * Math.min(1, Math.max(0, (this.cam.tilt - 0.12) / 0.3)), wood = near > 0 && this.style < 6 ? (this.forest ??= new Forest(this)) : null, planted = !wood || wood.ready(this.style), grown = wood && planted ? near : 0;
     const standing = this.style === 7 && this.up() > .004 && this.stood === want && this.made('prisms'), land: Give = { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], sun: this.sunN, zs: this.zs, seed: this.seed, night: this.night, frame: this.frame, time, alive: this.alive, grown, mvp: this.m, up: this.up(), hexed: standing ? 1 : 0, rose: this.style === 6 ? (this.rose ??= this.roseAt()) : [0, 0, 0], floorz: this.cam.tilt > .01 ? (this.style === 5 || this.style === 6 ? -.021 : -.085) : 0 }; this.use(this.stood, land); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
-    if (standing) { this.use('prisms', land); gl.bindVertexArray(this.empty); gl.drawArraysInstanced(gl.TRIANGLES, 0, 54, (Math.floor(A * 1000 / 54) + 3) * 24); gl.bindVertexArray(null); }
+    if (standing) { const S = this.sheet; this.use('prisms', { ...land, begin: [Math.floor(S.x0 * 1000 / 54) - 1, Math.floor((1 - S.y0 - S.h) * 1000 / HEX_ROW)] }); gl.bindVertexArray(this.empty); gl.drawArraysInstanced(gl.TRIANGLES, 0, 54, (Math.floor(this.sheet.w * 1000 / 54) + 3) * (Math.ceil(this.sheet.h * 1000 / HEX_ROW) + 2)); gl.bindVertexArray(null); }
     if (grown > 0) wood!.draw(this.style, this.m, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, ts: [this.tw, this.th], up: this.up(), zs: this.zs, seed: this.seed, sun: this.sunN, night: this.night, grown, time, alive: this.alive }, this.up() * 0.7, this.spare || this.unit() > 0.00030);
     if (this.style === 7 && this.up() > .004 && !this.P.prisms) return false;
     const stand = Math.min(1, this.cam.tilt / .5); return ((!this.models || this.plain) && there && planted) || (!!this.models && !this.plain && this.models.draw(this.style, { shape: this.T.shape, light: this.T.light, lines: this.T.lines, up: this.up(), mvp: this.m, stand, swell: this.swell(), lean: .62 * (1 - stand), north: [Math.sin(this.cam.turn), Math.cos(this.cam.turn)], sun: this.sunN, zs: this.zs, night: this.night, time, alive: this.alive, hexed: this.style === 7 ? 1 : 0 }) && there && planted); }

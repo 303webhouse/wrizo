@@ -84,7 +84,9 @@ const nounOk = (f) => f.machina.page.one === 'Doc' && f.machina.page.many === 'D
 
 const left = census(machina, ALLOW);
 ok(`D1 no Machina reading of any of ${keys.length} desk terms names a page File / Files; the allowlist is exactly ${JSON.stringify(ALLOW)}`, left.length === 0, left.slice(0, 5).join(' | '));
-ok('D2 the verb is kept: placesNewDrawer still reads "File to a new project…" under Machina', machina.placesNewDrawer === 'File to a new project…', machina.placesNewDrawer);
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//> ok('D2 the verb is kept: placesNewDrawer still reads "File to a new project…" under Machina', machina.placesNewDrawer === 'File to a new project…', machina.placesNewDrawer);
+ok('D2 the verb is kept: placesNewDrawer still reads "File to a new project…" under Machina', machina.placesNewDrawer === 'File to new project…', machina.placesNewDrawer);
 ok('D2 each allowlisted key still holds the word (a stale exception is red)', ALLOW.every((k) => FILE_WORD.test(machina[k] || '')), JSON.stringify(ALLOW.filter((k) => !FILE_WORD.test(machina[k] || ''))));
 ok('D3 the page noun is Doc / Docs under Machina, Pages under Arbor, Doc / Docs under Flux', nounOk(formsNow), JSON.stringify(formsNow));
 ok('D3 Machina\'s other nouns are untouched (Project, Folder, Plan, Block, Notebook)',
@@ -112,7 +114,9 @@ const lands = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
   const f2 = structuredClone(formsNow); f2.machina.page = { one: 'Doc', many: 'Files' };
   ok('MUT-D3b the plural alone planted Files lands and D3 goes RED', lands(f2, formsNow) && !nounOk(f2));
   const m4 = plant('placesNewDrawer', 'Doc to a new project…');
-  ok('MUT-D2 the verb planted "Doc to a new project…" lands and D2 goes RED', lands(m4, machina) && m4.placesNewDrawer !== 'File to a new project…');
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('MUT-D2 the verb planted "Doc to a new project…" lands and D2 goes RED', lands(m4, machina) && m4.placesNewDrawer !== 'File to a new project…');
+  ok('MUT-D2 the verb planted "Doc to a new project…" lands and D2 goes RED', lands(m4, machina) && m4.placesNewDrawer !== 'File to new project…');
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });

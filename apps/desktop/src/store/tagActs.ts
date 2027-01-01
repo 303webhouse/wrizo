@@ -64,9 +64,11 @@ export function moveCards(cards: readonly CardAt[], target: string): Done {
   const { made, from } = copies(cards.filter(canMove), target);
   // a note that leaves Notes for a Board is still listed in Notes, with the Board's name as its door (store/noteMoves.ts)
   const ids = [...made.keys()], kept = new Set(from.map((at, i) => (getSystemKind(getJournalEntry(at.boardId)) === 'notes' ? ids[i] : '')).filter(Boolean));
-  if (kept.size) saveBoardBoxes(target, liveBoxes(getJournalEntry(target)?.boxes).map((b) => (kept.has(b.id) ? { ...b, inNotes: true } : b)));
+  // one that stands on several Boards goes on being that one note (store/sameNote.ts)
+  const one = new Map(from.map((at, i) => [ids[i], boxAt(at)?.same] as const));
+  if (kept.size || [...one.values()].some(Boolean)) saveBoardBoxes(target, liveBoxes(getJournalEntry(target)?.boxes).map((b) => (kept.has(b.id) || one.get(b.id) ? { ...b, ...(kept.has(b.id) ? { inNotes: true as const } : {}), ...(one.get(b.id) ? { same: one.get(b.id) } : {}) } : b)));
   const trashed: CardAt[] = [];
-  for (const at of from) if (stashDeletedBoxes(at.boardId, [at.boxId]).length) trashed.push(at);
+  for (const at of from) if (stashDeletedBoxes(at.boardId, [at.boxId], true).length) trashed.push(at);
   flushNow();
   return {
     n: trashed.length,

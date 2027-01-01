@@ -58,8 +58,12 @@ await withHarness(async (app) => {
   await app.mouseMove(spot.x, spot.y);
   for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: spot.x, y: spot.y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 });
   await sleep(600);
-  const marked = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button')].find((x) => /From a Preset/.test(x.textContent || '')); if (b) b.setAttribute('data-be-item', ''); return !!b; })()");
-  if (marked) await press('[data-be-item]', 'From a Preset', 700);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> const marked = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button')].find((x) => /From a Preset/.test(x.textContent || '')); if (b) b.setAttribute('data-be-item', ''); return !!b; })()");
+  const marked = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button')].find((x) => /From Preset/.test(x.textContent || '')); if (b) b.setAttribute('data-be-item', ''); return !!b; })()");
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> if (marked) await press('[data-be-item]', 'From a Preset', 700);
+  if (marked) await press('[data-be-item]', 'From Preset', 700);
   const e2 = await see();
   ok('E2 the Board\'s right-click "From a Preset" opens the same window', marked && e2.open && !e2.old, { marked, ...e2 });
   await esc();

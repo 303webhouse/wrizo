@@ -52,7 +52,9 @@ async function checks(over = {}) {
   const readers = {
     'R1 Names': (bx) => M.namedCards(boards(bx)).map((c) => [c.board, c.card.id, c.name, c.also]),
     'R2 the table of Cards': (bx) => M.tableOf(bx, { ...M.startView(bx), kind: 'person' }, { nameOf: (c) => (c.text ?? '').split('\n')[0], link: (v) => ({ name: v.b ?? '', gone: !v.b }), kindWord: 'Kind' }),
-    'R3 what the Continuity Check sends': (bx) => { const p = M.planRead(boards(bx), [{ id: 's1', text: 'Ilse Vane walked home.' }], () => 'A Page');   // (a caller that names any link to a Page: the guard is what keeps a kept person out)
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> 'R3 what the Continuity Check sends': (bx) => { const p = M.planRead(boards(bx), [{ id: 's1', text: 'Ilse Vane walked home.' }], () => 'A Page');   // (a caller that names any link to a Page: the guard is what keeps a kept person out)
+    'R3 what the Continuity Check sends': (bx) => { const p = M.planRead(boards(bx), [{ id: 's1', text: 'Ilse Vane walked home.' }], () => 'Page');   // (a caller that names any link to a Page: the guard is what keeps a kept person out)
  return [p, M.sentOf(p)]; },
     'R4 the World room, People': (bx) => M.peopleRows({ id: BOARD, name: 'People', boxes: bx }, boards(bx)),
     'R5 the family chart': (bx) => M.peopleChart(bx, BOARD),

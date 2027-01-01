@@ -79,7 +79,7 @@ const firstWords = (e: JournalEntry | undefined): string => (e?.text ?? '').spli
 function pageNameOf(r: CopyRow, sections: JournalEntry[]): string {
   const set = r.head.set ? getProject(r.head.set) : null;
   const page = getJournalEntryIncludingDeleted(r.head.page);
-  return (set ? docCalled(set) : '') || page?.pageSettings?.name?.trim() || firstWords(page ?? undefined) || firstWords(sections[0]) || 'A Page';
+  return (set ? docCalled(set) : '') || page?.pageSettings?.name?.trim() || firstWords(page ?? undefined) || firstWords(sections[0]) || 'Page';
 }
 
 /** Every copy on this device, for Download Everything, under its Page's name. */

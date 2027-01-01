@@ -48,6 +48,7 @@
 // fixture is a sourceEntryId-bearing card) with the old sequence parked
 // there directly.
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 import { assertHittable } from '../trusted-point.mjs';
 import { freeWriteStage } from './helpers/free-write-stage.mjs';
 

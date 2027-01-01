@@ -82,7 +82,9 @@ await withHarness(async (app) => {
   await board('map');
   await lettering();
   const chip = await ev(`(() => { const b = document.querySelector(${J(CHIP)}); return b ? { label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip') } : null; })()`);
-  ok('N1 the Map Board\'s Lettering row holds Name Along a Line, named to a screen reader; a plain Board\'s does not', !plain && chip?.label === 'Name Along a Line' && !!chip.tip, { plain, chip });
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('N1 the Map Board\'s Lettering row holds Name Along a Line, named to a screen reader; a plain Board\'s does not', !plain && chip?.label === 'Name Along a Line' && !!chip.tip, { plain, chip });
+  ok('N1 the Map Board\'s Lettering row holds Name Along a Line, named to a screen reader; a plain Board\'s does not', !plain && chip?.label === 'Name Along Line' && !!chip.tip, { plain, chip });
 
   const chipPressed = await press(CHIP, 500);
   // her press must meet the drawing, or the line is never drawn

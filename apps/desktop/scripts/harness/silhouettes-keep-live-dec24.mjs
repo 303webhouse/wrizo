@@ -74,7 +74,9 @@ async function run(app, width, height) {
 
   // K1: quiet before anybody is pressed, then "Keep as a New Person" (no Person Card is open: the Card she has selected is Varn's, a Card of no kind)
   const quiet0 = await keepOff(), word0 = await label();
-  ok('K1 Keep stands in the bar before anybody is pressed, quiet', quiet0 === true && word0 === 'Keep as a New Person' && (await ev("(() => { const k = document.querySelector('[data-ppl-keep]'), r = document.querySelector('[data-ppl-roll]'); return !!k && !!r && k.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING ? true : false; })()")) === true, { quiet0, word0 });
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('K1 Keep stands in the bar before anybody is pressed, quiet', quiet0 === true && word0 === 'Keep as a New Person' && (await ev("(() => { const k = document.querySelector('[data-ppl-keep]'), r = document.querySelector('[data-ppl-roll]'); return !!k && !!r && k.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING ? true : false; })()")) === true, { quiet0, word0 });
+  ok('K1 Keep stands in the bar before anybody is pressed, quiet', quiet0 === true && word0 === 'Keep as New Person' && (await ev("(() => { const k = document.querySelector('[data-ppl-keep]'), r = document.querySelector('[data-ppl-roll]'); return !!k && !!r && k.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING ? true : false; })()")) === true, { quiet0, word0 });
   await pressPerson(3);
   const open1 = await keepOff();
   const bx0 = await stored(), before = persons(bx0).length;

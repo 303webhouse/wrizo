@@ -48,7 +48,7 @@ export function stepLabel(deck: string, card: string): string { return `${deck}$
 
 const CARD_KINDS = new Set<Box['kind']>(['text', 'ink']);
 const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? '').trim().split('\n')[0] ?? '').trim().slice(0, 60) || 'Untitled';
-const cardTitle = (b: Box): string => (b.kind === 'ink' ? 'A sketch' : titleOf(b.text));
+const cardTitle = (b: Box): string => (b.kind === 'ink' ? 'Sketch' : titleOf(b.text));
 /** A Page by the name every list gives it (reorg/pageHead.ts: hers, else its first words without their marks). The picker and the connections said its first line as it is typed, "# Counting the Dead" (Fable, Dec 31). */
 const entryTitle = (e: JournalEntry): string => (e.pageType === 'board' ? titleOf(e.text) : headOf(e).trim().slice(0, 60) || titleOf(e.text));
 const isShell = (e: JournalEntry | null | undefined): boolean => !!(e as { purgedAt?: string } | null | undefined)?.purgedAt;

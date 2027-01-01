@@ -105,7 +105,9 @@ try {
     await page2();
     const e = await rows(), e2 = await pictured();
     const pages = (s) => Number(/(\d+) pages?/i.exec(s)?.[1] ?? 0);
-    ok('N5 A Third Down: the chapter\'s name a third down its page; More says all three; the pages at the head stand', e.third === 'true' && e.door?.said === '30, Capitals, A Third Down' && e2?.[0]?.t === 'CHAPTER 2' && Math.abs(e2[0].down - 1 / 3) < 0.01 && pages(e.sum) >= pages(b.sum) && pages(e.sum) > 0 && e.foot, { e, e2, before, sums: [b.sum, e.sum] });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('N5 A Third Down: the chapter\'s name a third down its page; More says all three; the pages at the head stand', e.third === 'true' && e.door?.said === '30, Capitals, A Third Down' && e2?.[0]?.t === 'CHAPTER 2' && Math.abs(e2[0].down - 1 / 3) < 0.01 && pages(e.sum) >= pages(b.sum) && pages(e.sum) > 0 && e.foot, { e, e2, before, sums: [b.sum, e.sum] });
+    ok('N5 A Third Down: the chapter\'s name a third down its page; More says all three; the pages at the head stand', e.third === 'true' && e.door?.said === '30, Capitals, One-Third Down' && e2?.[0]?.t === 'CHAPTER 2' && Math.abs(e2[0].down - 1 / 3) < 0.01 && pages(e.sum) >= pages(b.sum) && pages(e.sum) > 0 && e.foot, { e, e2, before, sums: [b.sum, e.sum] });
 
     await open('docx'); await sleep(1200);
     await moreOpen();
@@ -136,7 +138,9 @@ try {
     const h = await rows();
     await press(`${W} [data-format-row="names"] [data-format-pick="left"]`, 1500);
     const h2 = await rows();
-    ok('N9 Names: None: the names\' rows leave with them; put back, they stand with what she picked', h.size === null && h.caps === null && h.third === null && h.breaks && h.door?.said === '' && h2.size === '30' && h2.door?.said === '30, Capitals, A Third Down', { h, h2 });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('N9 Names: None: the names\' rows leave with them; put back, they stand with what she picked', h.size === null && h.caps === null && h.third === null && h.breaks && h.door?.said === '' && h2.size === '30' && h2.door?.said === '30, Capitals, A Third Down', { h, h2 });
+    ok('N9 Names: None: the names\' rows leave with them; put back, they stand with what she picked', h.size === null && h.caps === null && h.third === null && h.breaks && h.door?.said === '' && h2.size === '30' && h2.door?.said === '30, Capitals, One-Third Down', { h, h2 });
 
     await close();
     await ev("location.hash = '#/'; null"); await sleep(2000);
@@ -151,7 +155,9 @@ try {
     // SUPERSEDED (EXPORT, Dec 26; Nick, 2:41 am: "keep the pages export settings saved"; kept with the document from L123), the old line verbatim:
     //   ok('N10 closed, to the Desk and back, no reload: More shut and saying nothing, Size as the file has it', i.door?.open === 'false' && i.door?.said === '' && i2.size === '14' && i2.caps === 'false' && i2.third === 'false' && !i.foot, { i, i2 });
     ok('N10 closed, to the Desk and back, no reload: More shut, saying what she picked, its rows as she left them; "As My Pages Have It" says nothing, Size as the file has it',
-      i.door?.open === 'false' && i.door?.said === '30, Capitals, A Third Down' && i2.size === '30' && i2.caps === 'true' && i2.third === 'true' && i.foot && i3.door?.said === '' && i3.size === '14' && i3.caps === 'false' && i3.third === 'false' && !i3.foot, { i, i2, i3 });
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> i.door?.open === 'false' && i.door?.said === '30, Capitals, A Third Down' && i2.size === '30' && i2.caps === 'true' && i2.third === 'true' && i.foot && i3.door?.said === '' && i3.size === '14' && i3.caps === 'false' && i3.third === 'false' && !i3.foot, { i, i2, i3 });
+      i.door?.open === 'false' && i.door?.said === '30, Capitals, One-Third Down' && i2.size === '30' && i2.caps === 'true' && i2.third === 'true' && i.foot && i3.door?.said === '' && i3.size === '14' && i3.caps === 'false' && i3.third === 'false' && !i3.foot, { i, i2, i3 });
 
     await close();
     await visit('nb');

@@ -43,8 +43,8 @@ const COPY = {
   cancel: 'Cancel',
   go: 'File It',
   goMissing: 'Ask',
-  travels: 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.',   // TRUST's two lines, as Nick read them with sentence 12 (Dec 15): they name the maker, so they change when it does
-  travelsMissing: "These Pages and this Board’s Cards go to DeepSeek, a company in China, when you press What’s Missing? Only the Cards you add are kept.",
+  travels: 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Notes you add are kept.',   // TRUST's two lines, as Nick read them with sentence 12 (Dec 15): they name the maker, so they change when it does
+  travelsMissing: "These Pages and this Board’s Notes go to DeepSeek, a company in China, when you press What’s Missing? Only the Notes you add are kept.",
   words: 'words',
   none: 'No Pages here have words yet.',
   noTick: 'Tick a Page to read.',
@@ -83,8 +83,8 @@ const COPY = {
   rulesHere: 'The Rules on This Board',
   from: 'From',
   to: 'To',
-  travelsWho: "The Person Cards on this Board, with their fields, and the Pages you tick go to DeepSeek, a company in China, when you press Who’s Missing? Nothing is kept.",
-  travelsReader: 'The Rule Cards on this Board, with their fields, go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
+  travelsWho: "The Person Notes on this Board, with their fields, and the Pages you tick go to DeepSeek, a company in China, when you press Who’s Missing? Nothing is kept.",
+  travelsReader: 'The Rule Notes on this Board, with their fields, go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
   travelsStretch: 'The events in this stretch go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
   noneAsked: 'No question this time.',
 };

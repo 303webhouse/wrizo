@@ -351,7 +351,9 @@ await withHarness(async (app) => {
   const named = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
   await shutMenu(app);
   //> ok('R22 [successor] an orphan row\'s two buttons are icons, named to a screen reader: File ..., Move ... to the Trash', !!named && named.length === 2 && named.every((b) => b.icon && !b.words && !!b.name) && /file/i.test(named[0].name) && /trash/i.test(named[1].name), named);
-  ok('R22-2 [successor] an orphan row\'s ⋯ holds Add to a Project… and Trash', Array.isArray(named) && named.includes('Add to a Project…') && named.includes('Trash'), named);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('R22-2 [successor] an orphan row\'s ⋯ holds Add to a Project… and Trash', Array.isArray(named) && named.includes('Add to a Project…') && named.includes('Trash'), named);
+  ok('R22-2 [successor] an orphan row\'s ⋯ holds Add to a Project… and Trash', Array.isArray(named) && named.includes('Add to Project…') && named.includes('Trash'), named);
   await openDoor('reorg-projects');
   const mine = await app.evalJs("(() => { const r = document.querySelector('.wz-reorg-row[aria-current=\"location\"]'); if (!r) return null; const n = r.querySelector('.wz-reorg-row-name'), d = r.querySelector('[data-reorg-docs]'), s = getComputedStyle(r), b = getComputedStyle(r, '::before'); return { name: n ? n.textContent.trim() : null, docs: d ? Number(d.getAttribute('data-reorg-docs')) : null, edge: s.borderLeftColor, bar: b.content && b.content !== 'none' ? [b.width, b.height, b.backgroundColor] : null }; })()");
   const inRecent = (recent || []).filter((x) => mine && x.meta.startsWith(`${mine.name} `));

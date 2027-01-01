@@ -223,7 +223,8 @@ const RAW_BASELINE = {
   // TRUST, Dec 24: her Family Tree hands the stored list to the family chart's arithmetic (it tells a trashed Card from a gone one); what it lists comes from liveBoxes
   'store/familyTree.ts': 1,
   // MAPS, Dec 30: a Board to the new map and back. What it shows comes through liveBoxes; an act and its Undo are read-modify-writes of the whole stored list, so tombstones stay
-  'reorg/split/SplitBoard.tsx': 2,   // MAPS: the new map's keepMap and its Undo - an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
+  'studio/inside/InsideView.tsx': 3,   // the live boxes it is given, spread on their way to the Board's own keep: a room added, one thrown away (with its tombstone), a place laid out anew
+  'reorg/split/SplitBoard.tsx': 3,   // an act's own way back asks which boxes are hidden, so that a note it brings back loses its tombstone; MAPS: the new map's keepMap and its Undo - an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'studio/atlas/board.ts': 5,
   // (Fable, Dec 31: two more, the list of what lies off the land; it goes through liveBoxes in studio/atlas/board.ts offLand)
   'studio/atlas/Atlas.tsx': 5,   // MAPS: the open Board's own live boxes, through liveBoxes for the land and handed to board.ts, which reads them through liveBoxes (the fifth, Fable, Dec 31: the free place for a new Card, freeOnLand)
@@ -243,11 +244,12 @@ const RAW_BASELINE = {
   // 'store/persistence.ts': 33,        // 32 + storedCardsMark: it hands back the stored list itself, only to be compared with the one last looked at; it reads no Card, so there is no tombstone to skip
   // PARKED 2026-12-17 (TRUST, Notes slice 1). The entry as it stood, verbatim:
   // 'store/persistence.ts': 38,        // 33 + the two-device Board merge (syncApply mergeBoardInto, 3, and stampAhead, 1) and its base (syncBase, 1). All must see everything stored: a tombstone or a marker one copy has and the other has not IS the merge, and the base marks every Card so a deleted one is not taken for a new one
-  'store/persistence.ts': 39,        // 38 + saveBoardBoxes on a Notes Board: it hands the stored list to `dated`, which only looks up each Card's made-on time by id and shows none of them
+  // 'store/persistence.ts': 39,        // 38 + saveBoardBoxes on a Notes Board: it hands the stored list to `dated`, which only looks up each Card's made-on time by id and shows none of them
+  'store/persistence.ts': 46,        // 39 + one note on several Boards (Jan 1, 2027; boards.ts carrySame, sameElsewhere and what calls them, 7): each must see what is thrown away too, for a note comes back to every Board it went from, and each skips by its own test what it may not touch
                                     // + delete-for-good's clearReferencesTo (ledger 107): it REWRITES a board's stored array - the pins to a purged entry and
                                     //   their connectors become purge markers - so it must see every tombstone and marker already there and carry them
   'components/ConnectionsDrawerPanel.tsx': 1,   // connector-b: the board's own published snapshot (the editor's LIVE boxes), handed to getLinkPeersOfCard
-  'components/BoardEditor.tsx': 5,   // the board-meta lookup on open; a deck result's boxes (not stored ones); keepMap (MAPS): an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
+  'components/BoardEditor.tsx': 6,   // an Inside's Undo, through keepMap; the board-meta lookup on open; a deck result's boxes (not stored ones); keepMap (MAPS): an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'pages/CreateProject.tsx': 1,      // a deck result's boxes
   'store/boardKind.ts': 2,           // step 4 S1 (FIX, Dec 9): withNamedKind spreads the caller's own list the same way when it adds the board-meta (it read 1). W1: withHomeView's spread of the caller's own list when it adds the board-meta (a WRITE path: it must carry every tombstone it was handed; its kind / home-view reads go through liveBoxes)
   'store/boardStructure.ts': 1,      // a spread of the caller's own list
@@ -259,6 +261,7 @@ const RAW_BASELINE = {
   'store/notes.ts': 5,
   // (Fable, Dec 31, L137) a note that has become its Page: the marker that keeps it from coming back goes into the stored list itself, beside everything already hidden there
   'store/notePage.ts': 2,
+  'store/sameNote.ts': 1,   // `leave`: the stored list goes back whole, the note's own box replaced by its marker
   // INK I2a (Dec 21): where her ink swatches are kept. Three reads, none of which shows a Card: a Notes Card looked up by its id, to find the Page it came from and so the Project (it reads one note, not the list), the Shelf's board-meta box (a lookup; a read never makes the Shelf), and keeping a list, which SPREADS the stored list so every tombstone is carried (saveBoardBoxes)
   'store/inkSwatchHome.ts': 3,
   'store/childSteps.ts': 1,          // Add scenes: addChildren's `[...boxes, ...made]` - a pure spread of the caller's own list (it reads no stored entry); the board appends only `added`, never this whole list
@@ -316,7 +319,9 @@ const MUT = [
   // ['the merge ignores the per-box change time', 'store/boxTombstones.ts', (t) => t.replace('out.push(changedAt(s) > changedAt(p) ? s : p);', 'out.push(p);'), ['T9a', 'T9f']],
   ['the merge ignores the per-box change time', 'store/boxTombstones.ts', (t) => t.replace('out.push(changedAt(s) > changedAt(p) ? carryBoxSwatches(s, p) : carryBoxSwatches(p, s));', 'out.push(p);'), ['T9a', 'T9f']],
   ['the sync pull never merges boxes', 'store/persistence/syncApply.ts', (t) => t.split('mergeBoxLists(').join('((a) => a)('), ['T9a', 'T9f']],
-  ['the Trash board forgets deleted cards', 'store/persistence/systemBoards.ts', (t) => t.replace("const trashedNow = kind === 'trash' ? getTrashedCards() : [];", 'const trashedNow: ReturnType<typeof getTrashedCards> = [];'), ['T8']],
+  // (Jan 1, 2027: a note that went from several Boards at once is one thing in the Trash, so the line goes on; the mutation empties the list it starts from)
+  //> ['the Trash board forgets deleted cards', 'store/persistence/systemBoards.ts', (t) => t.replace("const trashedNow = kind === 'trash' ? getTrashedCards() : [];", 'const trashedNow: ReturnType<typeof getTrashedCards> = [];'), ['T8']],
+  ['the Trash board forgets deleted cards', 'store/persistence/systemBoards.ts', (t) => t.replace("trashedNow = (kind === 'trash' ? getTrashedCards() : [])", 'trashedNow = ([] as ReturnType<typeof getTrashedCards>)'), ['T8']],
   ['getBoardsPinning counts a tombstoned pin', 'store/persistence/pins.ts', (t) => t.replace('liveBoxes(e.boxes).some(b => b.kind === \'page-pin\' && b.entryId === entryId))\n    .map(e => ({ id: e.id, title:', '(e.boxes ?? []).some(b => b.kind === \'page-pin\' && b.entryId === entryId))\n    .map(e => ({ id: e.id, title:'), ['T10']],
 ];
 for (const [name, file, fn, expectRed] of MUT) {

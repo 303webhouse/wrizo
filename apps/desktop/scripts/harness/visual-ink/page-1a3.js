@@ -71,7 +71,9 @@
     //> ok('P3 [successor, 2.4]: Studio on a Page holds only built rows of the short set (Brushes, Colour, Shapes) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
       //> J(rows()) === J(['brushes', 'colour', 'shapes']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
     ok('P3 [successor, piece N]: a Page\'s INK tab holds only built rows (Shapes, then the Studio\'s Brushes and Colour) and the "Draw on a Board" door at the Studio\'s foot; no Effects, Frames, Pictures, Layers or Guides',
-      J(rows()) === J(['shapes', 'brushes', 'colour']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> J(rows()) === J(['shapes', 'brushes', 'colour']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
+      J(rows()) === J(['shapes', 'brushes', 'colour']) && !!door && /^Draw on Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
     await v().openRow('brushes');
     ok('P4: with a row open the door folds away with the other rows', !q('.wz-ink-studio-body .wz-ink-door') && J(rows()) === J(['brushes']), { rows: rows() });
     await v().setStudio(false);

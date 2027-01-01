@@ -56,7 +56,7 @@ export function useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef,
       if ((e.key === 'Delete' || e.key === 'Backspace') && threadArmedFromRef.current == null && selectedIdRef.current && !deleteHeldRef.current && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const ae = document.activeElement as HTMLElement | null;
         const editable = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
-        if (editable) return;
+        if (editable || e.defaultPrevented || ae?.closest('.wz-ins')) return;   // the rooms of an Inside have their own keys (studio/inside/InsideView.tsx)
         e.preventDefault();
         removeSelectedRef.current();
       }

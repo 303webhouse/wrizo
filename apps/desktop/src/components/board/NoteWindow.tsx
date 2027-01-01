@@ -58,7 +58,7 @@ function NoteDrawing({ strokes, onStrokes, pen, eraserArmed, onToggleEraser, his
 }
 
 /** Her tags as they stand, and the way to one more. A tag she wrote among her words shows here too, and is taken out there. */
-function NoteTags({ tags, among, onTags }: { tags: string[]; among: string[]; onTags: (next: string[]) => void }) {
+function NoteTags({ tags, among, still = false, onTags }: { tags: string[]; among: string[]; /** a locked note's tags are only read */ still?: boolean; onTags: (next: string[]) => void }) {
   const { t } = useDeskLexicon();
   const [typed, setTyped] = useState<string | null>(null);
   const have = new Set([...tags, ...among].map((x) => x.toLowerCase())), q = (typed ?? '').replace(/^#/, '').toLowerCase();
@@ -66,9 +66,9 @@ function NoteTags({ tags, among, onTags }: { tags: string[]; among: string[]; on
   const add = (word: string) => { const tag = asTag(word); if (tag && !have.has(tag.toLowerCase())) onTags([...tags, tag]); setTyped(tag ? '' : null); };
   return (
     <div className="wz-nw-tags" data-note-tags="">
-      {tags.map((x) => <span key={x} className="wz-nw-tag">{x}<button type="button" aria-label={t('noteTagOff').replace('{tag}', () => x)} title={t('noteTagOff').replace('{tag}', () => x)} onClick={() => onTags(tags.filter((y) => y !== x))}>×</button></span>)}
+      {tags.map((x) => <span key={x} className="wz-nw-tag">{x}{!still && <button type="button" aria-label={t('noteTagOff').replace('{tag}', () => x)} title={t('noteTagOff').replace('{tag}', () => x)} onClick={() => onTags(tags.filter((y) => y !== x))}>×</button>}</span>)}
       {among.filter((x) => !tags.some((y) => y.toLowerCase() === x.toLowerCase())).map((x) => <span key={`in-${x}`} className="wz-nw-tag" data-among="" title={t('noteTagAmong')}>{x}</span>)}
-      {typed === null
+      {still ? null : typed === null
         ? <button type="button" className="wz-nw-tagadd" data-note-tag-add="" onClick={() => setTyped('')}><span aria-hidden="true">+</span> {t('noteTag')}</button>
         : <input className="wz-nw-tagin" data-note-tag-in="" autoFocus value={typed} maxLength={42} placeholder={t('noteTag')} aria-label={t('noteTag')} onChange={(e) => { if (/[\s,]$/.test(e.target.value)) add(e.target.value.replace(/,$/, '')); else setTyped(e.target.value); }}
             onBlur={(e) => { if ((e.relatedTarget as HTMLElement | null)?.closest('.wz-nw-near')) return; if (typed.trim()) add(typed); setTyped(null); }}
@@ -85,6 +85,7 @@ export interface NoteActs {
   /** what it is: a plain note, or a person, a place ... with that kind's own blanks to fill in */
   is: (what: NoteIs | NoteIsOwn) => void;
   size: (s: NoteSize) => void;
+  /** it is locked: the one thing its window does is unlock it */ unlock?: () => void;
   color: (c: ColourSlot | null) => void;
   /** the note's own switches: no name, no outline, no foot, in Notes too */
   set: (patch: Pick<Box, 'head' | 'bare' | 'footOff' | 'inNotes'>) => void;
@@ -97,7 +98,7 @@ export interface NoteActs {
 }
 type Editor = Omit<ComponentProps<typeof BoardCardPopup>, 'initialText' | 'onCommit' | 'chrome' | 'whole' | 'where' | 'onWrite'>;
 
-export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, names, kinds = [], ...editor }: Editor & {
+export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, also, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, names, kinds = [], ...editor }: Editor & {
   box: Box;
   /** a person, a place, a dealt step: its first line is a name whatever stands under it */
   named: boolean;
@@ -110,6 +111,8 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   loose?: boolean;
   /** the tab it opens on */
   start?: NoteTab | null;
+  /** the other Boards this same note stands on (store/sameNote.ts), each a door */
+  also?: readonly { name: string; go: () => void }[];
   acts: NoteActs;
   pen: InkPen; onPick: (next: Partial<InkPen>) => void; eraserArmed: boolean; onToggleEraser: () => void;
   boardId: string;
@@ -138,6 +141,9 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
     return () => { document.removeEventListener('pointerdown', away, true); window.removeEventListener('keydown', esc, true); };
   }, [more]);
   const rollName = (): void => { void import('../../studio/dice/nameForge').then(({ forge, readSamples }) => { const had = now.current.name.trim(), hers = readSamples((names ?? []).filter((n) => n !== had).join(', ')).names, made = forge(hers.length > 2 ? hers : [...hers, ...SOUNDS[isNow === 'place' ? 'place' : 'person']], Math.random).names.find((n) => n !== had); if (made) { setName(made); say({ name: made }, 'on'); } }).catch(() => undefined); };
+  // A LOCKED NOTE is read here and not written in (store/noteLock.ts): no tools, her words still, and one press to unlock it
+  const shut = !!box.locked && !!acts.unlock, room = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => { const pop = nameRef.current?.closest<HTMLElement>('.board-popup') ?? null; room.current = pop; const ed = pop?.querySelector<HTMLElement>('.board-popup-editor'); if (!pop || !ed) return; pop.toggleAttribute('data-note-locked', shut); if (shut) { ed.setAttribute('contenteditable', 'false'); setTab(null); } else if (ed.getAttribute('contenteditable') === 'false') ed.setAttribute('contenteditable', 'true'); }, [shut]);
   const [naming, setNaming] = useState<string | null>(null);   // a kind of her own, while she names it
   // the open tab's pane stands whole on her screen: where it would run past the foot it starts higher, as far as it must
   useLayoutEffect(() => {
@@ -164,7 +170,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   return (
     <BoardCardPopup {...editor} initialText={first.body} whole prompt={editor.prompt} onCommit={(words) => { setBody(words); say({ body: words }); }} chrome={{
       tab,
-      tabs: (
+      tabs: shut ? null : (
         <div className="wz-nw-tabs" role="group" aria-label={t('noteTabs')}>
           {TABS.map((x) => <button key={x.id} type="button" className={x.id === 'text' ? 'wz-nw-tab board-popup-dock-grip' : 'wz-nw-tab'} data-note-tab={x.id} aria-expanded={tab === x.id} aria-label={t(x.word)} title={t(x.word)} onMouseDown={(e) => e.preventDefault()} onClick={() => setTab((was) => (was === x.id ? null : x.id))}>{x.mark}</button>)}
         </div>
@@ -209,20 +215,21 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
       ) : null,
       head: (
         <div className="wz-nw-head">
-          <textarea ref={nameRef} className="wz-nw-name" data-note-name="" data-curls="" rows={1} value={name} maxLength={120} placeholder={t('noteName')} aria-label={t('noteName')}
+          <textarea ref={nameRef} className="wz-nw-name" data-note-name="" data-curls="" rows={1} value={name} readOnly={shut} maxLength={120} placeholder={t('noteName')} aria-label={t('noteName')}
             onChange={(e) => { const v = e.target.value.replace(/\n/g, ' '); setName(v); say({ name: v }, !v.trim() ? 'off' : box.head === 'hid' ? 'hid' : 'on'); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.closest('.board-popup')?.querySelector<HTMLElement>('.board-popup-editor')?.focus(); } }} />
-          {(isNow === 'person' || isNow === 'place') && <button type="button" className="wz-nw-die" data-note-die="" aria-label={t('noteRollName')} title={t('noteRollName')} onMouseDown={(e) => e.preventDefault()} onClick={rollName}><I d="M4 4h16v16H4zM8.600 8.600h.01M12 12h.01M15.400 15.400h.01" size={20} /></button>}
+          {!shut && (isNow === 'person' || isNow === 'place') && <button type="button" className="wz-nw-die" data-note-die="" aria-label={t('noteRollName')} title={t('noteRollName')} onMouseDown={(e) => e.preventDefault()} onClick={rollName}><I d="M4 4h16v16H4zM8.600 8.600h.01M12 12h.01M15.400 15.400h.01" size={20} /></button>}
           <button type="button" className="board-popup-close board-popup-done" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={editor.onClose}><I d="M6 6l12 12M18 6L6 18" size={18} /></button>
-          <NoteTags tags={tags} among={among} onTags={(next) => { setTags(next); say({ tags: next }); }} />
+          {!(shut && !tags.length) && <NoteTags tags={tags} among={among} still={shut} onTags={(next) => { setTags(next); say({ tags: next }); }} />}
         </div>
       ),
       under: (strokes.length > 0 || tab === 'ink') && <NoteDrawing strokes={strokes} onStrokes={acts.strokes} pen={pen} eraserArmed={eraserArmed} onToggleEraser={onToggleEraser} historyKey={`${boardId}:${box.id}`} live={tab === 'ink'} hold={hold} />,
       foot: (
         <div ref={foot} className="wz-nw-foot">
           <span className="wz-nw-where" title={where}><I d={D.board} size={17} /><span>{where}</span></span>
-          {!loose && <button type="button" className="wz-nw-also" aria-pressed={!!box.inNotes} data-note-also="" title={t(box.inNotes ? 'noteAlsoOn' : 'noteAlsoOff')} onClick={() => acts.set({ inNotes: box.inNotes ? undefined : true })}><I d={D.notes} size={17} /><span>{t('drawerPlaceNotes')}</span></button>}
-          <span className="wz-nw-go">
+          {(also ?? []).slice(0, 2).map((a) => <button key={a.name} type="button" className="wz-nw-also" data-note-on="" title={t('noteOnBoard').replace('{name}', () => a.name)} onClick={a.go}><I d={D.board} size={17} /><span>{a.name}</span></button>)}
+          {!loose && !shut && <button type="button" className="wz-nw-also" aria-pressed={!!box.inNotes} data-note-also="" title={t(box.inNotes ? 'noteAlsoOn' : 'noteAlsoOff')} onClick={() => acts.set({ inNotes: box.inNotes ? undefined : true })}><I d={D.notes} size={17} /><span>{t('drawerPlaceNotes')}</span></button>}
+          {shut ? <span className="wz-nw-go"><button type="button" className="wz-nw-save" data-note-unlock="" onClick={acts.unlock}>{t('menuUnlock')}</button></span> : <span className="wz-nw-go">
             <button type="button" className="wz-nw-save" data-note-save="" onClick={editor.onClose}>{t('noteSave')}</button>
             <button type="button" className="wz-nw-more" data-note-more="" aria-haspopup="menu" aria-expanded={more} aria-label={t('noteMore')} title={t('noteMore')} onClick={() => setMore((v) => !v)}><I d="M7 10l5 5 5-5" size={18} /></button>
             {more && (
@@ -234,14 +241,14 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
                 <button type="button" role="menuitem" data-note-act="delete" onClick={act(acts.remove)}><I d={D.gone} /><span>{t('ctxDelete')}</span></button>
               </span>
             )}
-          </span>
+          </span>}
         </div>
       ),
     }} />
   );
 }
 
-export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords' | 'names' | 'kinds'>;
+export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'also' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords' | 'names' | 'kinds'>;
 /** An opened Card: a note's own window, or the plain box where it is not hers to dress (beside the people chart, a copy of a Page's words). */
 export function CardBox({ note, ...rest }: ComponentProps<typeof BoardCardPopup> & { note?: NoteBits }) {
   if (!note) return <BoardCardPopup {...rest} />;

@@ -1111,6 +1111,13 @@ export async function withHarness(scenario, opts = {}) {
     // THE TAB PIN (Fable, Dec 30; Nick, 5:26 pm: the tab last used stays at rest, for the sitting). The checks were written for a menu that opens on Text or on Plan, and a press on the tab that is open shuts it: so every document here begins a sitting
     // of its own. A file that holds the memory itself says WS_LAST_TAB=1 (edge-tabs-dec30.mjs).
     if (process.env.WS_LAST_TAB !== '1') await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { sessionStorage.removeItem('wz-last-menus'); } catch { /* no storage in this document */ }" });
+    // a file that reads labels through the lexicon's seam, and not on the screen, says WS_ALL_WORDS=1: the words of the parts that wait (scripts/later-words.mjs) are fetched as soon as the page is there
+    if (process.env.WS_ALL_WORDS === '1') await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('DOMContentLoaded', () => { window.wrizoDeskLexicon?.whole?.(); })" });
+    // WORDS AS THEY ARE WRITTEN (Fable, Jan 1, 2027; Nick, Dec 31, 11:42 pm: in Nomad every word of the app's is shown in small letters). innerText gives the letters a style shows, so a check that looks for "Add to" in Nomad would find "add to". Read from a
+    // check, innerText gives the word as the app wrote it, in Nomad as in the other four; read by the app itself (its stack names a file of the build) it is the browser's own. A file about the letters says WS_AS_SHOWN=1.
+    if (process.env.WS_AS_SHOWN !== '1') { const source = `(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText'); if (!d || window.__asWritten) return; window.__asWritten = true; let sheet = null, on = false;
+      Object.defineProperty(HTMLElement.prototype, 'innerText', { ...d, get() { const r = document.documentElement; if (!r || r.dataset.theme !== 'nomad' || /\\/assets\\/|\\/src\\//.test(new Error().stack || '')) return d.get.call(this);
+        if (!on) { if (!sheet) { sheet = new CSSStyleSheet(); sheet.replaceSync(':root[data-theme] body *{ text-transform:none !important }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; } sheet.disabled = false; on = true; queueMicrotask(() => { sheet.disabled = true; on = false; }); } return d.get.call(this); } }); })()`; await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source }); await conn.cdp('Runtime.evaluate', { expression: source }).catch(() => {}); }
     { const got = await conn.cdp('Runtime.evaluate', { expression: 'typeof Storage === "undefined" || !!window.__wzMirror', returnByValue: true }).catch(() => null);
       if (got && got.result && got.result.value === false) throw new Error('withHarness: the storage shim did not install (STORE_SHIM did not run): every read of what reached the device would be empty'); }
     const app = makeApp(base, conn.cdp, conn.waitEvent, conn.tap);
@@ -1125,10 +1132,12 @@ export async function withHarness(scenario, opts = {}) {
     // page per keystroke and would be measured as part of the keystroke).
     const shadowMismatches = [];
     // a write the device database refused (src/store/persistence/core.ts): the checks read what flush() put there, so a refusal fails the file
-    const refused = [];
+    const refused = [], wordless = [];
     conn.tap((method, params) => {
       if (method !== 'Runtime.consoleAPICalled') return;
       const first = params && params.args && params.args[0] && params.args[0].value;
+      // a label asked for before its words came (scripts/later-words.mjs): she would have seen an empty place. A check that asks for one itself, through the lexicon's seam, is not the app
+      if (typeof first === 'string' && first.startsWith('WZ-WORD-MISSING')) { const f = (params.stackTrace && params.stackTrace.callFrames) || []; if (f.length > 1 && /\/assets\//.test(f[1].url || '')) wordless.push(first.slice(16)); return; }
       if (app.refuses && typeof first === 'string' && first.startsWith('WZ-STORE-COMMIT-FAILED')) return;   // this file refuses her writes on purpose, from the moment it says so (Fable, Dec 24)
       if (typeof first === 'string' && (first.startsWith('WZ-STORE-COMMIT-FAILED') || first.startsWith('WZ-APP-READ-OLD-KEY'))) refused.push(first);
     });
@@ -1170,6 +1179,7 @@ export async function withHarness(scenario, opts = {}) {
         console.log(`\nROWS-SHADOW VERIFY: PASS (${checked} renders checked, shadow == DOM on every one)`);
       }
     }
+    if (wordless.length > 0) { process.exitCode = 1; console.log(`\nWORDS VERIFY: FAIL - ${wordless.length} label(s) asked for before their words came: ${[...new Set(wordless)].slice(0, 8).join(', ')}`); }
     if (refused.length > 0) {
       // eslint-disable-next-line no-console
       console.log(`\nSTORE VERIFY: FAIL - ${refused.length} refused write(s) or app read(s) of an old key: ${refused.slice(0, 3).join(' | ')}`);

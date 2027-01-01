@@ -8,16 +8,19 @@ import { darkSheetInk } from '../../store/ink';
 import type { LookName } from './looks/names';
 
 type Pt = { x: number; y: number };
+const ONE = null;
 export interface RulerWords { ruler: string; none: string; ask: string; set: string }
 /** each look's own paper, round the words of a measure that lies on its land (howlong/howlong.css has the same) */
 const PAPER: Partial<Record<LookName, string>> = { ink: '#F3EAD6', chart: '#F6F4EA', hex: '#F1EAD6', arbor: '#EFE4CB', flux: '#0A1420', sand: '#FAF1D8' };
 const long = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y);
 
-export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet, land, look }: {
+export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet, land, look, over = ONE }: {
   canvas: HTMLElement | null; boxes: readonly Box[]; strokes: readonly Stroke[]; width: number; height: number; zTop: number; words: RulerWords;
   /** whether the ruler is the tool in hand: the Board keeps that, so that one tool at a time is in hand */
   on: boolean; setOn: (on: boolean) => void;
   newId: () => string; onSet: (stroke: Stroke, card: Box) => void;
+  /** how far the map reaches, in shares of `width` from the sheet's own top left: land added at its sides lies under nought or past one (studio/atlas/more.ts) */
+  over?: { x: number; y: number; w: number; h: number } | null;
   /** whether the Map keeps a land, and the look it is drawn in */
   land?: boolean; look?: LookName;
 }) {
@@ -34,7 +37,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
     return () => window.removeEventListener('keydown', key, true);
   }, [on, asking, line]);
   // across and down both a share of the sheet's width, however it is zoomed
-  const at = (e: ReactPointerEvent<Element>): Pt => { const r = e.currentTarget.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
+  const at = (e: ReactPointerEvent<Element>): Pt => { const r = e.currentTarget.getBoundingClientRect(); const k = (over?.w ?? 1) / r.width; return { x: (over?.x ?? 0) + (e.clientX - r.left) * k, y: (over?.y ?? 0) + (e.clientY - r.top) * k }; };
   const scale = on ? scaleOf(boxes, strokes) : null;
   // green for what the ruler answers, brass while her line is hers to name, each dark enough for the sheet or the button it lies on: a light sheet in a dark room kept the room's pale ones (Fable, Dec 23, 9:16 pm)
   // a land drawn dark (Flux) takes the light ones, and so does a dark sheet with no land; every look drawn light keeps the dark ones, whatever the room (Fable, Dec 24, 11:18 pm)
@@ -100,15 +103,15 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
         </button>
       </div>
       {on && canvas && createPortal(
-        <div data-ruler-sheet="" style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: zTop, cursor: 'crosshair', touchAction: 'none' }}
+        <div data-ruler-sheet="" style={{ position: 'absolute', left: (over?.x ?? 0) * width, top: (over?.y ?? 0) * width, width: over ? over.w * width : width, height: over ? over.h * width : height, zIndex: zTop, cursor: 'crosshair', touchAction: 'none' }}
           onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
           onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0 || asking) return; e.currentTarget.setPointerCapture(e.pointerId); dragging.current = true; const a = at(e); setLine({ a, b: a }); }}
           onPointerMove={(e) => { if (dragging.current) { const b = at(e); setLine((l) => l && { a: l.a, b }); } }}
           onPointerUp={(e) => { if (!dragging.current) return; dragging.current = false; const b = at(e); if (!line || long(line.a, b) <= 0.006) { rest(); return; } setLine({ a: line.a, b }); if (!scaleOf(boxes, strokes)) setAsking(true); }}>
-          <svg width={width} height={height} style={{ display: 'block', overflow: 'visible' }} aria-hidden="true">{drawn}</svg>
+          <svg width={width} height={height} style={{ display: 'block', overflow: 'visible', ...(over ? { position: 'absolute', left: -over.x * width, top: -over.y * width } : {}) }} aria-hidden="true">{drawn}</svg>
           {asking && end && (
             <form data-ruler-ask="" onSubmit={(e) => { e.preventDefault(); set(); }} onPointerDown={(e) => e.stopPropagation()}
-              style={{ position: 'absolute', left: Math.max(8, Math.min(width - panel - 8, end.x - panel / 2)), top: end.y + 16, width: panel, boxSizing: 'border-box', padding: '10px 10px 12px', background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', boxShadow: '0 8px 24px rgba(0,0,0,.35)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, lineHeight: 1.45, color: 'var(--text-hi)', cursor: 'default' }}>
+              style={{ position: 'absolute', left: Math.max(8, Math.min((over ? over.w * width : width) - panel - 8, end.x - (over?.x ?? 0) * width - panel / 2)), top: end.y - (over?.y ?? 0) * width + 16, width: panel, boxSizing: 'border-box', padding: '10px 10px 12px', background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', boxShadow: '0 8px 24px rgba(0,0,0,.35)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, lineHeight: 1.45, color: 'var(--text-hi)', cursor: 'default' }}>
               <div>{words.none}<br />{words.ask}</div>
               <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
                 <input autoFocus aria-label={words.ask} value={unit} onChange={(e) => setUnit(e.target.value)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: 'var(--text-hi)', border: '1px solid var(--ink-border-strong)', padding: '4px 6px', font: 'inherit' }} />

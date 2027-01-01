@@ -41,7 +41,7 @@ export const CANONICAL_HELP = {
   // MACHINA INTAKE (m5 / m6): canonical English; only Machina's Intake draws these.
   typeFaceDefault: 'Default ({face})',
   // the writer's own installed fonts (device-local); the missing-face note is quiet and says what happens [deskLexicon §60]
-  typeAddFont: 'Add a font…',
+  typeAddFont: 'Add font…',
   typeAddFontName: 'Font name',
   typeAddFontLookup: 'Find installed fonts',
   typeAddFontAdd: 'Add',

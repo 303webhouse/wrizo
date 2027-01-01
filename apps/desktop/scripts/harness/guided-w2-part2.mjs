@@ -15,7 +15,9 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 // SUCCESSOR (FIX, Jan 1: L137 writes the Walk's doors in title case). The old line:
 //> const WORDS = { plateau: { write: 'Write this', place: 'Place a page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
-const WORDS = { plateau: { write: 'Write This', place: 'Place a Page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//> const WORDS = { plateau: { write: 'Write This', place: 'Place a Page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
+const WORDS = { plateau: { write: 'Write This', place: 'Place Page…', placeThis: 'Place this…' }, flux: { write: '[BOOT DOC]', place: '[INPUT DOC]', placeThis: 'PORT TO…' } };
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);

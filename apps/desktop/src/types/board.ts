@@ -143,7 +143,7 @@ export type CardValue = string | { e: string; b?: string; sil?: Record<string, u
 
 /** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
  *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */
-export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; /** the same land at the new map's size (studio/atlas/held.ts), and the sum of the `held` and `cover` it was made with (store/boardLand.ts): when those change without it, it is not read */ fine?: { d: string; of: string }; at: string }
+export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; /** the same land at the new map's size (studio/atlas/held.ts), and the sum of the `held` and `cover` it was made with (store/boardLand.ts): when those change without it, it is not read */ fine?: { d: string; of: string }; /** the land she has added at its sides, plot by plot, each by its column and row from the first (studio/atlas/held.ts) */ more?: readonly { at: readonly [number, number]; d: string }[]; at: string }
 
 export interface Box {
   id: string;
@@ -233,6 +233,8 @@ export interface Box {
   bare?: true;           // no outline and no ground of its own: her words stand on the Board
   footOff?: true;        // its tags and ties are not shown at its foot
   inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places
+  same?: string;         // ONE NOTE ON SEVERAL BOARDS (store/sameNote.ts): every box that is this note carries the same mark; what is in it is one, where it stands is each Board's own
+  locked?: true;         // she locked it: it is not moved, sized, written in or thrown away until she unlocks it (store/noteLock.ts)
   cardTurn?: number;    // whole degrees clockwise, -179 to 180
   // BOARD CONTEXT MENU - a card on the TRASH board that stands for a tombstoned CARD (not a page): where it came from. Derived by the Trash board's reconcile, never authored; the face reads the
   // tombstoned source box. Absent on every real card.
@@ -262,7 +264,8 @@ export interface Box {
   fromPage?: string;
   // TWO TRUE KINDS, Board and Book, as two optional additive fields on this board-meta box inside the board's `boxes` jsonb (the systemKind precedent: zero schema, no column, no migration, no server change). NOT named `kind`: Box.kind is the box discriminator ('text' / 'ink' / 'page-pin' / 'connection' / 'board-meta'). boardKind - 'board' | 'book'. Absent = a Board. The Journal's kind is DERIVED from systemKind and never stored on it; no other Book exists yet. homeView - the view the board opens in until the writer has chosen one on this device (the device-local "last shown as", store/boardMode.ts, beats it). Absent = the kind's default: a Board opens in Open, a Book in Flip. A Deck is a Board whose homeView is 'walk'. A value the kind does not have is ignored (store/boardKind.ts homeViewOf). It syncs (the whole boxes blob; last write wins): store/boardKind.ts withHomeView stamps this box's `updatedAt`, so the newer write wins the box-level merge (mergeBoxLists) rather than a tie going to whichever side won the entry. [index §14]
   // STEP 4 S1: the kinds she chooses are further values here (store/boardKind.ts NamedKind). Blank is no value; a value a copy does not know reads as Blank and is kept
-  boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'series-plan';
+  boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'series-plan' | 'inside';
+  inside?: { of: string; view?: '3d' };   // an Inside (studio/inside): what kind of place its rooms are in, and whether they are seen cut away. Its rooms are the Board's own notes, its doors and halls their ties
   homeView?: 'open' | 'storyboard' | 'outline' | 'walk' | 'flip' | 'thumbnails';
   // BM1 S4 — the projection seam's persisted structure. Decks are DATA, modes
   // are PROJECTIONS: one board, three views (OPEN/STORYBOARD/OUTLINE). The

@@ -138,7 +138,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
   return (
     <div className="desk-frame-host wz-world-host">
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
-        <TopRail kind="view" entry={entry} boardName={<span className="crumb-here">{t('worldRoom')}</span>}
+        <TopRail kind="view" entry={entry} boardName={<span className="crumb-here" data-said="">{t('worldRoom')}</span>}
           views={<>
             <button type="button" className="reorg-top-back wz-world-pages" data-world-pages="" onClick={goBack}>{t('worldToPages')}</button>
             {/* the whole World beside the Page she came from (the brief, 3a) */}

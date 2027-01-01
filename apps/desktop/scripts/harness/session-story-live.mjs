@@ -161,7 +161,9 @@ await withHarness(async (app) => {
     // SUPERSEDED (Fable, Dec 22: the box that wore the Doc's kind is gone; the door reads Presets on every Page). As it stood: old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /Standard/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^Presets/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
-    old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^From a Preset/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^From a Preset/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
+    old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^From Preset/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
   }
   ok('OLD with the switch off the value, and a value no build knows, open as a plain Page and are kept, with every word, through typing, a new Section and a rename', old.length === 2 && old.every((o) => o.pass), old);
   await app.waitFor('!!window.wrizoPatchEntry', { label: 'the entry seam' });
@@ -206,7 +208,9 @@ await withHarness(async (app) => {
   const closed2 = await app.evalJs(BOX);
   const raw1 = await app.evalJs(RAW);
   ok('LOOK the box says its title, the new Page\'s name and that nothing moves, with Make Chapter and Cancel; looking saves nothing',
-    !!o1.pressed && !!box && box.title === 'Make a chapter from this session' && box.line === BOX_LINE(CHAPTER) && box.note === 'Moves nothing. Writes nothing for you. Your notes stay here.' && box.make === 'Make Chapter' && box.cancel === 'Cancel'
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> !!o1.pressed && !!box && box.title === 'Make a chapter from this session' && box.line === BOX_LINE(CHAPTER) && box.note === 'Moves nothing. Writes nothing for you. Your notes stay here.' && box.make === 'Make Chapter' && box.cancel === 'Cancel'
+    !!o1.pressed && !!box && box.title === 'Make chapter from this session' && box.line === BOX_LINE(CHAPTER) && box.note === 'Moves nothing. Writes nothing for you. Your notes stay here.' && box.make === 'Make Chapter' && box.cancel === 'Cancel'
       && !!c1.pressed && closed1 === null && !!again && closed2 === null && J(raw0) === J(raw1), { o1, box, c1, closed1, again: !!again, closed2, same: J(raw0) === J(raw1) });
 
   // ---------------------------------------------------------------- KEYS

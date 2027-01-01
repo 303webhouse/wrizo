@@ -31,6 +31,7 @@ export default function LandFoot({ boxes: raw, title, cardId, openLabel, onTurn,
   if (!land?.held) return null;
   // the sheet is 1.6 wide for 1 high; the window shows its whole width, moved so this place is in the middle and never off its edge
   const width = size.w, tall = width / 1.6, me = boxes.find((b) => b.id === cardId);
+  if (me && (me.x < 0 || me.x > 1 || me.y < 0 || me.y > 1 / 1.6)) return null;   // it stands on land she added at a side, and this draws the first plot alone
   const top = me ? Math.min(0, Math.max(size.h - tall, size.h / 2 - me.y * width)) : 0;
   const look = lookInForce(land.look, theme), signs = width ? planPlaces(boxes, width, 1, look) : new Map();
   return (

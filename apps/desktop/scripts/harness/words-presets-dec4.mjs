@@ -103,7 +103,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()");
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> ok(`W2 [${T}] Sections' head has a "Presets" button that opens its list at once, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'Presets' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
-    ok(`W2 [successor] [${T}] "From a Preset", behind the one + beside New Section, opens its list, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'From a Preset' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok(`W2 [successor] [${T}] "From a Preset", behind the one + beside New Section, opens its list, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'From a Preset' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
+    ok(`W2 [successor] [${T}] "From a Preset", behind the one + beside New Section, opens its list, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'From Preset' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). Every theme now holds the four page shapes in its Presets list. As it stood: if (theme === 'plateau' || theme === 'flux') {   // Flux too (Fable, Dec 4, 8:32 pm: "give Flux Arbor's place") ... } else ok(`W2b [${T}] [successor] its Presets list holds no page-shape rows (Machina keeps them on Text)`, presetsOpen && shapes.length === 0, { shapes });
     {
       const reach = [];
@@ -116,7 +118,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await front(null);
     const deckDoor = await ev("[...document.querySelectorAll('.wz-sliver-item-btn')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim())");
     await shot('board-front');
-    ok(`W3 [${T}] a Board's Front menu reads "From a Preset…"`, deckDoor.includes('From a Preset…') && !deckDoor.some((w) => /deck/i.test(w)), deckDoor);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok(`W3 [${T}] a Board's Front menu reads "From a Preset…"`, deckDoor.includes('From a Preset…') && !deckDoor.some((w) => /deck/i.test(w)), deckDoor);
+    ok(`W3 [${T}] a Board's Front menu reads "From a Preset…"`, deckDoor.includes('From Preset…') && !deckDoor.some((w) => /deck/i.test(w)), deckDoor);
     ok(`W11 [${T}] a Board's Front menu door to her Pages reads "Place Pages…"`, deckDoor.includes('Place Pages…') && !deckDoor.some((w) => /Existing|Filed/.test(w)), deckDoor);
 
     await visit('/page/wp-e', '.board-canvas');
@@ -134,7 +138,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await shot('place-sheet');
     // SUCCESSOR (Fable, Dec 30: the small windows are one family since Dec 27, and this one is headed by what it does), verbatim:
     //> ok(`W13 [${T}] the sheet "Place Pages" opens is headed "Place Pages"`, third && J(sheet) === J(['Place Pages', 'Place Pages']), { third, sheet });
-    ok(`W13 [${T}] [successor] the sheet "Place Pages" opens is headed "Add a Page", for the eye and for a reader`, third && J(sheet) === J(['Add a Page', 'Add a Page']), { third, sheet });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok(`W13 [${T}] [successor] the sheet "Place Pages" opens is headed "Add a Page", for the eye and for a reader`, third && J(sheet) === J(['Add a Page', 'Add a Page']), { third, sheet });
+    ok(`W13 [${T}] [successor] the sheet "Place Pages" opens is headed "Add a Page", for the eye and for a reader`, third && J(sheet) === J(['Add Page', 'Add Page']), { third, sheet });
 
     // ---- the Plan pop-out ----
     await visit('/page/wp-b', '.board-canvas');
@@ -196,7 +202,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await visit('/project/new', 'button');
     const starts = await ev("[...document.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()).filter((w) => /^Start from/.test(w))");
     await shot('new-project');
-    ok(`W4 [${T}] the new-project door reads "Start from a Preset…"`, starts.includes('Start from a Preset…') && !starts.some((w) => /deck/i.test(w)), starts);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok(`W4 [${T}] the new-project door reads "Start from a Preset…"`, starts.includes('Start from a Preset…') && !starts.some((w) => /deck/i.test(w)), starts);
+    ok(`W4 [${T}] the new-project door reads "Start from a Preset…"`, starts.includes('Start from Preset…') && !starts.some((w) => /deck/i.test(w)), starts);
 
     // ---- a Step's Card: the door to a Page ----
     await visit('/page/wp-d', '[data-walk]');
@@ -209,7 +217,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     //  const wanted = theme === 'flux' ? '[INPUT PAGE]' : 'Place a Page…';
     // SUCCESSOR (L137: a note's doors on the Walk have one set of words in every theme). The old line, verbatim:
     //> const wanted = theme === 'flux' ? '[PLACE PAGE]' : 'Place a Page…';
-    const wanted = 'Place a Page…';
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const wanted = 'Place a Page…';
+    const wanted = 'Place Page…';
     ok(`W12 [${T}] a Step's Card door reads "${wanted}", whole and reachable`, !!door && door.seen && cut === false && doorWord === wanted, { door, doorWord, cut });
 
     // ---- Machina's Step readout; Flux's foot and its Board hint ----

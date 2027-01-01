@@ -46,7 +46,9 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'right', clickCount: 1 });
     await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'right', clickCount: 1 });
     await sleep(700);
-    item = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make It a Page'); if (!b) return null; b.click(); return true; })()");
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> item = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make It a Page'); if (!b) return null; b.click(); return true; })()");
+    item = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make Into Page'); if (!b) return null; b.click(); return true; })()");
     await sleep(900);
     after = await ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'np-pic'); return { type: e?.pageType ?? null, strokes: e?.strokes?.length ?? 0, text: e?.text, inNotes: !!document.querySelector('[data-note-page=\"np-pic\"]') }; })()");
     said = await ev("document.querySelector('[data-view-said]')?.textContent ?? ''");
@@ -56,7 +58,9 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'right', clickCount: 1 });
     await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'right', clickCount: 1 });
     await sleep(700);
-    await ev("(() => { [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make It a Page')?.click(); return null; })()");
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> await ev("(() => { [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make It a Page')?.click(); return null; })()");
+    await ev("(() => { [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make Into Page')?.click(); return null; })()");
     await sleep(900);
     nowListed = await pages();
   }
@@ -72,7 +76,9 @@ await withHarness(async (app) => {
     await sleep(700);
     offered = await ev("[...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].map((e) => e.textContent.trim())");
   }
-  ok('E4 a note with a drawing is not offered "Make It a Page"', Array.isArray(offered) && offered.length > 0 && !offered.includes('Make It a Page'), { offered });
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('E4 a note with a drawing is not offered "Make It a Page"', Array.isArray(offered) && offered.length > 0 && !offered.includes('Make It a Page'), { offered });
+  ok('E4 a note with a drawing is not offered "Make It a Page"', Array.isArray(offered) && offered.length > 0 && !offered.includes('Make Into Page'), { offered });
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

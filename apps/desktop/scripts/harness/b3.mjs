@@ -150,7 +150,9 @@ await withHarness(async (app) => {
     let preBoxBefore = await app.evalJs(`document.querySelector('[data-box-id="b3-preexisting"]').getBoundingClientRect().toJSON()`);
 
     await openSliver(app);
-    const fromDeckPresent = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].some(b => b.textContent.trim() === 'From a deck…')");
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const fromDeckPresent = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].some(b => b.textContent.trim() === 'From a deck…')");
+    const fromDeckPresent = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].some(b => b.textContent.trim() === 'From deck…')");
     ok(`@${width}px: door 2 — the Board's own Add flow carries "From a deck…" beside its existing options`, fromDeckPresent === true, String(fromDeckPresent));
 
     // ab4.mjs's own PARKED lineage (its "S5: the board sliver carries
@@ -173,7 +175,9 @@ await withHarness(async (app) => {
           // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
           //> && sliverShape.labels[0] === 'Add card' && sliverShape.labels[1] === 'New Page'
           && sliverShape.labels[0] === 'Add note' && sliverShape.labels[1] === 'New Page'
-          && sliverShape.labels[2] === '+ Filed Pages' && sliverShape.labels[3] === 'From a deck…'
+          // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+          //> && sliverShape.labels[2] === '+ Filed Pages' && sliverShape.labels[3] === 'From a deck…'
+          && sliverShape.labels[2] === '+ Filed Pages' && sliverShape.labels[3] === 'From deck…'
           && !sliverShape.labels.includes('Show grafts'),
         JSON.stringify(sliverShape));
     }
@@ -182,7 +186,9 @@ await withHarness(async (app) => {
     // the baseline is the card with the drawers as they stand when the wizard is pressed: the Tools drawer was opened above (the board narrows beside a drawer - polish #10 item 1), and that is the drawer's doing, not the wizard's
     // preBoxBefore = await app.evalJs(`document.querySelector('[data-box-id="b3-preexisting"]').getBoundingClientRect().toJSON()`);
     console.log('B3 STATE before the wizard @' + width + ': ' + JSON.stringify(await app.evalJs(`(() => { const st = document.querySelector('.desk-frame-stage'); return { vars: st ? ['--board-l','--board-r','--board-strip'].map((k) => st.style.getPropertyValue(k)) : null, tools: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open'), tutor: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), area: (() => { const a = document.querySelector('.board-area'); return a ? [a.style.marginLeft, a.style.width] : null; })(), card: document.querySelector('[data-box-id="b3-preexisting"]')?.getBoundingClientRect().left }; })()`)));
-    await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
+    await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From deck…').click()");
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
     //> await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: `deck wizard open @${width}px` });
     await app.waitFor("!!document.querySelector('[data-new-window][data-view=board]')", { label: `New's Every Preset open @${width}px` });
@@ -372,7 +378,9 @@ await withHarness(async (app) => {
   await openSliver(app);
   const systemBoardSliverButtons = await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].map(b => b.textContent.trim())");
   ok('S3: "From a deck…" is genuinely ABSENT from a system Board\'s own sliver — the SAME absent-not-disabled law every other Add door already carries',
-    !systemBoardSliverButtons.includes('From a deck…'), JSON.stringify(systemBoardSliverButtons));
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> !systemBoardSliverButtons.includes('From a deck…'), JSON.stringify(systemBoardSliverButtons));
+    !systemBoardSliverButtons.includes('From deck…'), JSON.stringify(systemBoardSliverButtons));
 
   // ==========================================================================
   // The both-reference-widths law's own floor companion: at LEGACY_W (one
@@ -441,7 +449,9 @@ await withHarness(async (app) => {
   const beforeProjectCount = (await app.evalJs("JSON.parse(localStorage.getItem('writer-studio-projects')||'[]').length"));
   await app.evalJs("document.querySelector('.cp-title-input').focus()");
   await app.typeKeys('B3 Door One Test');
-  await app.click('Start from a deck…');
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await app.click('Start from a deck…');
+  await app.click('Start from deck…');
   await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'door 1 wizard open' });
   await sleep(400);
   const door1BlurState = await app.evalJs(`(() => {
@@ -484,7 +494,9 @@ await withHarness(async (app) => {
   await freshBoard(app, 'b3-character-study', [], LAPTOP_W, 900);
   await app.evalJs(POINTER_HELPER);
   await openSliver(app);
-  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From deck…').click()");
   // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
   //> await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'Character Study wizard open' });
   await app.waitFor("!!document.querySelector('[data-new-window][data-view=board]')", { label: "New's Every Preset for Character Study" });

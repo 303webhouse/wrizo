@@ -147,7 +147,9 @@ await withHarness(async (app) => {
   //   m1a.n === 1 && m1a.target === 'doc' && /Add an Asset/.test(m1a.label || '') && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Doc'], ['existing-doc', 'Existing Doc']]), { ids, m1a, m1b });
   await app.evalJs(click('[data-assets-add="doc"]')); await sleep(250);
   ok('M1-S [successor] the Sources head carries one "+", named for a screen reader; the menu reads New Board, Existing Board, New Page, Existing Page and nothing else',
-    m1a.n === 1 && m1a.target === 'doc' && /Add a Source/.test(m1a.label || '') && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Page'], ['existing-doc', 'Existing Page']]), { ids, m1a, m1b });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> m1a.n === 1 && m1a.target === 'doc' && /Add a Source/.test(m1a.label || '') && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Page'], ['existing-doc', 'Existing Page']]), { ids, m1a, m1b });
+    m1a.n === 1 && m1a.target === 'doc' && /Add Source/.test(m1a.label || '') && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Page'], ['existing-doc', 'Existing Page']]), { ids, m1a, m1b });
 
   // ---- SORT ------------------------------------------------------------------------------------------------------------------------------
   const order = {};

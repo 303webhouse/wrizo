@@ -52,7 +52,7 @@ export function PageFace({ subject }: { subject: PageFaceSubject }) {
   // permits exactly one schema addition this ticket — `origin` — so a real
   // rename pipe is out of scope here; this is a deliberate, flagged gap, not
   // an oversight — see the AB3 build report).
-  const title = textEmpty ? (hasInk ? 'A sketch' : 'Untitled') : firstLine(entry.text).slice(0, 100);
+  const title = textEmpty ? (hasInk ? 'Sketch' : 'Untitled') : firstLine(entry.text).slice(0, 100);
   // ITEM 133 (A) — J10's model STANDS: a page's name is its first line, not a
   // stored field. What was missing was never the ability to rename — a writer
   // has always been able to change a page's name by changing its opening line —

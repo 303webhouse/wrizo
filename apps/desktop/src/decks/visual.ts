@@ -27,6 +27,8 @@ function row(preset: VisualPreset, nameTerm: DeskTermId, makesTerm: DeskTermId, 
 export const VISUAL_PRESETS: readonly VisualRow[] = [
   // the Map stands first, and its press makes New Board's Map Board (components/BoardEditor.tsx): nothing of visualPieces' Map is dealt, which only draws the card's small picture (Fable, Dec 24)
   row('map', 'visualMapName', 'visualMapMakes', { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, 'visualMapPrompt'),
+  // an Inside stands beside it, the same way: its press makes the Board one, and its own view lays the rooms (studio/inside)
+  row('inside', 'insKind', 'insMakes', { line: 'insKindSay', does: 'insDoes', eg: 'insEg' }),
   row('thumbnail', 'visualThumbName', 'visualThumbMakes', { line: 'visualThumbLine', does: 'visualThumbDoes', eg: 'visualThumbEg' }, 'visualThumbPrompt'),
   row('comic', 'visualComicName', 'visualComicMakes', { line: 'visualComicLine', does: 'visualComicDoes', eg: 'visualComicEg', must: 'visualComicMust' }),
   // the other page grids, beside Comic Pages (Fable, Dec 24, wave four)

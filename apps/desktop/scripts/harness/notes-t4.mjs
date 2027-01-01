@@ -154,7 +154,9 @@ try {
     //   ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea']) && bar.acts.every((a) => !a[2]), bar);
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Cards']) && bar.acts.every((a) => !a[2]), bar);
-    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Notes']) && bar.acts.every((a) => !a[2]), bar);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Notes']) && bar.acts.every((a) => !a[2]), bar);
+    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on Page', 'Make Plan Rows', 'Add Tag', 'Remove #idea From These Notes']) && bar.acts.every((a) => !a[2]), bar);
 
     await press('[data-view-act="copy"]');
     await choose('v-keep');

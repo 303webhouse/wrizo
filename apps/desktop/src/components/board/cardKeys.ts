@@ -37,10 +37,11 @@ export function inReadingOrder(cards: readonly Box[]): Box[] {
 
 /** These Cards moved together, held inside the Board: the first of them to meet an edge stops them all, as a drag does. The same list where nothing moves. */
 export function movedBy(boxes: Box[], ids: ReadonlySet<string>, dx: number, dy: number): Box[] {
-  const them = boxes.filter((b) => ids.has(b.id));
+  const goes = (b: Box): boolean => ids.has(b.id) && !b.locked;   // a locked one stays where it is (store/noteLock.ts)
+  const them = boxes.filter(goes);
   if (!them.length) return boxes;
   const room = (d: number, back: number, on: number): number => Math.min(Math.max(d, Math.min(back, 0)), Math.max(on, 0));
   const x = room(dx, Math.max(...them.map((b) => -b.x)), Math.min(...them.map((b) => 1 - b.w - b.x)));
   const y = room(dy, Math.max(...them.map((b) => -b.y)), Math.min(...them.map((b) => BOARD_MAX_Y - BOARD_BREATHING_ROOM - b.h - b.y)));
-  return x || y ? boxes.map((b) => (ids.has(b.id) ? { ...b, x: b.x + x, y: b.y + y } : b)) : boxes;
+  return x || y ? boxes.map((b) => (goes(b) ? { ...b, x: b.x + x, y: b.y + y } : b)) : boxes;
 }

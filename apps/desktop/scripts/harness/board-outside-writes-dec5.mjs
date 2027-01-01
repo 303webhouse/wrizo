@@ -68,7 +68,9 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
       //> const file = rail && await press("document.querySelector('[data-unfiled-file=\"ow-p\"]')");
       // SUPERSEDED (Fable, Dec 26: the old Add to sheet is gone from the list; a Page goes onto a Board from there by Pin to a Board…), verbatim:
       //> const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Add to a Project…$/');
-      const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Pin to a Board…$/');
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Pin to a Board…$/');
+      const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Pin to Board…$/');
       //> const drawer = file && await press(first('.board-sheet .dz-row', '/Case/'));
       //> const project = drawer && await press(first('.board-sheet .dz-row', '/Plots/'));
       //> const onto = project && await press(first('.board-sheet .dz-row', '/Open board/'));

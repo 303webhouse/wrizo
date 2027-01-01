@@ -51,7 +51,9 @@ await hand('IMPORT-BOARD', 9, async (k) => {
   // SUCCESSOR (FIX, Jan 1: L137 puts the World's die by its lists, and a narrow room, under 1000 px, has none; this window is 800 wide). The World is opened at 1366.
   await k.app.emulateDpr(1, 1366, 768); await new Promise((r) => setTimeout(r, 900));
   await kind('world'); const w0 = await k.ev("[...document.querySelectorAll('.wz-imp-list button')].map((b) => b.textContent.trim())"); await k.press('[data-import-world]', 2200); const at = await k.ev('location.hash'), dieThere = await k.ev("!!document.querySelector('[data-dice-mark]')");
-  k.ok('I6 with no World yet, World is one door, and it opens this Project\'s World', w0.length === 1 && w0[0] === 'Start a World' && /#\/world\//.test(at), { w0, at });
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> k.ok('I6 with no World yet, World is one door, and it opens this Project\'s World', w0.length === 1 && w0[0] === 'Start a World' && /#\/world\//.test(at), { w0, at });
+  k.ok('I6 with no World yet, World is one door, and it opens this Project\'s World', w0.length === 1 && w0[0] === 'Start World' && /#\/world\//.test(at), { w0, at });
 
   // I7: a Board she has only opened
   await k.ev("location.hash = '#/page/new?kind=board'; null"); await sleep(2200); const before = await k.ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries')).filter((e) => e.pageType === 'board' && !e.deletedAt).map((e) => e.id)");

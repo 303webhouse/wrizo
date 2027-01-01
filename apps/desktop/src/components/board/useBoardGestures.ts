@@ -1,4 +1,5 @@
 import { useEffect, type MutableRefObject, type Dispatch, type SetStateAction } from 'react';
+import { looseOf } from '../../store/noteLock';
 import { isArrow } from './Arrows';
 import { type Box } from '../../types';
 import { getBoardScale } from '../../flux3/boardZoom';
@@ -610,7 +611,7 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
       // NOMAD N3 - the turn handle, above the selected Card's top edge
       if (target.closest('.nomad-turn') && boxEl) {
         const tId = boxEl.dataset.boxId!;
-        if (e.button !== 0 || tId !== selectedIdRef.current || tracedRef.current.includes(tId)) return;
+        if (e.button !== 0 || tId !== selectedIdRef.current || tracedRef.current.includes(tId) || boxesRef.current.find((b) => b.id === tId)?.locked) return;
         clearBoardSelection();
         startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
         beginTurn(tId, e);
@@ -631,7 +632,7 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
           }
           handleClick = { t: now, x: e.clientX, y: e.clientY, moved: false, boxId };
         }
-        if (tracedRef.current.includes(boxId)) return;   // TRACE OVER: not resized; the corner's connection doors above stay
+        if (tracedRef.current.includes(boxId) || boxesRef.current.find((b) => b.id === boxId)?.locked) return;   // TRACE OVER, and a locked note: not resized; the corner's connection doors above stay
         // CARD RESIZE RELOCK — no selection already on the board may turn this press into a native drag (see clearBoardSelection above).
         clearBoardSelection();
         startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
@@ -688,8 +689,9 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
       if (!inHand) { handRef.current.clear(); setSelectedId(boxId); }
       setSelectedConnectionId(null); // AB4 S3 — selecting a box clears any connection selection
       const box = boxesRef.current.find(b => b.id === boxId);
-      const ids = inHand ? handRef.current.ids() : box ? (box.groupId ? groupMembers(boxesRef.current, box.groupId).map(b => b.id) : [boxId]) : [boxId];
+      const ids = looseOf(boxesRef.current, inHand ? handRef.current.ids() : box ? (box.groupId ? groupMembers(boxesRef.current, box.groupId).map(b => b.id) : [boxId]) : [boxId]);   // (a locked one is chosen, and stays where it is: store/noteLock.ts)
       collapse = inHand && e.button === 0 ? boxId : null;
+      if (!ids.length || box?.locked) return;
       if (ids.some(i => tracedRef.current.includes(i))) return;   // TRACE OVER: a held picture, and the group it is in, is selected and not dragged
       startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
       phase = 'pending';

@@ -92,7 +92,7 @@ const pageShape = (o: Rec): PresetShape => {
   };
 };
 
-const BOARD_KINDS = ['board', 'book', 'plan', 'world', 'map', 'storyboard', 'sources', 'series-plan'] as const;
+const BOARD_KINDS = ['board', 'book', 'plan', 'world', 'map', 'storyboard', 'sources', 'series-plan', 'inside'] as const;
 const VIEWS = ['open', 'storyboard', 'outline', 'walk', 'flip', 'thumbnails'] as const;
 
 const field = (kinds: number) => (v: unknown): ShapeField => {

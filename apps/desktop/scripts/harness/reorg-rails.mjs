@@ -80,6 +80,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 import { listOn, rowMenu, pick, boxHead } from './one-list/doors.mjs';
 // PARKED (FIX, Dec 25; Fable, 4:05 am: "The old three go to the parked side with it"): the lines marked //> below read the three old pop-outs - a Project's row that opens its list, the door cards and
 // Recent in Pages, the Unfiled panel and its foot. Their subjects now: fix-one-list-dec25.mjs (the list's tabs, rows and menus; L13 Box Settings kept; L14 nothing of hers out of reach), pin-menu.mjs,
@@ -442,7 +443,9 @@ await withHarness(async (app) => {
       const pin = /^\[data-reorg-pin-toggle="(.+)"\]$/.exec(sel);
       if (pin) return !!(await rowMenu(app, pin[1])) && pick(app, '/^(Pin|Unpin)$/');
       const act = /^\[data-unfiled-(file|trash)="(.+)"\]$/.exec(sel);
-      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to Project…$/' : '/^Trash$/');
       if (sel === '.wz-reorg-box-settings-head') { await boxHead(app); return true; }
     }
     return app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);

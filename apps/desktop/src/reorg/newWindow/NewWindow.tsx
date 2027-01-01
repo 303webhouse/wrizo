@@ -40,8 +40,8 @@ const TILES: readonly { id: Tile; word: DeskTermId; line: DeskTermId; art: strin
   { id: 'board', word: 'nwBoard', line: 'nwBoardLine', art: 'M3 4h9v8H3zM16 4h9v8h-9zM9.500 17h9v8h-9zM7.500 12v2.500h13V12M14 14.500V17', more: true },
   { id: 'unsure', word: 'nwNotSure', line: 'nwNotSureLine', art: 'M14 3a11 11 0 1 0 .01 0zM18.500 9.500l-3 6-6 3 3-6z' },
 ];
-const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'timeline' | 'family' | 'storyboard' | 'world'; word: DeskTermId }[] = [
-  { id: 'cards', word: 'nwCards' }, { id: 'map', word: 'boardKindMap' }, { id: 'timeline', word: 'nwTimeline' }, { id: 'family', word: 'nwFamily' }, { id: 'storyboard', word: 'boardKindStoryboard' }, { id: 'world', word: 'boardKindWorld' },
+const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'inside' | 'timeline' | 'family' | 'storyboard' | 'world'; word: DeskTermId }[] = [
+  { id: 'cards', word: 'nwCards' }, { id: 'map', word: 'boardKindMap' }, { id: 'inside', word: 'insKind' }, { id: 'timeline', word: 'nwTimeline' }, { id: 'family', word: 'nwFamily' }, { id: 'storyboard', word: 'boardKindStoryboard' }, { id: 'world', word: 'boardKindWorld' },
 ];
 const POEMS: readonly string[] = ['poem', 'poetry-collection', 'song'];
 // Blank's ▾ is Everyday: the kinds that have no tile of their own, by name (Fable, Dec 27, 12:00 am). The tile itself makes a blank Page, as before

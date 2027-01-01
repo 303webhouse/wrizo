@@ -145,7 +145,7 @@ export function BoardPinBox({ box }: { box: Box }) {
     const srcPage = src?.kind === 'page-pin' && src.entryId ? getJournalEntryIncludingDeleted(src.entryId) : null;
     const text = src?.kind === 'text' ? src.text ?? '' : srcPage ? srcPage.text : '';
     const { title: tt, excerpt: ex } = notecardExcerpt(text, PIN_MOST, srcPage ? ownName(srcPage) : '');
-    const title = tt || (src?.kind === 'ink' ? 'A sketch' : 'Untitled');
+    const title = tt || (src?.kind === 'ink' ? 'Sketch' : 'Untitled');
     return (
       <div className="board-text board-pin">
         <div className="board-pin-badge">{dt('trashCardBadge')}</div>
@@ -162,7 +162,7 @@ export function BoardPinBox({ box }: { box: Box }) {
   const { title: rawTitle, excerpt } = notecardExcerpt(entry.text, PIN_MOST, ownName(entry));
   // a Page of several Sections stands here by its first one, and goes by its own name, not by "Chapter One" (Fable, Dec 31); a Card made for a later Section keeps that Section's
   const whole = entry.pageType !== 'board' && entry.projectId ? partsOfDoc(entry) : null;
-  const title = (whole?.doc.set && whole.here === 1 && whole.parts.length > 1 ? whole.doc.name : '') || rawTitle || (hasInk ? 'A sketch' : 'Untitled');
+  const title = (whole?.doc.set && whole.here === 1 && whole.parts.length > 1 ? whole.doc.name : '') || rawTitle || (hasInk ? 'Sketch' : 'Untitled');
   // a nested board rides the same page-pin box; its face is the noun `Board` and its drawer, and a doubled edge (::before) shows the kind without spending a colour [BoardEditor §6]
   if (entry.pageType === 'board') {
     return (
