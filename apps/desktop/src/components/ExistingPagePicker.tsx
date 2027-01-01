@@ -27,7 +27,7 @@ import '../styles/84-page-sheets.css';
 function itemTitle(e: JournalEntry): string {
   const hasInk = (e.strokes?.length ?? 0) > 0;
   const head = headOf(e);
-  if (!head) return hasInk ? 'A sketch' : 'Untitled';
+  if (!head) return hasInk ? 'Sketch' : 'Untitled';
   return head.slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 

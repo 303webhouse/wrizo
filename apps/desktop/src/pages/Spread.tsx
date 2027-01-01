@@ -47,7 +47,7 @@ interface CellProps {
 function SpreadCell({ entry, index, selectMode, selected, lifted, dropBefore, dropAfter, registerEl, onOpen, onToggleSelect }: CellProps) {
   const hasInk = (entry.strokes?.length ?? 0) > 0;
   const textEmpty = !entry.text.trim();
-  const caption = textEmpty ? (hasInk ? 'A sketch' : 'Untitled') : firstLine(entry.text).slice(0, 40);
+  const caption = textEmpty ? (hasInk ? 'Sketch' : 'Untitled') : firstLine(entry.text).slice(0, 40);
   return (
     <button
       type="button"

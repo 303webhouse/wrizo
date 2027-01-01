@@ -46,7 +46,7 @@ const TEMPLATE_TERM = { blank: 'templateBlank', screenplay: 'templateScreenplay'
 
 function titleOf(entry: JournalEntry): string {
   const hasInk = (entry.strokes?.length ?? 0) > 0;
-  if (!entry.text.trim()) return hasInk ? 'A sketch' : entry.pageType === 'board' ? 'Untitled board' : 'Untitled';
+  if (!entry.text.trim()) return hasInk ? 'Sketch' : entry.pageType === 'board' ? 'Untitled board' : 'Untitled';
   return firstLine(entry.text).slice(0, 60);
 }
 
