@@ -270,7 +270,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   exportBxEmptyMany: { a: 'Sections With No Words', f: 'Sections With No Words', m: 'Sections With No Words' },
   exportPdfPageFor: { a: 'One Section', f: 'One Section', m: 'One Section' },
   exportPdfScriptFor: { a: 'Every Section', f: 'Every Section', m: 'Every Section' },
-  exportCarriesPdfPage: { a: 'This Section as a Script, Numbered as on Screen', f: 'This Section as a Script, Numbered as on Screen', m: 'This Section as a Script, Numbered as on Screen' },
+  exportCarriesPdfPage: { a: 'This Section as Script, Numbered as on Screen', f: 'This Section as Script, Numbered as on Screen', m: 'This Section as Script, Numbered as on Screen' },
   exportCarriesPdfScript: { a: 'Any Title Page, Then Every Script Section in Order', f: 'Any Title Page, Then Every Script Section in Order', m: 'Any Title Page, Then Every Script Section in Order' },
   exportLeavesPdfPage: { a: 'The Other Sections and the Title Page', f: 'The Other Sections and the Title Page', m: 'The Other Sections and the Title Page' },
   exportLeavesPdfScript: { a: 'Prose Sections, Sections With No Words and the Plan', f: 'Prose Sections, Sections With No Words and the Plan', m: 'Prose Sections, Sections With No Words and the Plan' },

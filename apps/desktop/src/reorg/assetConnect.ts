@@ -43,7 +43,7 @@ export function assetTitle(asset: GraftTarget): string {
   const first = (text: string | undefined): string => (withoutFontMarks(text ?? '').trim().split('\n')[0] ?? '').trim().slice(0, 60) || 'Untitled';
   if (!asset.boxId) return first(e.text);
   const b = liveBoxes(e.boxes).find((x) => x.id === asset.boxId);
-  return b ? (b.kind === 'ink' ? 'A sketch' : first(b.text)) : '';
+  return b ? (b.kind === 'ink' ? 'Sketch' : first(b.text)) : '';
 }
 
 export type ConnectResult = { made: 'link'; linkId: string } | { made: 'already' } | { made: 'refused' };

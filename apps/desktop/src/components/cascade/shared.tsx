@@ -104,7 +104,7 @@ export interface CascadeContext {
 export function itemTitle(entry: JournalEntry): string {
   const hasInk = (entry.strokes?.length ?? 0) > 0;
   const head = headOf(entry);
-  if (!head) return hasInk ? 'A sketch' : 'Untitled';
+  if (!head) return hasInk ? 'Sketch' : 'Untitled';
   return head.slice(0, 60);
 }
 export function itemExcerpt(entry: JournalEntry): string | undefined {

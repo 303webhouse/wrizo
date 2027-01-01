@@ -10,7 +10,7 @@ export function trackedCopies(): TrackedCopy[] {
   return [...getJournalEntries(), ...getDeletedEntries()].flatMap((e) => {
     const t = readTrack(e.pageSettings);
     if (!t) return [];
-    const name = e.pageSettings?.name?.trim() || t.words.split('\n').map((l) => stripLine(l).trim()).find(Boolean)?.slice(0, 60) || 'A Page';
+    const name = e.pageSettings?.name?.trim() || t.words.split('\n').map((l) => stripLine(l).trim()).find(Boolean)?.slice(0, 60) || 'Page';
     return [{ name, day: t.at, words: t.words }];
   });
 }
