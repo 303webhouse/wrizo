@@ -56,7 +56,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const FAMILIES = ['story', 'script', 'paper', 'work', 'visual'];
+// SUCCESSOR (FIX, Jan 1: L137's gallery groups a Board's presets by what she needs). The old line:
+//> const FAMILIES = ['story', 'script', 'paper', 'work', 'visual'];
+const FAMILIES = ['start', 'shape', 'people', 'world', 'case', 'win', 'sort', 'draw'];
 const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
 const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|(three|\b3) fields/i;
 // PARKED (PRESETS-B, Dec 24, one Map: the Map makes New Board's Map Board; Fable, next wave two 1a). The former line, verbatim:
@@ -69,13 +71,17 @@ const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|(three|\b3
 //>const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three lanes of Cards: every minute, every session, the whole game.'];
 // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
 //> const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three lanes of Cards: every minute, every session, the whole game.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.'];
-const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three rows of Notes: every minute, every session, the whole game.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.'];
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+//> const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a notes Card beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three rows of Notes: every minute, every session, the whole game.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.'];
+const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.', 'Four upright Sheets, five frames down the left of each, and a Note beside it.', 'Four wide frames with a faint shape in each, and a note under each.', 'One upright Sheet with five frames, and a note beside it.', 'Three rows of Notes: every minute, every session, the whole game.', 'Full-size page Sheets: one big panel over two strips.', 'Full-size page Sheets with five panels each, set out right to left.', 'Full-size page Sheets with four equal panels down each, set out right to left.', 'Tall panels with room between them, one Sheet under the next.'];
 const PANEL = '.deck-wizard-dialog';
 const NEW = '[data-new-window][data-view="board"]';
 const DECK_TIP = /^(It [Mm]akes: \S.*|Makes a Card for each [Pp]age you pick)$/;
 // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note, and a lane a row). The old line:
 //> const KIND_TIP = { 'People and Houses': 'Adds two kinds of Card', Places: 'Adds a kind of Card', Rules: 'Adds a kind and one Card', Canon: 'Adds a kind and one Card', Factions: 'Adds a kind and one Card', Words: 'Adds a kind and one Card' };
-const KIND_TIP = { 'People and Houses': 'Adds two kinds of Card', Places: 'Adds a kind of Note', Rules: 'Adds a kind and one Note', Canon: 'Adds a kind and one Note', Factions: 'Adds a kind and one Note', Words: 'Adds a kind and one Note' };
+// SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+//> const KIND_TIP = { 'People and Houses': 'Adds two kinds of Card', Places: 'Adds a kind of Note', Rules: 'Adds a kind and one Note', Canon: 'Adds a kind and one Note', Factions: 'Adds a kind and one Note', Words: 'Adds a kind and one Note' };
+const KIND_TIP = { 'People and Houses': 'Adds two kinds of Note', Places: 'Adds a kind of Note', Rules: 'Adds a kind and one Note', Canon: 'Adds a kind and one Note', Factions: 'Adds a kind and one Note', Words: 'Adds a kind and one Note' };
 
 await withHarness(async (app) => {
   await app.goto('/');
@@ -113,6 +119,8 @@ await withHarness(async (app) => {
     await sleep(900);
     await openBoardPresets(app, press);
     await wait(`!!document.querySelector('${NEW}')`, 8000);
+    // SUCCESSOR (FIX, Jan 1: L137's gallery groups a Board's presets by what she needs). The old line:
+    //> rows: [...w.querySelectorAll('[data-new-group] :is([data-deck-id], [data-visual-id], [data-kinds-preset])')].map((r) => ({ id: id(r), kind: r.hasAttribute('data-visual-id') ? 'visual' : r.hasAttribute('data-kinds-preset') ? 'kinds' : 'deck', name: r.innerText.trim(), tip: r.title, h: Math.round(r.getBoundingClientRect().height) })),
     await sleep(800);
   };
   const state = () => run(app, `const w = document.querySelector('${NEW}'); if (!w) return { panel: false, rows: [], families: [], found: [] };
@@ -122,7 +130,7 @@ await withHarness(async (app) => {
       guide: (w.querySelector('[data-preset="help-me-choose"]')?.textContent || '').trim(), families: [...w.querySelectorAll('[data-new-group]')].map((s) => s.getAttribute('data-new-group')),
       per: Object.fromEntries([...w.querySelectorAll('[data-new-group]')].map((s) => [s.getAttribute('data-new-group'), s.querySelectorAll('li').length])),
       doors: w.querySelectorAll('[data-door]').length, cards: w.querySelectorAll('.wz-bp-card').length,
-      rows: [...w.querySelectorAll('[data-new-group] :is([data-deck-id], [data-visual-id], [data-kinds-preset])')].map((r) => ({ id: id(r), kind: r.hasAttribute('data-visual-id') ? 'visual' : r.hasAttribute('data-kinds-preset') ? 'kinds' : 'deck', name: r.innerText.trim(), tip: r.title, h: Math.round(r.getBoundingClientRect().height) })),
+      rows: [...w.querySelectorAll('[data-new-group] :is([data-deck-id], [data-visual-id], [data-kinds-preset])')].map((r) => ({ id: id(r), kind: r.hasAttribute('data-visual-id') ? 'visual' : r.hasAttribute('data-kinds-preset') ? 'kinds' : 'deck', name: (r.querySelector('b') || r).textContent.trim(), tip: r.title, h: Math.round(r.getBoundingClientRect().height) })),
       found: [...w.querySelectorAll('[data-new-found] :is([data-deck-id], [data-visual-id], [data-kinds-preset])')].map(id),
       inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1, box: [Math.round(b.top), Math.round(b.height)] };`);
   const read = () => run(app, `return [...document.querySelectorAll('${NEW}, ${PANEL}, .help-panel')].map((e) => e.innerText + ' ' + [...e.querySelectorAll('[aria-label], [placeholder], [title]')].map((x) => (x.getAttribute('aria-label') || '') + ' ' + (x.getAttribute('placeholder') || '') + ' ' + (x.getAttribute('title') || '')).join(' ')).join(' ').replace(/\\s+/g, ' ');`);
@@ -153,14 +161,18 @@ await withHarness(async (app) => {
     const s0 = await state();
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`D1 [${tag}] "Presets": a search field and the six doors, each reachable, no card yet`, dressed && heading === 'presets' && s0.search && same(s0.doors, DOORS) && s0.doorsSeen && s0.cards === 0, { w, s0 });
-    ok(`D1 [New successor] [${tag}] "Every Preset": the search holding the caret, the five families, every preset a row, no door and no card`, dressed && s0.heading === 'Every Preset' && s0.search && s0.caret && same(s0.families, FAMILIES) && s0.doors === 0 && s0.cards === 0 && s0.rows.length >= 30, { w, heading: s0.heading, caret: s0.caret, families: s0.families, doors: s0.doors, cards: s0.cards, rows: s0.rows.length });
+    // SUCCESSOR (FIX, Jan 1: L137's gallery groups a Board's presets by what she needs). The old line:
+    //> ok(`D1 [New successor] [${tag}] "Every Preset": the search holding the caret, the five families, every preset a row, no door and no card`, dressed && s0.heading === 'Every Preset' && s0.search && s0.caret && same(s0.families, FAMILIES) && s0.doors === 0 && s0.cards === 0 && s0.rows.length >= 30, { w, heading: s0.heading, caret: s0.caret, families: s0.families, doors: s0.doors, cards: s0.cards, rows: s0.rows.length });
+    ok(`D1 [New successor] [${tag}] "Every Preset": the search holding the caret, the eight needs, every preset a tile, no door and no card`, dressed && s0.heading === 'Every Preset' && s0.search && s0.caret && same(s0.families, FAMILIES) && s0.doors === 0 && s0.cards === 0 && s0.rows.length >= 30, { w, heading: s0.heading, caret: s0.caret, families: s0.families, doors: s0.doors, cards: s0.cards, rows: s0.rows.length });
     let words = await read();
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`H1 [${tag}] the Guide's door reads "Three questions, then a Preset."`, dressed && (theme === 'flux' ? /^3 questions$/i.test(hint) : hint.toLowerCase() === 'three questions, then a preset.'), { hint });
     ok(`H1 [New successor] [${tag}] the Guide's button reads "Not Sure?"`, dressed && s0.guide === 'Not Sure?', { guide: s0.guide });
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`D2 [${tag}] a door opens its cards in place, one door at a time, the doors unmoved and the panel inside the window`,
-    ok(`D2 [New successor] [${tag}] the families stand at once, inside the window`, dressed && s0.inside && s0.per?.story >= 10 && s0.per?.paper === 5 && s0.per?.visual >= 16, { per: s0.per, box: s0.box });
+    // SUCCESSOR (FIX, Jan 1: L137's gallery groups a Board's presets by what she needs). The old line:
+    //> ok(`D2 [New successor] [${tag}] the families stand at once, inside the window`, dressed && s0.inside && s0.per?.story >= 10 && s0.per?.paper === 5 && s0.per?.visual >= 16, { per: s0.per, box: s0.box });
+    ok(`D2 [New successor] [${tag}] the needs stand at once, inside the window`, dressed && s0.inside && s0.per?.shape >= 6 && s0.per?.case === 5 && s0.per?.draw >= 13, { per: s0.per, box: s0.box });
 
     // PARKED (PRESETS-B, Dec 22, People and Houses): Machina's Story door holds one card that makes no Card, People and Houses, saying what it adds instead. The former line, verbatim:
     //>const bad = all.filter((c) => !cardGood(c));
@@ -183,18 +195,42 @@ await withHarness(async (app) => {
 //>    ok(`D3 [Words successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses, Places, Rules, Canon, Factions and Words once each where Plans is (Machina, Arbor, Flux)`, dressed && all.length >= 24 && all.filter((c) => !cardGood(c) && !peopleGood(c) && !placesGood(c) && !worldGood(c)).length === 0 && all.filter(peopleGood).length === once && all.filter(placesGood).length === once && all.filter(worldGood).length === 4 * once && new Set(all.filter(worldGood).map((c) => c.name)).size === 4 * once, { count: all.length, people: all.filter(peopleGood).length, world: all.filter(worldGood).map((c) => c.name), bad: bad.filter((c) => !placesGood(c) && !worldGood(c)).slice(0, 4) });
     ok(`D3 [New successor] [${tag}] every row: a name, and what it makes in words; People and Houses, Places, Rules, Canon, Factions and Words once each`, dressed && s0.rows.length >= 30 && bad.length === 0 && kinds.length === 6 * once && new Set(kinds.map((r) => r.name)).size === 6 * once, { rows: s0.rows.length, bad: bad.slice(0, 4), kinds: kinds.map((r) => r.name) });
 
-    const noted = await marks();
+    // SUCCESSOR (FIX, Jan 1: L137 keeps a preset's "?" in the large view beside the gallery, for the one she points at). The old line:
+    //> const noted = await marks();
+    const noted = [];
+    for (const r of s0.rows) {
+      const tile = `${NEW} [data-new-group] :is([data-deck-id="${r.id}"], [data-visual-id="${r.id}"], [data-kinds-preset="${r.id}"])`;
+      await run(app, `document.querySelector(${JSON.stringify(tile)})?.scrollIntoView({ block: 'nearest' });`);
+      const p = await spot(tile); if (!p) continue;
+      await app.mouseMove(p[0] + p[2] / 2, p[1] + p[3] / 2); await sleep(120);
+      const m = await run(app, `const b = document.querySelector('${NEW} .wz-pg-look [data-preset-note] .wz-drawer-note-btn'); if (!b) return null; const parse = (s) => { const n = (s.match(/-?[\\d.]+(e-?\\d+)?/g) || []).map(Number); if (s.startsWith('color(')) return [n[0] * 255, n[1] * 255, n[2] * 255, n[3] === undefined ? 1 : n[3]]; return [n[0], n[1], n[2], n[3] === undefined ? 1 : n[3]]; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        let g = [0, 0, 0, 1]; for (let n = b; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c[3] > 0.5) { g = c; break; } }
+        const ink = parse(getComputedStyle(b).color); let o = ink[3]; for (let e = b; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+        const seen = [0, 1, 2].map((i) => ink[i] * o + g[i] * (1 - o)); const a = lum(seen), z = lum(g), r = b.getBoundingClientRect();
+        return { id: b.closest('[data-preset-note]').getAttribute('data-preset-note'), ratio: Math.round((Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05) * 100) / 100, shown: r.width > 0 && r.bottom <= innerHeight + 1 };`);
+      if (m && m.id === r.id) noted.push({ ...m, visual: r.kind === 'visual' });
+    }
     const deckNoted = noted.filter((m) => !m.visual).map((m) => m.id);
-    const faint = noted.filter((m) => !(m.ratio >= 3 && m.onRow));
+    //> const faint = noted.filter((m) => !(m.ratio >= 3 && m.onRow));
+    const faint = noted.filter((m) => !(m.ratio >= 3 && m.shown));
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`C1 [${tag}] every "?" can be made out on its card`, dressed && noted.length >= 4 && faint.length === 0, { noted: noted.length, faint: faint.slice(0, 4) });
     ok(`C1 [New successor] [${tag}] every "?" can be made out`, dressed && noted.length >= 4 && faint.length === 0, { noted: noted.length, faint: faint.slice(0, 4) });
-    const tall = [...new Set(s0.rows.map((r) => r.h))];
+    // SUCCESSOR (FIX, Jan 1: L137's tiles are pictures over their words: the ones on a line are one height). The old line:
+    //> const tall = [...new Set(s0.rows.map((r) => r.h))];
+    const tall = await run(app, `const by = {}; for (const e of document.querySelectorAll('${NEW} [data-new-group] :is([data-deck-id], [data-visual-id], [data-kinds-preset])')) { const r = e.getBoundingClientRect(); const k = e.closest('[data-new-group]').getAttribute('data-new-group') + ':' + Math.round(r.top); (by[k] = by[k] || []).push(Math.round(r.height)); } return Object.values(by).filter((h) => new Set(h).size > 1);`);
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`V1 [${tag}] cards that share a row are one height`, dressed && rows.length >= 8 && uneven.length === 0, { rows: rows.length, uneven: uneven.slice(0, 3) });
-    ok(`V1 [New successor] [${tag}] the rows are one height`, dressed && s0.rows.length >= 30 && tall.length === 1 && tall[0] >= 36, { heights: tall });
+    //> ok(`V1 [New successor] [${tag}] the rows are one height`, dressed && s0.rows.length >= 30 && tall.length === 1 && tall[0] >= 36, { heights: tall });
+    ok(`V1 [New successor] [${tag}] the tiles of a line are one height`, dressed && s0.rows.length >= 30 && tall.length === 0, { uneven: tall.slice(0, 4) });
 
-    const mark = `${NEW} [data-new-group] [data-preset-note="story-circle"] .wz-drawer-note-btn`;
+    // SUCCESSOR (FIX, Jan 1: L137 keeps the "?" in the large view; she points at the tile first). The old line:
+    //> const mark = `${NEW} [data-new-group] [data-preset-note="story-circle"] .wz-drawer-note-btn`;
+    const mark = `${NEW} .wz-pg-look [data-preset-note="story-circle"] .wz-drawer-note-btn`;
+    const sc = `${NEW} [data-new-group] [data-deck-id="story-circle"]`;
+    await run(app, `document.querySelector(${JSON.stringify(sc)}).scrollIntoView({ block: 'nearest' });`);
+    { const p = await spot(sc); if (p) await app.mouseMove(p[0] + p[2] / 2, p[1] + p[3] / 2); await sleep(300); }
     const hasMark = await run(app, `return !!document.querySelector(${JSON.stringify(mark)});`);
     let noteText = '', after = null;
     if (hasMark) {
