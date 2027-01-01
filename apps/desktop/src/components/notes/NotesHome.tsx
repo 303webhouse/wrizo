@@ -247,7 +247,7 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
     const at = atOf(n);
     const page = pageOf(n), board = boardOf(n);
     return (
-      <div key={keyOf(at)} className="wz-tagview-card wz-noteshome-note" data-note-card={n.box.id} data-tag={n.box.color || undefined} style={n.box.color ? { ['--frame-tag' as string]: `var(--reorg-tag-${n.box.color}-fill)` } : undefined} role="button" tabIndex={0} aria-pressed={picked.has(keyOf(at))}
+      <div key={keyOf(at)} className="wz-tagview-card wz-noteshome-note" data-note-card={n.box.id} data-tag={n.box.color || undefined} style={n.box.color ? { ['--frame-tag' as string]: `var(--reorg-tag-${n.box.color}-fill, var(--reorg-tag-${n.box.color}-edge))` } : undefined} role="button" tabIndex={0} aria-pressed={picked.has(keyOf(at))}
         onClick={() => toggle(at)} onDoubleClick={() => { clear(); setEditing(at); }}
         onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label: t('ctxDelete'), onSelect: () => trash(picked.has(keyOf(at)) ? chosen.map(atOf) : [at]) }]); }}
         onKeyDown={(e) => {

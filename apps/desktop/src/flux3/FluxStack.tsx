@@ -49,7 +49,7 @@ function useReducedMotion(): boolean {
 // ---- the Stack's button in Show as (a mount point in components/ShowAs.tsx) ----------------------------------------------------------------------
 const STACK_PATH = 'M7 3h8v9H7zM5 5v9h8M3 7v8h8';
 
-export function FluxStackTab({ current, onPick, showTip, hideTip }: { current: BoardView; onPick: (v: BoardView) => void; showTip: (button: HTMLElement, text: string) => void; hideTip: () => void }) {
+export function FluxStackTab({ current, onPick, showTip, hideTip, line }: { /** what it is for, where the button stands in More */ line?: string; current: BoardView; onPick: (v: BoardView) => void; showTip: (button: HTMLElement, text: string) => void; hideTip: () => void }) {
   const theme = useTheme();
   const view = useStackView();
   const { t } = useDeskLexicon();
@@ -78,7 +78,7 @@ export function FluxStackTab({ current, onPick, showTip, hideTip }: { current: B
         if (current !== 'open') onPick('open');
       }}>
       <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STACK_PATH} /></svg>
-      <span className="show-as-word">{t('flux3ViewStack')}</span>
+      <span className="show-as-word">{t('flux3ViewStack')}</span>{line && <span className="wz-view-say">{line}</span>}
     </button>
   );
 }

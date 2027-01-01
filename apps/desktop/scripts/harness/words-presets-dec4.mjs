@@ -205,7 +205,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // Flux keeps its own bracketed command (not named in the ruling)
     // PARKED (Fable, Dec 4, 10:41 pm: Flux keeps its brackets, the act keeps its one word). The line, verbatim:
     //  const wanted = theme === 'flux' ? '[INPUT PAGE]' : 'Place a Page…';
-    const wanted = theme === 'flux' ? '[PLACE PAGE]' : 'Place a Page…';
+    // SUCCESSOR (L137: a note's doors on the Walk have one set of words in every theme). The old line, verbatim:
+    //> const wanted = theme === 'flux' ? '[PLACE PAGE]' : 'Place a Page…';
+    const wanted = 'Place a Page…';
     ok(`W12 [${T}] a Step's Card door reads "${wanted}", whole and reachable`, !!door && door.seen && cut === false && doorWord === wanted, { door, doorWord, cut });
 
     // ---- Machina's Step readout; Flux's foot and its Board hint ----

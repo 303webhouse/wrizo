@@ -170,7 +170,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
           <h4>{t('reorgColour')}</h4>
           <div className="wz-nw-colors" role="radiogroup" aria-label={t('reorgColour')}>
             <button type="button" role="radio" aria-checked={!box.color} aria-label={t('noteNoColor')} title={t('noteNoColor')} data-note-color="" onClick={() => acts.color(null)} />
-            {COLOUR_SLOTS.map((c) => <button key={c} type="button" role="radio" aria-checked={box.color === c} aria-label={t(SLOT_WORD[c])} title={t(SLOT_WORD[c])} data-note-color={c} style={{ background: `var(--reorg-tag-${c}-fill, var(--drawn-fill))` }} onClick={() => acts.color(c)} />)}
+            {COLOUR_SLOTS.map((c) => <button key={c} type="button" role="radio" aria-checked={box.color === c} aria-label={t(SLOT_WORD[c])} title={t(SLOT_WORD[c])} data-note-color={c} style={{ background: `var(--reorg-tag-${c}-fill, var(--reorg-tag-${c}-edge, var(--drawn-fill)))` }} onClick={() => acts.color(c)} />)}
           </div>
           {!loose && <>
           <h4>{t('noteShows')}</h4>

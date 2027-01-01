@@ -91,7 +91,7 @@ export function BoardCardPopup({
   // the styling dock starts closed (the Sliver's useState(false) at card scale); declared with the hooks, above any early return [BoardEditor §11]
   const [dockSet, setDockOpen] = useState(false), dockOpen = chrome ? chrome.tab === 'text' : dockSet;
   // THE TEXT MENU'S TWO LINES BESIDE THE CARD (EXPORT; Fable, Dec 25, 4:11 am), where the new menus are; Nomad keeps its box until it has its pictures. What her line and her caret wear is read only while the box is open.
-  const textLines = edgeHere(worn) && worn !== 'nomad';
+  const textLines = edgeHere(worn) && (worn !== 'nomad' || !!chrome);
   const dockRef = useRef<HTMLDivElement>(null);
   const [lit, setLit] = useState<{ bold: boolean; italic: boolean; underline: boolean; heading: number | null; quote: boolean }>({ bold: false, italic: false, underline: false, heading: null, quote: false });
   const readLit = () => {

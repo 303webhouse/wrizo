@@ -42,13 +42,13 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page’s edges; the stars and glints stop being doors',
   themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
-  walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
+  walkNotes: 'Edit', walkWrite: 'Write This',   // a note's doors on the Walk, one set of words in every theme (Dec 31; they were [NOTE] and [BOOT PAGE] in Flux, Note and Draft Page in Machina)
   animPlayBoard: 'Play the Board',   // a Board that plays (PRESETS-B)
   exportComicPage: 'Page {n}',   // a Board's comic pages out (PRESETS-B)
   exportComicLeft: "Your Notes and blank pages stay out.",
   nwBoard: 'Board', nwBoardLine: 'Notes, a map, a family, a timeline', nwCards: 'Notes', nwPage: 'Page',   // the New window (PRESETS-B)
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
-  walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
+  walkPlace: 'Place a Page…',   // (Flux had kept its brackets)
   graftPlaceSearchPages: 'Search pages…',
   walkReadoutPlan: 'Board',
   boardPageDoor: 'Pages',

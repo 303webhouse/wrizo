@@ -15,6 +15,11 @@ const WORD: Record<BoardView, DeskTermId> = {
   open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable', chart: 'viewLineage', web: 'boardModeWeb', time: 'boardViewTimeline',
 };
 
+/** what each is for, in a line (More) */
+const SAYS: Record<BoardView, DeskTermId> = {
+  open: 'viewSayBoard', storyboard: 'viewSayStory', outline: 'viewSayPlan', walk: 'viewSayWalk', flip: 'viewSayFlip', thumbnails: 'viewSayThumbs', table: 'viewSayTable', chart: 'viewSayFamily', web: 'viewSayWeb', time: 'viewSayTime',
+};
+
 const PATH: Record<BoardView, string> = {
   open: 'M3 3h5v5H3zM10 3h5v5h-5zM3 10h5v5H3zM10 10h5v5h-5z',
   storyboard: 'M3 3h3.2v12H3zM7.4 3h3.2v12H7.4zM11.8 3h3.2v12h-3.2z',
@@ -75,15 +80,16 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, time, current, o
     // one set of words in every look (Fable, Dec 25, 4:00 am): a look's own name for a view is not used here
     const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : 'boardViewCards') : v === 'time' ? 'boardViewTimeline' : v === 'chart' ? 'boardViewFamily'
       : v === 'storyboard' ? 'boardViewStoryboard' : v === 'outline' ? 'boardViewOutline' : v === 'walk' ? 'boardViewWalk' : v === 'table' ? 'boardViewTable' : v === 'web' ? 'boardViewWeb' : WORD[v]);
-    const one = (v: BoardView) => (
-      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={(e) => { if (e.detail === 0 && moreMenu.current?.contains(e.currentTarget)) moreBtn.current?.focus(); setMore(null); setStackView({ on: false }); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
+    // in More each view has its mark and says what it is for (Nick, Dec 31: its list was bare words)
+    const one = (v: BoardView, line?: string) => (
+      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={(e) => { if (e.detail === 0 && moreMenu.current?.contains(e.currentTarget)) moreBtn.current?.focus(); setMore(null); setStackView({ on: false }); onPick(v); }}>{line && <ViewIcon view={v} />}<span className="show-as-word">{said(v)}</span>{line && <span className="wz-view-say">{line}</span>}</button>
     );
     return (
       <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')}>
-        {front.map(one)}
+        {front.map((v) => one(v))}
         <button ref={moreBtn} type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-haspopup="menu" aria-expanded={!!more} aria-pressed={rest.includes(current)}
-          onClick={(e) => { byKey.current = e.detail === 0; const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
-        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab current={current} onPick={(v) => { setMore(null); onPick(v); }} showTip={showTip} hideTip={hideTip} />}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
+          onClick={(e) => { byKey.current = e.detail === 0; const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 312), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
+        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map((v) => one(v, t(SAYS[v])))}{FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab line={t('viewSayStack')} current={current} onPick={(v) => { setMore(null); onPick(v); }} showTip={() => {}} hideTip={hideTip} />}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
       </div>
     );
   }

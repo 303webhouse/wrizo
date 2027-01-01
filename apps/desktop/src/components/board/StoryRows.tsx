@@ -121,7 +121,7 @@ export function StoryRows({ boxes, setBoxes, labelFor, readOnly, dimmed, onOpen,
                 return (
                   <div key={id} className="board-sb-card wz-srow-frame" data-sb-card={id} data-filtered-out={dimmed?.has(id) ? 'true' : undefined} data-held={mine ? '' : undefined} data-drawn-on={pic || ink ? '' : undefined} data-tag={b.color || undefined}
                     data-before={held && !mine && held.lane === lane.id && held.at === at ? '' : undefined} data-after={held && !mine && held.lane === lane.id && at === shown.length - 1 && held.at === shown.length ? '' : undefined}
-                    style={{ ...(mine ? { transform: `translate(${held!.dx}px, ${held!.dy}px)` } : {}), ...(b.color ? { ['--frame-tag' as string]: `var(--reorg-tag-${b.color}-fill)` } : {}) }} {...hands(id)}>
+                    style={{ ...(mine ? { transform: `translate(${held!.dx}px, ${held!.dy}px)` } : {}), ...(b.color ? { ['--frame-tag' as string]: `var(--reorg-tag-${b.color}-fill, var(--reorg-tag-${b.color}-edge))` } : {}) }} {...hands(id)}>
                     {(pic || ink) && <div className="wz-srow-pic" onClick={open}>{pic ? <Photo file={b.file!} alt={name || words ? '' : alt} /> : <NoteDrawn strokes={b.strokes!} />}</div>}
                     <span className="board-sb-card-label" role="button" tabIndex={0} aria-label={name || words.split('\n')[0] || alt} onClick={open} onKeyDown={(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}>
                       {name && <span className="wz-head">{name}</span>}{words && <span className="wz-srow-words">{words}</span>}

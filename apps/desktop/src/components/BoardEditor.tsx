@@ -2665,7 +2665,7 @@ export function BoardEditor({ id }: { id: string }) {
     )
     : boardMode === 'web' ? (
       <>
-        <Suspense fallback={null}><WebView boxes={boxes} boardId={id} onOpen={(cardId) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(null); setPopupBoxId(cardId); }} /></Suspense>
+        <Suspense fallback={null}><WebView boxes={boxes} boardId={id} onTie={(a, b) => { addConnectionRef.current?.(a, b); }} onAdd={() => { const made = addNoteIn(''); setSelectedId(made); setPopupBoxId(made); }} onOpen={(cardId) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(null); setPopupBoxId(cardId); }} /></Suspense>
         {cardBox}
       </>
     )
