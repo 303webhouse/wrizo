@@ -565,13 +565,19 @@ await withHarness(async (app) => {
   // P3 successor: "+ New project" opens the Projects guide; opening and closing it writes nothing; Not Sure Yet and Start adds one Project with one blank Page
   const READ_P3 = "JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects'), names: JSON.parse(localStorage.getItem('writer-studio-drawers')).map((x) => x.name) })";
   const pBefore = await app.evalJs(READ_P3);
-  await click('[data-new="project"]'); await sleep(500);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> await click('[data-new="project"]'); await sleep(500);
+  await click('[data-new="project"]'); await sleep(700); await click('[data-project-guide]'); await sleep(600);
   const pOpened = await app.evalJs("!!document.querySelector('[data-guide][data-guide-kind-of=projects]')");
-  await app.evalJs("document.querySelector('[data-guide] [data-guide-close]')?.click(); null"); await sleep(400);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> await app.evalJs("document.querySelector('[data-guide] [data-guide-close]')?.click(); null"); await sleep(400);
+  await app.evalJs("document.querySelector('[data-guide] [data-guide-close]')?.click(); null"); await sleep(500); await click('[data-project-new] [data-new-close]'); await sleep(400);
   const pClosed = await app.evalJs(READ_P3);
   const pStill = await app.evalJs("!!document.querySelector('[data-new=project]')");
   if (!pStill) { await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600); }
-  await click('[data-new="project"]'); await sleep(500);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> await click('[data-new="project"]'); await sleep(500);
+  await click('[data-new="project"]'); await sleep(700); await click('[data-project-guide]'); await sleep(600);
   await app.evalJs("document.querySelector('[data-guide] [data-guide-not-sure]')?.click(); null"); await sleep(300);
   await app.evalJs("document.querySelector('[data-guide] [data-guide-start]')?.click(); null"); await sleep(1500);
   const pAfter = await app.evalJs("(window.wrizoFlushNow && window.wrizoFlushNow(), " + READ_P3 + ")");

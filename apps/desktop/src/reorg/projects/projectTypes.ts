@@ -185,4 +185,7 @@ const withMore = (type: ProjectType | undefined): ProjectType | undefined => {
   return { ...type, boards: [...type.boards, ...more.map((m) => m.board)], ...(type.room ? { room: { ...type.room, boards: [...type.room.boards, ...more.map((m) => m.line)] } } : {}) };
 };
 
+/** Every type offered here, in the tables' order: the New Project gallery's list (reorg/newWindow/ProjectNew.tsx). */
+export const allProjectTypes = (): ProjectType[] => [...PROJECT_TYPES, ...(extraHere() ? EXTRA : [])].map((t) => withMore(t)!);
+
 export const projectType = (id: string | null | undefined): ProjectType | undefined => withMore(PROJECT_TYPES.find((t) => t.id === id) ?? (extraHere() ? EXTRA.find((t) => t.id === id) : undefined));

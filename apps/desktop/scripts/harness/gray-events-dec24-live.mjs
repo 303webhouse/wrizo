@@ -33,7 +33,9 @@ await withHarness(async (app) => {
   };
   const make = async (...path) => {
     if (!(await ev("!!document.querySelector('.wz-reorg-projects')"))) await click('[data-reorg-rail] [data-category=reorg-projects]', 800);
-    await click('[data-new=project]', 800);
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> await click('[data-new=project]', 800);
+    await click('[data-new=project]', 800); await click('[data-project-guide]', 600);
     for (const id of path) await click(`[data-guide] [data-guide-option=${id}]`, 600);
     await click('[data-guide] [data-guide-start]', 2200);
     return (await all()).filter((e) => e.pageType === 'board' && e.projectId && !(e.boxes ?? []).some((b) => b.kind === 'board-meta' && b.systemKind));

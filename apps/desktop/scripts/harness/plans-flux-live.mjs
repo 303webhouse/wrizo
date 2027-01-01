@@ -135,7 +135,9 @@ await withHarness(async (app) => {
   let worn = await open(app, 'pg-1');
   const steps = [
     await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 900),
-    await press(app, '[data-new=project]', 900),
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> await press(app, '[data-new=project]', 900),
+    await press(app, '[data-new=project]', 900), await press(app, '[data-project-guide]', 700),
     await press(app, '[data-guide] [data-guide-more]'),
     await press(app, '[data-guide] [data-guide-option=game]', 800),
     await press(app, '[data-guide] [data-guide-start]', 2800),

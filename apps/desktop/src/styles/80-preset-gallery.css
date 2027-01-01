@@ -39,7 +39,7 @@
 @media (max-width:1240px){ .wz-pg{ grid-template-columns:240px minmax(0, 1fr); } .wz-pg-look{ display:none; } }
 @media (max-width:1620px){ .wz-pg{ grid-template-columns:250px minmax(0, 1fr) 350px; } .wz-pg-tiles{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } .wz-pg-tile > .wz-shape{ height:122px; } }
 /* a Page's Sections as small sheets (components/PagePicture.tsx): her theme's own paper and ink. Where the paper is dark (Nomad's and Fugue's nights) it is a step lighter here, or a sheet would be lost on its ground */
-.wz-shape{ --sheet:var(--paper); --sheet-ink:var(--ink-on-paper); } :root[data-page='dark'] .wz-shape{ --sheet:color-mix(in srgb, var(--ink-on-paper) 13%, var(--paper)); }
+:is(.wz-shape, .wz-room-words){ --sheet:var(--paper); --sheet-ink:var(--ink-on-paper); } :root[data-page='dark'] :is(.wz-shape, .wz-room-words){ --sheet:color-mix(in srgb, var(--ink-on-paper) 13%, var(--paper)); }
 .wz-sheets .wz-sheet{ fill:var(--sheet); stroke:color-mix(in srgb, var(--sheet-ink) 24%, transparent); stroke-width:2; } .wz-sheets .wz-sheet-under{ fill:color-mix(in srgb, var(--sheet-ink) 12%, var(--sheet)); stroke:color-mix(in srgb, var(--sheet-ink) 30%, transparent); stroke-width:2; }
 .wz-sheets path{ stroke:var(--sheet-ink); stroke-opacity:.34; stroke-width:8; stroke-linecap:butt; } .wz-sheets path[data-m='h']{ stroke-opacity:.82; stroke-width:12; } .wz-sheets path[data-m='a']{ stroke:var(--s-way); stroke-opacity:1; stroke-width:12; stroke-linejoin:round; } .wz-sheets path[data-m='b']{ stroke-width:5; stroke-opacity:.5; } .wz-sheets path[data-m='s']{ fill:var(--s-way); stroke:none; }
 .wz-pg-tile > b > i{ float:right; margin:2px 0 0 8px; font-size:13px; font-style:normal; font-weight:500; color:var(--text-mid); }

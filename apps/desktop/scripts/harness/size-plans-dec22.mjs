@@ -45,10 +45,14 @@ const WINDOWS = {
 // today 12 to 13.5 px: 15 or more at 2560
 // a Card with a face (a Person, a House, a Place) wears its Kind as the label over her name, drawn at a label's 13 (the Wrizors' People Board; Fable, Dec 23): the floor above holds it, the row words' 15 does not
 //> const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
-const WORDS = '.wz-new-tile span, .wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
+// SUCCESSOR (Fable, Jan 1: the Project room is pictures (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+//> const WORDS = '.wz-new-tile span, .wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
+const WORDS = '.wz-new-tile span, .wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-tile-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
 // names of Cards and kinds, and window titles: 18
 //> const NAMES = '.wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
-const NAMES = '.wz-new-head h2, .wz-new-tile b, .wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
+// SUCCESSOR (Fable, Jan 1: the Project room is pictures (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+//> const NAMES = '.wz-new-head h2, .wz-new-tile b, .wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
+const NAMES = '.wz-new-head h2, .wz-new-tile b, .wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-own, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
 
 const MEASURE = (sel, inner) => `(() => {
   const w = document.querySelector(${J(sel)}); if (!w) return null;
@@ -116,7 +120,9 @@ await withHarness(async (app) => {
         const cols = await ev("[...document.querySelectorAll('.wz-ct thead th')].map((e) => Math.round(e.getBoundingClientRect().width))");
         got.face = face; got.cols = cols;
       }
-      if (name === 'room' && width === 2560) got.rows = await ev("[...document.querySelectorAll('.wz-room-group')].map((g) => [...g.querySelectorAll('.wz-room-cards > li')].map((li) => Math.round(li.getBoundingClientRect().width)))");
+      // SUCCESSOR (Fable, Jan 1: the Project room is pictures (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+      //> if (name === 'room' && width === 2560) got.rows = await ev("[...document.querySelectorAll('.wz-room-group')].map((g) => [...g.querySelectorAll('.wz-room-cards > li')].map((li) => Math.round(li.getBoundingClientRect().width)))");
+      if (name === 'room' && width === 2560) got.rows = await ev("[...document.querySelectorAll('.wz-room-group')].map((g) => [...g.querySelectorAll('.wz-room-tiles > li')].map((li) => Math.round(li.getBoundingClientRect().width)))");
       if (name === 'preset-editor' && width === 2560) got.shades = await ev(SHADES);
       if (name === 'analyze' && width === 2560) {
         got.lock = await ev("({ emoji: /\\u{1F512}/u.test(document.querySelector('.wz-an')?.textContent || ''), drawn: document.querySelectorAll('.wz-an-level:disabled .wz-an-mark svg').length, locked: document.querySelectorAll('.wz-an-level:disabled').length })");
@@ -171,7 +177,9 @@ await withHarness(async (app) => {
   await fresh(2560, 'plateau');
   await screens.room(app, { tone: 'dark', width: 2560, theme: 'plateau' });
   await sleep(500);
-  const sizes = await ev("({ theme: document.documentElement.getAttribute('data-theme'), names: [...document.querySelectorAll('.wz-room-card-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)), labels: [...document.querySelectorAll('.wz-room-card-meta, .wz-room-group-head')].map((e) => parseFloat(getComputedStyle(e).fontSize)) })");
+  // SUCCESSOR (Fable, Jan 1: the Project room is pictures (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+  //> const sizes = await ev("({ theme: document.documentElement.getAttribute('data-theme'), names: [...document.querySelectorAll('.wz-room-card-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)), labels: [...document.querySelectorAll('.wz-room-card-meta, .wz-room-group-head')].map((e) => parseFloat(getComputedStyle(e).fontSize)) })");
+  const sizes = await ev("({ theme: document.documentElement.getAttribute('data-theme'), names: [...document.querySelectorAll('.wz-room-own')].map((e) => parseFloat(getComputedStyle(e).fontSize)), labels: [...document.querySelectorAll('.wz-room-tile-name > small, .wz-room-group-head')].map((e) => parseFloat(getComputedStyle(e).fontSize)) })");
   ok('F10 in Arbor no label or count is bigger than a Card\'s name; labels are the Card tag\'s 14 at 2560', sizes.theme === 'plateau' && sizes.names.length >= 4 && sizes.labels.length >= 4 && Math.max(...sizes.labels) <= 14 && Math.max(...sizes.labels) < Math.min(...sizes.names), sizes);
 });
 

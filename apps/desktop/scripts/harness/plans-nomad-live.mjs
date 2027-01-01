@@ -115,7 +115,9 @@ await withHarness(async (app) => {
     await judge(app, `BOARD the New Board window and its six kinds${tag}`, worn, room, '.wz-newboard', { s }, 12);
 
     worn = await open(app, 'pg-1', room);
-    s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700)];
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700)];
+    s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-project-guide]', 800), await ask(app, '[data-guide] [data-guide-more]', 700)];
     await judge(app, `GUIDE New Project's own questions${tag}`, worn, room, '.guide-panel', { s }, 12);
 
     worn = await open(app, section, room);
@@ -134,7 +136,9 @@ await withHarness(async (app) => {
     const tag = ` [${room === 'dark' ? 'night' : 'day'}]`;
     let worn = await open(app, 'pg-1', room);
     const made = await app.evalJs("(() => { const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); return !!set; })()");
-    const s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700), await ask(app, '[data-guide] [data-guide-option=game]', 900), await ask(app, '[data-guide] [data-guide-start]', 3000)];
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> const s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700), await ask(app, '[data-guide] [data-guide-option=game]', 900), await ask(app, '[data-guide] [data-guide-start]', 3000)];
+    const s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-project-guide]', 800), await ask(app, '[data-guide] [data-guide-more]', 700), await ask(app, '[data-guide] [data-guide-option=game]', 900), await ask(app, '[data-guide] [data-guide-start]', 3000)];
     await judge(app, `ROOM Game, then Start, opens the Project room${tag}`, worn, room, '.wz-room-sheet', { s, made }, 20);
     const wide = await app.evalJs("(() => { const e = document.querySelector('.wz-room'), g = document.querySelector('.nomad-here'); if (!e) return null; const r = e.getBoundingClientRect(), q = g && g.getBoundingClientRect(), at = q && document.elementFromPoint(q.left + 16, q.top + q.height / 2); const count = [...document.querySelectorAll('.wz-quiet-words, .wz-pagecount')]; return { l: r.left, r: r.right, vw: innerWidth, counts: count.length, seen: count.filter((x) => x.getBoundingClientRect().width > 0 && getComputedStyle(x).visibility !== 'hidden').map((x) => x.textContent), sign: !!(at && at.closest('.nomad-here')) }; })()");
     ok(`EDGE TO EDGE the Project's window, the corner sign still over it, no word count cut off above it${tag}`, !!wide && wide.counts > 0 && wide.seen.length === 0 && Math.abs(wide.l) <= 1 && Math.abs(wide.r - wide.vw) <= 1 && wide.sign, wide);

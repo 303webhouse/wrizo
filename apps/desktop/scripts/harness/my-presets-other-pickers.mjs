@@ -112,10 +112,14 @@ const openProjectGuide = async (app) => {
   await open(app, 'ot-loose');
   if (!(await has(app, '.wz-reorg-projects'))) await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800);
   //> await press(app, '.wz-reorg-projects [data-new="project"]', 900);
-  await press(app, '[data-onelist] [data-new="project"]', 900);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> await press(app, '[data-onelist] [data-new="project"]', 900);
+  await press(app, '[data-onelist] [data-new="project"]', 900); await press(app, '[data-project-guide]', 600);
   return has(app, '[data-guide]');
 };
-const openProjectBox = async (app) => { await openProjectGuide(app); await press(app, '[data-guide-mine]', 900); return has(app, '[data-my-presets]'); };
+// SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?; My Presets has its door there). The old line, verbatim:
+//> const openProjectBox = async (app) => { await openProjectGuide(app); await press(app, '[data-guide-mine]', 900); return has(app, '[data-my-presets]'); };
+const openProjectBox = async (app) => { await openProjectGuide(app); await press(app, '[data-guide-close]', 600); await press(app, '[data-project-new] [data-new-mine]', 900); return has(app, '[data-my-presets]'); };
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -133,6 +137,8 @@ await withHarness(async (app) => {
     W.wrizoFlushNow(); return null; })()`);
   await open(app, 'ot-loose');
   await app.evalJs(`window.wrizoMyPresets && window.wrizoMyPresets.save('ot-loose', ${J(MINE)}); null`);
+  // a Project preset of hers: the gallery's My Presets stands only where she has one (Fable, Jan 1: no zero beside a door)
+  await app.evalJs("(() => { const d = window.wrizoCreateDrawer('Kingdom'), b = window.wrizoCreateBinder('Saga', undefined, d.id); window.wrizoCreateJournalPage({ id: 'ot-saga', projectId: b.id, text: 'The bridge at Kell', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', orderIndex: 0 }); window.wrizoFlushNow(); return window.wrizoProjectPresets ? window.wrizoProjectPresets.save(d.id, 'Two Books').ok : null; })()");
   await sleep(400);
 
   // ---------------------------------------------------------------- the Plan tab
@@ -249,7 +255,9 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- the Projects guide
   await openProjectGuide(app);
   const answers = await app.evalJs("[...document.querySelectorAll('[data-guide] [data-guide-option]')].length");
-  await press(app, '[data-guide-mine]', 900);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?; My Presets has its door there). The old line, verbatim:
+  //> await press(app, '[data-guide-mine]', 900);
+  await press(app, '[data-guide-close]', 600); await press(app, '[data-project-new] [data-new-mine]', 900);
   const r1 = await look(app);
   ok('R1: the Projects guide\'s "My Presets" opens the one picker - the guide\'s first answers down the left, then Guide, My Presets under them and marked',
     // SUPERSEDED (PRESETS-B, Dec 25: "Guide" is "Not Sure?" in My Presets’ column, one name for one thing (Fable, 11:09 am)). As it stood:

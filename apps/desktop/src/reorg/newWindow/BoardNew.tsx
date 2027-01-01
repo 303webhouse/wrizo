@@ -12,6 +12,7 @@ import { recentUsed, rememberUsed } from '../doors/doorMemory';
 import { PresetNoteButton } from '../PresetNote';
 import type { PresetNote } from '../presetNotes';
 import { closeNew, type BoardAsk } from './newAsk';
+import { useAim } from './aim';
 import '../../styles/69-new-window.css';
 import '../../styles/80-preset-gallery.css';
 import { nameRead } from '../../store/plainQuotes';
@@ -61,7 +62,7 @@ export function BoardNew({ board }: { board: BoardAsk }) {
   const lead = NEED_FIRST[board.firstDoor ?? ''] ?? parts[0]?.n.id;
   const recent = q ? [] : recentUsed().flatMap((u) => (u.kind === 'deck' ? items.filter((x) => x.id === u.id) : []));
   // THE ONE SHE POINTS AT, or comes to with the keys, stands large at the right; until then the first of the part the window opens at
-  const [seen, setSeen] = useState<string | null>(null), [part, setPart] = useState(lead);
+  const [seen, setSeen] = useState<string | null>(null), [part, setPart] = useState(lead), aim = useAim<string>(setSeen);
   const shown = (q ? found.find((x) => x.id === seen) ?? found[0] : items.find((x) => x.id === seen)) ?? parts.find((p) => p.n.id === lead)?.rows[0] ?? items[0];
   const list = useRef<HTMLDivElement>(null);
   const goTo = (need: string) => { setPart(need); const el = list.current?.querySelector<HTMLElement>(`[data-need="${need}"]`); if (el && list.current) list.current.scrollTop = el.offsetTop - 22; const first = parts.find((p) => p.n.id === need)?.rows[0]; if (first) setSeen(first.id); };
@@ -82,7 +83,7 @@ export function BoardNew({ board }: { board: BoardAsk }) {
   const picture = (x: Item, full?: boolean) => (x.pic ? <PresetPicture of={x.pic} full={full} /> : x.map ? <SmallMap of={x.map} /> : null);
   const tile = (x: Item, key: string) => (
     <li key={key} className="wz-pg-cell">
-      <button type="button" className="wz-pg-tile" data-shown={shown?.id === x.id ? '' : undefined} {...{ [x.hook]: x.id }} title={x.tip} onPointerEnter={() => setSeen(x.id)} onFocus={() => setSeen(x.id)} onClick={() => start(x)}>
+      <button type="button" className="wz-pg-tile" data-shown={shown?.id === x.id ? '' : undefined} {...{ [x.hook]: x.id }} title={x.tip} onPointerEnter={(e) => aim.enter(e, x.id)} onPointerLeave={aim.leave} onFocus={() => setSeen(x.id)} onClick={() => start(x)}>
         {picture(x)}<b>{x.name}</b><span>{x.said}</span>
       </button>
     </li>
@@ -97,7 +98,7 @@ export function BoardNew({ board }: { board: BoardAsk }) {
           {board.onGuide && <button type="button" className="wz-new-every-btn" data-preset="help-me-choose" onClick={() => made(board.onGuide!)}>{t('nwNotSure')}</button>}
           <button type="button" className="wz-new-x" aria-label={t('nwClose')} title={t('nwClose')} data-new-close="" onClick={closeNew}>×</button>
         </div>
-        <div className="wz-pg" data-board-presets="">
+        <div className="wz-pg" data-board-presets="" onPointerMove={aim.onMove}>
           <nav className="wz-pg-needs" aria-label={t('needsHead')}>
             <input type="search" className="wz-new-search" data-new-search="" data-bp-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setQuery(e.target.value); setSeen(null); if (list.current) list.current.scrollTop = 0; }} />
             {!q && parts.map(({ n }) => (

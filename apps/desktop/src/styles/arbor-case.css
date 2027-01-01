@@ -1,4 +1,4 @@
-/* NO CAPITALS IN ARBOR'S MENUS (Nick, Dec 31), GENERATED: do not edit, scripts/arbor-case.mjs writes it and says what stays in capitals. 180 labels; small letters are lower than capitals, so each stands a little larger (font-size-adjust), its box unchanged. */
+/* NO CAPITALS IN ARBOR'S MENUS (Nick, Dec 31), GENERATED: do not edit, scripts/arbor-case.mjs writes it and says what stays in capitals. 178 labels; small letters are lower than capitals, so each stands a little larger (font-size-adjust), its box unchanged. */
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .eyebrow{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .board-pin-badge{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .page-imported-tag{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
@@ -102,8 +102,6 @@
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-set-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-plan-set-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-back-plan[data-plan-drawn] .wz-plan-head-name{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-room-group-head{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
-:root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-room-card-meta{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-story-from{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-newboard-label{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }
 :root:not(#_):not(#_):not(#_):not(#_)[data-theme='plateau'] .wz-kind-chip{ text-transform:none; letter-spacing:.01em; font-size-adjust:.53; }

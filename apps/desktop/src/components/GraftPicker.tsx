@@ -6,6 +6,9 @@ import { getBoardActions } from '../store/boardSelection';
 import { graftTo, isGrafted, searchGraftables, type GraftRow, type GraftSubject } from '../store/grafts';
 import { placeThis, searchSteps } from '../store/writePlace';
 import type { Box } from '../types';
+import { later } from './later';
+
+const PieceThumb = later(8, () => import('./PieceThumb').then((m) => m.PieceThumb));   // each Page and Board by its picture (Jan 1)
 
 // + Graft: Cards / Pages / Boards from any place, a check on anything already grafted; a place label only on a row from another place; a press on a checked row does nothing (the X ungrafts); a body-portalled overlay [GraftPicker §1]
 export interface CameFrom { entryId: string; title: string; boxId?: string }
@@ -87,7 +90,7 @@ export function GraftPicker({ subject, boxes, anchor, cameFrom, onClose, beforeP
               <button key={r.key} type="button" className="wz-graft-pick" role="menuitemcheckbox" data-graft-pick="" data-graft-group={g}
                 data-graft-entry={r.entryId} {...(r.boxId ? { 'data-graft-box': r.boxId } : {})} aria-checked={r.checked ? 'true' : 'false'}
                 onClick={() => { if (!r.checked) pick(r); }}>
-                <span className={`wz-links-thumb wz-links-thumb--${g === 'Cards' ? 'card' : g === 'Boards' ? 'board' : 'page'}`} aria-hidden="true" />
+                {g === 'Cards' ? <span className="wz-links-thumb wz-links-thumb--card" aria-hidden="true" /> : <span className="wz-thumb" data-of={g === 'Boards' ? 'board' : 'page'} aria-hidden="true"><PieceThumb id={r.entryId} /></span>}
                 <span className="wz-graft-title">{r.title}</span>
                 {r.placeDiffers && r.place && <span className="wz-graft-place">{r.place}</span>}
                 <span className="wz-graft-ck" aria-hidden="true">{r.checked ? '✓' : ''}</span>

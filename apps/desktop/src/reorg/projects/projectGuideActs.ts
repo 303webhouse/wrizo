@@ -7,6 +7,7 @@ import { birth, mintUnbornId, readDescriptor, unbornHref } from '../../store/unb
 import { DECKS } from '../../decks/library';
 import { materializeDeck } from '../../decks/engine';
 import type { DeckDefinition } from '../../decks/types';
+import { shapesHere } from '../../decks/shapeSeam';
 import { applyPreset, applyQuickPreset, addSpecialPart } from '../docKindActs';
 import { PRESETS } from '../docKinds';
 import { ensureDoc, partsOfDoc } from '../parts';
@@ -36,12 +37,13 @@ export function freeName(base: string, taken: readonly string[]): string {
 
 const pageName = (p: ProjectPage, t: (k: DeskTermId) => string): string => (p.name ? t(p.name) : PRESETS.find((x) => x.id === p.preset)?.label ?? t('reorgUntitled'));
 
-// a deck's wizard is answered for her with its first answer (Three cards, say); a genre question takes "other", so nothing is presumed about her world
+// a deck's wizard is answered for her with its first answer (Three cards, say); a genre question takes "other", so nothing is presumed about her world. Its notes stand in the preset's own shape, as its picture shows them (Fable, Jan 1)
 function dealt(deck: DeckDefinition): Box[] {
   const answers = Object.fromEntries(deck.questions.map((q) => [q.id, (q.options.find((o) => o.id === 'other') ?? q.options[0])?.id ?? '']));
-  return liveBoxes(materializeDeck(deck, answers, []).boxes);
+  return liveBoxes(materializeDeck(deck, answers, [], [], shapesHere()).boxes);
 }
-function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
+/** what a Board of a type is born with: read by the act below, and by its picture (components/ProjectPieces.tsx), so the two cannot differ */
+export function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
   if (b.cards) return projectCards(b.cards, t, generateId);
   if (b.kinds === 'people') return withPeopleKinds([], t, new Date().toISOString());
   if (b.kinds === 'places') return withPlaces([], t, new Date().toISOString());
@@ -63,11 +65,11 @@ function grayed(boxes: Box[], one?: string): Box[] {
   });
 }
 
-/** Makes the whole Project. `structure`: the Plan question 3 picked (Novel); `pilot`: the preset question 3 picked for the Page the type names as its pilot (TV Series). Returns null for a type that is not in the app. */
-export function startProject(typeId: string, structure: string | null, planTick: boolean, t: (k: DeskTermId) => string, pilot: string | null = null): ProjectStart | null {
+/** Makes the whole Project. `structure`: the Plan question 3 picked (Novel); `pilot`: the preset question 3 picked for the Page the type names as its pilot (TV Series); `name`: what she called it, if she did. Returns null for a type that is not in the app. */
+export function startProject(typeId: string, structure: string | null, planTick: boolean, t: (k: DeskTermId) => string, pilot: string | null = null, name = ''): ProjectStart | null {
   const type = projectType(typeId);
   if (!type) return null;
-  const drawer = createDrawer(freeName(t(type.word), getDrawers().map((d) => d.name)));
+  const drawer = createDrawer(freeName(name.trim() || t(type.word), getDrawers().map((d) => d.name)));
 
   const sets: string[] = [];
   const pageIds = type.pages.map((p, i) => {
@@ -109,8 +111,8 @@ export function startProject(typeId: string, structure: string | null, planTick:
 }
 
 /** "Just Start Empty" (and "Not Sure Yet"): one Project with one blank Page. */
-export function startEmptyProject(t: (k: DeskTermId) => string): ProjectStart {
-  const drawer = createDrawer(freeName(t('guideProjEmpty'), getDrawers().map((d) => d.name)));
+export function startEmptyProject(t: (k: DeskTermId) => string, name = ''): ProjectStart {
+  const drawer = createDrawer(freeName(name.trim() || t('guideProjEmpty'), getDrawers().map((d) => d.name)));
   const set = createSet(drawer.id, t('reorgUntitled'));
   const born = birth(mintUnbornId(), readDescriptor(unbornHref({ binderId: set.id }).split('?')[1] ?? ''), { text: '' });
   flushNow();

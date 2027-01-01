@@ -154,7 +154,9 @@ await withHarness(async (app) => {
   await sleep(900);
   const click = async (sel, wait = 500) => { const hit = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
   if (!(await ev("!!document.querySelector('.wz-reorg-projects')"))) await click('[data-reorg-rail] [data-category=reorg-projects]', 800);
-  await click('[data-new=project]', 800);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> await click('[data-new=project]', 800);
+  await click('[data-new=project]', 800); await click('[data-project-guide]', 600);
   await click('[data-guide] [data-guide-option=worldbuilding]', 600);
   await click('[data-guide] [data-guide-start]', 2200);
   const made = await ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && e.origin === 'project').map((e) => ({ name: e.text, cards: (e.boxes || []).filter((b) => b.kind === 'text').length, kinds: (e.boxes || []).filter((b) => b.cardKindDef).map((b) => b.cardKindDef.id).sort() })); })()");

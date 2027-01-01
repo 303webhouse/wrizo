@@ -26,7 +26,9 @@ const PARTS = { 'New': 'data-new-tile', 'Import on a Board': 'data-import-here',
   // THE FIRST FILE (Fable, Dec 27, 3:20 am): five parts only a press shows wait too
   'the Figures tab': 'data-figures-count', 'the preset picker': 'data-my-presets-scrim', 'Back Plan': 'data-plan-from-preset', 'the Guide\u2019s panel': 'data-guide-not-sure', 'Find Places and What\u2019s Missing?': 'data-studio-stretch',
   // (Fable, Dec 31: and Settings)
-  'Settings': 'data-account-fold' };
+  'Settings': 'data-account-fold',
+  // (Fable, Jan 1: and New Project's gallery, and a Project's room)
+  'the New Project gallery': 'data-project-empty', 'a Project\u2019s room': 'data-room-card-name' };
 
 try {
   const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');

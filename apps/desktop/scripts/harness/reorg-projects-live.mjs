@@ -37,7 +37,9 @@ async function open(app, theme = 'machina') {
 const click = async (app, sel, wait = 400) => { const hit = await app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
 async function openGuide(app) {
   if (!(await app.evalJs("!!document.querySelector('.wz-reorg-projects')"))) await click(app, '[data-reorg-rail] [data-category=reorg-projects]', 700);
-  await click(app, '[data-new=project]', 700);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> await click(app, '[data-new=project]', 700);
+  await click(app, '[data-new=project]', 700); await click(app, '[data-project-guide]', 600);
 }
 const answer = (app, id) => click(app, `[data-guide] [data-guide-option=${id}]`);
 const start = (app) => click(app, '[data-guide] [data-guide-start]', 1800);

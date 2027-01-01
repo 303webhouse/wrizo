@@ -1,0 +1,45 @@
+/* A PROJECT AS PICTURES (components/ProjectPieces.tsx; Nick, Dec 31): its Pages as sheets, one behind the other, its Boards as small Boards beside them. The New Project gallery (reorg/newWindow/ProjectNew.tsx) and a Project's room wear the same pieces. */
+.wz-pp{ display:block; width:100%; height:172px; margin-bottom:13px; padding:0 8px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 4%, transparent); }
+.wz-pp .wz-pp-board, .wz-pp-stand{ --pp-ground:color-mix(in srgb, var(--text-hi) 13%, var(--chrome-surface)); --pp-edge:color-mix(in srgb, var(--text-hi) 20%, transparent); }
+.wz-pp .wz-pp-board{ fill:var(--pp-ground); stroke:var(--pp-edge); stroke-width:1.6; }
+.wz-pp-stand{ display:block; box-sizing:border-box; aspect-ratio:64 / 44; padding:4px; background:var(--pp-ground); box-shadow:inset 0 0 0 1px var(--pp-edge); } .wz-pp-stand > svg{ display:block; width:100%; height:100%; }
+/* in a picture this small the lines under a preset's notes are drawn heavier, or they would not be seen */
+:is(.wz-pp, .wz-pp-stand) .wz-shape:not(.wz-sheets, [data-small]) > path{ stroke-width:17; } :is(.wz-pp, .wz-pp-stand) .wz-shape:not(.wz-sheets, [data-small]) > path:is([data-k='dash'], [data-k='soft']){ stroke-width:11; } :is(.wz-pp, .wz-pp-stand) .wz-shape > path[data-k='fill']{ stroke:none; }
+:is(.wz-pp, .wz-pp-stand) .wz-shape .wz-shape-note > path{ stroke-width:20; } :is(.wz-pp, .wz-pp-stand) .wz-shape .wz-shape-note > rect{ stroke-width:9; }
+/* where her paper is dark, a note this small is lighter than her paper, or it is lost on its Board */
+:root[data-page='dark'] :is(.wz-pp, .wz-pp-stand) .wz-shape{ --s-note:color-mix(in srgb, var(--ink-on-paper) 38%, var(--paper)); }
+/* a Plan: its rows, as the list they are */
+.wz-shape.wz-pp-rows rect{ fill:var(--s-note); stroke:none; } .wz-shape.wz-pp-rows path{ stroke:color-mix(in srgb, var(--text-hi) 58%, transparent); stroke-width:1.5; stroke-linecap:butt; }
+/* a Board with nothing on it yet: what it is for, in outline */
+:is(.wz-pp, .wz-pp-stand)[data-ghost] .wz-shape > rect, .wz-pp [data-ghost] .wz-shape > rect{ fill:none; stroke:color-mix(in srgb, var(--text-hi) 46%, transparent); stroke-width:.8; stroke-dasharray:2.4 1.9; } .wz-pp-stand[data-ghost] .wz-shape > path, .wz-pp [data-ghost] .wz-shape > path{ stroke:color-mix(in srgb, var(--text-hi) 46%, transparent); }
+
+/* beside the gallery: every piece by itself, with its name and what it is for */
+.wz-new .wz-new-every-btn + .wz-new-every-btn{ margin-left:0; }
+.wz-new .wz-np-look{ padding-bottom:0; }
+.wz-new .wz-np-look > h3{ margin-top:0; }
+.wz-pp-all{ flex:1 0 auto; }
+.wz-new .wz-np-look h4{ margin:24px 0 12px; font-family:var(--font-contentLabel); font-size:15px; font-weight:600; line-height:1.35; color:var(--text-mid); text-align:left; text-transform:none; letter-spacing:0; }
+.wz-pp-all > ul{ display:flex; flex-direction:column; gap:14px; margin:0; padding:0; list-style:none; }
+.wz-pp-all li{ display:grid; grid-template-columns:132px minmax(0, 1fr); align-items:center; gap:18px; } .wz-pp-all li > .wz-shape{ width:96px; height:auto; justify-self:center; }
+.wz-pp-all li > span:last-child{ display:flex; flex-direction:column; gap:3px; min-width:0; } .wz-pp-all li b{ font-size:16.5px; font-weight:600; line-height:1.25; color:var(--text-hi); } .wz-pp-all li b + span{ font-size:14.5px; line-height:1.4; color:var(--text-mid); }
+.wz-pp-all[data-many] > ul{ gap:11px; } .wz-pp-all[data-many] li{ grid-template-columns:96px minmax(0, 1fr); gap:16px; } .wz-pp-all[data-many] li > .wz-shape{ width:62px; }
+.wz-np-ask{ display:flex; flex-direction:column; align-items:stretch; gap:2px; }
+.wz-new .wz-np-ask > button{ display:flex; align-items:center; justify-content:flex-start; gap:12px; min-height:38px; height:auto; margin:0 -10px; padding:6px 10px; border:0; border-radius:0; background:none; box-shadow:none; color:color-mix(in srgb, var(--text-hi) 88%, transparent); font:500 15.5px/1.35 var(--font-contentLabel); text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; }
+.wz-np-ask > button > span{ flex:1 1 auto; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 14px; } .wz-np-ask > button i{ font-style:normal; font-weight:400; font-size:14px; color:var(--text-mid); }
+.wz-np-ask > button::before{ content:''; flex:none; width:15px; height:15px; box-sizing:border-box; border:1.5px solid var(--text-mid); border-radius:50%; }
+.wz-np-ask > button[aria-checked='true']::before{ border:4.5px solid var(--choice); } .wz-new .wz-np-ask > button[aria-checked='true']{ color:var(--text-hi); }
+.wz-new .wz-np-ask > button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 7%, transparent); outline:none; } .wz-new .wz-np-ask > button:focus-visible{ outline:2px solid var(--choice); outline-offset:-2px; }
+/* her name for it, and Start: always in sight at the foot */
+.wz-np-look{ --pn-ground:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
+.wz-np-foot{ position:sticky; bottom:0; display:flex; align-items:flex-end; gap:12px; margin:24px -30px 0; padding:16px 30px 24px; background:var(--pn-ground); border-top:1px solid color-mix(in srgb, var(--text-hi) 12%, transparent); }
+.wz-new .wz-np-foot > label{ flex:1 1 auto; display:flex; flex-direction:column; gap:6px; min-width:0; font-family:var(--font-contentLabel); font-size:13.5px; color:var(--text-mid); text-transform:none; letter-spacing:0; }
+.wz-new .wz-np-foot input{ box-sizing:border-box; width:100%; height:46px; padding:0 14px; border:1px solid color-mix(in srgb, var(--text-hi) 24%, transparent); border-radius:0; background:transparent; color:var(--text-hi); font:500 16px/1 var(--font-contentLabel); outline:none; }
+.wz-new .wz-np-foot input::placeholder{ color:var(--text-mid); opacity:1; } .wz-new .wz-np-foot input:focus{ border-color:var(--choice); }
+.wz-np-foot .wz-pg-start{ flex:none; }
+@media (max-width:1620px){ .wz-pp{ height:132px; } .wz-np-look{ padding-left:22px; padding-right:22px; } .wz-np-foot{ margin-left:-22px; margin-right:-22px; padding:14px 22px 18px; } .wz-new .wz-np-foot .wz-pg-start{ padding:0 24px; } .wz-pp-all li{ grid-template-columns:108px minmax(0, 1fr); gap:14px; } .wz-pp-all li > .wz-shape{ width:80px; } }
+/* a small window keeps the third column: what a Project makes, its question and Start stand there */
+@media (max-width:1240px){ .wz-new[data-project-new] .wz-pg{ grid-template-columns:190px minmax(0, 1fr) 310px; } .wz-new[data-project-new] .wz-pg-look{ display:flex; } .wz-new[data-project-new] .wz-pg-need > span{ display:none; } .wz-new[data-project-new] .wz-pg-needs{ padding-left:12px; padding-right:8px; } }
+
+/* small, beside a name in a list (components/PieceThumb.tsx) */
+.wz-thumb{ flex:none; display:grid; place-items:center; width:48px; height:36px; } .wz-thumb > .wz-pp-stand{ width:48px; padding:2px; } .wz-thumb > .wz-shape{ width:auto; height:36px; }
+.wz-thumb .wz-sheets path{ stroke-width:16; } .wz-thumb .wz-sheets path[data-m='h']{ stroke-width:20; } .wz-thumb .wz-shape:not(.wz-sheets, [data-small]) > path{ stroke-width:30 !important; } .wz-thumb .wz-shape .wz-shape-note > path{ display:none; }

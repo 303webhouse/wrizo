@@ -2,6 +2,7 @@
 // start, how to organize, where to go next, or what's missing"). Until today every preset laid its Cards in the same rows, so a circle, a climb and a funnel all looked like a table. Here each has the shape it is about: the Story Circle is a circle, three acts are a
 // climb with two turns, a question narrows down a funnel, an argument stands on its evidence. One file draws it three times: small in the gallery, large beside it, and on her Board, where the lines run through the notes WHERE SHE HAS PUT THEM (groundOf reads the notes'
 // own places), so moving one bends the shape and never breaks it. Pure; nothing is saved: the Board knows a preset by what its notes already carry (`deckStep`).
+import { shapesCome } from './shapeSeam';
 import type { DeskTermId } from '../store/lexicon/terms';
 
 /** a note's place: its middle and its size, in a room 1600 wide */
@@ -130,5 +131,6 @@ const RECIPES: Readonly<Record<string, Recipe>> = {
 
 /** Where a preset's notes stand, or null where it has no shape for that many (it is then dealt as it always was). */
 export function shapeOf(id: string, n: number): Shape | null { const r = RECIPES[id], spots = r?.spots(n); return r && spots ? { h: r.h, spots } : null; }
+shapesCome(shapeOf);   // (for a new Project's Boards: shapeSeam.ts)
 /** What is drawn under them, from where they stand NOW. */
 export function groundOf(id: string, spots: Spot[]): { lines: Ground[]; words: GroundWord[] } | null { const r = RECIPES[id]; return r && r.spots(spots.length) ? { lines: r.ground(spots), words: r.words?.(spots) ?? [] } : null; }

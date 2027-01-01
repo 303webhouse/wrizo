@@ -16,7 +16,9 @@ await withHarness(async (app) => {
   const open = async () => {
     await ev("location.hash = '#/page/tp-1'; null"); await sleep(1200);
     if (!(await ev("!!document.querySelector('.wz-reorg-projects')"))) await click('[data-reorg-rail] [data-category=reorg-projects]', 800);
-    await click('[data-new=project]', 900);
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> await click('[data-new=project]', 900);
+    await click('[data-new=project]', 900); await click('[data-project-guide]', 600);
   };
   const answer = (id) => click(`[data-guide] [data-guide-option=${id}]`, 600);
   const tiles = () => ev("[...document.querySelectorAll('[data-guide][data-guide-kind-of=projects] [data-guide-option]')].map((b) => b.textContent.trim().replace(/^[0-9]+/, '').trim())");
