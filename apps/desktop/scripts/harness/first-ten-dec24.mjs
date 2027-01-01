@@ -54,6 +54,8 @@ try { await withHarness(async (app) => {
 
   // E: a new event
   await press('[data-world-door]', 2600);
+  // SUCCESSOR (FIX, Jan 1: L137 puts the World's lists on tabs, People first; she takes the Timeline's tab to add an event).
+  await press('[data-world-other="timeline"]', 900);
   if (!(await press('[data-world-first="timeline"]', 1500))) await press('[data-world-add="timeline"]', 1500);
   const where = await ev("(() => { const w = document.querySelector('[role=dialog] .board-popup-editor'), f = document.querySelector('[role=dialog] [data-card-field=when] input'); if (!w) return null; const r = w.getBoundingClientRect(), after = getComputedStyle(w, '::after').content; return { prompt: w.getAttribute('data-prompt'), empty: w.hasAttribute('data-body-empty'), after, h: Math.round(r.height), when: !!f && document.activeElement === f }; })()");
   ok('E1 a new event shows where its words go', !!where && !!where.prompt && where.empty && where.h > 20 && /What happened here\?/.test(where.after), J(where));
