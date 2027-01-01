@@ -72,6 +72,16 @@ export function moveDoc(entryId: string, drawerId: string, untitled: string): Pa
   return setPageHome(entryId, home.binderId) === 'filed' ? 'done' : 'gone';
 }
 
+/** OUT OF ITS PROJECT (Fable, Dec 31): the whole Doc, or the Board, in no Project. A Move offered only the other Projects, and where she has one there was no way out of it. */
+export const homeOf = (entryId: string): string | null => { const e = getJournalEntry(entryId); return e ? liveProject(projectOfEntry(e)) : null; };
+export function moveOut(entryId: string): PageActResult {
+  const doc = docOfPage(entryId);
+  if (!doc) return 'gone';
+  if (homeOf(doc.lead.id) == null) return 'same';
+  if (doc.set) { setProjectDrawer(doc.set.id, null); return 'done'; }
+  return setPageHome(entryId, 'shelf') === 'filed' ? 'done' : 'gone';
+}
+
 /** THE PAGES THAT CAN TAKE IT AS A SECTION (Fable, Dec 26): those of the Project it goes to, newest first, each by its first Section. Only a Page of one Section goes into another; a screenplay into a screenplay and prose
  *  into prose; a Board into none. The old "Add to…" sheet was the one road to it, in the old words (MOVES, COPIES, "File here as new Page"). */
 export function takersIn(entryId: string, drawerId: string, called: (d: RailDoc) => string): { id: string; name: string }[] {

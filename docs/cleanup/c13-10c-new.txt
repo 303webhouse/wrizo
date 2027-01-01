@@ -5352,3 +5352,6 @@ sourceTypeArticle=Article
 sourceTypeChapter=Chapter
 sourceTypeWeb=Web Page
 sourceMore=More Boxes
+pageActAskOut=Take “{name}” out of {from}?
+pageActAskOutParts=Take “{name}” and its {n} Sections out of {from}?
+pageActAskOutMany=Take {what} out of the Project?
