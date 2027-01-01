@@ -1,0 +1,9 @@
+default 3: failure lines 6/6 | NOT CLEAN — tree=077144059 bundle=index-DrGwWd-m.js/2925672b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+     FAIL nomad-evening-dec27.mjs :: NOMAD-EVENING-DEC27 VERIFY: FAIL - 63 of 66, 66 expected
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (27 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+default 1: success lines 1/1 | CLEAN — tree=077144059 bundle=index-DrGwWd-m.js/2925672b
+default 2: failure lines 11/11 | NOT CLEAN — tree=077144059 bundle=index-DrGwWd-m.js/2925672b
+     FAIL one-words-nov30.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; ONE-WORDS-NOV30 VERIFY: FAIL - 3/37 failed 
+RED 4 default:arbor2-1.mjs default:nomad-evening-dec27.mjs default:reorg-arbor-top-live.mjs default:one-words-nov30.mjs
+UNFINISHED 0 

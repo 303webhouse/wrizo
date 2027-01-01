@@ -1,0 +1,7 @@
+L136, pre-deploy (CHAT 1, Jan 1)
+cleared 010a37b82 (origin fix/l136-3); train-l136-1 077144059; way back train-l135-1 9d4833c4b
+guards: L135's head is an ancestor; no server, package, workflow or railway.json change; 0 database statements (the one word hit is a CSS comment); 0 new env names; merges clean with main
+hosted: browserless 53114148439 success; 121 harness files 53114150783 and rerun 53120606851: all clean but four reds that are old or ruled (arbor2-1 P1; nomad-evening-dec27 E0; reorg-arbor-top-live T12; one-words-nov30 WS1)
+atlas-three-dec31: past 900 s twice on the hosted runner (53114150783 shard 2, 53120609574); FIX on this PC, same app code: 6 of 6 in 438 s - slow there, not stuck
+open, not ruled: keys slower in Arbor's day look when drawn in software (reports/FIX.md, Jan 1); Nick asked CHAT 1 to do what the orders ask
+bundle index-DrGwWd-m.js/2925672b hosted = built on this PC
