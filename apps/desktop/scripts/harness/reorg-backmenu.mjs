@@ -389,7 +389,9 @@ await withHarness(async (app) => {
   const body = await app.evalJs("document.querySelector('.wz-split-asset .wz-link-dock-title')?.textContent + '|' + document.querySelector('.wz-split-asset .wz-link-dock-kind')?.textContent");
   // PARKED 2026-12-03 (POLISH, item 5, C5: a card is a Card in every theme with the one set on; Nick, Dec 2; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
   // ok("SP4: the asset is read in its side: the Block's name, and its kind in Machina's word", body === 'Xcard one|Block', body);
-  ok("SP4 [successor] the asset is read in its side: the card's name, and its kind as Card", body === 'Xcard one|Card', body);
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> ok("SP4 [successor] the asset is read in its side: the card's name, and its kind as Card", body === 'Xcard one|Card', body);
+  ok("SP4 [successor] the asset is read in its side: the card's name, and its kind as Note", body === 'Xcard one|Note', body);
   // the grip: a key moves it 16 px and the width is kept
   await app.evalJs("document.querySelector('.wz-split-asset [role=separator]')?.focus()");
   await app.evalJs("document.querySelector('.wz-split-asset [role=separator]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))"); await sleep(600);

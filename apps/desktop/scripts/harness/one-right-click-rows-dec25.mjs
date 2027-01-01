@@ -142,7 +142,9 @@ try {
       await openTab('names');
       await soft("!!document.querySelector('[data-story-names] [data-name-row=\"Maren Oake\"]')", 9000);
       await right('[data-story-names] [data-name-row="Maren Oake"] [data-name]');
-      await pick('Her Card');
+      // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+      //> await pick('Her Card');
+      await pick('Open Note');
       const card = await soft(`location.hash.includes('orr-${name}-b') && !!document.querySelector('.board-popup')`, 12000);
       ok(`[${name}] N4 Her Card from there opens her Card on its Board`, card, await ev('location.hash'));
       await esc();

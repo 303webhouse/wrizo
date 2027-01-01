@@ -229,11 +229,15 @@ await withHarness(async (app) => {
     //> await app.evalJs(openDoorFor('three-act'));
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
     //> const libraryState = await app.evalJs(`(() => ({ open: document.querySelector('.wz-bp [data-door="story"]')?.getAttribute('aria-expanded'), name: document.querySelector('[data-deck-id="three-act"] .wz-bp-name')?.textContent }))()`);
-    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="story"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
+    // SUCCESSOR (FIX, Jan 1: L137 moved preset families: New groups them by what she needs, and Three-Act stands under Shape). The old line:
+    //> const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="story"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
+    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="shape"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions): families by name, no doors. The former check, verbatim:
     //> ok(`@${width}px [PRESETS successor]: the library groups Presets behind doors — Story open, Three-Act Structure named on its card`,
     //> libraryState.open === 'true' && libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
-    ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Story family`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
+    // SUCCESSOR (FIX, Jan 1: L137 moved preset families: New groups them by what she needs, and Three-Act stands under Shape). The old line:
+    //> ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Story family`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
+    ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Shape group`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
 
     await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]').click()");
     await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: `Three-Act question step @${width}px` });
@@ -336,7 +340,9 @@ await withHarness(async (app) => {
       (climaxAfterEdit?.text ?? '').includes('Rewritten by the writer.'), JSON.stringify(climaxAfterEdit?.text));
 
     // Delete one — no protest, genuinely gone.
-    await selectBox(app, resolutionBox.id);
+    // SUCCESSOR (FIX, Jan 1: L137 writes in the new Preset Guide box; a real press takes the focus off it, as hers does). The old line:
+    //> await selectBox(app, resolutionBox.id);
+    { const at = await app.evalJs(`(() => { const e = document.querySelector('[data-box-id="${resolutionBox.id}"]'); e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(200); }
     // ---- PARKED - SUPERSEDED by board-click-to-create (Nick, Oct 15 1:39am): the "Remove" row is DELETED from the board surface ----
     // DRIVER only - the assertion after it (a dealt card is genuinely deletable) is unchanged.
     // Quoted VERBATIM below. Successor: the Delete key on the selected card (BoardEditor.tsx key handler -> removeSelected, the same snapshot("remove") path); scripts/harness/board-click-create.mjs C10/C11.

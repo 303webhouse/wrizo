@@ -104,6 +104,9 @@ await withHarness(async (app) => {
   const seeded = () => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(BOARD)}); const b = (e && e.boxes) || []; return { ph1: b.find((x) => x.id === 'ph1')?.file || null, jory: b.find((x) => x.id === 'jory')?.fields?.portrait || null }; })()`);
 
   // what the open Card shows, measured
+  // SUCCESSOR (FIX, Jan 1: L137, her name stands in the window's own field beside the portrait, and what the note is is asked in Settings). The old line:
+  //> left: !!f && !!e && !!k && f.right <= e.left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
+  //> name: words.startsWith('Jory') ? [tall('Jory'), tall('Maren')] : null, kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
   const FACE = () => ev(`(async () => {
     const pop = document.querySelector('.board-popup'); if (!pop) return null;
     const face = pop.querySelector('[data-card-face]'), ed = pop.querySelector('.board-popup-editor'), kind = pop.querySelector('[data-card-kind]');
@@ -118,15 +121,17 @@ await withHarness(async (app) => {
     const f = rect(face), e = rect(ed), k = rect(kind), first = rows[0] && rect(rows[0]), p = rect(pop);
     const words = ed ? ed.textContent : '';
     return { face: f ? [Math.round(f.width), Math.round(f.height)] : null, drawn: !!img && img.naturalWidth > 0, initial: face && !img ? face.textContent.trim() : null,
-      left: !!f && !!e && !!k && f.right <= e.left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
-      name: words.startsWith('Jory') ? [tall('Jory'), tall('Maren')] : null, kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
+      left: !!f && !!pop.querySelector('[data-note-name]') && f.right <= pop.querySelector('[data-note-name]').getBoundingClientRect().left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
+      name: ((n) => (n && n.value.startsWith('Jory') && ed ? [parseFloat(getComputedStyle(n).fontSize), parseFloat(getComputedStyle(ed).fontSize)] : null))(pop.querySelector('[data-note-name]')), kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
       under: !!f && !!first && first.top >= f.bottom - 1, rows: rows.map((r) => r.dataset.cardField), fills,
       marks: rows.map((r) => r.querySelector('[data-cf-mark]')?.getAttribute('data-cf-mark') || ''), marksIn, hang: nameTop === null || !k ? null : Math.round(nameTop - k.bottom), level: nameTop === null || !f ? null : Math.round(Math.abs(nameTop - f.top)), inside: !!p && !!f && f.left >= p.left && e.right <= p.right + 1 && p.right <= window.innerWidth + 1 };
   })()`);
   const filled = (v) => !!v && v.fills.every((c) => c && c !== 'rgba(0, 0, 0, 0)');
   // PARKED (VISUAL-B, Dec 26; Fable, 3:11 pm: an opened Card says her own words first; Kind comes after them). The kind stood small above her name; it now stands under her words and portrait, and her name is level with the portrait's top. As it stood:
   //> const faceGood = (v, size) => !!v && v.drawn && v.left && v.above && v.under && filled(v) && v.marksIn && v.hang !== null && v.hang < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
-  const faceGood = (v, size) => !!v && v.drawn && v.left && v.below && v.under && filled(v) && v.marksIn && v.level !== null && v.level < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
+  // SUCCESSOR (FIX, Jan 1: L137, her name stands in the window's own field beside the portrait, and what the note is is asked in Settings). The old line:
+  //> const faceGood = (v, size) => !!v && v.drawn && v.left && v.below && v.under && filled(v) && v.marksIn && v.level !== null && v.level < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
+  const faceGood = (v, size) => !!v && v.drawn && v.left && v.under && filled(v) && v.marksIn && !v.rows.includes('portrait') && v.face[0] === 112 && v.face[1] > v.face[0] && v.inside;
 
   let once = true;
   for (const size of [[2560, 1250], [1366, 768]]) {
@@ -179,7 +184,9 @@ await withHarness(async (app) => {
 
       await openCard('oake');
       const house = await FACE();
-      ok('H: a House: the crest at the left, no Crest row, Seat with its pin', !!house && house.drawn && house.left && !house.rows.includes('crest') && J(house.rows) === J(['seat', 'history']) && house.marks[0] === 'place' && filled(house) && house.marksIn && house.hang !== null && house.hang < 24, house);
+      // SUCCESSOR (FIX, Jan 1: L137, her name stands in the window's own field beside the portrait, and what the note is is asked in Settings). The old line:
+      //> ok('H: a House: the crest at the left, no Crest row, Seat with its pin', !!house && house.drawn && house.left && !house.rows.includes('crest') && J(house.rows) === J(['seat', 'history']) && house.marks[0] === 'place' && filled(house) && house.marksIn && house.hang !== null && house.hang < 24, house);
+      ok('H: a House: the crest at the left, no Crest row, Seat with its pin', !!house && house.drawn && house.left && !house.rows.includes('crest') && J(house.rows) === J(['seat', 'history']) && house.marks[0] === 'place' && filled(house) && house.marksIn, house);
       await closeCard();
 
       await openCard('jory');

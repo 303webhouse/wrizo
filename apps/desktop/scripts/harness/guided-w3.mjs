@@ -285,7 +285,9 @@ function suite(M, read, doc) {
   const be = read('components/BoardEditor.tsx');
   // PARKED (Fable, Dec 24: a Card with a picture has a face of its own, PRESETS-B's Faces, so there are two, and each carries it). The old line, verbatim:
   //> keep('NT3', /data-prompt=\{prompt \?\? undefined\}/.test(be) && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on the face; no prompt text node');
-  keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 2 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on both faces, with a picture and without; no prompt text node');
+  // SUCCESSOR (FIX, Jan 1: L137 draws a note a third way (the drawn note), and that face carries the prompt attribute too). The old line:
+  //> keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 2 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on both faces, with a picture and without; no prompt text node');
+  keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 3 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on all three faces, with a picture, drawn and plain; no prompt text node');
 
   // SH - the "?" popover
   const sh = read('components/StepHelp.tsx');

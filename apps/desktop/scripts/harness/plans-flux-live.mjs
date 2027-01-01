@@ -210,7 +210,9 @@ await withHarness(async (app) => {
   await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
   const card = await ratios('.wz-cf-row dt, .wz-cf-value, .wz-cf-head, .wz-cf-note, .wz-cf-add');
   //> ok('LIGHT on a light page the New Board door and an open Card\'s fields can be read (4.5 or better)', worn === 'flux|light' && worn2 === 'flux|light' && board.length >= 6 && card.length >= 4 && [...board, ...card].every((x) => x.ratio >= 4.5), { worn, worn2, low: [...board, ...card].filter((x) => x.ratio < 4.5).slice(0, 6) });
-  ok('LIGHT on a light page New\'s window and an open Card\'s fields can be read (4.5 or better)', worn === 'flux|light' && worn2 === 'flux|light' && board.length >= 6 && card.length >= 4 && [...board, ...card].every((x) => x.ratio >= 4.5), { worn, worn2, low: [...board, ...card].filter((x) => x.ratio < 4.5).slice(0, 6) });
+  // SUCCESSOR (FIX, Jan 1: L137, the note's window draws no Kind row, so an opened card shows her field and its value). The old line:
+  //> ok('LIGHT on a light page New\'s window and an open Card\'s fields can be read (4.5 or better)', worn === 'flux|light' && worn2 === 'flux|light' && board.length >= 6 && card.length >= 4 && [...board, ...card].every((x) => x.ratio >= 4.5), { worn, worn2, low: [...board, ...card].filter((x) => x.ratio < 4.5).slice(0, 6) });
+  ok('LIGHT on a light page New\'s window and an open Card\'s fields can be read (4.5 or better)', worn === 'flux|light' && worn2 === 'flux|light' && board.length >= 6 && card.length >= 2 && [...board, ...card].every((x) => x.ratio >= 4.5), { worn, worn2, low: [...board, ...card].filter((x) => x.ratio < 4.5).slice(0, 6) });
   return checks;
 });
 

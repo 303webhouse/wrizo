@@ -122,7 +122,9 @@ export function makeDriver(app, cfg) {
     async openCard(text = '') {
       const id = `wa-card-${Date.now().toString(36)}-${++n}`;
       await ev(`location.hash = '#/'`); await sleep(150);
-      await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: 'Audit board', pageType: 'board', origin: 'loose', source: 'page', createdAt: new Date().toISOString(), boxes: [{ id: 'wa-card', kind: 'text', x: 0.1, y: 0.08, w: 0.3, h: 0.3, z: 1, text }] })})`);
+      // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in its own field; the seeded card gets a name line, so the editor holds the text the cases work on). The old line:
+      //> await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: 'Audit board', pageType: 'board', origin: 'loose', source: 'page', createdAt: new Date().toISOString(), boxes: [{ id: 'wa-card', kind: 'text', x: 0.1, y: 0.08, w: 0.3, h: 0.3, z: 1, text }] })})`);
+      await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: 'Audit board', pageType: 'board', origin: 'loose', source: 'page', createdAt: new Date().toISOString(), boxes: [{ id: 'wa-card', kind: 'text', x: 0.1, y: 0.08, w: 0.3, h: 0.3, z: 1, text: 'Audit\n' + text }] })})`);
       await ev(`location.hash = '#/page/${id}'`);
       await waitFor("!!document.querySelector('[data-box-id=\"wa-card\"]')", 'the card', 15000);
       await sleep(600);

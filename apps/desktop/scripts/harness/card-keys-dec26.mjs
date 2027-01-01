@@ -69,7 +69,9 @@ try {
     const src = await ev("document.body.innerText.includes('Move the Card')"); if (!src) { await open('ck-b'); await ev("document.querySelector('[data-category=\"settings\"]')?.click(); null"); await sleep(1200); await ev("[...document.querySelectorAll('.wz-cascade-panel button')].find((b) => /Keyboard Shortcuts/i.test(b.textContent))?.click(); null"); await sleep(900); }
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> const list = await ev("document.body.innerText.replace(/\\s+/g, ' ')"); ok('K7 the list of keys in Settings has them', /Choose a Card/.test(list) && /Move the Card/.test(list) && /Move the Card a small step/.test(list) && /Choose the other Card, and join them/.test(list), list.match(/.{60}Card menu.{200}/)?.[0]);
-    const list = await ev("document.body.innerText.replace(/\\s+/g, ' ')"); ok('K7 the list of keys in Settings has them', /Choose a Note/.test(list) && /Move the Card/.test(list) && /Move the Card a small step/.test(list) && /Choose the other Card, and join them/.test(list), list.match(/.{60}Card menu.{200}/)?.[0]);
+    // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+    //> const list = await ev("document.body.innerText.replace(/\\s+/g, ' ')"); ok('K7 the list of keys in Settings has them', /Choose a Note/.test(list) && /Move the Card/.test(list) && /Move the Card a small step/.test(list) && /Choose the other Card, and join them/.test(list), list.match(/.{60}Card menu.{200}/)?.[0]);
+    const list = await ev("document.body.innerText.replace(/\\s+/g, ' ')"); ok('K7 the list of keys in Settings has them', /Choose a Note/.test(list) && /Move the Note/.test(list) && /Move the Note a small step/.test(list) && /Choose the other Note, and join them/.test(list), list.match(/.{60}Note menu.{200}/)?.[0]);
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`CARD-KEYS-DEC26 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
