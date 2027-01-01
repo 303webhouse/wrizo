@@ -160,8 +160,13 @@ ok('R4b off the flag the size input stands bare in its row (the wrapper and its 
 //>   && ['400', '500'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
 //>   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
 // SUCCESSOR R4b: the chrome is EB Garamond, the page's own file from the package, drawn 8% larger as "Arbor Garamond" (four blocks); Alegreya Sans stays for key names (its four). Never a font CDN.
-ok('R4b Alegreya Sans (key names) comes from this origin, four blocks; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 8
-  && ['400', '500'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
+// SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "I don't like the all-caps font in Arbor for menus/headings. Let's go with a sans serif that will compliment the serif text on the page"). The old line, verbatim:
+//> ok('R4b Alegreya Sans (key names) comes from this origin, four blocks; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 8
+//>   && ['400', '500'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
+//>   && ['latin-wght-normal', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-ext-wght-italic'].every((f) => css.includes(`url('@fontsource-variable/eb-garamond/files/eb-garamond-${f}.woff2')`)) && (css.match(/size-adjust:108%/g) || []).length === 4
+//>   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
+ok('R4b Arbor Sans is Alegreya Sans from this origin, drawn 6% larger, six blocks (400, 500, 700), and Alegreya Sans itself its four; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 14
+  && ['400', '500', '700'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
   && ['latin-wght-normal', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-ext-wght-italic'].every((f) => css.includes(`url('@fontsource-variable/eb-garamond/files/eb-garamond-${f}.woff2')`)) && (css.match(/size-adjust:108%/g) || []).length === 4
   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
 const woff = fs.readFileSync(new URL('../../public/fonts/arbor2/alegreya-sans-latin-400-normal.woff2', import.meta.url));

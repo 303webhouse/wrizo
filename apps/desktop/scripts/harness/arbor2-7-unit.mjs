@@ -75,13 +75,24 @@ const rf = fs.readFileSync(new URL('../../src/components/RhizomeField.tsx', impo
 //   && rf.includes('<path className="wz-rhizome-seg" data-thick="true" d={pathOf(fadingSettled, true)} />'), '');
 // SUCCESSOR V4c: the same, with r21's plan line - the life plan only under lifeOn (= a life, which only the flag makes), and off the flag
 // main's own `m ? lapPlan(m.geo, pageSeed, shownVisit) : null`, character for character.
-ok('V4c RhizomeField off the flag: no life, drawFrac is the plain `frac`, main\'s own lapPlan line + survivor as today, the original two settled paths',
+// SUCCESSOR V4d (Fable, Dec 31; Nick, 5:41 pm: "a lovely fluid animation to it instead of the herky-jerky sort of mechanical-looking rhizome"): under the flag nothing is planned here any more, src/arbor2/fluid.ts grows it; off the flag, main's own line still. Verbatim:
+//> ok('V4c RhizomeField off the flag: no life, drawFrac is the plain `frac`, main\'s own lapPlan line + survivor as today, the original two settled paths',
+//>   rf.includes('const life = active && isArbor2() ? lifeOf(openKey, lap) : null;')
+//>   && rf.includes('const eff = life ? effective(life, lap, frac) : null;')
+//>   && rf.includes('const lifeOn = !!eff;')
+//>   && rf.includes('const drawFrac = eff ? eff.frac : frac;')
+//>   && rf.includes('segmentsFor(plan, variation ? pacedFrac(pageSeed, shownLap, drawFrac) : drawFrac)')
+//>   && rf.includes('(lifeOn ? lifePlan(CANON, lifeSeed, shownVisit) : m ? lapPlan(m.geo, pageSeed, shownVisit) : null)')
+//>   && rf.includes('const seedRoot = !lifeOn && flashFading && plan ? pickSurvivor(')
+//>   && rf.includes('<path className="wz-rhizome-seg" d={pathOf(fadingSettled, false)} />')
+//>   && rf.includes('<path className="wz-rhizome-seg" data-thick="true" d={pathOf(fadingSettled, true)} />'), '');
+ok('V4d RhizomeField off the flag: no life, drawFrac is the plain `frac`, main\'s own lapPlan line + survivor as today, the original two settled paths',
   rf.includes('const life = active && isArbor2() ? lifeOf(openKey, lap) : null;')
   && rf.includes('const eff = life ? effective(life, lap, frac) : null;')
   && rf.includes('const lifeOn = !!eff;')
   && rf.includes('const drawFrac = eff ? eff.frac : frac;')
   && rf.includes('segmentsFor(plan, variation ? pacedFrac(pageSeed, shownLap, drawFrac) : drawFrac)')
-  && rf.includes('(lifeOn ? lifePlan(CANON, lifeSeed, shownVisit) : m ? lapPlan(m.geo, pageSeed, shownVisit) : null)')
+  && rf.includes('(lifeOn ? null : m ? lapPlan(m.geo, pageSeed, shownVisit) : null)')
   && rf.includes('const seedRoot = !lifeOn && flashFading && plan ? pickSurvivor(')
   && rf.includes('<path className="wz-rhizome-seg" d={pathOf(fadingSettled, false)} />')
   && rf.includes('<path className="wz-rhizome-seg" data-thick="true" d={pathOf(fadingSettled, true)} />'), '');

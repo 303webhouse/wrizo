@@ -14,12 +14,16 @@ const calm = (): boolean => typeof window.matchMedia === 'function' && window.ma
 /** Branches a long stem carries at this goal: 3 at 100 words or fewer, 5 at 1,000 or more, by the log between (D4, Dec 6: a small goal must already read; a longer one may be fuller). */
 export const branchesFor = (goalWords: number): number => Math.round(3 + 2 * Math.max(0, Math.min(1, Math.log10(Math.max(1, goalWords) / 100))));
 
-/** `H` is the canvas's own height; the room is laid from its top down to the WINDOW's foot, so a mode with a taller foot row covers a little of it and moves none of it */
-interface Ground { W: number; H: number; k: number; at: (q: Pt) => Pt }
+/** `H` is the canvas's own height. THE ROOM STANDS IN THE WINDOW: from where the desk begins under the top row, down to the WINDOW's foot, so a mode with a taller foot row covers a little of it and moves none of it; and a mode whose desk begins
+ *  three pixels higher moves none of it either (`head`: the first desk measured in a window of this size is the one it keeps, until one begins somewhere else altogether, as the first visit's does) */
+interface Ground { W: number; H: number; k: number; at: (q: Pt) => Pt; top: number }
+let head: { w: number; h: number; top: number } | null = null;
 function groundOf(host: HTMLElement): Ground | null {
   const W = host.clientWidth, H = host.clientHeight; if (W < 40 || H < 40) return null;
-  const down = Math.max(40, window.innerHeight - host.getBoundingClientRect().top), cx = RAIL + (W - RAIL) / 2, cy = (down * ROOM.y) / ROOM.h, l = (cx - RAIL) / ROOM.x, r = (W - cx) / (ROOM.w - ROOM.x), t = cy / ROOM.y, b = (down - cy) / (ROOM.h - ROOM.y);
-  return { W, H, k: Math.min(2, window.devicePixelRatio || 1), at: (q) => ({ x: cx + (q.x - ROOM.x) * (q.x < ROOM.x ? l : r), y: cy + (q.y - ROOM.y) * (q.y < ROOM.y ? t : b) }) };
+  const w = window.innerWidth, h = window.innerHeight, top = host.getBoundingClientRect().top;
+  if (!head || head.w !== w || head.h !== h || Math.abs(head.top - top) > 40) head = { w, h, top };
+  const up = head.top - top, down = Math.max(40, h - head.top), cx = RAIL + (W - RAIL) / 2, cy = (down * ROOM.y) / ROOM.h, l = (cx - RAIL) / ROOM.x, r = (W - cx) / (ROOM.w - ROOM.x), t = cy / ROOM.y, b = (down - cy) / (ROOM.h - ROOM.y);
+  return { W, H, k: Math.min(2, window.devicePixelRatio || 1), top, at: (q) => ({ x: cx + (q.x - ROOM.x) * (q.x < ROOM.x ? l : r), y: up + cy + (q.y - ROOM.y) * (q.y < ROOM.y ? t : b) }) };
 }
 function pen(canvas: HTMLCanvasElement, g: Ground): CanvasRenderingContext2D | null {
   const w = Math.round(g.W * g.k), h = Math.round(g.H * g.k);
@@ -47,7 +51,7 @@ function draw(c: CanvasRenderingContext2D, g: Ground, lap: Lap, was: number[], n
 }
 
 /** read by the checks: what is on the screen, and what a frame of it cost */
-interface Said { visit: number; shown: number; target: number; whole: number; frames: number; strokes: number; ms: number; side: number; stub: number; stems: { level: number; reach: number; total: number; x0: number; y0: number; x1: number; y1: number }[] }
+interface Said { visit: number; shown: number; target: number; whole: number; frames: number; strokes: number; ms: number; side: number; stub: number; stems: { level: number; parent: number; join: number; reach: number; total: number; x0: number; y0: number; x1: number; y1: number }[] }
 const seam = window as unknown as { wrizoRhizome?: () => Said | null };
 
 export const FluidField = memo(function FluidField({ seed, visit, p, more, flash, style, waits }: {
@@ -111,7 +115,7 @@ export const FluidField = memo(function FluidField({ seed, visit, p, more, flash
       const L = live.current, g = host.current && groundOf(host.current); if (!L.lap || !g) return null;
       const r = reaches(L.lap, L.shown);
       return { visit: L.visit, shown: L.shown, target: L.target, whole: L.whole, frames: L.frames, strokes: L.strokes, ms: L.ms, side: L.lap.side, stub: L.lap.stems.filter((s) => s.to <= 0).length,
-        stems: L.lap.stems.map((s, i) => { const a = g.at(s.pts[0]), b = g.at(pointAt(s, r[i] * s.total)); return { level: s.level, reach: r[i], total: s.total, x0: a.x, y0: a.y, x1: b.x, y1: b.y }; }) };
+        stems: L.lap.stems.map((s, i) => { const a = g.at(s.pts[0]), b = g.at(pointAt(s, r[i] * s.total)); return { level: s.level, parent: s.parent, join: s.joinU, reach: r[i], total: s.total, x0: a.x, y0: a.y + g.top, x1: b.x, y1: b.y + g.top }; }) };   // (y from the window's top: where it stands on her screen)
     };
     return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(live.current.raf); live.current.raf = 0; delete seam.wrizoRhizome; };
   }, []);
