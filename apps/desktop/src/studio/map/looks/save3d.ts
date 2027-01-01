@@ -22,8 +22,8 @@ const jpeg = (c: HTMLCanvasElement): Promise<Uint8Array> => new Promise((done, n
 async function wholeOf(w: Wanted): Promise<LandFile | null> {
   if (!w.atlas) return null;
   const { readAtlas, sheetOn } = await import('../../atlas/board');
-  if (sheetOn(w.boxes).cols * sheetOn(w.boxes).rows < 2) return null;
-  const map = readAtlas({ boxes: w.boxes as Box[], strokes: w.strokes as Stroke[] }), picture = await w.atlas(true);
+  const boxes = liveBoxes(w.boxes as Box[]), sheet = sheetOn(boxes); if (sheet.cols * sheet.rows < 2) return null;
+  const map = readAtlas({ boxes, strokes: w.strokes as Stroke[] }), picture = await w.atlas(true);
   if (!map?.land || !picture) return null;
   const s = map.sheet, d = map.land, wide = s.cols * SHEET_WIDE, high = s.rows * SHEET_HIGH, nx = Math.floor(Math.sqrt(64521 * (wide / high))), ny = Math.floor(64521 / nx), n = nx * ny;
   const height = new Float32Array(n), sea = new Uint8Array(n), out = new Float32Array(n);
