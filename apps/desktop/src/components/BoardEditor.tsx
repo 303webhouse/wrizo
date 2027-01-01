@@ -2524,7 +2524,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (!page) return;
     if (!stays) { const next = withPageInPlace(boxesRef.current, box.id, page); saveBoardBoxes(id, next); noteIsPage(id, box); boxesRef.current = next; setBoxes(next); }
     lastSavedRef.current = boxesRef.current; flushNow();
-    navigate(`/page/${page}`, { state: planWriteThis(at, box).state });
+    const st = planWriteThis(at, box).state;
+    navigate(`/page/${page}`, { state: box.file ? { ...st, besideBoard: { boardId: id, boxId: box.id } } : st });   // (a picture goes with her, as at Write This)
   };
   // PLACE A PAGE: the graft picker, filtered to pages (a press grafts; nothing is placed without one), anchored under the door. An overlay: the Walk never moves.
   const walkDoors = [
