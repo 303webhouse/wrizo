@@ -41,6 +41,8 @@
 :root .wz-onelist button.wz-one-new{ display:inline-flex; align-items:center; gap:6px; width:auto; height:40px; margin:0; padding:0 16px; border:0; border-radius:4px; background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); font-size:15px; font-weight:600; cursor:pointer; }
 .wz-one-tabs{ display:flex; flex-wrap:wrap; gap:4px; }
 /* below 1600 the five doors are words without icons, on one line (Fable, 4:39 am); the Trash keeps its mark, having no word */
+/* beside something the list is 320 at every width (components/DeskFrame.tsx): its five tabs in one row, as words */
+:root .desk-frame-stage[data-split='true'] > .desk-frame-cascade-anchor .wz-onelist .wz-one-tabs{ flex-wrap:nowrap; gap:3px; } :root .desk-frame-stage[data-split='true'] > .desk-frame-cascade-anchor .wz-onelist .wz-one-tabs button{ padding:0 7px; } :root .desk-frame-stage[data-split='true'] > .desk-frame-cascade-anchor .wz-onelist .wz-one-tabs button[data-tab]:not([data-tab='trash']) svg{ display:none; }
 @media (max-width:1599px){ .wz-onelist{ padding-left:14px; padding-right:14px; } :root .wz-onelist button.wz-one-open{ gap:10px; } :root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more{ width:28px; } :root .wz-onelist .wz-one-tabs{ flex-wrap:nowrap; } :root .wz-onelist .wz-one-tabs button{ padding:0 9px; } :root .wz-onelist .wz-one-tabs button[data-tab]:not([data-tab='trash']) svg{ display:none; } }
 :root .wz-onelist .wz-one-tabs button{ display:flex; align-items:center; gap:7px; height:36px; padding:0 12px; border:0; border-radius:4px; background:var(--one-fill); color:var(--drawn-ink, inherit); font-size:14px; cursor:pointer; }
 :root .wz-onelist .wz-one-tabs button[aria-selected='true']{ background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); }
@@ -60,6 +62,11 @@
 /* a Project's name as a field, where the name stood, as a Section's is (Fable, Dec 26) */
 .wz-onelist input.wz-one-naming{ appearance:none; -webkit-appearance:none; width:100%; min-width:0; margin:0; padding:0; background:transparent; border:0; border-bottom:1px solid currentColor; border-radius:0; color:inherit; font:inherit; outline:none; }
 .wz-onelist input.wz-one-naming:focus{ border-bottom-width:2px; }
+/* a Page, a Section or a Board being named: its row as it stood, the name a field (Fable, Dec 31) */
+:root .wz-onelist .wz-one-open.is-naming{ flex:1; display:flex; flex-direction:row; align-items:center; gap:12px; min-width:0; min-height:36px; padding:5px 10px; font-size:15px; line-height:1.3; cursor:default; }
+:root .wz-onelist li.wz-one-row[data-deep] > .wz-one-open.is-naming{ padding-left:48px; }
+:root .wz-onelist .is-naming :is(.wz-one-text, .wz-thumb-text){ flex:1; min-width:0; }
+@media (max-width:1599px){ :root .wz-onelist .wz-one-open.is-naming{ gap:10px; } }
 .wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 /* a long name keeps as many whole words as two lines hold (reorg/panels/TitleWords.tsx; Fable, Dec 23) */
 :root:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }

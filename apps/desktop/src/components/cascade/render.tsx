@@ -6,7 +6,9 @@ import { PagePanel } from './PagePanel';
 import { PlanPanel } from './PlanPanel';
 import { DrawersPanel } from './DrawersPanel';
 import { TrashPanel } from './TrashPanel';
-import { CascadeSettingsPanel } from './SettingsPanel';
+import { later } from '../later';
+
+const CascadeSettingsPanel = later(3, () => import('./SettingsPanel').then((m) => m.CascadeSettingsPanel));
 
 // ---------------------------------------------------------------------------
 // Dispatch

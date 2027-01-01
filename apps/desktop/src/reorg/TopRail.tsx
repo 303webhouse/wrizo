@@ -265,6 +265,11 @@ if (REORG && typeof window !== 'undefined') {
 }
 
 /** What the names draw, read from the store (only on a store change, never per keystroke). */
+/** The same words, however each was cut short ("The tides at Varn have been measu…" and "The tides at Varn have been..."). */
+const bare = (s: string): string => s.replace(/[.…\s]+$/, '').toLowerCase();
+const isCut = (s: string): boolean => /(…|\.\.\.)$/.test(s);
+const sameWords = (a: string, b: string): boolean => bare(a) === bare(b) || (isCut(b) && bare(a).startsWith(bare(b))) || (isCut(a) && bare(b).startsWith(bare(a)));   // ("Budget" and "Budget two" are two names)
+
 function namesSig(id: string): string {
   const e = getJournalEntry(id);
   return e ? sigOf(e) : '';
@@ -312,6 +317,8 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
   const made = !!parts.doc.set;
   const part = parts.parts[parts.here - 1];
   const docName = parts.doc.name || t('reorgUntitled');
+  // a Section she has not named stands by its first words, and so does a Page she has not named: the same words are not said twice in one row (Fable, Dec 31)
+  const partSays = !!part && !(!part.named && sameWords(docName, part.name || t('reorgUntitled')));
   const write = (fn: () => void) => { beforeWrite(); fn(); };
   // the Part line drops every Part of the Doc (the prototype's parts drop, frame P2-12C, ruled B): the Front menu's own Parts list
   const [dropped, setDropped] = useState(false);
@@ -344,7 +351,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
       <span className="reorg-top-part" data-top-part>
         {!own && !scened && trackCount}
         {dropped && <PartsDrop entry={latest} beforeLeave={beforeWrite} onClose={() => setDropped(false)} />}
-        {made && part && (
+        {made && part && partSays && (
           <>
             {!own && !scened && <span className="reorg-top-dot" aria-hidden="true">·</span>}
             {arbor && part.color && <span className="reorg-top-tag" data-top-tag={part.color} aria-hidden="true" />}
@@ -352,7 +359,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
             <Name id="part" text={part.name || t('reorgUntitled')} editable={canRename} onCommit={(v) => write(() => renamePart(latest.id, v))} />
           </>
         )}
-        {!own && scened && <>{made && part && <span className="reorg-top-dot" aria-hidden="true">·</span>}{trackCount}</>}
+        {!own && scened && <>{made && part && partSays && <span className="reorg-top-dot" aria-hidden="true">·</span>}{trackCount}</>}
         {own && trackCount}
       </span></>}
     </nav>

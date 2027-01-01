@@ -110,8 +110,11 @@ const th = src('store/theme.ts');
 // PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
 // ok('M4: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot)',
 //   /export type ThemeId = 'plateau' \| 'flux' \| 'machina';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th), '');
-ok('M4 [successor]: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot), with nomad beside it in the union and the table and not in REGISTERED (its gate admits it)',
-  /export type ThemeId = 'plateau' \| 'flux' \| 'machina' \| 'nomad';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th) && /nomad: \{ typewriterDefault: false \}/.test(th), '');
+// SUCCESSOR (FIX, Dec 31; Fugue, the fifth theme, is in the tables now, behind its own gate as Nomad is behind its). The old lines, verbatim:
+//> ok('M4 [successor]: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot), with nomad beside it in the union and the table and not in REGISTERED (its gate admits it)',
+//> /export type ThemeId = 'plateau' \| 'flux' \| 'machina' \| 'nomad';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th) && /nomad: \{ typewriterDefault: false \}/.test(th), '');
+ok('M4 [successor]: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot), with nomad and Fugue (volant) beside it in the union and the table, neither in REGISTERED (each gate admits its own)',
+  /export type ThemeId = 'plateau' \| 'flux' \| 'machina' \| 'nomad' \| 'volant';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th) && /nomad: \{ typewriterDefault: false \}/.test(th) && /volant: \{ typewriterDefault: false \}/.test(th) && /v === 'volant' && FUGUE_GATE/.test(th), '');
 
 // ---------------------------------------------------------------- the real stores, bundled
 function bundle(overrides = []) {
@@ -297,6 +300,7 @@ ok('M11: themeFonts.ts (reached from store/theme.ts, which the harness loaders b
     writeFileSync(join(tmp, 'theme.ts'), srcText(SRC, 'store', 'theme.ts'));
     writeFileSync(join(tmp, 'themeFonts.ts'), themeFontsText);
     writeFileSync(join(tmp, 'nomadGate.ts'), srcText(SRC, 'store', 'nomadGate.ts'));   // (Dec 2) theme.ts imports ./nomadGate, which imports nothing: the bundle resolves it beside theme.ts
+    writeFileSync(join(tmp, 'fugueGate.ts'), srcText(SRC, 'store', 'fugueGate.ts'));   // SUCCESSOR (FIX, Dec 31): theme.ts imports ./fugueGate too
     try { execFileSync(process.execPath, [bin, join(tmp, 'theme.ts'), '--bundle', '--format=esm', '--platform=node', `--outfile=${join(tmp, 'out.mjs')}`, '--log-level=error', '--external:react'], { stdio: 'pipe', cwd: DESKTOP }); return { ok: true }; }
     catch (e) { return { ok: false, err: String(e.stderr || e.message || e).slice(0, 200) }; }
   };
@@ -379,7 +383,9 @@ const rail = src('components/DeskRail.tsx');
 ok('M16: the way-back chip draws "◂" under Machina and the old "↩" elsewhere; gray under COOL, the one orange under NEUTRAL',
   /\{theme === 'machina' \? '◂' : '↩'\}/.test(rail) && /\[data-theme='machina'\] \.desk-rail-wayback\{ color:var\(--text-mid\); \}/.test(ccss) && /\[data-theme='machina'\]\[data-cast='neutral'\] \.desk-rail-wayback\{ color:var\(--orange\); \}/.test(ccss), '');
 // M17 - the CAST control: ONE row in Controls, Machina only, both options
-const cp = src('components/CascadePanels.tsx');
+// SUCCESSOR (FIX, Dec 31: Settings waits in a file of its own, 254bb0c28, and left the shared panels file; it is read beside it). The old line, verbatim:
+//> const cp = src('components/CascadePanels.tsx');
+const cp = src('components/CascadePanels.tsx') + src('components/cascade/SettingsPanel.tsx');
 // PARKED - SUPERSEDED (Fable, Dec 4, 10:41 pm: one choice, one name - Settings' "Cast" and "Neutral" retire; the row is "Shade", Cool | Warm, as in Themes). The original, verbatim:
 // ok('M17: CAST is ONE Controls row ("Cast": Cool | Neutral), drawn ONLY under Machina, wired to setCast with both options',
 //   (cp.match(/aria-label="Cast"/g) || []).length === 1 && /\{theme === 'machina' && \(\s*<div className="wz-cascade-row wz-cascade-cast"/.test(cp) && /\(\['cool', 'neutral'\] as const\)\.map/.test(cp) && /onClick=\{\(\) => setCast\(c\)\}/.test(cp)

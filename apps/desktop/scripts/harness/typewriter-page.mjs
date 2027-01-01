@@ -231,9 +231,13 @@ const p7Reads = {};   // the default leg's own P7 reads, for the parked record a
   const slots = /volant:\s+TBD/.test(theme) && !/^\s*volant:/m.test(theme.replace(/\/\/.*$/gm, ''))
     && /\(v === 'nomad' && NOMAD_GATE\)/.test(theme);
   p7Reads.tc = tc; p7Reads.slots = slots;
+  const tcF = /export const THEME_CONFIG: Record<ThemeId, ThemeConfig> = \{\s*plateau: \{ typewriterDefault: true \},\s*flux: \{ typewriterDefault: false \},\s*machina: \{ typewriterDefault: false \},\s*nomad: \{ typewriterDefault: false \},[^\n]*\n\s*volant: \{ typewriterDefault: false \},[^\n]*\n\};/.test(theme);
+  const slotsF = /\(v === 'nomad' && NOMAD_GATE\)/.test(theme) && /\(v === 'volant' && FUGUE_GATE\)/.test(theme);
 // PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
 //   ok('(P7) [Machina successor] the default is a VALUE in each REGISTERED theme\'s config (plateau true, flux false, machina false), and Nomad (on) and Volant (TBD) are marked slots in comments - not registered, not guessed', tc && slots, JSON.stringify({ tc, slots }));
-  ok('(P7) [Nomad successor] the default is a VALUE in each theme\'s config (plateau true, flux false, machina false, nomad false), Nomad is registered only through its gate, and Volant (TBD) is a marked slot in a comment - not registered, not guessed', tc && slots, JSON.stringify({ tc, slots }));
+  // SUCCESSOR (FIX, Dec 31; Fugue, the fifth theme, is in the tables now, behind its own gate as Nomad is behind its). The old lines, verbatim:
+  //> ok('(P7) [Nomad successor] the default is a VALUE in each theme\'s config (plateau true, flux false, machina false, nomad false), Nomad is registered only through its gate, and Volant (TBD) is a marked slot in a comment - not registered, not guessed', tc && slots, JSON.stringify({ tc, slots }));
+  ok('(P7) [Fugue successor] the default is a VALUE in each theme\'s config (plateau true, flux false, machina false, nomad false), Nomad is registered only through its gate, and Fugue (volant) is registered only through its own, its default false', tcF && slotsF, JSON.stringify({ tcF, slotsF }));
   ok('(P8) the session-only flag is gone: no explicitlySetThisSession anywhere in the store', !/explicitlySetThisSession/.test(ws.replace(/\/\/.*$/gm, '')), '');
   ok('(P9) PageEditor reads the page\'s memory ONCE, at mount, and only when the page opens into Draft (Free Write never calls it); the page is held only while Draft is mounted',
     /useEffect\(\(\) => \{\n[\s\S]{0,1800}?if \(mode === 'drafting'\) \{ enterPageTypewriter\(id, initialText\.trim\(\)\.length === 0\); typewriterEnteredRef\.current = true; \}[^\n]*\n\s*\/\/ eslint-disable-next-line react-hooks\/exhaustive-deps\n\s*\}, \[\]\);/.test(pe)

@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, RAIL_CLEAR, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, LETTER_IN_BASE, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { besideYieldFor, FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, RAIL_CLEAR, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, LETTER_IN_BASE, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND, ONE_SIGN } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -179,7 +179,7 @@ export interface DeskFrameProps {
 // DeskFrame runs no dissolve engine of its own: the host's useChromeDissolve writes --fade-dur on an ancestor, and the strip and corkboard carry `chrome-fade desk-dissolve` like every other receding track [DeskFrame §2]
 // #142: the rail's pop-out and its second layer at their own widths (styles: .wz-cascade-panel 300, .wz-cascade-survey 360), the seam between them, the least
 // the second may be beside the first, and the gap kept before the page
-const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4, LIST_CLEAR = 14;   // LIST_CLEAR: between a list that lies over the margin and her words
+const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4, LIST_CLEAR = 14, SPLIT_AIR = 10;   // LIST_CLEAR: between a list that lies over the margin and her words; SPLIT_AIR: between her last letter and what stands beside her Page (its grip is in it)
 const NOTE_ROOM = 12;   // #145: a box beside the page, with its 8 px off the page's edge and 4 kept at the stage's
 
 // Nomad's one floating sign (nomad/newLand.ts ONE_SIGN), fetched only where it stands
@@ -253,7 +253,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const kRest = folded ? foldScaleFor(width, window.innerWidth, railAt, themeLane) : narrow ? narrowRestFor(kWindow, window.innerWidth, railAt, themeLane) : kWindow;
       let over = false;   // under NARROW_W, no room that keeps her words readable: the menu lies over the Page (pageScale.ts narrowYieldFor)
       // #138: with a menu open the page yields from that side only (pageScale.ts pageYieldFor); the zoom hides the openers, so it never yields there
-      let k = kRest, shift = 0, frontRoom: number | null = null;
+      let k = kRest, shift = 0, lent = false, frontRoom: number | null = null;
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
       const middle = middleAt(window.innerWidth) && !zoomed && !halves;   // a small laptop, a tablet on its side (pageScale.ts THE MIDDLE SIZE)
@@ -339,8 +339,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           if (oneList && !small && !second) oneFree = 320;
           // at a middle size the list is 360 where her words still clear the icons at the window's edge, else 320 (a tablet at 1180 under a finger)
           const listLeast = middle && from + 360 + LIST_CLEAR + (PAGE_W_BASE - 2 * marginIn * LETTER_IN_BASE + 12) * kRest > window.innerWidth - lane - 4 ? 320 : 360;
-          const popW = oneList ? Math.round(Math.max(listLeast, Math.min(560, centre - (width * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
-          listW = popW; tight = oneList && middle && popW < 360;
+          const popW = oneList ? (alone ? Math.round(Math.max(listLeast, Math.min(560, centre - (width * kRest) / 2 - RAIL_GAP - opener - from))) : 320) : POPOUT_W;
+          listW = popW; tight = oneList && (middle || !alone) && popW < 360;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
           popLimit = oneFree ? null : from + (second ? beside + Math.min(SECOND_W, narrow ? SECOND_W : most - beside) : Math.min(popW, narrow ? popW : most)) + RAIL_GAP + opener;   // under NARROW_W the pop-out is whole, or lies over the Page
@@ -352,10 +352,15 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // (at a middle size every look's list lies so: the drawing is made; a Front or Back menu lies over the margin too, pageScale.ts middleYieldFor. There the sheet
         // may slide as far as the window, not only the stage: at 1280 the stage's edge made her letters smaller with room still beside the sheet)
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
-        const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
+        // BESIDE SOMETHING, AT EVERY SIZE (Fable, Dec 31): the list lies over her Page's margin, and her Page slides toward what stands beside it by what the list would cover of her words; its own right margin goes under that, her words never, and
+        // it keeps its size. (At 1536 it had shrunk to half its size under the list while the World beside it grew; at 2048 the list lay over the first inches of every line.)
+        const popEnd = pop ? (pop.offsetParent?.getBoundingClientRect().left ?? 0) + pop.offsetLeft + pop.offsetWidth : 0;   // where the list ends once it has slid in: a look may give it a width of its own (Fugue's is no 320)
+        const next = !alone && from != null && listW > 0 ? document.querySelector<HTMLElement>('.wz-split-asset')?.getBoundingClientRect() ?? null : null, aside = !!next && next.width > 0;
+        const hers = lies || aside ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies || aside ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt, lane) : { ...pageYieldFor(centre, kRest, L, R), over: false };
-        k = y.k; shift = y.shift + restShift; over = y.over;
+        const far = aside && hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (sheetNow.right - hers.right) / sheetNow.width)) : 0;
+        const y = aside ? { ...besideYieldFor(centre, kRest, Math.max((from as number) + listW, popEnd) + LIST_CLEAR, (next as DOMRect).left - SPLIT_AIR, margin, far), over: false } : lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt, lane) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        k = y.k; shift = y.shift + restShift; over = y.over; lent = aside && (y.shift !== 0 || y.k !== kRest);
         rail?.toggleAttribute('data-list-narrow', tight);   // a 320 list: its five tabs stand closer (styles/63-one-list.css)
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
@@ -367,7 +372,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           if (pageR > rm) standR = rm - mid;
         }
         if (from != null && rail && !over) {
-          const room = lies ? listW : Math.max(oneFree, Math.floor(centre + shift - (width * k) / 2 - RAIL_GAP - opener - from));
+          const room = lies || aside ? listW : Math.max(oneFree, Math.floor(centre + shift - (width * k) / 2 - RAIL_GAP - opener - from));
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
@@ -379,6 +384,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }
       stage.style.setProperty('--wz-k', k.toFixed(4));
       stage.style.setProperty('--wz-page-shift', `${shift.toFixed(2)}px`);
+      // what her Page lends a list with something beside it is a loan: what stands beside it is measured without it (reorg/split/SplitHost.tsx)
+      stage.toggleAttribute('data-split-lent', lent);
       const half = (width * k) / 2;
       // under NARROW_W a Page slid toward the rail takes its left margin under it (Fable, Dec 26): the icons that stand there would be under the rail too, so they are not drawn while it is so
       const standing = (narrow || middle) && !zoomed ? col?.getBoundingClientRect() : null;

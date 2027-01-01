@@ -572,8 +572,6 @@ export const CANONICAL_CHROME = {
   findPages: 'Pages',
   findPageNotes: 'Notes for This Page',
   findFeedback: 'Feedback',
-  findWordGoal: 'Word Goal and Timer',
-  findSession: 'Session',
   findPageFoot: 'Under the Page',
   findContents: 'Contents',
   findAbstract: 'Abstract',
@@ -2129,7 +2127,7 @@ export const CANONICAL_CHROME = {
   reorgSortName: 'Name',
   reorgSortWords: 'Words',
   // DOCS' Session (reorg/panels/DocsPanel.tsx; Fable, Nov 20): placeholder words until the Wrizors word them
-  reorgSession: 'Session',
+  reorgSession: 'Goal and Timer',   // it was 'Session' (Fable, Dec 31: a word that says what is in it)
   reorgSessionGoal: 'Goal',
   reorgSessionCounts: 'Counts',
   reorgSessionTimer: 'Timer',
@@ -4200,7 +4198,7 @@ export const CANONICAL_CHROME = {
   reorgKindNotePersonalStatementLine: "An essay that goes with an application.",
   reorgKindNotePersonalStatementDoes: "It tells one thing that happened to you and what it changed, then says why this place is next. One true story does more than a list of everything you have done.",
   reorgKindNotePersonalStatementEg: "A student who worked the night shift in the family bakery applies to study chemistry.",
-  reorgKindNotePersonalStatementMust: "Check the word limit first. You can set it as your goal in Word Goal and Timer.",
+  reorgKindNotePersonalStatementMust: "Check the word limit first. You can set it as your goal in Settings, under Goal and Timer.",
   reorgKindNoteBookReviewLine: "What you made of a book, and why.",
   reorgKindNoteBookReviewDoes: "It says what the book is, what it was trying to do, and whether it managed. A reader wants your judgment and a line or two that shows it, not the whole plot.",
   reorgKindNoteBookReviewEg: "A review of a cookbook that turns out to be about grief.",

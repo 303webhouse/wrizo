@@ -22,8 +22,8 @@ import { projectOfEntry } from '../railData';
 // THE PAGES POP-OUT'S ROWS (TRUST, Dec 19; Nick approved, 12:54 pm): with `acts`, a Page's list also holds Move, Copy To and, when she is in a Project the Page is not already in, Add to This Project, each asking before it writes
 // (reorg/pageActs.ts, PageActDialog.tsx), and its Trash names the Page. `acts.here` is the Project she is in. A list without `acts` is as it was.
 /** What a list says of a Page or a Board, read when it opens: a row's ⋯ and right-click, and the Page's own Card on the Shelf (./shelfCard.ts). `loose`: in no Project, so it is ADDED to one where another is moved. */
-export interface RowLines { entry: JournalEntry; name: string; open: () => void; pinned: boolean; t: (id: DeskTermId) => string; file?: () => void; acts?: { here: string | null }; loose?: boolean; extra?: () => ContextMenuItem[] }
-export function rowLines({ entry, name, open, pinned, t, file, acts, loose, extra }: RowLines): ContextMenuItem[] {
+export interface RowLines { entry: JournalEntry; name: string; open: () => void; pinned: boolean; t: (id: DeskTermId) => string; file?: () => void; acts?: { here: string | null }; loose?: boolean; /** the list can draw this row's name as a field */ rename?: () => void; extra?: () => ContextMenuItem[] }
+export function rowLines({ entry, name, open, pinned, t, file, acts, loose, rename, extra }: RowLines): ContextMenuItem[] {
   const kind = entry.pageType === 'board' ? 'board' : 'page';
   const colour = (c: ColourSlot | null) => { setAssetColour({ entryId: entry.id }, c); flushNow(); };
   // read when the list opens, so it shows what the Board wears now (reorg/menuMarks.tsx: one line of swatches)
@@ -41,6 +41,7 @@ export function rowLines({ entry, name, open, pinned, t, file, acts, loose, extr
   ];
   return [
     { label: t('rowActOpen'), onSelect: open },
+    ...(rename ? [{ label: t('reorgTagsRename'), group_: 'change' as const, icon: 'edit' as const, onSelect: rename }] : []),
     { label: t(pinned ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePinSaved(entry.id, kind) },
     ...(acts && boardsFor(entry.id).length ? [{ label: t('pageFacePin'), onSelect: () => requestPageAct({ verb: 'pin', entryId: entry.id, name }) } as ContextMenuItem] : []),
     ...(file ? [{ label: t('rowActFile'), onSelect: file } as ContextMenuItem] : []),
@@ -53,10 +54,10 @@ export function rowLines({ entry, name, open, pinned, t, file, acts, loose, extr
   ];
 }
 
-export function RowMenu({ entry, name, open, file, acts, loose, extra, row }: Omit<RowLines, 'pinned' | 't'> & { row?: string }) {
+export function RowMenu({ entry, name, open, file, acts, loose, rename, extra, row }: Omit<RowLines, 'pinned' | 't'> & { row?: string }) {
   const { t } = useDeskLexicon();
   const pinned = usePinnedHere(entry.id);
-  const items = (): ContextMenuItem[] => rowLines({ entry, name, open, pinned, t, file, acts, loose, extra });
+  const items = (): ContextMenuItem[] => rowLines({ entry, name, open, pinned, t, file, acts, loose, rename, extra });
   return <MoreMenu id={entry.id} name={name} items={items} row={row} />;
 }
 

@@ -44,7 +44,9 @@ await withHarness(async (app) => {
   const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   await app.emulateDpr(1, 2560, 1250);
   await app.goto('/');
-  await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+  // SUCCESSOR (FIX, Dec 31, L135: Ink and Wash, Sea Chart and Hex stand on the new map now; this check reads the old drawing, which a machine with no WebGL 2 still draws, so it asks for that one). The old line, verbatim:
+  //> await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+  await q("localStorage.clear(), localStorage.setItem('wrizo-atlas', '0'); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
   await app.reload();
   await until("!!document.querySelector('.wz-arrival')", 'front door');
   await until("!document.querySelector('.wz-splash')", 'splash gone');

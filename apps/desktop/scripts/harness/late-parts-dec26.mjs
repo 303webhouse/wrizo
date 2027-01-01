@@ -24,7 +24,9 @@ const PARTS = { 'New': 'data-new-tile', 'Where Did I Say That?': 'data-said-more
   'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'Find or Do': 'data-find-scrim', 'New Project\'s own page': 'cp-eyebrow', 'the Journal\'s spread': 'spread-port', 'Import': 'data-import-window', 'the legal pages': 'data-legal',
   'the Word and PDF writers': 'pdfFaceNames:()',
   // THE FIRST FILE (Fable, Dec 27, 3:20 am): five parts only a press shows wait too
-  'the Figures tab': 'data-figures-count', 'the preset picker': 'data-my-presets-scrim', 'Back Plan': 'data-plan-from-preset', 'the Guide\u2019s panel': 'data-guide-not-sure', 'Find Places and What\u2019s Missing?': 'data-studio-stretch' };
+  'the Figures tab': 'data-figures-count', 'the preset picker': 'data-my-presets-scrim', 'Back Plan': 'data-plan-from-preset', 'the Guide\u2019s panel': 'data-guide-not-sure', 'Find Places and What\u2019s Missing?': 'data-studio-stretch',
+  // (Fable, Dec 31: and Settings)
+  'Settings': 'data-account-fold' };
 
 try {
   const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');

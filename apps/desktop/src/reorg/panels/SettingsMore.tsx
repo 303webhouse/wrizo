@@ -48,7 +48,12 @@ export function SectionQuestionsRow() {
   );
 }
 
-export function SettingsFolds({ entry }: { entry: JournalEntry }) {
+/** Her goal and the timer: the first row of Settings, for it is what a writer comes here for (Fable, Dec 31). A Board has none. */
+export function SettingsGoal({ entry }: { entry: JournalEntry }) {
+  return entry.pageType === 'board' ? null : <div className="wz-settings-more" data-settings-goal=""><SessionGroup stage={pageStageOf(entry)} /></div>;
+}
+
+export function SettingsFolds() {
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
   const [open, setOpen] = useState(false);
@@ -64,7 +69,6 @@ export function SettingsFolds({ entry }: { entry: JournalEntry }) {
           </div>
         )}
       </section>
-      {entry.pageType !== 'board' && <SessionGroup stage={pageStageOf(entry)} />}
     </div>
   );
 }

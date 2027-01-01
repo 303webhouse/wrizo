@@ -73,13 +73,17 @@ const TRACK = realOf('store/track.ts', (p) => { if (p === './markRuns') return M
 const PARTMARKS = realOf('store/partMarks.ts', (p) => { if (p === './marks') return MARKS; throw new Error('unstubbed import ' + p); });
 // a stage preset's script Section is a play's page (parts.ts asks store/scriptMetrics.ts): the real module, it imports only a type (Fable, Dec 25)
 const SCRIPTMETRICS = realOf('store/scriptMetrics.ts', (p) => { throw new Error('unstubbed import ' + p); });
+// what a Section added to a Page wears passes over a row the last Section holds as its own (Fable, Dec 31): the real module
+const OWNKEYS = realOf('store/ownKeys.ts', (p) => { throw new Error('unstubbed import ' + p); });
+const TURNED = new Map();   // each source is turned into plain JavaScript once: it was done anew for every fixture, and the whole check took a quarter of an hour (Fable, Dec 31)
 function load(src) {
-  const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  if (!TURNED.has(src)) TURNED.set(src, ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText);
+  const out = TURNED.get(src);
   const { S, api } = makeStore();
   const mods = {
     // SUCCESSOR (FIX, Dec 31, Fable 12:13 pm: reorg/parts.ts asks ./docSettings for a third function). The old line, verbatim:
     //> '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './docSettings': { carryStyleGuide: () => {}, carryExport: () => {} }, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
-    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './docSettings': { carryStyleGuide: () => {}, carryExport: () => {}, carryType: () => {} }, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
+    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './docSettings': { carryStyleGuide: () => {}, carryExport: () => {}, carryType: () => {} }, '../store/ownKeys': OWNKEYS, '../store/fontSize': { PAGE_SIZE_DEFAULT: 12 }, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
     '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api, '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } },
   };
   const module = { exports: {} };

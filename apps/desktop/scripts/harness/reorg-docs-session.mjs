@@ -52,9 +52,13 @@ const DOCS_OPEN = "(() => { const p = document.querySelector('.desk-frame-cascad
 const SESSION = `(() => {
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
   // const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-docs');
-  const p = document.querySelector('.desk-frame-cascade-anchor [data-settings-more]');
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> const p = document.querySelector('.desk-frame-cascade-anchor [data-settings-more]');
+  const p = document.querySelector('.desk-frame-cascade-anchor [data-settings-more]')?.closest('.wz-set');
   if (!p) return null;
-  const groups = [...p.querySelectorAll(':scope > [data-reorg-group]')].map((g) => g.getAttribute('data-reorg-group'));
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> const groups = [...p.querySelectorAll(':scope > [data-reorg-group]')].map((g) => g.getAttribute('data-reorg-group'));
+  const groups = [...p.querySelectorAll('[data-reorg-group]')].map((g) => g.getAttribute('data-reorg-group'));
   const s = p.querySelector('[data-reorg-group="session"]');
   const fold = s ? s.querySelector('[data-session-fold]') : null;
   return { groups, fold: fold ? { expanded: fold.getAttribute('aria-expanded'), word: (fold.textContent || '').trim() } : null,
@@ -156,8 +160,11 @@ await withHarness(async (app) => {
   await open(app, 'ss-1');
   const pageShut = await app.evalJs(PAGE);
   const d1 = await docs(app);
-  ok('D1: DOCS\' last group is the Session, closed when DOCS opens (its head says so, no rows drawn)',
-    !!d1 && d1.groups[d1.groups.length - 1] === 'session' && !!d1.fold && d1.fold.expanded === 'false' && d1.fold.word === 'Session' && d1.rows.length === 0, d1);
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> ok('D1: DOCS\' last group is the Session, closed when DOCS opens (its head says so, no rows drawn)',
+  //> !!d1 && d1.groups[d1.groups.length - 1] === 'session' && !!d1.fold && d1.fold.expanded === 'false' && d1.fold.word === 'Session' && d1.rows.length === 0, d1);
+  ok('D1 [successor]: Settings\' first group is Goal and Timer, closed when Settings opens (its head says so, no rows drawn)',
+    !!d1 && d1.groups[0] === 'session' && !!d1.fold && d1.fold.expanded === 'false' && d1.fold.word === 'Goal and Timer' && d1.rows.length === 0, d1);
   const d2 = await session(app);
   const pageOpen = await app.evalJs(PAGE);
   // SUPERSEDED (the plain Progress Tracker's switch (Nick, Nov 20, 3:57 pm; Fable 5:25 pm) is the session's last row wherever it shows progress). The original, verbatim:
@@ -168,7 +175,9 @@ await withHarness(async (app) => {
   // SUPERSEDED (#149, FIX, Nov 28: SPRINT draws no menus, and the Escape after F1 leaves SPRINT, so ss-1 is read in BUILD; 'what it counts' moved into BUILD's rows). The originals, verbatim:
   //  ok('D2 [successor 2]: SPRINT - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
   //  ok('R1: the page\'s rect is the same with DOCS closed and with the Session open (1366)', !!pageShut && pageShut === pageOpen, { pageShut, pageOpen });
-  ok('D2 [successor 3]: BUILD (SPRINT has no menus) - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> ok('D2 [successor 3]: BUILD (SPRINT has no menus) - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
+  ok('D2 [successor 4]: BUILD (SPRINT has no menus) - the goal, what it counts, the timer, the tracker switch, progress, in that order', !!d2 && q(d2.rows) === q(['goal', 'counts', 'timer', 'tracker', 'progress']), d2);
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
   // await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
   // await sleep(900);
@@ -229,7 +238,9 @@ await withHarness(async (app) => {
   // ok('D3 [successor]: BUILD - the goal, the timer, progress, the tracker switch', !!d3 && q(d3.rows) === q(['goal', 'timer', 'progress', 'tracker']), d3);
   // SUPERSEDED (#149: BUILD gains 'what it counts', which stood only in SPRINT). The original, verbatim:
   //  ok('D3 [successor 2]: BUILD - the tracker switch, the goal, the timer, progress', !!d3 && q(d3.rows) === q(['tracker', 'goal', 'timer', 'progress']), d3);
-  ok('D3 [successor 3]: BUILD - the tracker switch, the goal, what it counts, the timer, progress', !!d3 && q(d3.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d3);
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> ok('D3 [successor 3]: BUILD - the tracker switch, the goal, what it counts, the timer, progress', !!d3 && q(d3.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d3);
+  ok('D3 [successor 4]: BUILD - the goal, what it counts, the timer, the tracker switch, progress', !!d3 && q(d3.rows) === q(['goal', 'counts', 'timer', 'tracker', 'progress']), d3);
   await open(app, 'ss-3');
   const d4 = await session(app);
   // SUPERSEDED (the plain Progress Tracker's switch (Nick, Nov 20, 3:57 pm; Fable 5:25 pm) is the session's last row wherever it shows progress). The original, verbatim:
@@ -237,14 +248,18 @@ await withHarness(async (app) => {
   // SUPERSEDED (the Arbor spec section 7, shared across themes; Fable, Nov 22, 1:40 am: "Use theme progress tracker · the goal · the timer · progress"): the
   // tracker switch comes FIRST. The plain-tracker successor, verbatim:
   // ok('D4 [successor]: EDIT - progress and the tracker switch', !!d4 && q(d4.rows) === q(['progress', 'tracker']), d4);
-  ok('D4 [successor 2]: EDIT - the tracker switch, progress', !!d4 && q(d4.rows) === q(['tracker', 'progress']), d4);
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> ok('D4 [successor 2]: EDIT - the tracker switch, progress', !!d4 && q(d4.rows) === q(['tracker', 'progress']), d4);
+  ok('D4 [successor 3]: EDIT - the same rows: a goal is for the next sitting, not for this mode', !!d4 && q(d4.rows) === q(['goal', 'counts', 'timer', 'tracker', 'progress']), d4);
 
   const chrome = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
   // const panel = fs.readFileSync(path.join(SRC, 'reorg', 'panels', 'DocsPanel.tsx'), 'utf8');
   const panel = fs.readFileSync(path.join(SRC, 'reorg', 'panels', 'DocsPanel.tsx'), 'utf8');
   const settingsMore = fs.readFileSync(path.join(SRC, 'reorg', 'panels', 'SettingsMore.tsx'), 'utf8');   // the Session's host since the move (Dec 2)
-  const keys = [['reorgSession', 'Session'], ['reorgSessionGoal', 'Goal'], ['reorgSessionCounts', 'Counts'], ['reorgSessionTimer', 'Timer'], ['reorgSessionProgress', 'Progress'],
+  // SUPERSEDED (Fable, Dec 31, sitting down as a new writer: the fold is called Goal and Timer, is the first row of Settings, holds the same rows in every mode, the goal first). As it stood, verbatim:
+  //> const keys = [['reorgSession', 'Session'], ['reorgSessionGoal', 'Goal'], ['reorgSessionCounts', 'Counts'], ['reorgSessionTimer', 'Timer'], ['reorgSessionProgress', 'Progress'],
+  const keys = [['reorgSession', 'Goal and Timer'], ['reorgSessionGoal', 'Goal'], ['reorgSessionCounts', 'Counts'], ['reorgSessionTimer', 'Timer'], ['reorgSessionProgress', 'Progress'],
     ['reorgSessionLines', 'Lines'], ['reorgSessionWords', 'Words']];
   const declared = keys.map(([k, v]) => [k, new RegExp(`\\b${k}: '([^']*)'`).exec(chrome)?.[1] ?? null, v]);
   const used = keys.map(([k]) => panel.includes(`'${k}'`));
