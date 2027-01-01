@@ -18,7 +18,7 @@ function roomFor(over: SVGSVGElement, WIDE: number, HIGH: number): { moved: Map<
   const meets = (a: Rect, b: Rect): boolean => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], taken: Rect[] = [], names: { text: SVGTextElement; mark: Rect; rank: number }[] = [], marks: Rect[] = [];
   for (const text of over.querySelectorAll<SVGTextElement>('text.atlas-word')) {
     const g = text.closest<SVGElement>('g[data-id]');
-    if (!g || !text.textContent) continue;
+    if (!g || !text.getNumberOfChars()) continue;
     if (text.classList.contains('of-place')) { let mark = at(g.firstElementChild!); const x = (mark[0] + mark[2]) / 2, y = (mark[1] + mark[3]) / 2; if (mark[2] - mark[0] < 15) { small.push({ x, y, of: text }); mark = [x - 5, y - 5, x + 5, y + 5]; } marks.push(mark); names.push({ text, mark, rank: ['size-metropolis', 'size-city', 'size-town', 'size-village'].findIndex((c) => text.classList.contains(c)) }); }
     else { const m = text.getCTM(); for (let i = 0; m && i < text.getNumberOfChars(); i += 1) { const e = text.getExtentOfChar(i), c = [[e.x, e.y], [e.x + e.width, e.y], [e.x, e.y + e.height], [e.x + e.width, e.y + e.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]), xs = c.map((p) => p[0]), ys = c.map((p) => p[1]); taken.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); } }
   }
