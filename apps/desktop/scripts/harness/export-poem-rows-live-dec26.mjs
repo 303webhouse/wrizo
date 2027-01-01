@@ -31,7 +31,9 @@ try {
     await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     // [the Page, its Binder, its Section's name, its type, its words, its place]
-    const PAGES = [['pm1', 'Night Book', 'Poem', 'poem', POEM, 0], ['pm2', 'Night Songs', 'Night Song', 'poem', POEM, 0], ['pr1', 'Day Book', 'Harbor Morning', null, PROSE, 0], ['pm3', 'Harbour', 'Night Song', 'poem', POEM, 0], ['pr2', 'Harbour', 'The Tide', null, PROSE, 1]];
+    // SUCCESSOR (FIX, Jan 1: one Doc, one type (Fable, Dec 31): an untyped Section follows the Section the Doc begins with, here a poem; the prose Section has a type of its own now). The old line:
+    //> const PAGES = [['pm1', 'Night Book', 'Poem', 'poem', POEM, 0], ['pm2', 'Night Songs', 'Night Song', 'poem', POEM, 0], ['pr1', 'Day Book', 'Harbor Morning', null, PROSE, 0], ['pm3', 'Harbour', 'Night Song', 'poem', POEM, 0], ['pr2', 'Harbour', 'The Tide', null, PROSE, 1]];
+    const PAGES = [['pm1', 'Night Book', 'Poem', 'poem', POEM, 0], ['pm2', 'Night Songs', 'Night Song', 'poem', POEM, 0], ['pr1', 'Day Book', 'Harbor Morning', null, PROSE, 0], ['pm3', 'Harbour', 'Night Song', 'poem', POEM, 0], ['pr2', 'Harbour', 'The Tide', 'story', PROSE, 1]];
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('Verses'), binders = {};
       ${J(PAGES)}.forEach(([id, title, name, type, text, at], i) => { const b = binders[title] ?? (binders[title] = W.wrizoCreateBinder(title, 'essay', d.id, 'academic'));
         W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-26T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: b.id, orderIndex: at, pageType: 'manuscript' });
