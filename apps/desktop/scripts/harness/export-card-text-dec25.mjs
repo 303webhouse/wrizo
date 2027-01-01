@@ -109,7 +109,9 @@ try {
     }
     await seed('nomad', 2560, 1250, "localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1');");
     const z = await openCard('boat'); await press('.board-popup-dock-grip'); const n = await see(); await shot('card-text-nomad-2560-open');
-    ok('CT9 Nomad keeps its own box', z && n.open && !n.lines && n.head, { z, open: n.open, lines: n.lines, head: n.head });
+    // SUCCESSOR (FIX, Jan 1: Fable's l137-5: Nomad's note has the same two lines now, with no Styling head). The old line:
+    //> ok('CT9 Nomad keeps its own box', z && n.open && !n.lines && n.head, { z, open: n.open, lines: n.lines, head: n.head });
+    ok('CT9 the note on Nomad has the same two lines', z && n.open && n.lines && !n.head, { z, open: n.open, lines: n.lines, head: n.head });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`EXPORT-CARD-TEXT-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
