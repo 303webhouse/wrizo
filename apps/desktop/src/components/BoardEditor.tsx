@@ -55,6 +55,7 @@ import { useCascade } from './Cascade';
 import { PortToBoardSheet } from './PortToBoardSheet';
 import { PinToBoardSheet } from './PinToBoardSheet';
 import { ExistingPagePicker } from './ExistingPagePicker';
+import { putInNotes } from '../store/noteMoves';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
@@ -2319,7 +2320,15 @@ export function BoardEditor({ id }: { id: string }) {
     strokes: (next) => { touchedRef.current.add(openNote.id); setNote(openNote.id, { strokes: next.length ? next : undefined }); },
     ...(boxes.some((b) => b.id !== openNote.id && LINKABLE.has(b.kind)) ? { connect: () => shutNote(() => lineRef.current.from?.(openNote.id)) } : {}),
     expand: () => { const now = boxesRef.current.find((b) => b.id === openNote.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); },
+    // off this Board and into Notes, as it is (store/noteMoves.ts); a place on a map, a dealt step and a note with its picture's Sheet stay where they are theirs
+    ...(namedKind !== 'map' && !openNote.deckStep ? { off: () => shutNote(() => takeOff(openNote.id)) } : {}),
     remove: () => shutNote(() => removeSelectedRef.current()),
+  };
+  const takeOff = (boxId: string): void => {
+    const now = boxesRef.current.find((b) => b.id === boxId); if (!now || !putInNotes(now)) return;
+    const gone = (b: Box) => b.id === boxId || (b.kind === 'connection' && (b.connA === boxId || b.connB === boxId));
+    snapshot(boxesRef.current.filter(gone).map((b) => b.id), 'gone'); saveBoardBoxes(id, boxesRef.current); stashDeletedBoxes(id, [boxId]);
+    setBoxes((prev) => prev.filter((b) => !gone(b))); setSelectedId(null); actionToast.show(t('noteOffDone'));
   };
   const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (

@@ -86,17 +86,23 @@ export interface NoteActs {
   strokes: (next: Stroke[]) => void;
   connect?: () => void;
   expand?: () => void;
+  /** from Notes: onto a Board she picks */ place?: () => void;
+  /** from a Board: into Notes, as it is */ off?: () => void;
   remove: () => void;
 }
 type Editor = Omit<ComponentProps<typeof BoardCardPopup>, 'initialText' | 'onCommit' | 'chrome' | 'whole' | 'where' | 'onWrite'>;
 
-export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, ...editor }: Editor & {
+export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, ...editor }: Editor & {
   box: Box;
   /** a person, a place, a dealt step: its first line is a name whatever stands under it */
   named: boolean;
   where: string;
-  isNow: NoteIs | null;
-  sizeNow: NoteSize | null;
+  /** undefined: nothing to choose (a note in Notes has no blanks to fill in) */
+  isNow: NoteIs | null | undefined;
+  /** undefined: it stands on no Board here, so it has no size */
+  sizeNow: NoteSize | null | undefined;
+  /** it is in Notes and on no Board: nothing to put out */
+  loose?: boolean;
   /** the tab it opens on */
   start?: NoteTab | null;
   acts: NoteActs;
@@ -139,10 +145,13 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, ac
         <InkTabSlot opts={{ pen, onPick, eraserArmed, onToggleEraser, onSheet: true, onNote: true, sheet: () => hold.current, swatchEntry: { entryId: boardId, boxId: box.id } }} />
       ) : tab === 'settings' ? (
         <div className="wz-nw-set">
+          {isNow !== undefined && <>
           <h4>{t('noteIs')}</h4>
           <div className="wz-nw-kinds" role="radiogroup" aria-label={t('noteIs')}>
             {KINDS.map((k) => <button key={k.id} type="button" role="radio" aria-checked={isNow === k.id} className="drawn-btn" data-note-is={k.id} onClick={() => acts.is(k.id)}><I d={k.d} size={24} /><span>{t(k.word)}</span></button>)}
           </div>
+          </>}
+          {sizeNow !== undefined && <>
           <h4>{t('noteSize')}</h4>
           <div className="wz-nw-sizes" role="radiogroup" aria-label={t('noteSize')}>
             {SIZES.map((s) => (
@@ -151,15 +160,18 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, ac
               </button>
             ))}
           </div>
+          </>}
           <h4>{t('reorgColour')}</h4>
           <div className="wz-nw-colors" role="radiogroup" aria-label={t('reorgColour')}>
             <button type="button" role="radio" aria-checked={!box.color} aria-label={t('noteNoColor')} title={t('noteNoColor')} data-note-color="" onClick={() => acts.color(null)} />
             {COLOUR_SLOTS.map((c) => <button key={c} type="button" role="radio" aria-checked={box.color === c} aria-label={t(SLOT_WORD[c])} title={t(SLOT_WORD[c])} data-note-color={c} style={{ background: `var(--reorg-tag-${c}-fill, var(--drawn-fill))` }} onClick={() => acts.color(c)} />)}
           </div>
+          {!loose && <>
           <h4>{t('noteShows')}</h4>
           {row('noteShowName', box.head !== 'off', () => acts.set({ head: box.head === 'off' ? (now.current.name ? 'on' : undefined) : 'off' }), 'name')}
           {row('noteShowLine', !box.bare, () => acts.set({ bare: box.bare ? undefined : true }), 'line')}
           {row('noteShowFoot', !box.footOff, () => acts.set({ footOff: box.footOff ? undefined : true }), 'foot')}
+          </>}
         </div>
       ) : null,
       head: (
@@ -175,7 +187,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, ac
       foot: (
         <div ref={foot} className="wz-nw-foot">
           <span className="wz-nw-where" title={where}><I d={D.board} size={17} /><span>{where}</span></span>
-          <button type="button" className="wz-nw-also" aria-pressed={!!box.inNotes} data-note-also="" title={t(box.inNotes ? 'noteAlsoOn' : 'noteAlsoOff')} onClick={() => acts.set({ inNotes: box.inNotes ? undefined : true })}><I d={D.notes} size={17} /><span>{t('drawerPlaceNotes')}</span></button>
+          {!loose && <button type="button" className="wz-nw-also" aria-pressed={!!box.inNotes} data-note-also="" title={t(box.inNotes ? 'noteAlsoOn' : 'noteAlsoOff')} onClick={() => acts.set({ inNotes: box.inNotes ? undefined : true })}><I d={D.notes} size={17} /><span>{t('drawerPlaceNotes')}</span></button>}
           <span className="wz-nw-go">
             <button type="button" className="wz-nw-save" data-note-save="" onClick={editor.onClose}>{t('noteSave')}</button>
             <button type="button" className="wz-nw-more" data-note-more="" aria-haspopup="menu" aria-expanded={more} aria-label={t('noteMore')} title={t('noteMore')} onClick={() => setMore((v) => !v)}><I d="M7 10l5 5 5-5" size={18} /></button>
@@ -183,6 +195,8 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, ac
               <span className="wz-nw-menu" role="menu">
                 {acts.connect && <button type="button" role="menuitem" data-note-act="connect" onClick={act(acts.connect)}><I d={D.connect} /><span>{t('noteConnect')}</span></button>}
                 {acts.expand && <button type="button" role="menuitem" data-note-act="expand" data-card-write="" onClick={act(acts.expand)}><I d={D.expand} /><span>{t('noteExpand')}</span></button>}
+                {acts.place && <button type="button" role="menuitem" data-note-act="place" onClick={act(acts.place)}><I d={D.board} /><span>{t('notePlace')}</span></button>}
+                {acts.off && <button type="button" role="menuitem" data-note-act="off" onClick={act(acts.off)}><I d={D.notes} /><span>{t('noteOff')}</span></button>}
                 <button type="button" role="menuitem" data-note-act="delete" onClick={act(acts.remove)}><I d={D.gone} /><span>{t('ctxDelete')}</span></button>
               </span>
             )}
@@ -193,7 +207,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, start = null, ac
   );
 }
 
-type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'start' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords'>;
+export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords'>;
 /** An opened Card: a note's own window, or the plain box where it is not hers to dress (beside the people chart, a copy of a Page's words). */
 export function CardBox({ note, ...rest }: ComponentProps<typeof BoardCardPopup> & { note?: NoteBits }) {
   if (!note) return <BoardCardPopup {...rest} />;

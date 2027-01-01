@@ -7,7 +7,6 @@ import { flushNow, getJournalEntry, getProject, saveBoardBoxes, subscribe } from
 import { DeskFrame, useDeskFrameViewport } from '../../components/DeskFrame';
 import { useCascade } from '../../components/Cascade';
 import { TopRail } from '../TopRail';
-import { registerFlush } from '../../store/flushRegistry';
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { cardTypeStyle } from '../../store/fontRoster';
@@ -18,7 +17,7 @@ import { tagList, tagName } from '../../store/tagOps';
 import { listOf, projectOfEntry } from '../railData';
 import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../../store/tagActs';
 import { BoardTextBox } from '../../components/board/BoardBoxes';
-import { BoardCardPopup } from '../../components/board/BoardCardPopup';
+import { NoteAway } from '../../components/board/NoteAway';
 import { InkTip } from '../../components/ink/InkTip';
 import { toggleTick } from '../../store/tickLines';
 import { useTagViewTrip } from '../split/fullTrip';
@@ -275,35 +274,5 @@ function View({ asked }: { asked: string }) {
     : <div className="wz-tagview" data-tag-view={key} onKeyDown={onEscape}>{body}</div>;
 }
 
-/** The Card's own editor, as on its Board: her words are saved there, a moment after she stops and when it closes. */
-export function Editor({ at, onClose }: { at: CardAt; onClose: () => void }) {
-  const [box] = useState<Box | undefined>(() => liveBoxes(getJournalEntry(at.boardId)?.boxes).find((b) => b.id === at.boxId));
-  const pending = useRef<string | null>(null);
-  const timer = useRef(0);
-  const write = useCallback((change: (b: Box) => Box) => writeCard(at, change), [at]);
-  const save = useCallback(() => {
-    window.clearTimeout(timer.current);
-    const words = pending.current;
-    pending.current = null;
-    if (words !== null) write((b) => withCardText(b, words));
-  }, [write]);
-  useEffect(() => {
-    const hide = () => { if (document.visibilityState === 'hidden') { save(); flushNow(); } };
-    document.addEventListener('visibilitychange', hide);
-    const unregister = registerFlush(save);
-    return () => { unregister(); document.removeEventListener('visibilitychange', hide); save(); flushNow(); };
-  }, [save]);
-  if (!box) return null;
-  return (
-    <BoardCardPopup
-      initialText={box.text ?? ''}
-      talk={box.talk}
-      whole={!box.deckStep}
-      fontFace={box.fontFace}
-      fontSize={box.fontSize}
-      onCommit={(text) => { pending.current = text; window.clearTimeout(timer.current); timer.current = window.setTimeout(save, 800); }}
-      onType={(patch) => write((b) => ({ ...b, ...patch }))}
-      onClose={() => { save(); flushNow(); onClose(); }}
-    />
-  );
-}
+/** The note's own window, as on its Board (components/board/NoteAway.tsx). */
+export function Editor({ at, onClose, onPlace }: { at: CardAt; onClose: () => void; onPlace?: () => void }) { return <NoteAway at={at} onClose={onClose} onPlace={onPlace} />; }

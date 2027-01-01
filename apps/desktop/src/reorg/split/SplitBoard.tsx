@@ -8,7 +8,6 @@ import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLin
 import { homeViewOf, kindOf, namedKindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { takeCard } from '../cardJump';
-import { faceKind } from '../CardFields';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
@@ -17,7 +16,11 @@ import {
   BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
 } from '../../components/board/geometry';
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
-import { BoardCardPopup } from '../../components/board/BoardCardPopup';
+import { CardBox, type NoteBits } from '../../components/board/NoteWindow';
+import { useNotePen } from '../../components/board/NoteAway';
+import { noteIsNow, withNoteIs } from '../../store/noteIs';
+import { putInNotes } from '../../store/noteMoves';
+import { faceKind } from '../CardFields';
 import { OutlineProjection, StoryboardProjection } from '../../components/BoardProjection';
 import { useActionToast } from '../../components/ActionToast';
 import { dropLook, lookKept, type SplitLook } from './fullTrip';
@@ -156,6 +159,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   // the Card she came to write (Write This on a picture Card, reorg/cardJump.ts): lit, and in view
   const [wanted] = useState(() => takeCard(entry.id));
   const [selected, setSelected] = useState<string | null>(wanted);
+  const notePen = useNotePen();
   const [popupId, setPopupId] = useState<string | null>(null);
   // the card a double-click on the empty canvas made: drawn, not written, until its first word
   const [fresh, setFresh] = useState<Box | null>(null);
@@ -599,6 +603,19 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const names = (mapOnly || namedKindOf(cur) === 'map') && cam.s < 1 ? (cam.s < 0.5 ? 'far' : 'near') : undefined;
   const panMark = `${Math.round(cam.x) || 0},${Math.round(cam.y) || 0}`;
   const popupBox = popupId ? drawn.find((b) => b.id === popupId) ?? null : null;
+  // A NOTE OPENED HERE HAS ITS OWN WINDOW, AS ON THE BOARD (components/board/NoteWindow.tsx). One just made is not in storage until it has words, so what is changed on it waits for them
+  const inStore = (boxId: string): boolean => storedLive().some((b) => b.id === boxId);
+  const patchNote = (boxId: string, p: Partial<Box>): void => { flushText(); if (!inStore(boxId)) return; write(storedLive().map((b) => { if (b.id !== boxId) return b; const next = { ...b, ...p, updatedAt: new Date().toISOString() }; for (const k of Object.keys(p) as (keyof Box)[]) if (p[k] === undefined) delete next[k]; return next; })); };
+  const noteHere: NoteBits | undefined = popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId ? {
+    ...notePen, box: popupBox, boardId: id, named: !!popupBox.deckStep || (!!popupBox.cardKind && !!faceKind(boxes, popupBox)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'),
+    isNow: noteIsNow(boxes, popupBox, t), sizeNow: undefined, onWords: (text, head) => { popupRef.current.onText(popupBox.id, text); if (head && popupBox.head !== head) patchNote(popupBox.id, { head }); },
+    acts: {
+      is: (what) => { flushText(); if (inStore(popupBox.id)) write(withNoteIs(storedLive(), popupBox.id, what, t, new Date().toISOString())); }, size: () => undefined,
+      color: (c) => patchNote(popupBox.id, { color: c ?? undefined }), set: (p) => patchNote(popupBox.id, p), strokes: (next) => patchNote(popupBox.id, { strokes: next.length ? next : undefined }),
+      ...(popupBox.deckStep ? {} : { off: () => { flushText(); const now = storedLive().find((b) => b.id === popupBox.id); if (now && putInNotes(now)) { stashDeletedBoxes(id, [popupBox.id]); } popupRef.current.onClosePopup(popupBox.id); setSelected(null); } }),
+      remove: () => { const gone = popupBox.id; popupRef.current.onClosePopup(gone); setSelected(gone); removeSelected(gone); },
+    },
+  } : undefined;
 
   return (
     <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
@@ -669,7 +686,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
         </div>
       )}
       {popupBox && view === 'open' && (
-        <BoardCardPopup key={popupBox.id} scoped beside={beside} talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
+        <CardBox key={popupBox.id} scoped beside={beside} note={beside ? undefined : noteHere} talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
           fontFace={popupBox.fontFace} fontSize={popupBox.fontSize}
           onCommit={(text) => popupRef.current.onText(popupBox.id, text)}
           onType={(patch) => popupRef.current.onType(popupBox.id, patch)}
