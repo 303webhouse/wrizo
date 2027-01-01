@@ -7,7 +7,7 @@ export const NEEDS: readonly Need[] = [
   { id: 'start', word: 'needStart', line: 'needStartLine', of: ['memory-map', 'image-bank', 'narrow-my-question', 'visual-beats'] },
   { id: 'shape', word: 'needShape', line: 'needShapeLine', of: ['three-act', 'story-circle', 'hero-journey', 'feature-screenplay', 'scene-sequel', 'timeline'] },
   { id: 'people', word: 'needPeople', line: 'needPeopleLine', of: ['character-study', 'relationship-map', 'people-and-houses', 'visual-character', 'factions'] },
-  { id: 'world', word: 'needWorld', line: 'needWorldLine', of: ['worldbuilding', 'visual-map', 'places', 'rules', 'canon', 'words'] },
+  { id: 'world', word: 'needWorld', line: 'needWorldLine', of: ['worldbuilding', 'visual-map', 'visual-inside', 'places', 'rules', 'canon', 'words'] },
   { id: 'case', word: 'needCase', line: 'needCaseLine', of: ['argument-essay', 'research-paper', 'thesis', 'literature-map', 'fact-check-ledger'] },
   { id: 'win', word: 'needWin', line: 'needWinLine', of: ['pitch-story', 'business-proposal', 'grant', 'logic-model', 'stakeholder-map', 'comparable-books'] },
   { id: 'sort', word: 'needSort', line: 'needSortLine', of: ['from-my-pages', 'collection-order', 'interview-notes', 'source-map', 'feature-story'] },

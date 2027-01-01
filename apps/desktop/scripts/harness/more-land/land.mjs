@@ -31,7 +31,7 @@ export async function seat(k, sides = [], words = {}) {
   await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'), own = { createdAt: '${AT}', source: 'page', origin: 'project', projectId: set.id }; window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'ml-page', text: 'The harbour book. Nobody had counted the boats since the spring.', ...own });
     window.wrizoCreateJournalPage({ id: 'ml-map', text: ${J(title)}, pageType: 'board', ...own, boxes: ${J(board.boxes)}, strokes: ${J(board.strokes)} }); window.wrizoFlushNow(); return null; })()`);
-  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.5 };' });   // (read as the map opens: it must stand there before the app does)
+  if (!words.full) await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.5 };' });   // (read as the map opens: it must stand there before the app does)
   const h = {
     there: (js, label, timeout = 60000) => app.waitFor(js, { label, timeout }).then(() => true, () => false),
     open: async (theme, tone = 'light') => { await k.go('ml-map', { theme, tone }); const r = await h.there("!!window.wrizoAtlas && window.wrizoAtlas.stage.extent.w > 0 && !!document.querySelector('.wz-atlas-sides')", 'the map'); await sleep(1400); return r; },
