@@ -97,7 +97,7 @@ export const MACHINA_OVERRIDES = {
     cascadeOpenBoard: 'Open the plan',
     cascadePinDisplay: 'Display on Plan',
     cascadePinHide: 'Hide from the plan',
-    cascadePlanNoDrawer: 'Not in a project',
+    cascadePlanNoDrawer: 'Not in project',
     cascadePlanRelationOwn: 'its own plan',
     cascadePlanSectionBoards: 'Plans',
     cascadePlanSectionPages: 'Docs',

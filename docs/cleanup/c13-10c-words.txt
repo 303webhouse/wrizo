@@ -1,7 +1,7 @@
 # STANDING WORD CHANGES for the lexicon check (c13-10c-lexicon.mjs): one key@theme=word per line. Each cell reads the word now and read something else at the base; every other cell is held to the base.
 # Rack became Drive in Flux (Nick, Nov 11 1:46 am; the Wrizors' strings, Fable Nov 11 7:50 am): the noun, the first drive's name, and the rail box UNFILED -> ORPHANS (Nick's word for Flux's Shelf).
 # #13 step 12a deleted seven of these keys with the old project screens (backToDrawer, the three domainLabel*, drawerHomeTitleLabel, sprintSaveAsDrawer, sprintSaveToDrawer: docs/cleanup/c13-12a-lexicon.txt); their declarations left with them.
-cascadePlanNoDrawer@flux=Not in a drive
+cascadePlanNoDrawer@flux=Not in drive
 createDrawerEyebrow@flux=NEW DRIVE
 createDrawerTitleLabel@flux=Drive title (optional)
 drawerPlaceDrawers@flux=Drives
@@ -388,3 +388,11 @@ walkWrite@none=Write This
 walkWrite@plateau=Write This
 walkPlace@none=Place a Page…
 walkPlace@plateau=Place a Page…
+pageFaceAddTag@none=Add tag
+pageFaceAddTag@plateau=Add tag
+pageFaceAddTag@flux=Add flag
+pageFaceAddTag@machina=Add tag
+cascadePlanNoDrawer@none=Not in drawer
+cascadePlanNoDrawer@plateau=Not in drawer
+cascadePlanNoDrawer@machina=Not in project
+boardPortedBadge@flux=From doc

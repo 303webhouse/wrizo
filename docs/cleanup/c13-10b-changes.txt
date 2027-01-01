@@ -217,3 +217,6 @@
 +   bare?: true;           // no outline and no ground of its own: her words stand on the Board
 +   footOff?: true;        // its tags and ties are not shown at its foot
 +   inNotes?: true;        // a note on a Board that is listed in Notes too: one note, in two places
+# ONE NOTE ON SEVERAL BOARDS, AND A LOCKED NOTE (Nick, Jan 1, 2027: "Add to Another Board", "Lock"; L138): two small marks on the note's own box, each absent until she asks for it.
++   same?: string;         // ONE NOTE ON SEVERAL BOARDS (store/sameNote.ts): every box that is this note carries the same mark; what is in it is one, where it stands is each Board's own
++   locked?: true;         // she locked it: it is not moved, sized, written in or thrown away until she unlocks it (store/noteLock.ts)

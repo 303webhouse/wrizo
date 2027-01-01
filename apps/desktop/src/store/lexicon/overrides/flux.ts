@@ -30,7 +30,7 @@ export const FLUX_OVERRIDES = {
     ctxDeleteBoard: 'Delete circuit',
     linksKindPage: 'Doc',
     linksKindBoard: 'Circuit',
-    inkDrawOnBoard: 'Draw on a Circuit',   // the Page's INK door, in Flux's word for a Board
+    inkDrawOnBoard: 'Draw on Circuit',   // the Page's INK door, in Flux's word for a Board
     plainTrackerSwitch: 'Use Skin Progress Tracker',   // the plain Progress Tracker's switch: Flux's word for a theme is Skin (cascadeThemeTitle)
     linksKindCard: 'Node',   // the theme's own card word [deskLexicon §62]
     scriptHerCard: "Open Note",   // a script's Names: the mark that opens her Card (TUTOR-B)
@@ -84,7 +84,7 @@ export const FLUX_OVERRIDES = {
     cascadePinHide: 'Hide from the circuit',
     cascadePlanBoardsConnected: 'Circuits connected',
     cascadePlanLinkedHeading: 'Connected to this circuit',
-    cascadePlanNoDrawer: 'Not in a drive',
+    cascadePlanNoDrawer: 'Not in drive',
     cascadePlanRelationOwn: 'its own circuit',
     boardPlanFlag: 'Plan Circuit',
     cascadePlanSectionBoards: 'Circuits',
@@ -100,7 +100,7 @@ export const FLUX_OVERRIDES = {
     notesMovedOne: 'Notes has taken the Log’s place. Your Log Doc is in the Trash.',
     notesMovedMany: 'Notes has taken the Log’s place. Your {n} Log Docs are in the Trash.',
     notesFromThisPage: 'From This Doc',   // Flux's own word (plain Flux); the reorg's one set says Page [oneWords.ts]
-    notesAsBoard: 'Open as a Circuit',   // the Notes home's "hold these on a Board" door, in Flux's word for a Board (flux-v2 LX2b, Dec 18)
+    notesAsBoard: 'Open as Circuit',   // the Notes home's "hold these on a Board" door, in Flux's word for a Board (flux-v2 LX2b, Dec 18)
     emptyTrashJournalOne: '1 of them is from your Log.',
     emptyTrashJournalMany: '{n} of them are from your Log.',
     drawerRightTabsLabel: 'Operator and inputs',
@@ -220,9 +220,9 @@ export const FLUX_OVERRIDES = {
     kidDoor_part: '[+ PARTS]',
     kidReadout: '{parent} › {word} {n}/{m}',
     boardAddCard: 'Add node',
-    boardPortedBadge: 'From a doc',
+    boardPortedBadge: 'From doc',
     boardThreadUntitled: 'Unnamed',
-    pageFaceAddTag: 'Add a flag',
+    pageFaceAddTag: 'Add flag',
     timerLabel: 'Clock',
     actionCopy: 'Clone doc text',
     // STEP 3 (grafts, merged 19d31fc2): the Inputs panel's own words in Flux - the knob is an Input, the verb is connect, a card is a node, a board a circuit, a page a doc, a tag a flag.
@@ -303,7 +303,7 @@ export const FLUX_OVERRIDES = {
     reorgViewCountOneBoard: '{n} Notes from 1 circuit',
     reorgViewCountOne: '1 Note from 1 circuit',
     reorgViewGroupBy: 'Group by circuit',
-    reorgViewPlace: 'Place on a doc',
+    reorgViewPlace: 'Place on doc',
     reorgViewNoPlan: 'No plan yet. A doc gets one from its Plan tab.',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;
