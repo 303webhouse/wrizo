@@ -411,7 +411,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           <span className="wz-world-spring" />
           {panel === 'timeline' && on === 'timeline' && agedRow && <button type="button" className="wz-world-builtin" data-world-ages-off="" title={t('boardPopupClose')} onClick={() => setAged(null)}>{t('worldBuiltIn')} <span aria-hidden="true">×</span></button>}
           {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
-          {STUDIO_GATE && panel !== 'map' && on !== 'timeline' && tier !== 'narrow' && <button type="button" className="wz-world-add wz-world-die" data-dice-mark="" aria-expanded={rolling} aria-label={t('worldRoll')} title={t('worldRoll')} onClick={() => setRoll((n) => n + 1)}><DieMark /></button>}
+          {/* where one list stands at a time the map's own head has it too, and a press in a list goes to the map first: what she rolls for is laid out at its foot */}
+          {STUDIO_GATE && on !== 'timeline' && (panel !== 'map' || tier === 'narrow') && <button type="button" className="wz-world-add wz-world-die" data-dice-mark="" aria-expanded={rolling} aria-label={t('worldRoll')} title={t('worldRoll')} onClick={() => { if (tier === 'narrow' && on !== 'map') pick('map'); setRoll((n) => n + 1); }}><DieMark /></button>}
           {split}
         </header>
         {menu === slot && panel !== 'places' && (
