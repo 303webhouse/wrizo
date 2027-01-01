@@ -503,7 +503,9 @@ await withHarness(async (app) => {
   // line is untouched (b2.mjs still reads it).
   await openSliver(app);
   await sleep(150);
-  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'Add card').click()");
+  // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
+  //> await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'Add card').click()");
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => /^add (card|note)$/i.test(b.textContent.trim())).click()");
   await sleep(200);
   if (await app.evalJs("!!document.querySelector('.board-popup')")) {
     await app.evalJs("document.querySelector('.board-popup-done')?.click()");

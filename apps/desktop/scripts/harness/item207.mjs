@@ -302,7 +302,9 @@ await withHarness(async (app) => {
     await sleep(300);
     await pickFace(app, 'Atkinson Hyperlegible');
     const popupFs = await app.evalJs("parseFloat(getComputedStyle(document.querySelector('.board-popup-editor')).fontSize)");
-    ok('CARD: the popup editor renders 16 x 12/11 px after one `+`', Math.abs(popupFs - 16 * (12 / 11)) < 0.06, String(popupFs));
+    // SUCCESSOR (FIX, Jan 1: L137's note is written at 17 px, times her size). The old line:
+    //> ok('CARD: the popup editor renders 16 x 12/11 px after one `+`', Math.abs(popupFs - 16 * (12 / 11)) < 0.06, String(popupFs));
+    ok('CARD: the popup editor renders 17 x 12/11 px after one `+`', Math.abs(popupFs - 17 * (12 / 11)) < 0.06, String(popupFs));
     await press(app, "document.querySelector('.board-popup-done')", 'Close the card popup');
     // The board editor saves on its own debounce and flushNow does not save the editor: poll the STORED row for the write.
     let row = null;

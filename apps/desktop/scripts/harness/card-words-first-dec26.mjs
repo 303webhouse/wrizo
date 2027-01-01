@@ -63,7 +63,9 @@ try {
       //> const evc = await openCard('ev');
       await openCard('ev'); await ev(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900); const evc = await ev(READ); await shot(`${theme}-event`);
       const col = evc && evc.panel ? [evc.ed, evc.kind, ...evc.fields, ...evc.said] : [];
-      ok(`${tag} W3 an Event's words come above Kind and its fields, and nothing of the Card lies under the list at the right`, !!evc && !!evc.ed && !!evc.panel && below(evc.ed, evc.kind) && evc.fields.length === 1 && evc.fields.every((f) => below(evc.ed, f)) && col.every((c) => !!c && c.r <= evc.panel.l + 1) && evc.first, evc);
+      // SUCCESSOR (FIX, Jan 1: L137's note has no Kind row, and the fields' list stands under its blanks in the note's own width, not at the right). The old line:
+      //> ok(`${tag} W3 an Event's words come above Kind and its fields, and nothing of the Card lies under the list at the right`, !!evc && !!evc.ed && !!evc.panel && below(evc.ed, evc.kind) && evc.fields.length === 1 && evc.fields.every((f) => below(evc.ed, f)) && col.every((c) => !!c && c.r <= evc.panel.l + 1) && evc.first, evc);
+      ok(`${tag} W3 an Event's words come above its fields, and their list stands under the fields in the note's width, over nothing`, !!evc && !!evc.ed && !!evc.panel && evc.fields.length === 1 && evc.fields.every((f) => below(evc.ed, f) && evc.panel.t >= f.b - 1) && evc.panel.l >= evc.ed.l - 1 && evc.panel.r <= evc.ed.r + 1 && evc.said.every((s) => s.t >= evc.panel.b - 1) && evc.first, evc);
       const oneLine = (x) => !!x && x.b - x.t <= 44;
       // SUCCESSOR (FIX, Jan 1: L137, a note's window asks what it is in Settings, so no Kind row stands on a plain note). The old line:
       //> ok(`${tag} W5 Write This ends the Card on one line, under the words and clear of the list`, !!who && oneLine(who.write) && who.write.t >= who.ed.b && !!evc && oneLine(evc.write) && evc.write.t >= evc.ed.b && !!evc.panel && evc.write.r <= evc.panel.l + 1, { who: who && who.write, ev: evc && evc.write, panel: evc && evc.panel });
