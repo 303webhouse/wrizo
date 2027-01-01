@@ -41,8 +41,8 @@ export const NOTE_SIZES: Readonly<Record<'s' | 'm' | 'l', readonly [number, numb
 /** her drawing under a note's words keeps its own units, so it is one drawing in the window, on the Board's face and on every screen */
 export const NOTE_DRAW = { w: 1000, h: 380 };
 export const NEW_CARD_SHARE = 0.16;   // a notecard: 300 wide on a full window (Dec 31; a fifth until then)
-/** the least height of a note that follows its words, by its own width: a card, not a strip */
-export const NOTE_LEAST = 0.42;
+/** the least height of a note that follows its words, by its own width: a card, not a strip. One wider than a sheet is held no taller than a sheet is */
+export const noteLeast = (w: number): number => Math.max(MIN_TEXT_H, Math.min(w, 0.275) * 0.42);
 export const NEW_CARD_MIN_PX = 240;
 const madeAt = (id: string): number => (/^[0-9a-z]{16,}$/.test(id) ? parseInt(id.slice(0, 8), 36) : 0);
 export function newCardW(boxes: Box[], pageWidthPx: number): number {

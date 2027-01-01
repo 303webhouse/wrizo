@@ -34,6 +34,7 @@ import { boardBoxes, makeBoard, personDraft, startOf, worldIn, worldOn, writeBoa
 import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
+import { DieMark } from '../../studio/dice/dieMarks';
 import { worldDiceHost } from './worldDice';
 import { useFacesKeeper } from '../../studio/faces/askFaces';
 import { LeftOpenRow } from '../LeftOpenRow';
@@ -372,6 +373,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   const place = { kind: 'drawer' as const, id: drawerId };
   // what the opened Card is, for its panel's head
   const kindName = !open || !openBox ? '' : open.draft ? t(open.slot === 'timeline' ? 'eventKind' : 'peopleKindPerson') : kindsOn(openBoxes).find((k) => k.id === openBox.cardKind)?.name ?? t(NAMES[open.slot]);
+  // the die stands by the + of People and Places (Jan 1): at the map's foot it lay on the legend's own button, and there nobody knew what it was for
+  const [roll, setRoll] = useState(0), [rolling, setRolling] = useState(false);
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
   const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
@@ -408,6 +411,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           <span className="wz-world-spring" />
           {panel === 'timeline' && on === 'timeline' && agedRow && <button type="button" className="wz-world-builtin" data-world-ages-off="" title={t('boardPopupClose')} onClick={() => setAged(null)}>{t('worldBuiltIn')} <span aria-hidden="true">×</span></button>}
           {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
+          {STUDIO_GATE && panel !== 'map' && on !== 'timeline' && tier !== 'narrow' && <button type="button" className="wz-world-add wz-world-die" data-dice-mark="" aria-expanded={rolling} aria-label={t('worldRoll')} title={t('worldRoll')} onClick={() => setRoll((n) => n + 1)}><DieMark /></button>}
           {split}
         </header>
         {menu === slot && panel !== 'places' && (
@@ -510,7 +514,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} plain={roadStands} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet; a land is something on it (it is held in the Board's settings, not as a stroke or a Card) */}
             {!land?.held && !(map && atlasOn()) && (!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
-            {STUDIO_GATE && <DiceDoor key={drawerId} mark={false} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
+            {STUDIO_GATE && <DiceDoor key={drawerId} mark={false} ask={roll} onOpen={setRolling} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
           </div>
         </section>
       );

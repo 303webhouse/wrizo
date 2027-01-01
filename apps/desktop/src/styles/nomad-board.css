@@ -113,6 +113,8 @@
 :root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::after{ content:none; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ background:var(--chrome-surface); box-shadow:0 22px 50px var(--nomad-lift-shadow); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .nomad-held-place{ position:absolute; height:0; border-top:1px dashed var(--nomad-loop); pointer-events:none; }
+/* a picture note by night stands on the ground of the night's other sheets: it kept the day's cream under the night's pale ink, and her words under the picture could not be read (Fable, Jan 1) */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-box .board-photo-card:not(#_){ border-color:transparent; background:color-mix(in srgb, var(--nomad-muted) 15%, var(--chrome-surface)); color:var(--nomad-ink); box-shadow:none; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-target='true'] :is(.board-ink-canvas, .board-photo-card){ border-color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']::after{ content:''; position:absolute; left:14%; right:14%; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--choice), var(--choice)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat; }

@@ -1,14 +1,15 @@
 /* THE PRESETS' GALLERY (reorg/newWindow/BoardNew.tsx; Nick, Dec 31). Three parts in one window: where she stands, at the left; the presets as pictures, in the middle; the one she points at, large, at the right. */
 :root .wz-new:is([data-view='board'], [data-view='every']){ display:flex; flex-direction:column; width:min(1720px, calc(100vw - 80px)); height:min(900px, calc(100vh - 56px)); max-height:none; padding:30px 0 0; overflow:hidden; }
 .wz-new:is([data-view='board'], [data-view='every']) .wz-new-head{ flex:none; margin:0 36px 22px; }
+.wz-pg, .wz-pg-needs{ background:inherit; }   /* (so the foot of the first column, which stands while the parts scroll under it, is the window's own ground) */
 .wz-pg{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:292px minmax(0, 1fr) clamp(340px, 27vw, 480px); border-top:1px solid color-mix(in srgb, var(--text-hi) 12%, transparent); }
-.wz-pg-needs{ overflow-y:auto; padding:22px 14px 22px 22px; display:flex; flex-direction:column; gap:2px; }
+.wz-pg-needs{ overflow-y:auto; padding:22px 14px 0 22px; display:flex; flex-direction:column; gap:2px; }
 .wz-pg-needs .wz-new-search{ flex:none; height:42px; margin:0 0 14px; }
 .wz-new .wz-pg-need{ flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:11px 14px; border:0; background:none; color:var(--text-hi); font-family:var(--font-contentLabel); text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; }
 .wz-pg-need > b{ font-size:16.5px; font-weight:600; line-height:1.2; } .wz-pg-need > span{ font-size:13.5px; line-height:1.3; color:var(--text-mid); }
 .wz-new .wz-pg-need:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 7%, transparent); outline:none; }
 .wz-new .wz-pg-need[aria-current='true']{ background:color-mix(in srgb, var(--text-hi) 10%, transparent); }
-.wz-pg-mine{ margin-top:auto; padding:16px 14px 0; display:flex; flex-wrap:wrap; gap:4px 22px; }
+.wz-pg-mine{ flex:none; position:sticky; bottom:0; margin-top:auto; padding:14px 14px 20px; background:inherit; display:flex; flex-wrap:wrap; gap:4px 22px; }
 .wz-pg-list{ position:relative; overflow-y:auto; padding:22px 22px 60px; }
 .wz-pg-list section{ margin:0 0 30px; }
 .wz-new .wz-pg-list h3{ margin:0 0 12px; font-family:var(--font-contentLabel); font-size:19px; font-weight:600; line-height:1.2; color:var(--text-hi); text-transform:none; letter-spacing:0; }
@@ -16,7 +17,7 @@
 .wz-new .wz-pg-tile{ display:flex; flex-direction:column; align-items:stretch; width:100%; height:100%; box-sizing:border-box; padding:0 0 15px; border:0; border-radius:0; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); box-shadow:none; color:var(--text-hi); font-family:var(--font-contentLabel); text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; }
 .wz-pg-tile > .wz-shape{ width:100%; height:148px; margin-bottom:13px; padding:10px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 4%, transparent); }
 .wz-pg-tile > b{ padding:0 15px; font-size:16.5px; font-weight:600; line-height:1.25; } .wz-pg-tile > span{ padding:3px 15px 0; font-size:13.5px; line-height:1.35; color:var(--text-mid); }
-.wz-new .wz-pg-tile[data-shown]{ background:color-mix(in srgb, var(--text-hi) 10%, var(--chrome-surface)); }
+.wz-new .wz-pg-tile[data-shown]{ background:color-mix(in srgb, var(--text-hi) 10%, var(--chrome-surface)); } .wz-new .wz-pg-tile[data-shown] > span{ color:color-mix(in srgb, var(--text-hi) 34%, var(--text-mid)); }
 .wz-new .wz-pg-tile:focus-visible{ outline:2px solid var(--choice); outline-offset:-2px; }
 .wz-pg-look{ display:flex; flex-direction:column; min-height:0; overflow-y:auto; padding:26px 30px 26px; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); font-family:var(--font-contentLabel); }
 .wz-pg-big{ flex:none; display:grid; place-items:center; } .wz-pg-big > .wz-shape{ width:100%; height:auto; max-height:min(330px, 36vh); }

@@ -34,6 +34,12 @@ export function BoardNew({ board }: { board: BoardAsk }) {
     ((left ? root.current?.querySelector<HTMLElement>(left) : null) ?? root.current?.querySelector<HTMLElement>('[data-new-search]'))?.focus();
     return () => { if (was?.isConnected) was.focus?.(); };
   }, []);
+  // while it is open the keyboard is in it: a dialog it came back from gives the focus back to what stood behind them both, and her next letters went there (FIX, Jan 1)
+  const last = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const keep = (e: FocusEvent) => { const el = root.current, to = e.target as HTMLElement | null; if (!el || !to?.closest) return; if (el.contains(to)) last.current = to; else if (!to.closest('[role="dialog"], [data-preset-note]')) (last.current?.isConnected ? last.current : el.querySelector<HTMLElement>('[data-new-search]'))?.focus(); };
+    document.addEventListener('focusin', keep); return () => document.removeEventListener('focusin', keep);
+  }, []);
 
   const pictures = usePictured(board.decks);
   const items: Item[] = [

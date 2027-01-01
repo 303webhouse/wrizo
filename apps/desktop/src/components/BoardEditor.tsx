@@ -7,7 +7,6 @@ import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
 import { forgetBoardPlace, keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
-import { noteHere } from '../store/newNote';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
@@ -119,6 +118,7 @@ import { graftTo } from '../store/grafts';
 import { usePlace } from '../store/usePlace';
 import { sectionsOf } from '../store/place';
 import { materializeDeck } from '../decks/engine';
+import { SHAPE_W, shapeOf } from '../decks/shapes';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, visualRowsFor, type VisualRow } from '../decks/visual';
 import { dealParts, herPlans, herScenes, herSections, missingParts, PART_SHEETS } from '../store/dealPages';
@@ -163,16 +163,15 @@ import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
 import { SIZE_DEFAULT } from '../store/fontSize';
 
 import { registerFlush } from '../store/flushRegistry';
-import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, NOTE_LEAST, NOTE_SIZES, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
+import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, noteLeast, NOTE_SIZES, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox, NoteDrawn } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardBox, type NoteActs, type NoteSize } from './board/NoteWindow';
-import { noteIsNow, withNoteIs } from '../store/noteIs';
+import { noteIsNow, ownKinds, withNoteIs } from '../store/noteIs';
 import { noteParts, noteWords } from '../store/noteParts';
 import { noteIsPage, noteStays, pageFromNote, withPageInPlace } from '../store/notePage';
 import { PresetGround, shapedSets } from './board/PresetGround';
 import { PresetGuide } from './board/PresetGuide';
-import { SHAPED } from '../decks/shapes';
 import { CardFacts, CardKindPanel, CardFace, faceKind, useFieldsSetUp } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { TimelineView } from '../reorg/timeline/TimelineView';
@@ -749,7 +748,7 @@ export function BoardEditor({ id }: { id: string }) {
         const { sizedByHand: _s, ...rest } = b; void _s;
         const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
         if (shape && aspect) { const w = shapeWidthPx(el, shape, shapeLeastPx(shape), pageWidthPx) / pageWidthPx; return keptOnBoard({ ...rest, w, h: w * aspect }, BOARD_MAX_Y); }   // Nomad's shapes keep their proportions
-        return { ...rest, h: Math.max(naturalPx(el), (b.deckStep && !SHAPED.includes(b.deckStep.deck) ? CARD_H : Math.max(MIN_TEXT_H, b.w * NOTE_LEAST)) * pageWidthPx) / pageWidthPx };
+        return { ...rest, h: Math.max(naturalPx(el), (b.shaped ? MIN_TEXT_H : b.deckStep ? CARD_H : noteLeast(b.w)) * pageWidthPx) / pageWidthPx };
       });
       return fitDealtRows(prev, next);
     });
@@ -1235,7 +1234,7 @@ export function BoardEditor({ id }: { id: string }) {
       actionToast.show(t((made.card ? `${world.which}PresetDone` : `${world.which}PresetHeld`) as DeskTermId));
       return;
     }
-    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes, pageWidthPx > 0 && areaRef.current ? Math.max(300, areaRef.current.clientHeight - GUIDE_ROOM) / pageWidthPx : undefined);
+    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes, pageWidthPx > 0 && areaRef.current ? { h: Math.max(300, areaRef.current.clientHeight - GUIDE_ROOM) / pageWidthPx, w: SHAPE_W, of: shapeOf } : undefined);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     showDealt();
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
@@ -1767,8 +1766,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (isSystemBoard) return;
     const items: ContextMenuItem[] = [
       { label: t('menuPaste'), group_: 'make', icon: 'paste', onSelect: () => { void pasteOnto(); } },
-      { label: t('beginNewCard'), onSelect: () => newCardAt(x, y, true, on) },
-      { label: t('notesNew'), group_: 'make', icon: 'add', onSelect: () => noteHere(id) },
+      // one New Note (FIX, Jan 1: since a Card is a Note the list said it twice): it is made where she pressed. One in Notes, tied to this Board, is Alt N
+      { label: t('beginNewCard'), group_: 'make', icon: 'add', onSelect: () => newCardAt(x, y, true, on) },
       { label: t('boardEdgePicture'), group_: 'make', icon: 'picture', onSelect: () => pictureFile.current?.click() },
       { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen('boardEdgePage') },
       { label: t('menuFromPreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },
@@ -2370,12 +2369,14 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   // A NOTE'S OWN WINDOW (Nick, Dec 31): every Card of her words, opened over the Board. Beside the people chart, and for a copy of a Page's words, the Card's box is as it was.
   const openNote = !!popupBox && popupBox.kind === 'text' && !popupBox.sourceEntryId && !beside && !isSystemBoard ? popupBox : null;
+  // the list of a kind's blanks: beside an older Card's box, and under the blanks themselves in a note's own window
+  const kindPanel = popupBox?.cardKind && !beside && fieldsSetUp.open ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined;
   const setNote = (boxId: string, patch: Partial<Box>) => setBoxes((prev) => prev.map((b) => { if (b.id !== boxId || (isLocked(b) && !('locked' in patch))) return b; const next = { ...b, ...patch, updatedAt: new Date().toISOString() }; for (const k of Object.keys(patch) as (keyof Box)[]) if (patch[k] === undefined) delete next[k]; return next; }));
   const shutNote = (then: () => void) => { setSelectedId(openNote!.id); setPopupBoxId(null); requestAnimationFrame(() => then()); };
   // opened from a frame's pencil, a note opens on Ink (components/board/StoryRows.tsx)
   const noteStart = openNote && inkFirst.current === openNote.id ? 'ink' as const : null;
   const noteActs: NoteActs | null = openNote && {
-    is: (what) => setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())),
+    is: (what) => { setBoxes((prev) => withNoteIs(prev, openNote.id, what, t, new Date().toISOString())); if (typeof what === 'object' && 'name' in what) fieldsSetUp.show(true); },   // (a kind just made has no blanks yet: its list opens to take them)
     size: (s) => sizeNote(openNote.id, s),
     color: (c) => colourCard(openNote.id, c),
     set: (patch) => setNote(openNote.id, patch),
@@ -2417,7 +2418,7 @@ export function BoardEditor({ id }: { id: string }) {
   const noteSizeNow = (b: Box): NoteSize | null => (!b.sizedByHand ? 'fit' : (Object.keys(NOTE_SIZES) as ('s' | 'm' | 'l')[]).find((k) => Math.abs(b.w * pageWidthPx - NOTE_SIZES[k][0]) < 4 && Math.abs(b.h * pageWidthPx - NOTE_SIZES[k][1]) < 4) ?? null);
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <CardBox
-      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, also: otherBoards(id, openNote).map((a) => ({ name: a.name || t('noteThisBoard'), go: () => { setPopupBoxId(null); saveBoardBoxes(id, boxesRef.current); lastSavedRef.current = boxesRef.current; flushNow(); navigate(`/page/${a.boardId}`, { state: { openCardId: a.boxId, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } })), acts: noteActs,
+      {...(openNote && noteActs ? { note: { box: openNote, named: namedKind === 'map' || !!openNote.deckStep || (!!openNote.cardKind && !!faceKind(boxes, openNote)), where: boardName(getJournalEntry(id)?.text ?? '', '') || t('noteThisBoard'), isNow: noteIsNow(boxes, openNote, t), kinds: ownKinds(boxes, t), names: namesLike(boxes, openNote), sizeNow: noteSizeNow(openNote), start: noteStart, also: otherBoards(id, openNote).map((a) => ({ name: a.name || t('noteThisBoard'), go: () => { setPopupBoxId(null); saveBoardBoxes(id, boxesRef.current); lastSavedRef.current = boxesRef.current; flushNow(); navigate(`/page/${a.boardId}`, { state: { openCardId: a.boxId, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } })), acts: noteActs,
         pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), boardId: id,
         onWords: (text: string, head?: 'on' | 'off' | 'hid') => { commitText(openNote.id, text); if (head && boxesRef.current.find((b) => b.id === openNote.id)?.head !== head) setNote(openNote.id, { head }); } } } : {})}
       picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
@@ -2428,6 +2429,7 @@ export function BoardEditor({ id }: { id: string }) {
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
         facts: <><CardFacts key={popupBox.id} bare={!!openNote} setUp={beside ? undefined : fieldsSetUp} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
+          {openNote && kindPanel}
           <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
             connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
             onOpenCard={(board, card) => { const here = board === id ? boxesRef.current.find((b) => b.id === card) : undefined; if (here) openCard(here); else { const to = getJournalEntry(board); if (to) { flushNow(); navigate(routeForEntry(to), { state: { openCardId: card, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } } }} />
@@ -2435,7 +2437,7 @@ export function BoardEditor({ id }: { id: string }) {
           <InterviewOnCard key={`interview-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} sitting={sitting} change={changeSitting}
             addWords={(answer) => commitText(popupBox.id, popupBox.text?.trim() ? `${popupBox.text}\n${answer}` : answer)}
             linkName={(v) => { const to = linkTarget(boxes, v, id); return to.gone ? null : to.name; }} /></>,
-        panel: popupBox.cardKind && !beside && fieldsSetUp.open ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
+        panel: openNote ? undefined : kindPanel,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
       onWrite={boardH && popupBox.kind === 'text' ? () => { const now = boxesRef.current.find(b => b.id === popupBox.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); } : undefined}
@@ -2545,7 +2547,7 @@ export function BoardEditor({ id }: { id: string }) {
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} suggest={fullBoardName(getJournalEntry(id)?.text, '')} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, places, ...(people ? { world: WORLD_PRESETS } : {}), ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setFromNew({ help: false }); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, kinds: [people, places, ...(people ? WORLD_PRESETS : [])].filter((r): r is NonNullable<typeof r> => !!r), use: (deckId) => { setMyBoardsOpen(false); setFromNew({ help: false }); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
@@ -2602,7 +2604,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (!page) return;
     if (!stays) { const next = withPageInPlace(boxesRef.current, box.id, page); saveBoardBoxes(id, next); noteIsPage(id, box); boxesRef.current = next; setBoxes(next); }
     lastSavedRef.current = boxesRef.current; flushNow();
-    navigate(`/page/${page}`, { state: planWriteThis(at, box).state });
+    const st = planWriteThis(at, box).state;
+    navigate(`/page/${page}`, { state: box.file ? { ...st, besideBoard: { boardId: id, boxId: box.id } } : st });   // (a picture goes with her, as at Write This)
   };
   // PLACE A PAGE: the graft picker, filtered to pages (a press grafts; nothing is placed without one), anchored under the door. An overlay: the Walk never moves.
   const walkDoors = [
@@ -2841,6 +2844,7 @@ export function BoardEditor({ id }: { id: string }) {
         <input
           className="crumb-here crumb-rename"
           value={nameDraft}
+          placeholder={topTitle}
           autoFocus
           aria-label={t('boardRenameLabel')}
           onChange={ev => setNameDraft(ev.target.value)}

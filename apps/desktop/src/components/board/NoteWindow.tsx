@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { asTag, noteParts, noteWords } from '../../store/noteParts';
 import { herTags, tagsIn } from '../../store/cardTags';
-import type { NoteIs } from '../../store/noteIs';
+import type { NoteIs, NoteIsOwn } from '../../store/noteIs';
 import { COLOUR_SLOTS, SLOT_WORD, type ColourSlot } from '../../reorg/colourSlots';
 import type { Box, Stroke } from '../../types';
 import type { InkPen } from '../InkStratum';
@@ -34,6 +34,8 @@ const D = {
   event: 'M5 6h14v14H5zM5 10.500h14M8.500 3.500V7M15.500 3.500V7M12 13v4M10 15h4',
   house: 'M5 4h14v8c0 4.300-3.600 7-7 8.500C8.600 19 5 16.300 5 12zM12 4v16M5 11h14',
   word: 'M5 19L9.800 6h.9L15.500 19M6.700 14.500h7M17 5.500h3M18.500 4v3M17.500 19h2.500',
+  own: 'M12 4.5l7.5 7.5-7.5 7.5L4.5 12zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  more: 'M12 6v12M6 12h12',
 };
 const KINDS: readonly { id: NoteIs; word: DeskTermId; d: string }[] = [
   { id: 'note', word: 'noteIsPlain', d: D.note }, { id: 'person', word: 'peopleKindPerson', d: D.person }, { id: 'place', word: 'noteIsPlace', d: D.place },
@@ -81,7 +83,7 @@ const SOUNDS = { person: ['Maren', 'Tavish', 'Orrin', 'Isolde', 'Halden', 'Corin
 
 export interface NoteActs {
   /** what it is: a plain note, or a person, a place ... with that kind's own blanks to fill in */
-  is: (what: NoteIs) => void;
+  is: (what: NoteIs | NoteIsOwn) => void;
   size: (s: NoteSize) => void;
   /** it is locked: the one thing its window does is unlock it */ unlock?: () => void;
   color: (c: ColourSlot | null) => void;
@@ -96,7 +98,7 @@ export interface NoteActs {
 }
 type Editor = Omit<ComponentProps<typeof BoardCardPopup>, 'initialText' | 'onCommit' | 'chrome' | 'whole' | 'where' | 'onWrite'>;
 
-export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, also, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, names, ...editor }: Editor & {
+export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, start = null, also, acts, pen, onPick, eraserArmed, onToggleEraser, boardId, onWords, names, kinds = [], ...editor }: Editor & {
   box: Box;
   /** a person, a place, a dealt step: its first line is a name whatever stands under it */
   named: boolean;
@@ -117,6 +119,8 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   onWords: (text: string, head?: 'on' | 'off' | 'hid') => void;
   /** a name made up at a press, for a person or a place: the dice, where a name is asked for (Nick, Dec 31: it stood at every Board's foot, and nothing said what for). The names on this Board give it its sound */
   names?: readonly string[];
+  /** the Board's kinds beyond the six, each a choice here too (store/noteIs.ts) */
+  kinds?: readonly { id: string; name: string }[];
 }) {
   const { t } = useDeskLexicon();
   const [first] = useState(() => noteParts(box.text, named, box.head));
@@ -140,6 +144,24 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   // A LOCKED NOTE is read here and not written in (store/noteLock.ts): no tools, her words still, and one press to unlock it
   const shut = !!box.locked && !!acts.unlock, room = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => { const pop = nameRef.current?.closest<HTMLElement>('.board-popup') ?? null; room.current = pop; const ed = pop?.querySelector<HTMLElement>('.board-popup-editor'); if (!pop || !ed) return; pop.toggleAttribute('data-note-locked', shut); if (shut) { ed.setAttribute('contenteditable', 'false'); setTab(null); } else if (ed.getAttribute('contenteditable') === 'false') ed.setAttribute('contenteditable', 'true'); }, [shut]);
+  const [naming, setNaming] = useState<string | null>(null);   // a kind of her own, while she names it
+  // the open tab's pane stands whole on her screen: where it would run past the foot it starts higher, as far as it must
+  useLayoutEffect(() => {
+    const el = nameRef.current?.closest('.wz-nw')?.querySelector<HTMLElement>(':scope > .board-popup-dock'); if (!el) return;
+    el.style.removeProperty('top'); const r = el.getBoundingClientRect(), over = r.bottom - (window.innerHeight - 12);
+    const up = Math.min(Math.max(0, over), Math.max(0, r.top - 12));
+    if (up) el.style.top = `${26 - up}px`;
+    el.style.maxHeight = `${Math.round(window.innerHeight - 12 - (r.top - up))}px`;   // what opens in it later (the list of typefaces) scrolls inside: the pane never moves under her hand
+  }, [tab, naming, kinds.length, isNow]);
+  // ITS TOP NEVER MOVES WHILE SHE WRITES (Nick's #73). It grows downward; where it would run past the foot of her screen her words scroll inside it, so its name and Save stay in sight. Short of 170 px for them (many blanks, a drawing), the ground scrolls
+  useLayoutEffect(() => {
+    const el = nameRef.current?.closest<HTMLElement>('.wz-nw'), back = el?.parentElement, words = el?.querySelector<HTMLElement>(':scope > .board-popup-editor');
+    if (!el || !words || !back || back.classList.contains('wz-pc-beside')) return undefined;
+    const fit = () => { const top = parseFloat(back.style.paddingTop) || 24; words.style.maxHeight = `${Math.max(170, Math.round(window.innerHeight - top - 16 - (el.offsetHeight - words.offsetHeight)))}px`; };
+    const seen = new ResizeObserver(fit); seen.observe(el); window.addEventListener('resize', fit);
+    return () => { seen.disconnect(); window.removeEventListener('resize', fit); };
+  }, []);
+  const keepKind = (): void => { const v = (naming ?? '').trim(); setNaming(null); if (v) acts.is({ name: v }); };
   const strokes = box.strokes ?? [], act = (f: () => void) => () => { setMore(false); f(); };
   const row = (word: DeskTermId, on: boolean, flip: () => void, key: string): ReactNode => (
     <button type="button" role="switch" aria-checked={on} className="wz-nw-switch" data-note-switch={key} onClick={flip}><span>{t(word)}</span><i aria-hidden="true" /></button>
@@ -161,6 +183,11 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
           <h4>{t('noteIs')}</h4>
           <div className="wz-nw-kinds" role="radiogroup" aria-label={t('noteIs')}>
             {KINDS.map((k) => <button key={k.id} type="button" role="radio" aria-checked={isNow === k.id} className="drawn-btn" data-note-is={k.id} onClick={() => acts.is(k.id)}><I d={k.d} size={24} /><span>{t(k.word)}</span></button>)}
+            {kinds.map((k) => <button key={k.id} type="button" role="radio" aria-checked={box.cardKind === k.id} className="drawn-btn" data-note-is-own={k.id} title={k.name} onClick={() => acts.is({ id: k.id })}><I d={D.own} size={24} /><span>{k.name}</span></button>)}
+            {naming === null
+              ? <button type="button" className="drawn-btn" data-note-is-new="" onClick={() => setNaming('')}><I d={D.more} size={24} /><span>{t('noteIsOwn')}</span></button>
+              : <input className="wz-nw-kindin" data-note-is-name="" data-curls="" autoFocus value={naming} maxLength={60} placeholder={t('noteIsOwnEg')} aria-label={t('noteIsOwn')} onChange={(e) => setNaming(e.target.value)} onBlur={keepKind}
+                  onKeyDown={(e) => { if (e.nativeEvent.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); keepKind(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setNaming(null); } }} />}
           </div>
           </>}
           {sizeNow !== undefined && <>
@@ -221,7 +248,7 @@ export function NoteWindow({ box, named, where, isNow, sizeNow, loose = false, s
   );
 }
 
-export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'also' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords' | 'names'>;
+export type NoteBits = Pick<ComponentProps<typeof NoteWindow>, 'box' | 'named' | 'where' | 'isNow' | 'sizeNow' | 'loose' | 'start' | 'also' | 'acts' | 'pen' | 'onPick' | 'eraserArmed' | 'onToggleEraser' | 'boardId' | 'onWords' | 'names' | 'kinds'>;
 /** An opened Card: a note's own window, or the plain box where it is not hers to dress (beside the people chart, a copy of a Page's words). */
 export function CardBox({ note, ...rest }: ComponentProps<typeof BoardCardPopup> & { note?: NoteBits }) {
   if (!note) return <BoardCardPopup {...rest} />;

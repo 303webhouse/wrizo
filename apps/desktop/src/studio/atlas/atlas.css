@@ -115,7 +115,8 @@
 .wz-atlas-corner, .wz-atlas-sunbox{ position:absolute; z-index:4; right:calc(var(--clear,0px) + 12px); bottom:12px; display:flex; gap:2px; padding:3px; background:color-mix(in srgb,var(--bar),transparent 5%); border-radius:var(--r) }
 .wz-atlas-corner button{ display:grid; place-items:center; width:38px; height:38px } .wz-atlas-corner button > span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } .wz-atlas-corner button[aria-pressed=true]{ background:var(--on); color:var(--onink) }
 .wz-atlas-sunbox{ bottom:62px; flex-direction:column; gap:6px; padding:10px 16px }
-.wz-atlas:not([data-wide=false]) .wz-atlas-tray{ left:78px; bottom:12px; max-width:calc(100% - 380px) } .wz-atlas:not([data-wide=false]):is([data-look=nomad],[data-look=fugue]) .wz-atlas-tray{ left:146px }
+@media (max-width:1700px){ :root[data-theme='nomad'] .wz-atlas[data-board-foot] > :is(.wz-atlas-corner, .wz-atlas-sunbox){ right:calc(var(--clear,0px) + 212px) } }   /* on a laptop Nomad's floating sign stands in that corner at first, and lay on the marks (Fable, Jan 1) */
+.wz-atlas:not([data-wide=false]) .wz-atlas-tray{ left:78px; bottom:12px; max-width:calc(100% - 380px) } .wz-atlas:not([data-wide=false]):is([data-look=nomad],[data-look=fugue]) .wz-atlas-tray{ left:172px; max-width:calc(100% - 474px) }
 .wz-atlas:not([data-wide=false]) .wz-atlas-tray[data-tray=dice]{ max-width:calc(100% - 96px) }
 .wz-atlas:not([data-wide=false]) .wz-atlas-key{ top:12px } .wz-world .wz-atlas:not([data-wide=false]) .wz-atlas-key{ top:66px; right:12px }
 .wz-atlas:not([data-wide=false]) > .wz-atlas-start[data-foot]{ bottom:24px; right:auto; left:50%; transform:translateX(-50%) }
