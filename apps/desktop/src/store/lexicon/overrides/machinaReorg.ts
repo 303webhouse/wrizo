@@ -20,7 +20,7 @@ export const MACHINA_REORG_WORDS = {
   cascadePlanBoardsConnected: 'Boards attached',
   cascadePlanLinkedHeading: 'Attached to this board',
   boardRenameLabel: 'Rename this board',
-  cascadeCardCopyNote: 'A copy is a new card owned by the board it lands on. Its threads do not come with it, and edits do not follow.',
+  cascadeCardCopyNote: 'A copy is a new note owned by the board it lands on. Its threads do not come with it, and edits do not follow.',
   cascadeCardCopyTitle: 'Copy to Board',
   cascadeCardCopyTo: 'Copy to a board…',
   cascadeCardOnlyBoard: 'its only board',
@@ -43,7 +43,7 @@ export const MACHINA_REORG_WORDS = {
   graftPlanBoard: 'Board',
   // 3. the Outline view becomes Plan; the third tab becomes Feedback
   boardModeOutline: 'Plan',
-  boardOutlineEmpty: 'No blocks yet. Add blocks in Open, then shape them into a plan here.',
+  boardOutlineEmpty: "No Notes yet.",
   tutorTabTutor: 'Feedback',
   // the Projects guide's two lines that name a Page: Machina says Doc until the one set of words lands (the guide is drawn only under the reorg, where Board is Machina's word)
   guideProjEmptyLine: 'Start with one blank Doc. Add Docs and Boards as you go.',

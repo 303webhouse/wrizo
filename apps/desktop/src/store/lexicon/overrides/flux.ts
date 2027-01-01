@@ -33,7 +33,7 @@ export const FLUX_OVERRIDES = {
     inkDrawOnBoard: 'Draw on a Circuit',   // the Page's INK door, in Flux's word for a Board
     plainTrackerSwitch: 'Use Skin Progress Tracker',   // the plain Progress Tracker's switch: Flux's word for a theme is Skin (cascadeThemeTitle)
     linksKindCard: 'Node',   // the theme's own card word [deskLexicon §62]
-    scriptHerCard: 'Her Node',   // a script's Names: the mark that opens her Card (TUTOR-B)
+    scriptHerCard: "Open Note",   // a script's Names: the mark that opens her Card (TUTOR-B)
     // Round 2: the card footer's own connecting phrase ("— grafted to: <label>"
     // Arbor, composed at BoardEditor.tsx's call site as "— {prefix}: {label}").
     // ITEM arbor-quiet-brass / Flux fix 5 — the Progress-style option reads
@@ -72,7 +72,7 @@ export const FLUX_OVERRIDES = {
     boardPageDoor: 'Docs',
     boardRenameLabel: 'Rename this circuit',
     boardThreadPrefix: 'connected to',
-    cascadeCardCopyNote: 'A copy is a new card owned by the circuit it lands on. Its threads do not come with it, and edits do not follow.',
+    cascadeCardCopyNote: 'A copy is a new note owned by the circuit it lands on. Its threads do not come with it, and edits do not follow.',
     cascadeCardCopyTitle: 'Copy to Circuit',
     cascadeCardCopyTo: 'Copy to a circuit…',
     cascadeCardOnlyBoard: 'its only circuit',
@@ -295,13 +295,13 @@ export const FLUX_OVERRIDES = {
     pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
     partToPages: 'Your Docs',
     // one tag's Cards as a view (TUTOR-B, T4): Flux's words for a Board and a Page (flux-v2 LX2b)
-    reorgViewCount: '{n} Cards from {m} circuits',
+    reorgViewCount: '{n} Notes from {m} circuits',
     // the Export window's head in Flux's dress (EXPORT, Dec 23; the Wrizors' export-01)
     exportHead: 'Export // Output',
     importHead: 'Import // Input',
     exportSteps: 'Way Out · Settings · File',
-    reorgViewCountOneBoard: '{n} Cards from 1 circuit',
-    reorgViewCountOne: '1 Card from 1 circuit',
+    reorgViewCountOneBoard: '{n} Notes from 1 circuit',
+    reorgViewCountOne: '1 Note from 1 circuit',
     reorgViewGroupBy: 'Group by circuit',
     reorgViewPlace: 'Place on a doc',
     reorgViewNoPlan: 'No plan yet. A doc gets one from its Plan tab.',
