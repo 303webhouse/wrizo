@@ -120,3 +120,5 @@
 .wz-atlas:not([data-wide=false]) .wz-atlas-key{ top:12px } .wz-world .wz-atlas:not([data-wide=false]) .wz-atlas-key{ top:66px; right:12px }
 .wz-atlas:not([data-wide=false]) > .wz-atlas-start[data-foot]{ bottom:24px; right:auto; left:50%; transform:translateX(-50%) }
 @media (max-height:760px){ .wz-atlas:not([data-wide=false]) .wz-atlas-dock{ overflow-y:auto } .wz-atlas:not([data-wide=false]) .wz-atlas-dock button > span{ display:none } .wz-atlas:not([data-wide=false]):is([data-look=nomad],[data-look=fugue]) .wz-atlas-dock button > span{ display:block } }
+/* on a Board of its own the ruler, 2D, 3D and the look stand along the foot (MapLooks, MapRuler): a tool's options stand over them, not under them (Fable, Jan 1) */
+.wz-atlas[data-board-foot]:not([data-wide=false]) .wz-atlas-tray{ bottom:60px }

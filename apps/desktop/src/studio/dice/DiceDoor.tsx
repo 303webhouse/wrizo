@@ -10,8 +10,6 @@ const Tray = lazy(() => import('./studioDice').catch(() => ({ default: (): null 
 
 // presses on the mark and the tray are theirs alone: no Card is made under them, none is dropped, and the Board's selection stands
 const keep = (e: SyntheticEvent) => e.stopPropagation();
-// a builder can still have the die on a Board: localStorage 'wrizo-die' = '1' (the checks of what is in the tray press it there)
-const builders = (): boolean => { try { return localStorage.getItem('wrizo-die') === '1'; } catch { return false; } };
 
 export function DiceDoor({ host, zTop, onOpen, cardOpen = null, mark = true }: { host: DiceHost; zTop: number; onOpen?: (open: boolean) => void; /** the Card open beside the tray, if any */ cardOpen?: string | null;
   /** NO DIE AT THE FOOT OF A BOARD (Nick, Dec 31: "it's unclear to me why that would be the case"). It is for making up a world, so its mark stands in the World alone; on a Board the tray comes only when a person's Card asks for it. */ mark?: boolean }) {
@@ -27,7 +25,7 @@ export function DiceDoor({ host, zTop, onOpen, cardOpen = null, mark = true }: {
   const [opened, setOpened] = useState(false);   // once fetched the tray stays with this Board, so a shut tray loses nothing she rolled
   return (
     <div className="wz-dice" onPointerDown={keep} onMouseDown={keep} onClick={keep} onDoubleClick={keep} onContextMenu={keep}>
-      {(mark || builders()) && <button type="button" className="wz-dice-mark" data-dice-mark="" style={{ zIndex: zTop }} aria-expanded={open} aria-label={host.t('diceDice')} title={host.t('diceDice')}
+      {mark && <button type="button" className="wz-dice-mark" data-dice-mark="" style={{ zIndex: zTop }} aria-expanded={open} aria-label={host.t('diceDice')} title={host.t('diceDice')}
         onClick={() => { byCard.current = null; setOpened(true); setOpen(!open); }}>
         <DieMark />
       </button>}

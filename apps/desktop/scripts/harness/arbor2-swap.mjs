@@ -333,7 +333,9 @@ await withHarness(async (app) => {
   // moving at the key, writing on at every shot, the cut taken (data-live-off), the region non-empty. W9d-M, in the same run: the same burst with
   // the leaves kept moving (the live drawing shown and its leaves running, a test-only sheet) - it must land (leaves moving at the shots) and FAIL
   // W9d's bar (a check that cannot go red is not run).
-  const HOLDEXTRA = '.wz-rhizome-field, .arbor2-vines, .arbor2-vines-flash{ visibility:hidden !important; }';
+  // SUCCESSOR (FIX, Dec 31: the rhizome is Arbor's canvas now, so the sheet names its two layers). The old line, verbatim:
+  //>   const HOLDEXTRA = '.wz-rhizome-field, .arbor2-vines, .arbor2-vines-flash{ visibility:hidden !important; }';
+  const HOLDEXTRA = '.wz-rhizome-field, .arbor2-fluid, .arbor2-fluid-flash{ visibility:hidden !important; }';
   // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
   // const LEAVES_MOVE = '.arbor2-pergola .arbor2-live{ opacity:1 !important; content-visibility:visible !important; visibility:visible !important; } .arbor2-pergola .arbor2-still{ opacity:0 !important; } .arbor2-pergola .wz-leaf{ animation-play-state:running !important; }';
   // SUCCESSOR (the mutant sheet): a gust is a one-shot now, so "the leaves kept moving" also keeps them going round
@@ -458,54 +460,90 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-rhizome-field') && !!document.querySelector('.forward-only-editor')", { label: 'the fixed page, its field', timeout: 10000 }).catch(() => {});
   await backToRest(app);
   await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+  //>   await app.typeKeys(' word');
+  //>   await app.waitFor("document.querySelector('.arbor2-vines-flash')?.getAttribute('data-mask') === 'bitmap'", { label: 'W8c flash, bitmap mask', timeout: 4000 }).catch(() => {});
+  //>   await sleep(300);
+  //>   await app.evalJs("(() => { document.getAnimations().forEach((a) => { try { if (a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); else a.pause(); } catch {} }); return true; })()");
+  //>   // the instrument fault (a), removed: the shade's fade pinned (W9c's PIN, a style write), the freeze sheet (nothing new animates between the shots),
+  //>   // and one inert style write on the root (an unused custom property) - each a mutation the field answers by re-measuring its holes AFTER the hold;
+  //>   // the bitmap is redrawn if they changed. Then the holes and the mask must stand still: read twice, 500 ms apart, and again at shot B.
+  //>   const w8Pinned = await app.evalJs(PIN);
+  //>   await styleOn('w8c-freeze', FREEZE);
+  //>   await app.evalJs("(() => { document.documentElement.style.setProperty('--w8c-remeasure', '1'); return true; })()");
+  //>   await frames2(); await sleep(800);
+  //>   const W8STATE = "(() => { const f = document.querySelector('.arbor2-vines-flash'); const g = f && f.querySelector(':scope > g'); if (!f || !g) return null; const b = g.getBoundingClientRect(), s = f.getBoundingClientRect();"
+  //>     + " const html = g.innerHTML; let h = 0; for (let i = 0; i < html.length; i += 1) h = (Math.imul(h, 31) + html.charCodeAt(i)) | 0;"
+  //>     + " return { mask: f.getAttribute('data-mask'), maskImage: f.style.maskImage, clip: f.style.clipPath, gMask: g.getAttribute('mask'), maskPos: getComputedStyle(f).maskPosition || getComputedStyle(f).webkitMaskPosition, drawing: { len: html.length, hash: h >>> 0 },"
+  //>     + " R: { x0: Math.floor(Math.max(0, b.left, s.left)), y0: Math.floor(Math.max(0, b.top, s.top)), x1: Math.ceil(Math.min(innerWidth, b.right, s.right)), y1: Math.ceil(Math.min(innerHeight, b.bottom, s.bottom)) } }; })()";
+  //>   const s1 = await app.evalJs(W8STATE);
+  //>   await sleep(500);
+  //>   const s1b = await app.evalJs(W8STATE);
+  //>   const w8a = await app.screenshot();
+  //>   await app.evalJs("(() => { const f = document.querySelector('.arbor2-vines-flash'); if (!f) return false; f.style.maskImage = 'none'; f.style.webkitMaskImage = 'none'; f.querySelector(':scope > g')?.setAttribute('mask', 'url(#wz-rhizome-mask)'); return true; })()");
+  //>   await frames2(); await sleep(300);
+  //>   const s2 = await app.evalJs(W8STATE);
+  //>   const w8b = await app.screenshot();
+  //>   // W8c-M: the bitmap mask back, MISPLACED (40% to the right: the field's left part has no mask over it) - a real mask mismatch
+  //>   // PARKED 2026-11-12 (SUPERSEDED by W8c-M2 - box turn 6, F:\wrizo-work\arbor-turn6-0939Z, both swap legs: the mutant moved NO pixel, over 0 and max 0
+  //>   // on 967,560. The flash's mask is sized 100% 100% (RhizomeField.tsx), and a percentage mask-position offsets by (box - mask) x %, which is 0 here:
+  //>   // the mutant never misplaced anything). Original, verbatim:
+  //>   // await app.evalJs(`(() => { const f = document.querySelector('.arbor2-vines-flash'); if (!f) return false; f.querySelector(':scope > g')?.removeAttribute('mask'); f.style.maskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.webkitMaskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.maskPosition = '40% 0'; f.style.webkitMaskPosition = '40% 0'; return true; })()`);
+  //>   // SUCCESSOR (W8c-M2): misplaced by a LENGTH, 48 px to the right, which moves a full-size mask whatever its size
+  //>   await app.evalJs(`(() => { const f = document.querySelector('.arbor2-vines-flash'); if (!f) return false; f.querySelector(':scope > g')?.removeAttribute('mask'); f.style.maskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.webkitMaskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.maskPosition = '48px 0px'; f.style.webkitMaskPosition = '48px 0px'; return true; })()`);
+  //>   await frames2(); await sleep(300);
+  //>   const s3 = await app.evalJs(W8STATE);
+  //>   const w8m = await app.screenshot();
+  //>   await app.evalJs("(() => { const f = document.querySelector('.arbor2-vines-flash'); if (f) { f.style.maskPosition = ''; f.style.webkitMaskPosition = ''; } document.documentElement.style.removeProperty('--w8c-remeasure'); return true; })()");
+  //>   await styleOff('w8c-freeze'); await app.evalJs(UNPIN);
+  //>   if (process.env.ARBOR_SHOTS) { fs.mkdirSync(process.env.ARBOR_SHOTS, { recursive: true }); [['bitmap-mask', w8a], ['svg-mask', w8b], ['mutant-misplaced', w8m]].forEach(([k, s]) => fs.writeFileSync(path.join(process.env.ARBOR_SHOTS, `w8c-flash-${k}.png`), Buffer.from(s, 'base64'))); }
+  //>   const R8 = s1 ? s1.R : null;
+  //>   const boxOk = !!R8 && R8.x1 - R8.x0 >= 40 && R8.y1 - R8.y0 >= 40;
+  //>   const c8 = boxOk ? await regionCmp(w8a, w8b, R8) : null, m8 = boxOk ? await regionCmp(w8a, w8m, R8) : null;
+  //>   const pct8 = (d) => (d && d.n ? Math.round((d.over / d.n) * 1e6) / 1e4 : null);
+  //>   const premise8 = clockPinned && !!s1 && !!s1b && !!s2 && s1.mask === 'bitmap' && /^url\("blob:/.test(s1.maskImage || '') && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip && s1.clip === s2.clip && s2.gMask === 'url(#wz-rhizome-mask)' && s2.maskImage === 'none' && s1.drawing.len > 0 && s1.drawing.hash === s2.drawing.hash && boxOk;
+  //>   ok('W8c the flash copy\'s pre-rendered mask against the SVG mask, on the flash\'s OWN box of a FIXED page (the id fixed, the drawing\'s seed clock pinned), the holes re-measured after the hold and unchanged across both shots - over 9 levels on no more than 0.04% of the box\'s pixels',
+  //>     premise8 && !!c8 && c8.over <= c8.n * 0.0004, JSON.stringify({ clockPinned, s1: s1 && { ...s1, maskImage: undefined, clip: s1.clip ? s1.clip.length : null }, settled: !!s1 && !!s1b && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip, holesKept: !!s1 && !!s2 && s1.clip === s2.clip, box: c8 && { ...c8, overPct: pct8(c8) }, wholeScreenW8b: { maskWas, ...cmp, overPct: cmp ? Math.round((cmp.over / cmp.n) * 1e6) / 1e4 : null } }));
+  //>   // PARKED 2026-11-12 (SUPERSEDED by W8c-M2: its mutant was a no-op - see the parked mutant above). Original, verbatim:
+  //>   // ok('W8c-M (mutant, the bitmap mask misplaced 40% to the right): it landed (the flash layer\'s mask position reads 40%) and W8c\'s bar is RED on it',
+  //>   //   premise8 && !!s3 && /40%/.test(String(s3.maskPos)) && s3.mask === 'bitmap' && !!m8 && !(m8.over <= m8.n * 0.0004), JSON.stringify({ maskPos: s3 && s3.maskPos, box: m8 && { ...m8, overPct: pct8(m8) } }));
+  //>   ok('W8c-M2 (mutant, the bitmap mask misplaced 48 px to the right): it landed (the flash layer\'s mask position reads 48px) and W8c\'s bar is RED on it',
+  //>     premise8 && !!s3 && /^48px/.test(String(s3.maskPos)) && s3.mask === 'bitmap' && !!m8 && !(m8.over <= m8.n * 0.0004), JSON.stringify({ maskPos: s3 && s3.maskPos, box: m8 && { ...m8, overPct: pct8(m8) } }));
+  // SUCCESSOR (FIX, Dec 31; Nick, 5:41 pm: the splash's own rhizome in place of the vines, src/arbor2/FluidField.tsx). The brass copy is a canvas now, in .arbor2-fluid-flash; it wears the living
+  // rhizome's own clip and bitmap mask, and there is no SVG mask left to hold the bitmap against. Her page is opaque and stands over the rhizome in this room, so the hole under her words cannot
+  // be read from pixels. What can be: the brass wears the living rhizome's very hole, and that hole bites (the field's edge fade). The old lines are above, verbatim.
+  // The flash's two timers (1.2 s, 2.2 s) are held for this check alone, so the three shots are all of the brass at its full.
+  await app.evalJs("(() => { window.__w8cReal = window.setTimeout; window.setTimeout = (f, ms, ...a) => (ms === 1200 || ms === 2200 ? 0 : window.__w8cReal.call(window, f, ms, ...a)); return true; })()");
   await app.typeKeys(' word');
-  await app.waitFor("document.querySelector('.arbor2-vines-flash')?.getAttribute('data-mask') === 'bitmap'", { label: 'W8c flash, bitmap mask', timeout: 4000 }).catch(() => {});
+  await app.waitFor("/^url\\(\"blob:/.test(document.querySelector('.arbor2-fluid-flash')?.style.maskImage || '')", { label: 'W8c flash, bitmap mask', timeout: 4000 }).catch(() => {});
   await sleep(300);
   await app.evalJs("(() => { document.getAnimations().forEach((a) => { try { if (a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); else a.pause(); } catch {} }); return true; })()");
-  // the instrument fault (a), removed: the shade's fade pinned (W9c's PIN, a style write), the freeze sheet (nothing new animates between the shots),
-  // and one inert style write on the root (an unused custom property) - each a mutation the field answers by re-measuring its holes AFTER the hold;
-  // the bitmap is redrawn if they changed. Then the holes and the mask must stand still: read twice, 500 ms apart, and again at shot B.
   const w8Pinned = await app.evalJs(PIN);
-  await styleOn('w8c-freeze', FREEZE);
-  await app.evalJs("(() => { document.documentElement.style.setProperty('--w8c-remeasure', '1'); return true; })()");
+  await styleOn('w8c-freeze', FREEZE + ' .arbor2-fluid{ visibility:hidden !important; }');   // the living rhizome out of all three shots: the brass copy is the only thing that changes
   await frames2(); await sleep(800);
-  const W8STATE = "(() => { const f = document.querySelector('.arbor2-vines-flash'); const g = f && f.querySelector(':scope > g'); if (!f || !g) return null; const b = g.getBoundingClientRect(), s = f.getBoundingClientRect();"
-    + " const html = g.innerHTML; let h = 0; for (let i = 0; i < html.length; i += 1) h = (Math.imul(h, 31) + html.charCodeAt(i)) | 0;"
-    + " return { mask: f.getAttribute('data-mask'), maskImage: f.style.maskImage, clip: f.style.clipPath, gMask: g.getAttribute('mask'), maskPos: getComputedStyle(f).maskPosition || getComputedStyle(f).webkitMaskPosition, drawing: { len: html.length, hash: h >>> 0 },"
-    + " R: { x0: Math.floor(Math.max(0, b.left, s.left)), y0: Math.floor(Math.max(0, b.top, s.top)), x1: Math.ceil(Math.min(innerWidth, b.right, s.right)), y1: Math.ceil(Math.min(innerHeight, b.bottom, s.bottom)) } }; })()";
+  const W8STATE = "(() => { const f = document.querySelector('.arbor2-fluid-flash'), live = document.querySelector('.arbor2-fluid'), ed = document.querySelector('.forward-only-editor'); if (!f || !live || !ed) return null; const e = ed.getBoundingClientRect();"
+    + " return { maskImage: f.style.maskImage, clip: f.style.clipPath, sameAsLive: f.style.maskImage === live.style.maskImage && f.style.clipPath === live.style.clipPath, opacity: getComputedStyle(f).opacity,"
+    + " W: { x0: 0, y0: 0, x1: innerWidth, y1: innerHeight } }; })()";
   const s1 = await app.evalJs(W8STATE);
-  await sleep(500);
+  const shown = await app.screenshot();
+  await styleOn('w8c-gone', '.arbor2-fluid-flash{ visibility:hidden !important; }');
+  await frames2(); await sleep(300);
+  const gone = await app.screenshot();
+  await styleOff('w8c-gone');
+  // the mutant: the hole taken off the brass copy alone (no clip, no mask)
+  await styleOn('w8c-bare', '.arbor2-fluid-flash{ clip-path:none !important; mask-image:none !important; -webkit-mask-image:none !important; }');
+  await frames2(); await sleep(300);
+  const bare = await app.screenshot();
+  await styleOff('w8c-bare');
   const s1b = await app.evalJs(W8STATE);
-  const w8a = await app.screenshot();
-  await app.evalJs("(() => { const f = document.querySelector('.arbor2-vines-flash'); if (!f) return false; f.style.maskImage = 'none'; f.style.webkitMaskImage = 'none'; f.querySelector(':scope > g')?.setAttribute('mask', 'url(#wz-rhizome-mask)'); return true; })()");
-  await frames2(); await sleep(300);
-  const s2 = await app.evalJs(W8STATE);
-  const w8b = await app.screenshot();
-  // W8c-M: the bitmap mask back, MISPLACED (40% to the right: the field's left part has no mask over it) - a real mask mismatch
-  // PARKED 2026-11-12 (SUPERSEDED by W8c-M2 - box turn 6, F:\wrizo-work\arbor-turn6-0939Z, both swap legs: the mutant moved NO pixel, over 0 and max 0
-  // on 967,560. The flash's mask is sized 100% 100% (RhizomeField.tsx), and a percentage mask-position offsets by (box - mask) x %, which is 0 here:
-  // the mutant never misplaced anything). Original, verbatim:
-  // await app.evalJs(`(() => { const f = document.querySelector('.arbor2-vines-flash'); if (!f) return false; f.querySelector(':scope > g')?.removeAttribute('mask'); f.style.maskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.webkitMaskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.maskPosition = '40% 0'; f.style.webkitMaskPosition = '40% 0'; return true; })()`);
-  // SUCCESSOR (W8c-M2): misplaced by a LENGTH, 48 px to the right, which moves a full-size mask whatever its size
-  await app.evalJs(`(() => { const f = document.querySelector('.arbor2-vines-flash'); if (!f) return false; f.querySelector(':scope > g')?.removeAttribute('mask'); f.style.maskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.webkitMaskImage = ${JSON.stringify(s1 ? s1.maskImage : '')}; f.style.maskPosition = '48px 0px'; f.style.webkitMaskPosition = '48px 0px'; return true; })()`);
-  await frames2(); await sleep(300);
-  const s3 = await app.evalJs(W8STATE);
-  const w8m = await app.screenshot();
-  await app.evalJs("(() => { const f = document.querySelector('.arbor2-vines-flash'); if (f) { f.style.maskPosition = ''; f.style.webkitMaskPosition = ''; } document.documentElement.style.removeProperty('--w8c-remeasure'); return true; })()");
   await styleOff('w8c-freeze'); await app.evalJs(UNPIN);
-  if (process.env.ARBOR_SHOTS) { fs.mkdirSync(process.env.ARBOR_SHOTS, { recursive: true }); [['bitmap-mask', w8a], ['svg-mask', w8b], ['mutant-misplaced', w8m]].forEach(([k, s]) => fs.writeFileSync(path.join(process.env.ARBOR_SHOTS, `w8c-flash-${k}.png`), Buffer.from(s, 'base64'))); }
-  const R8 = s1 ? s1.R : null;
-  const boxOk = !!R8 && R8.x1 - R8.x0 >= 40 && R8.y1 - R8.y0 >= 40;
-  const c8 = boxOk ? await regionCmp(w8a, w8b, R8) : null, m8 = boxOk ? await regionCmp(w8a, w8m, R8) : null;
-  const pct8 = (d) => (d && d.n ? Math.round((d.over / d.n) * 1e6) / 1e4 : null);
-  const premise8 = clockPinned && !!s1 && !!s1b && !!s2 && s1.mask === 'bitmap' && /^url\("blob:/.test(s1.maskImage || '') && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip && s1.clip === s2.clip && s2.gMask === 'url(#wz-rhizome-mask)' && s2.maskImage === 'none' && s1.drawing.len > 0 && s1.drawing.hash === s2.drawing.hash && boxOk;
-  ok('W8c the flash copy\'s pre-rendered mask against the SVG mask, on the flash\'s OWN box of a FIXED page (the id fixed, the drawing\'s seed clock pinned), the holes re-measured after the hold and unchanged across both shots - over 9 levels on no more than 0.04% of the box\'s pixels',
-    premise8 && !!c8 && c8.over <= c8.n * 0.0004, JSON.stringify({ clockPinned, s1: s1 && { ...s1, maskImage: undefined, clip: s1.clip ? s1.clip.length : null }, settled: !!s1 && !!s1b && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip, holesKept: !!s1 && !!s2 && s1.clip === s2.clip, box: c8 && { ...c8, overPct: pct8(c8) }, wholeScreenW8b: { maskWas, ...cmp, overPct: cmp ? Math.round((cmp.over / cmp.n) * 1e6) / 1e4 : null } }));
-  // PARKED 2026-11-12 (SUPERSEDED by W8c-M2: its mutant was a no-op - see the parked mutant above). Original, verbatim:
-  // ok('W8c-M (mutant, the bitmap mask misplaced 40% to the right): it landed (the flash layer\'s mask position reads 40%) and W8c\'s bar is RED on it',
-  //   premise8 && !!s3 && /40%/.test(String(s3.maskPos)) && s3.mask === 'bitmap' && !!m8 && !(m8.over <= m8.n * 0.0004), JSON.stringify({ maskPos: s3 && s3.maskPos, box: m8 && { ...m8, overPct: pct8(m8) } }));
-  ok('W8c-M2 (mutant, the bitmap mask misplaced 48 px to the right): it landed (the flash layer\'s mask position reads 48px) and W8c\'s bar is RED on it',
-    premise8 && !!s3 && /^48px/.test(String(s3.maskPos)) && s3.mask === 'bitmap' && !!m8 && !(m8.over <= m8.n * 0.0004), JSON.stringify({ maskPos: s3 && s3.maskPos, box: m8 && { ...m8, overPct: pct8(m8) } }));
+  await app.evalJs("(() => { if (window.__w8cReal) window.setTimeout = window.__w8cReal; return true; })()");
+  if (process.env.ARBOR_SHOTS) { fs.mkdirSync(process.env.ARBOR_SHOTS, { recursive: true }); [['brass-shown', shown], ['brass-gone', gone], ['mutant-bare', bare]].forEach(([k, s]) => fs.writeFileSync(path.join(process.env.ARBOR_SHOTS, `w8c-flash-${k}.png`), Buffer.from(s, 'base64'))); }
+  const whole = s1 ? await regionCmp(shown, gone, s1.W) : null, bite = s1 ? await regionCmp(shown, bare, s1.W) : null;
+  const premise8 = clockPinned && !!s1 && !!s1b && /^url\("blob:/.test(s1.maskImage || '') && !!s1.clip && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip && !!whole && whole.over > 500;
+  ok('W8c [successor] the brass copy wears the living rhizome\'s own clip and bitmap mask (the same two strings, a drawn bitmap, unchanged across the shots), and the brass is on the screen',
+    premise8 && s1.sameAsLive, JSON.stringify({ clockPinned, w8Pinned, s1: s1 && { sameAsLive: s1.sameAsLive, opacity: s1.opacity }, whole: whole && { over: whole.over } }));
+  ok('W8c-M2 [successor] (mutant, the clip and mask taken off the brass copy): the picture changes, so the hole is really on it and the shots can see it',
+    premise8 && !!bite && bite.over > 20, JSON.stringify({ premise8, bite: bite && { over: bite.over, max: bite.max } }));
   const fin = await app.evalJs(READ);
   ok('W7 nothing stored: localStorage holds no key or value naming the swap', !/arbor2-(still|live)|swap/.test(fin.ls), fin.ls.length);
   return checks;

@@ -144,6 +144,7 @@ export default function InsideView({ boxes, of, view, keep, see, open, menu, the
 
   const shape = (r: Room, off = 0): string => (r.round ? outline(plan, r, off) : ([[r.x - off, r.y - off], [r.x + r.w + off, r.y - off], [r.x + r.w + off, r.y + r.h + off], [r.x - off, r.y + r.h + off]] as Pt[])).map(([x, y]) => at(x, y).map((q) => q.toFixed(1)).join(',')).join(' ');
   const spot = (r: Room): Pt => (model ? at(r.x + r.w * 0.6, r.y + r.h * 0.78) : at(r.x + r.w / 2, r.y + r.h - Math.min(1.5, r.h * 0.2)));
+  const tiles = (() => { const three = Math.min(((size ? Math.min(size.w, 1500) : 0) - 180) / 3, ((size?.h ?? 0) - 318) / 1.16), six = Math.min(((size?.w ?? 0) - 120) / 6 - 16, ((size?.h ?? 0) - 258) / 0.58); return { across: six > three ? 6 : 3, w: clamp(Math.max(three, six), 130, 330) }; })();   // two rows, or one where the window is low
   const letter = v ? clamp(v.s * (model ? 1.3 : 1.06), 12.5, 19) : 14, picked = rooms.find((r) => r.id === sel) ?? null, named = rooms.find((r) => r.id === naming) ?? null, door = plan.ways.find((w) => w.id === wayAt) ?? null;
   const button = (k: string, word: string, f: () => void, on?: boolean) => <button key={k} type="button" data-ins-act={k} title={word} aria-label={word} aria-pressed={on} onClick={f}><Mark k={k} /><span>{word}</span></button>;
   const doorAt = (w: Plan['ways'][number]): Pt | null => (w.door ? at(w.door.x, w.door.y) : w.hall || w.under ? (([p, q]) => at((p[0] + q[0]) / 2, (p[1] + q[1]) / 2))((w.hall ?? w.under)!) : null);
@@ -177,7 +178,7 @@ export default function InsideView({ boxes, of, view, keep, see, open, menu, the
       </div>; })()}
       {empty && size && <div className="wz-ins-start" data-ins-ui="" hidden={tool !== 'hand'}>
         <h3>{t('insStart')}</h3><p>{t('insStartSay')}</p>
-        <div>{samples.map(({ k, n, plan: q }) => { const w = clamp((Math.min(size.w, 1500) - 180) / 3, 150, 330); return <button key={k} type="button" data-ins-start={k} onClick={() => lay(k, n)}><InsidePicture plan={q} theme={theme} night={night} model w={w} h={Math.round(w * 0.58)} /><b>{t(KIND_WORD[k])}</b></button>; })}</div>
+        <div style={{ gridTemplateColumns: `repeat(${tiles.across}, max-content)` }}>{samples.map(({ k, n, plan: q }) => { const w = tiles.w; return <button key={k} type="button" data-ins-start={k} onClick={() => lay(k, n)}><InsidePicture plan={q} theme={theme} night={night} model w={w} h={Math.round(w * 0.58)} /><b>{t(KIND_WORD[k])}</b></button>; })}</div>
         <button type="button" className="wz-ins-own" data-ins-start="own" onClick={() => setTool('room')}>{t('insDraw')}</button>
       </div>}
       {!(empty && tool === 'hand') && <div className="wz-ins-dock" data-ins-ui="" role="toolbar" aria-label={t('mapTools')}>

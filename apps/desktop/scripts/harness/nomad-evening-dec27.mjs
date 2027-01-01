@@ -30,7 +30,9 @@ try {
       ['Feedback', async (t) => { await page(t); return menuAt(app, 'right', 'tutor'); }, '.wz-tutor-panel[data-open="true"] .wz-drawer-slide'],
       ['Ink', async (t) => { await page(t); return menuAt(app, 'left', 'ink'); }, '.wz-sliver[data-open="true"] .wz-drawer-slide'],
       ["the small menu at the rail's foot", async (t) => { await page(t); return press(said('Desk menu')); }, '.gh-corner-menu'],
-      ['the Sections in the top row', async (t) => { await page(t); return press(said('All the Sections')); }, '.reorg-top-parts-drop'],
+      // SUCCESSOR (FIX, Dec 31: the count's button is named for its number first now, "Section 1 of 2. All the Sections of this page"; it is pressed by what it is). The old line:
+      //> ['the Sections in the top row', async (t) => { await page(t); return press(said('All the Sections')); }, '.reorg-top-parts-drop'],
+      ['the Sections in the top row', async (t) => { await page(t); return press('button[data-top-part-count]'); }, '.reorg-top-parts-drop'],
       ['every preset, in the New window', async (t) => { await page(t); await press('.wz-reorg-rail [data-category="reorg-docs"]'); await press('.wz-one-new', 1500); return press(said('Every Preset'), 1600); }, '.wz-new'],
       ['Free Write', async (t) => { await page(t, 'freewrite'); await press('[data-mode-key="freewrite"]', 2400); return ev("!!document.querySelector('.wz-dictate-mic')"); }, '.wz-dictate'],
       ["a Board's More", async (t) => { await at(app, '#/page/zb', t); return press(said('More')); }, '.wz-view-menu'],

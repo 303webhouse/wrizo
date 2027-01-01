@@ -223,7 +223,8 @@ const RAW_BASELINE = {
   // TRUST, Dec 24: her Family Tree hands the stored list to the family chart's arithmetic (it tells a trashed Card from a gone one); what it lists comes from liveBoxes
   'store/familyTree.ts': 1,
   // MAPS, Dec 30: a Board to the new map and back. What it shows comes through liveBoxes; an act and its Undo are read-modify-writes of the whole stored list, so tombstones stay
-  'reorg/split/SplitBoard.tsx': 2,   // MAPS: the new map's keepMap and its Undo - an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
+  'studio/inside/InsideView.tsx': 3,   // the live boxes it is given, spread on their way to the Board's own keep: a room added, one thrown away (with its tombstone), a place laid out anew
+  'reorg/split/SplitBoard.tsx': 3,   // an act's own way back asks which boxes are hidden, so that a note it brings back loses its tombstone; MAPS: the new map's keepMap and its Undo - an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'studio/atlas/board.ts': 5,
   // (Fable, Dec 31: two more, the list of what lies off the land; it goes through liveBoxes in studio/atlas/board.ts offLand)
   'studio/atlas/Atlas.tsx': 5,   // MAPS: the open Board's own live boxes, through liveBoxes for the land and handed to board.ts, which reads them through liveBoxes (the fifth, Fable, Dec 31: the free place for a new Card, freeOnLand)
@@ -248,7 +249,7 @@ const RAW_BASELINE = {
                                     // + delete-for-good's clearReferencesTo (ledger 107): it REWRITES a board's stored array - the pins to a purged entry and
                                     //   their connectors become purge markers - so it must see every tombstone and marker already there and carry them
   'components/ConnectionsDrawerPanel.tsx': 1,   // connector-b: the board's own published snapshot (the editor's LIVE boxes), handed to getLinkPeersOfCard
-  'components/BoardEditor.tsx': 5,   // the board-meta lookup on open; a deck result's boxes (not stored ones); keepMap (MAPS): an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
+  'components/BoardEditor.tsx': 6,   // an Inside's Undo, through keepMap; the board-meta lookup on open; a deck result's boxes (not stored ones); keepMap (MAPS): an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'pages/CreateProject.tsx': 1,      // a deck result's boxes
   'store/boardKind.ts': 2,           // step 4 S1 (FIX, Dec 9): withNamedKind spreads the caller's own list the same way when it adds the board-meta (it read 1). W1: withHomeView's spread of the caller's own list when it adds the board-meta (a WRITE path: it must carry every tombstone it was handed; its kind / home-view reads go through liveBoxes)
   'store/boardStructure.ts': 1,      // a spread of the caller's own list
