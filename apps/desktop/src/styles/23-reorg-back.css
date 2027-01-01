@@ -72,6 +72,8 @@ input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its r
    width and moved by a transform only (pan and zoom), so nothing in the split reflows and the page never moves. */
 .wz-split-board{ display:flex; flex-direction:column; gap:8px; flex:1 1 auto; min-height:0; }
 .wz-split-board-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+/* with nothing in it to press (the map has its own marks, or her World has them in its row) it is not there: it lay over the map as a dark pill (Fable, Dec 31) */
+.wz-split-board-bar:not(:has(button)){ display:none; }
 .wz-split-board-views, .wz-split-board-zoom{ display:flex; gap:4px; }
 .wz-split-board-bar button{ min-width:26px; height:24px; padding:0 8px; background:none; border:1px solid var(--ink-border); border-radius:0; font-family:var(--font-ui); font-size:12px; color:var(--text-mid); cursor:pointer; }
 .wz-split-board-bar button[aria-pressed='true']{ border-color:var(--text-hi); color:var(--text-hi); }

@@ -217,7 +217,6 @@ export function OutlineProjection({ boxes, setBoxes, labelFor, onEditText, readO
           </ul>
         </section>
       ))}
-      {presets}
     </div>
   );
 }

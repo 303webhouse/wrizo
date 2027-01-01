@@ -1,6 +1,6 @@
 /* THE PRESETS' GALLERY (reorg/newWindow/BoardNew.tsx; Nick, Dec 31). Three parts in one window: where she stands, at the left; the presets as pictures, in the middle; the one she points at, large, at the right. */
-:root .wz-new[data-view='board']{ display:flex; flex-direction:column; width:min(1720px, calc(100vw - 80px)); height:min(900px, calc(100vh - 56px)); max-height:none; padding:30px 0 0; overflow:hidden; }
-.wz-new[data-view='board'] .wz-new-head{ flex:none; margin:0 36px 22px; }
+:root .wz-new:is([data-view='board'], [data-view='every']){ display:flex; flex-direction:column; width:min(1720px, calc(100vw - 80px)); height:min(900px, calc(100vh - 56px)); max-height:none; padding:30px 0 0; overflow:hidden; }
+.wz-new:is([data-view='board'], [data-view='every']) .wz-new-head{ flex:none; margin:0 36px 22px; }
 .wz-pg{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:292px minmax(0, 1fr) clamp(340px, 27vw, 480px); border-top:1px solid color-mix(in srgb, var(--text-hi) 12%, transparent); }
 .wz-pg-needs{ overflow-y:auto; padding:22px 14px 22px 22px; display:flex; flex-direction:column; gap:2px; }
 .wz-pg-needs .wz-new-search{ flex:none; height:42px; margin:0 0 14px; }
@@ -28,12 +28,18 @@
 .wz-new .wz-pg-start{ height:46px; padding:0 40px; border:0; border-radius:0; background:var(--pg-go, #3F5526); color:#FFFDF2; font:600 16px/1 var(--font-contentLabel); text-transform:none; letter-spacing:0; cursor:pointer; } .wz-new .wz-pg-start:is(:hover, :focus-visible){ filter:brightness(1.14); }
 
 /* the shape itself: her theme's inks. The way is the app's own green, or the theme's colour for what is the app's; brass is hers and is not used here */
-.wz-shape{ --s-note:color-mix(in srgb, var(--text-hi) 88%, var(--chrome-surface)); --s-way:var(--shape-way, #8EA457); --s-soft:color-mix(in srgb, var(--text-hi) 34%, transparent); fill:none; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.wz-shape{ --s-note:var(--sheet); --s-way:var(--shape-way, #8EA457); --s-soft:color-mix(in srgb, var(--text-hi) 34%, transparent); fill:none; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
 .wz-shape > path{ stroke:var(--s-way); stroke-width:9; } .wz-shape > path:is([data-k='dash'], [data-k='soft']){ stroke:var(--s-soft); stroke-width:6; } .wz-shape > path[data-k='dash']{ stroke-dasharray:20 18; } .wz-shape > path[data-k='fill']{ fill:var(--s-way); stroke:none; }
-.wz-shape .wz-shape-note > rect, .wz-shape[data-small] > rect{ fill:var(--s-note); stroke:none; } .wz-shape .wz-shape-note > path{ stroke:var(--chrome-surface); stroke-opacity:.42; stroke-width:13; stroke-linecap:butt; }
+.wz-shape .wz-shape-note > rect, .wz-shape[data-small] > rect{ fill:var(--s-note); stroke:color-mix(in srgb, var(--sheet-ink) 26%, transparent); stroke-width:3; } .wz-shape[data-small] > rect{ stroke-width:.3; } .wz-shape .wz-shape-note > path{ stroke:var(--sheet-ink); stroke-opacity:.5; stroke-width:13; stroke-linecap:butt; }
 .wz-shape[data-full] > path{ stroke-width:5; } .wz-shape[data-full] > path:is([data-k='dash'], [data-k='soft']){ stroke-width:3; }
-.wz-shape foreignObject > div{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:100%; height:100%; padding:6px 10px; color:#1E160D; font:600 27px/1.08 var(--font-contentLabel); text-align:center; overflow-wrap:anywhere; }
+.wz-shape foreignObject > div{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:100%; height:100%; padding:6px 10px; color:var(--sheet-ink); font:600 27px/1.08 var(--font-contentLabel); text-align:center; overflow-wrap:anywhere; }
 .wz-shape > text{ fill:var(--text-mid); font:500 34px/1 var(--font-contentLabel); text-anchor:middle; }
 .wz-shape[data-small] > path{ stroke-width:.9; } .wz-shape[data-small] > path[data-k='in']{ stroke:var(--s-way); stroke-width:1; }
 @media (max-width:1240px){ .wz-pg{ grid-template-columns:240px minmax(0, 1fr); } .wz-pg-look{ display:none; } }
 @media (max-width:1620px){ .wz-pg{ grid-template-columns:250px minmax(0, 1fr) 350px; } .wz-pg-tiles{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } .wz-pg-tile > .wz-shape{ height:122px; } }
+/* a Page's Sections as small sheets (components/PagePicture.tsx): her theme's own paper and ink. Where the paper is dark (Nomad's and Fugue's nights) it is a step lighter here, or a sheet would be lost on its ground */
+.wz-shape{ --sheet:var(--paper); --sheet-ink:var(--ink-on-paper); } :root[data-page='dark'] .wz-shape{ --sheet:color-mix(in srgb, var(--ink-on-paper) 13%, var(--paper)); }
+.wz-sheets .wz-sheet{ fill:var(--sheet); stroke:color-mix(in srgb, var(--sheet-ink) 24%, transparent); stroke-width:2; } .wz-sheets .wz-sheet-under{ fill:color-mix(in srgb, var(--sheet-ink) 12%, var(--sheet)); stroke:color-mix(in srgb, var(--sheet-ink) 30%, transparent); stroke-width:2; }
+.wz-sheets path{ stroke:var(--sheet-ink); stroke-opacity:.34; stroke-width:8; stroke-linecap:butt; } .wz-sheets path[data-m='h']{ stroke-opacity:.82; stroke-width:12; } .wz-sheets path[data-m='a']{ stroke:var(--s-way); stroke-opacity:1; stroke-width:12; stroke-linejoin:round; } .wz-sheets path[data-m='b']{ stroke-width:5; stroke-opacity:.5; } .wz-sheets path[data-m='s']{ fill:var(--s-way); stroke:none; }
+.wz-pg-tile > b > i{ float:right; margin:2px 0 0 8px; font-size:12.5px; font-style:normal; font-weight:500; color:var(--text-mid); }
+.wz-pg-look .wz-pg-makes{ margin:0; font-size:14.5px; line-height:1.55; color:color-mix(in srgb, var(--text-hi) 78%, transparent); }

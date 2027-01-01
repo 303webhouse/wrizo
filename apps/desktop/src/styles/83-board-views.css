@@ -3,12 +3,12 @@
 .wz-srow{ --fr:calc(190px + 96px * var(--wz-t, 0)); display:flex; flex-direction:column; gap:calc(18px + 8px * var(--wz-t, 0)); }
 :root .wz-srow .wz-srow-row:not(#_){ display:block; flex:none; min-width:0; max-width:none; margin:0; padding:0; border:0; background:none; }
 /* the color of a note here is the color of a note on the Board, in every look (05-machina.css, machina-v2.css, 06-flux-v2.css say it for the canvas alone) */
-:root[data-theme='machina']:not([data-page='light']) .wz-srow{ --card-stock:#23272B; --ink-on-card:#E6E8EA; }
-:root[data-theme='machina'][data-cast='neutral']:not([data-page='light']) .wz-srow{ --card-stock:#242220; --ink-on-card:#E6E2DB; }
-:root[data-theme='machina'][data-page='light'] .wz-srow{ --card-stock:#FFFFFF; --ink-on-card:#141414; }
-:root[data-theme='flux'] .wz-srow{ --card-stock:#0E1E31; --ink-on-card:#E8F6FA; }
-:root[data-theme='flux'][data-page='light'] .wz-srow{ --card-stock:#FFFFFF; --ink-on-card:#0F2430; }
-:root[data-theme='nomad'][data-nomad-room='dark'] .wz-srow{ --card-stock:color-mix(in srgb, var(--nomad-muted) 15%, var(--chrome-surface)); --ink-on-card:var(--nomad-ink); }
+:root[data-theme='machina']:not([data-page='light']) :is(.wz-srow, .board-outline){ --card-stock:#23272B; --ink-on-card:#E6E8EA; }
+:root[data-theme='machina'][data-cast='neutral']:not([data-page='light']) :is(.wz-srow, .board-outline){ --card-stock:#242220; --ink-on-card:#E6E2DB; }
+:root[data-theme='machina'][data-page='light'] :is(.wz-srow, .board-outline){ --card-stock:#FFFFFF; --ink-on-card:#141414; }
+:root[data-theme='flux'] :is(.wz-srow, .board-outline){ --card-stock:#0E1E31; --ink-on-card:#E8F6FA; }
+:root[data-theme='flux'][data-page='light'] :is(.wz-srow, .board-outline){ --card-stock:#FFFFFF; --ink-on-card:#0F2430; }
+:root[data-theme='nomad'][data-nomad-room='dark'] :is(.wz-srow, .board-outline){ --card-stock:color-mix(in srgb, var(--nomad-muted) 15%, var(--chrome-surface)); --ink-on-card:var(--nomad-ink); }
 .wz-srow-head{ display:flex; align-items:center; gap:10px; min-height:30px; margin:0 0 8px; }
 :root .wz-srow .wz-srow-head .board-lane-title:not(#_):not(#_){ flex:0 1 auto; box-sizing:border-box; width:auto; min-width:0; margin:0; padding:3px 6px; margin-left:-6px; border:0; border-radius:0; background:none; color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:calc(14px + 4px * var(--wz-t, 0)); font-weight:600; line-height:1.3; letter-spacing:0; text-transform:none; field-sizing:content; max-width:60ch; }
 .wz-srow-head input.board-lane-title:hover{ background:var(--drawn-fill) !important; }
@@ -73,6 +73,8 @@
 :root .wz-split-board-list .wz-srow{ --fr:150px; }
 
 /* THE OUTLINE: a sheet of lines, each with its number, its name, and how it goes on; the last line is always blank and waiting */
+/* the Outline is a sheet, of the notes' own paper (Nick, Dec 31: "very sparse, text-heavy ... thin") */
+.board-projection.board-outline{ --text-hi:var(--ink-on-card, var(--ink-on-paper)); --text-mid:color-mix(in srgb, var(--ink-on-card, var(--ink-on-paper)) 68%, transparent); --text-low:color-mix(in srgb, var(--ink-on-card, var(--ink-on-paper)) 52%, transparent); background:var(--card-stock, var(--paper)); color:var(--text-hi); }
 :root .board-projection.board-outline:not(#_){ box-sizing:border-box; max-width:calc(900px + 420px * var(--wz-t, 0)); margin:0 auto; padding:calc(20px + 14px * var(--wz-t, 0)) calc(26px + 20px * var(--wz-t, 0)) calc(30px + 20px * var(--wz-t, 0)); }
 .board-outline .board-outline-section{ margin-bottom:calc(16px + 8px * var(--wz-t, 0)); }
 :root .board-outline .board-outline-section-title:not(#_){ margin:0 0 6px; color:var(--text-hi); font-family:var(--font-label, var(--font-ui)); font-size:calc(15px + 4px * var(--wz-t, 0)); font-weight:600; letter-spacing:0; text-transform:none; }

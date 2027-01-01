@@ -504,10 +504,13 @@ export function BoardEditor({ id }: { id: string }) {
   const deckMain = deckSteps.filter(b => !b.parentId);
   // THE GUIDE AT A PRESET'S FOOT (board/PresetGuide.tsx), on the Board's own view: the step she has chosen, else the one the guide is on, else the first with nothing in it
   const [guideOff, setGuideOff] = useState(false), [guideId, setGuideId] = useState<string | null>(null), guideFresh = useRef(false);
-  const shapes = boardMode === 'open' && !isSystemBoard && boxes.some((b) => b.deckStep) ? shapedSets(boxes) : [], shaped = shapes.length > 0;
+  // (on the Storyboard and the Outline too: the same steps, one after another, with the same questions)
+  const shapes = (boardMode === 'open' || boardMode === 'storyboard' || boardMode === 'outline') && !isSystemBoard && boxes.some((b) => b.deckStep) ? shapedSets(boxes) : [], shaped = boardMode === 'open' && shapes.length > 0;
   const guideSteps = shapes.find((x) => x.some((b) => b.id === selectedId)) ?? shapes.find((x) => x.some((b) => b.id === guideId)) ?? shapes[shapes.length - 1] ?? [];
-  const guided = shaped && !guideOff && !popupBoxId && !deckWizardOpen && !narrowBoard, stepsDone = new Set(shapes.flat().filter((b) => kindled(id, b, boxes)).map((b) => b.id));
+  const guided = shapes.length > 0 && !guideOff && !popupBoxId && !deckWizardOpen && !narrowBoard, stepsDone = new Set(shapes.flat().filter((b) => kindled(id, b, boxes)).map((b) => b.id));
   const guideNow = !guided ? null : guideSteps.find((b) => b.id === selectedId)?.id ?? guideSteps.find((b) => b.id === guideId)?.id ?? guideSteps.find((b) => !stepsDone.has(b.id))?.id ?? guideSteps[0]?.id ?? null;
+  // off the Board the step the guide is on is brought to the middle of what she sees, clear of the guide itself
+  useEffect(() => { if (guideNow && boardMode !== 'open') document.querySelector(`[data-sb-card="${CSS.escape(guideNow)}"], [data-outline-row="${CSS.escape(guideNow)}"]`)?.scrollIntoView({ block: 'center', inline: 'nearest' }); }, [guideNow, boardMode]);
   const deckRewards = useDeckRewards(id, deckBoard, deckSteps.map(b => b.id), deckKindled, deckMain.map(b => b.id));
   const [walkCurId, setWalkCurId] = useState<string | null>(null);
   const [canUndo, setCanUndo] = useState(false);
@@ -2848,7 +2851,8 @@ export function BoardEditor({ id }: { id: string }) {
             {boardContent}
             {guided && guideNow && <PresetGuide steps={guideSteps} done={stepsDone} now={guideNow} focusFirst={guideFresh.current} onShut={() => setGuideOff(true)} onNow={(next) => { setSelectedId(null); setGuideId(next); }} onOpen={(next) => { const b = boxesRef.current.find((x) => x.id === next); if (b) openCard(b); }}
               onAnswer={(next, body) => { const b = boxesRef.current.find((x) => x.id === next); if (b) commitText(next, noteWords({ ...noteParts(b.text, true, b.head), body })); }} />}
-            {shaped && guideOff && !popupBoxId && !narrowBoard && <button type="button" className="wz-guide-back" data-guide-back="" onClick={() => { guideFresh.current = true; setGuideOff(false); }}>{t('stepGuideBack')}</button>}
+            {guided && guideNow && boardMode !== 'open' && <style>{`.wz-srow [data-sb-card="${CSS.escape(guideNow)}"]{outline:3px solid var(--brass)}.board-outline [data-outline-row="${CSS.escape(guideNow)}"]{box-shadow:-10px 0 0 -7px var(--brass)}`}</style>}
+            {shapes.length > 0 && guideOff && !popupBoxId && !narrowBoard && <button type="button" className="wz-guide-back" data-guide-back="" onClick={() => { guideFresh.current = true; setGuideOff(false); }}>{t('stepGuideBack')}</button>}
             {boardH && <BoardEdge strip={!holdsLand || boardMode !== 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={() => { lineDown(); onAddCard(); }}
               onLine={() => { if (lineWaits || threadArmedFrom != null) lineDown(); else if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = true; setLineWaits(true); } }}

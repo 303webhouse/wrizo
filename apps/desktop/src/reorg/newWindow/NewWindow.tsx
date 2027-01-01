@@ -22,6 +22,7 @@ import { openInText } from '../pageStage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { getJournalEntry } from '../../store/persistence';
 import { closeNew, type NewAsk } from './newAsk';
+import { EveryPreset } from './EveryPreset';
 import { askImport } from '../importWindow/importAsk';
 import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, placeNow, startPick, where, type Making } from './make';
 import { plansOn } from '../../store/plansGate';
@@ -49,12 +50,14 @@ const everyday = (): readonly string[] => PRESETS.filter((p) => familyOf('preset
 const listOf = (tile: Tile): readonly string[] => (tile === 'blank' ? everyday() : tile === 'poem' ? POEMS : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_LISTS[tile].filter((id) => tile !== 'story' || id !== 'poem') : []);
 // EVERY PRESET BY FAMILY, under the doors' own names (Fable, Dec 25, 1:42 am: "Story, Script, Poem, Paper, Work, Board, by name inside each; typing in the box gives one flat list"). Each door takes these of the library's families; every Board stands under Board
 type Group = 'story' | 'script' | 'poem' | 'paper' | 'work' | 'everyday' | 'board';
-const GROUPS: readonly { id: Group; word: DeskTermId; families: readonly FamilyId[] }[] = [
-  { id: 'story', word: 'doorStory', families: ['fiction', 'nonfiction', 'game'] }, { id: 'script', word: 'doorScript', families: ['script'] }, { id: 'poem', word: 'nwPoem', families: ['poetry'] },
-  { id: 'paper', word: 'doorPaper', families: ['academic'] }, { id: 'work', word: 'doorWork', families: ['business', 'journalism'] }, { id: 'everyday', word: 'nwEveryday', families: ['everyday'] },   // (no tile of its own: the eight are as Nick approved them)
-  { id: 'board', word: 'nwBoard', families: [] },
+const GROUPS: readonly { id: Group; word: DeskTermId; line: DeskTermId; families: readonly FamilyId[] }[] = [
+  { id: 'story', word: 'doorStory', line: 'nwStoryLine', families: ['fiction', 'nonfiction', 'game'] }, { id: 'script', word: 'doorScript', line: 'nwScriptLine', families: ['script'] }, { id: 'poem', word: 'nwPoem', line: 'nwPoemLine', families: ['poetry'] },
+  { id: 'paper', word: 'doorPaper', line: 'nwPaperLine', families: ['academic'] }, { id: 'work', word: 'doorWork', line: 'nwWorkLine', families: ['business', 'journalism'] }, { id: 'everyday', word: 'nwEveryday', line: 'nwEverydayLine', families: ['everyday'] },   // (no tile of its own: the eight are as Nick approved them)
+  { id: 'board', word: 'nwBoard', line: 'nwBoardLine', families: [] },
 ];
 const groupOf = (x: { kind: string; family: FamilyId | null }): Group => (x.kind === 'deck' ? 'board' : GROUPS.find((g) => x.family !== null && g.families.includes(x.family))?.id ?? 'story');
+// what a tile's own short list offers stands first in its family, in that order (a novel before a collage essay); the rest by name
+const standsAt = (g: Group, x: { kind: string; id: string }): number => { const at = x.kind === 'preset' && g !== 'board' && g !== 'everyday' ? listOf(g).indexOf(x.id) : -1; return at < 0 ? 99 : at; };
 const fill = (s: string, vals: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vals[k] ?? m);
 const Art = ({ d, size = 30 }: { d: string; size?: number }) => <svg viewBox="0 0 28 28" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>;
 
@@ -78,7 +81,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
   const [open, setOpen] = useState<Tile | 'place' | null>(null);
   const [query, setQuery] = useState('');
   const [bring, setBring] = useState(false);   // "Bring One In" opens her presets with the file chooser asking
-  const [only, setOnly] = useState<Group | null>(null);   // a tile's "More…" shows its own family alone
+  const [only, setOnly] = useState<Group | null>(null);   // a tile's "More…" opens the gallery at its own family
   const mine = useMyPresets(), myBoards = useMyBoardPresets();
   const mineCount = mine.length + myBoards.length;
   // My Presets goes with the Plans switch (a device that asked for ?plans=0 has neither, as at the old doors)
@@ -89,8 +92,8 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
   const items = useMemo(() => newList(t), [t]);   // reorg/newWindow/newList.ts: Find or Do offers these too
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
   const found = useMemo(() => (query.trim() ? newSearch(items, query) : []), [items, query]);
-  const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
-    .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query, only]);
+  const groups = useMemo(() => (query.trim() ? [] : GROUPS
+    .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => standsAt(g.id, a) - standsAt(g.id, b) || a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query]);
   // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
   const names = useMemo(() => newNames(items), [items]);
   const tagOf = (x: (typeof items)[number]): string => newTag(t, names, x);
@@ -100,14 +103,6 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
   // the Sections a preset makes, as a tip on the pointer (the old door list showed them on a plate)
   const makesOf = (id: string): string | undefined => { const p = PRESETS.find((x) => x.id === id); return p ? `${t('doorItMakes')}: ${bornParts(p).join(' · ')}` : undefined; };
   const noteOf = (id: string, name: string) => { const note = PRESET_NOTES[id]; return note ? <PresetNoteButton id={id} name={name} note={note} /> : null; };
-  // under a family's heading only a Plan needs saying; in the flat list, where two of a name stand side by side, each says what it is
-  const row = (x: (typeof items)[number], key: string, tag: string) => (
-    <li key={key}>
-      <button type="button" data-new-preset={x.id} title={x.kind === 'preset' ? makesOf(x.id) : undefined} onClick={() => pick(x.kind, x.id)}><span>{x.name}</span>{tag && <i>{tag}</i>}</button>
-      {x.kind === 'preset' && noteOf(x.id, x.name)}
-      {VISUAL_PRESETS.filter((v) => v.id === x.id).map((v) => <PresetNoteButton key={v.id} id={v.id} name={x.name} note={v.note} />)}
-    </li>
-  );
   // a press makes and shuts: the window never stands over what it has made
   const made = (act: () => void) => { closeNew(); act(); };
 
@@ -142,41 +137,11 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
 
   let body: ReactNode;
   if (view === 'every') {
-    // what she used lately stands first (rule 1), while she has typed nothing
-    const recent = query.trim() || only ? [] : recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
-    body = (
-      <div className="wz-new-every">
-        <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setOnly(null); setQuery(e.target.value); }} />
-        {/* My Presets stands here always, with its own door for bringing in a preset file, even when she has none (Fable, Dec 25, 5:30 am) */}
-        {mineOn && !query.trim() && !only && (
-          <div className="wz-new-mine" data-new-mine-row="">
-            <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')}{mineCount > 0 && <span> {mineCount}</span>}</button>
-            <button type="button" className="wz-new-link" data-new-bring="" onClick={() => { setBring(true); setView('mine'); }}>{t('myPresetBringIn')}</button>
-          </div>
-        )}
-        {recent.length > 0 && (
-          <div className="wz-new-recent" data-new-recent="">
-            <h3>{t('doorRecent')}</h3>
-            <ul className="wz-new-found">{recent.map((x) => row(x, `recent-${x.kind}-${x.id}`, tagOf(x)))}</ul>
-          </div>
-        )}
-        {query.trim() ? (
-          <ul className="wz-new-found" data-new-found="">
-            {found.map((x) => row(x, `${x.kind}-${x.id}`, tagOf(x)))}
-            {!found.length && <li className="wz-new-none">{t('nwNothing')}</li>}
-          </ul>
-        ) : (
-          <div className="wz-new-groups" data-new-found="">
-            {groups.map(({ g, rows }) => (
-              <section key={g.id} data-new-group={g.id}>
-                <h3>{t(g.word)}</h3>
-                <ul className="wz-new-found">{rows.map((x) => row(x, `${x.kind}-${x.id}`, x.kind === 'structure' ? t('nwPlan') : ''))}</ul>
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
-    );
+    // what she used lately stands first (rule 1), while she has typed nothing. My Presets stands here always, with its own door for bringing in a preset file, even when she has none (Fable, Dec 25, 5:30 am)
+    const recent = query.trim() ? [] : recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
+    body = <EveryPreset groups={groups.map(({ g, rows }) => ({ id: g.id, word: g.word, line: g.line, rows }))} found={found} query={query} onQuery={setQuery} recent={recent} tagOf={tagOf} first={only}
+      onPick={(x) => pick(x.kind, x.id)} noteOf={(x) => (x.kind === 'preset' ? noteOf(x.id, x.name) : VISUAL_PRESETS.filter((v) => v.id === x.id).map((v) => <PresetNoteButton key={v.id} id={v.id} name={x.name} note={v.note} />))}
+      mine={mineOn ? { count: mineCount, open: () => setView('mine'), bring: () => { setBring(true); setView('mine'); } } : null} />;
   } else {
     body = (
       <>
@@ -231,7 +196,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
       <div ref={root} className="wz-new" role="dialog" aria-modal="true" aria-label={t('nwTitle')} data-new-window="" data-view={view} onKeyDown={onKey}>
         <div className="wz-new-head">
           {view !== 'tiles' && <button type="button" className="wz-new-link" data-new-back="" onClick={() => setView('tiles')}>‹ {t('nwBack')}</button>}
-          <h2>{t('nwTitle')}</h2>
+          <h2>{t(view === 'every' ? 'nwEvery' : 'nwTitle')}</h2>
           <div className="wz-new-place">
             <button type="button" data-new-place="" aria-expanded={open === 'place'} aria-haspopup="true" onClick={() => setOpen((o) => (o === 'place' ? null : 'place'))}>{place === null ? placeName : fill(t('nwGoesIn'), { name: placeName })} <span aria-hidden="true">▾</span></button>
             {open === 'place' && (
