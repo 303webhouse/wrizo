@@ -30,6 +30,7 @@
 // `.click()` on a real <input> — no special fidelity claim beyond a click,
 // same standing discipline as B1's own Restore button.
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { srcText } from '../global-css.mjs';

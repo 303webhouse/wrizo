@@ -12,6 +12,7 @@
 //   M1 (mutant) K1's predicate run on today's Arbor's readings goes red; M2 K3's run on the redesign's goes red (each read is the other's mutant)
 process.env.WS_ARBOR2 = process.env.WS_ARBOR2 || 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });

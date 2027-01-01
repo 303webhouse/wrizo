@@ -80,6 +80,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 import { listOn, rowMenu, pick, boxHead } from './one-list/doors.mjs';
 // PARKED (FIX, Dec 25; Fable, 4:05 am: "The old three go to the parked side with it"): the lines marked //> below read the three old pop-outs - a Project's row that opens its list, the door cards and
 // Recent in Pages, the Unfiled panel and its foot. Their subjects now: fix-one-list-dec25.mjs (the list's tabs, rows and menus; L13 Box Settings kept; L14 nothing of hers out of reach), pin-menu.mjs,

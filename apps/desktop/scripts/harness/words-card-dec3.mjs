@@ -11,6 +11,7 @@
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/words-card-dec3.mjs
 import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 
 const checks = [];
 // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:

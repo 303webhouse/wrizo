@@ -16,6 +16,7 @@
 // Run: node apps/desktop/scripts/harness/th1.mjs   (from apps/desktop, with
 // dist-web freshly built via `pnpm run build:web`).
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
