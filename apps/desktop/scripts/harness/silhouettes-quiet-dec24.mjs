@@ -1,4 +1,5 @@
 // THE WALK, Dec 24 (POLISH, Fable's 7:22 am: "until a figure stands, the seven parts, their locks and the colours are not drawn"). Before she picks anybody the bar showed seven grey dashes with locks and no word.
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   P   premise: the Silhouettes stand with nobody pressed
 //   Q   the seven parts, their locks and the colours are not drawn, and cannot be reached by Tab
 //   D   one press on a figure draws them all
@@ -34,7 +35,7 @@ try { await withHarness(async (app) => {
     const tag = `${width}`;
     await app.emulateDpr(1, width, height);
     await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-atlas','0'); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','machina'); true");
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-atlas','0'); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','machina'); true");
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 30000);
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'sq-map', text: 'Land', pageType: 'board', boxes: [meta], createdAt: T, origin: null })}); window.wrizoFlushNow(); true`);

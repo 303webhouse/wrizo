@@ -1,4 +1,5 @@
 // SILHOUETTES: KEEP, THE SCREEN (INK, Dec 24; Fable's order of 12:46 am). The real app, a real pointer, real keys. Hosted (Fable runs it; no lane starts a hosted run until L111's pair is read).
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   K1 Keep stands in the bar before Roll Again, quiet until somebody is pressed; K2 pressed, it makes one nameless Person with only the kept person in its Portrait; K3 "Kept · Undo" where it stood, the new Card open, her caret in it
 //   K4 Undo puts back exactly what stood there; K5/K6 a Card she has named stays after Undo; K7 reload: the same person, key for key; K8 with a Person's Card selected it says Keep and the person takes the Portrait; K9 Undo points back at her picture
 //   K10 nothing is sent. (The newer-press-wins join of two devices, the readers of a Card's lines and the exports are the browserless keep-writes-dec24 J1/J2 and keep-readers-dec24.)
@@ -54,7 +55,7 @@ async function run(app, width, height) {
 
   await app.emulateDpr(1, width, height);
   await app.goto('/');
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';

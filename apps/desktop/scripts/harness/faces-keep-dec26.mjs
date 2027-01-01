@@ -1,4 +1,5 @@
 // FACES, KEEP AND THE PLACES (INK; Fable's cast\brief.md, sections 3, 5 and 6). Machina, seeded through the seams; real presses. A Person Card whose words say bald and fifty.
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   FK1  the Card's Faces row: the first ones who walk in are near what the Card says; their name and first line stand under the large one
 //   FK2  Keep: the window shuts and the Portrait holds the names of the parts, the age, the build and the mood, and nothing else
 //   FK3  one Ctrl + Z takes it back
@@ -49,7 +50,7 @@ await withHarness(async (app) => {
 
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams', 40000);
   await until("!document.querySelector('.wz-splash')", 'splash gone');

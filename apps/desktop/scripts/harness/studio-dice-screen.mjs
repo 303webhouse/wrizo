@@ -1,4 +1,5 @@
 // STUDIO'S DICE ON A BOARD, THE SCREEN (TUTOR-B; Fable, Dec 22, 12:05 pm: "Nick said yes to STUDIO's first slice, so the door is yours": one small dice mark at the foot of every Board, laid over the canvas as the zoom bar is
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 // and clear of it; a tray with Roll, Room and Names; shut at every visit, nothing remembered; not in the Feedback tab, and "No AI" leaves it alone). The real app, a real pointer. The D numbers are the plan's.
 //   D7   no press makes a request of its own: fetch, XHR and beacons are recorded across every press; the only ones allowed are the app's own save and settings calls (it makes them with no tray at all), and none of
 //        those carries a rolled name she did not press. A probe the check sends itself proves the record sees a request
@@ -64,7 +65,7 @@ async function run(app, part) {
   const seed = async ({ noAi = false, width = 1366, height = 768 } = {}) => {
     await app.emulateDpr(1, width, height);
     await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
     await app.reload();
     await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
     await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';
@@ -283,7 +284,7 @@ async function moved(app) {
   const ctrlZ = () => ev("(() => { document.activeElement?.blur?.(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); return null; })()");
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';
@@ -346,7 +347,7 @@ async function dress(app) {
   const press = async (sel, wait = 400) => { const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e || e.disabled) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(r.height / 2, 14)) } : null; })()`); if (!at) return false; await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait); return true; };
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null`);
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { window.wrizoCreateJournalPage({ id: 'dd-b', text: 'Salt road', pageType: 'board', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 'dd-varn', kind: 'text', text: 'Varn', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1 }] }); window.wrizoFlushNow(); return null; })()`);

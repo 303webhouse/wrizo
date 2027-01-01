@@ -115,7 +115,7 @@ export default function Atlas(p: AtlasProps) {
   /** what lies over the map: the room it leaves clear, and where the list and the row stand */
   const clear = useRef({ l: 16, r: 16, t: 60, b: 62 }), laying = useRef<[HTMLElement, number, number, number, number, string][]>([]);
   const off = useMemo(() => offLand(p.boxes, (id) => props.current.pinName(id)), [p.boxes]);
-  const showKey = legend ?? (wide || off.length > 0);
+  const showKey = legend ?? ((wide && !p.scoped) || off.length > 0);   // beside a Page the map has the room, and its legend waits to be asked for
 
   // her Board as the map wants it; the land is worked out again only when the land she keeps is another one
   const record = landRecord(liveBoxes(p.boxes).find((b) => b.kind === 'board-meta')?.land);
@@ -493,7 +493,7 @@ export default function Atlas(p: AtlasProps) {
       {p.quiet?.size ? <style>{[...p.quiet].map((q) => `.wz-split-atlas g[data-id="${CSS.escape(q)}"]`).join(',') + '{opacity:.3}'}</style> : null}
       {lies ? <div ref={sheet} className="wz-atlas-sheet" data-atlas-ui="" style={lies} /> : null}
       <div className="wz-atlas-top" data-atlas-ui="">
-        {top('dice', t('terrainDoor'), () => { if (dicing) { random(); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
+        {top('dice', t('terrainDoor'), () => { if (dicing) { setDicing(false); return; } stage.current?.pick(null); setPad(null); setTyping(null); setDicing(true); if (!five || on < 0) random(); }, dicing)}
         {top('blank', t('atlasEmpty'), wipe)}
         {([['less', t('reorgSplitZoomOut'), 1 / 1.6], ['more', t('reorgSplitZoomIn'), 1.6]] as const).map(([k, n, by]) => <button key={k} type="button" className="is-bare" data-atlas-act={k} title={n} aria-label={n} onClick={() => nearFar.current(by)}><Icon k={k} /></button>)}
         {top('whole', t('atlasWhole'), () => stage.current?.whole())}

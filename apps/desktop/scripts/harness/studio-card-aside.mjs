@@ -1,4 +1,5 @@
 // A CARD OPENS AT THE SIDE WHILE THE DICE TRAY IS OPEN (TUTOR-B; Fable, Dec 22, 8:58 pm: "With the tray open, a Card opens at the side, not in the middle"; again in today-dec23.md). The real app, a real pointer.
+// (Fable, Dec 31: no Board shows the die to a writer any more. 'wrizo-die' = '1' is a builder's key that shows it, so that what is in the tray stays checked here; that no writer sees it is import-board-dec31's to say.)
 //   A1  with the tray shut a Card opens in the middle, over the blurred Board, as before
 //   A2  with the tray open it opens at the Board's right, wholly above the tray, and the Board is not blurred
 //   A3  the tray stays pressable with the Card open
@@ -51,7 +52,7 @@ await withHarness(async (app) => {
   const board = async ({ theme = 'machina', room = null, page = 'dark', width = 1366, height = 768 } = {}) => {
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(300);
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page, fade: 'on' }))}); localStorage.setItem('wrizo-theme', ${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad', '1');" : ''} history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-die','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page, fade: 'on' }))}); localStorage.setItem('wrizo-theme', ${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad', '1');" : ''} history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/'); null`);
     await ev('window.__was = 1; null');
     await app.reload();
     await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);

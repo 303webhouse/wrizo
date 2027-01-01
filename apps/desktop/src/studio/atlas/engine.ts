@@ -155,6 +155,9 @@ void main(){ if(side>.5){ o=vec4(pow(wall(),vec3(1./2.2)),1.); return; }
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
 const LOOK = [ARBOR, NOMAD, MACHINA, FLUX, FUGUE, INKWASH, SEACHART, HEXES + HEXLAND], FOV = 28 * Math.PI / 180;
+/** a texture, and what is drawn into one */
+const texture = (gl: WebGL2RenderingContext, w: number, h: number, ifmt: number, fmt: number, type: number, min: number, mag: number, mip?: number): WebGLTexture => { const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); if (mip) gl.texStorage2D(gl.TEXTURE_2D, mip, ifmt, w, h); else gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+const target = (gl: WebGL2RenderingContext, t: WebGLTexture): WebGLFramebuffer => { const f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
 export class MapView {
   gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; tw: number; th: number; jw: number; jh: number; count = 0; vao: WebGLVertexArrayObject; empty: WebGLVertexArrayObject;
   P: Record<string, { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }> = {}; T: Record<string, WebGLTexture>; F: Record<string, WebGLFramebuffer>;
@@ -169,14 +172,15 @@ export class MapView {
     this.tw = tw; this.th = Math.round(tw / A); this.jw = jw; this.jh = Math.round(jw / A);
     this.ahead = gl.getExtension('KHR_parallel_shader_compile');
     for (const [k, f] of [['shape', SHAPE], ['seedj', SEEDJ], ['flood', FLOOD], ['light', LIGHT]]) this.begin(k, QUAD, f);
-    const tex = (w: number, h: number, ifmt: number, fmt: number, type: number, min: number, mag: number, mip?: number) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (mip) gl.texStorage2D(gl.TEXTURE_2D, mip, ifmt, w, h); else gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-    const fb = (t: WebGLTexture) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
+    const tex = (...a: [number, number, number, number, number, number, number, number?]) => texture(gl, ...a), fb = (t: WebGLTexture) => target(gl, t);
     const HF = gl.HALF_FLOAT, F16 = gl.RGBA16F, LIN = gl.LINEAR;
     this.T = { land: tex(GW, GH, gl.RGBA16F, gl.RGBA, gl.FLOAT, LIN, LIN), shape: tex(this.tw, this.th, F16, gl.RGBA, HF, gl.LINEAR_MIPMAP_LINEAR, LIN, 8), a: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), b: tex(this.jw, this.jh, F16, gl.RGBA, HF, gl.NEAREST, gl.NEAREST), light: tex(this.tw, this.th, F16, gl.RGBA, HF, LIN, LIN), lines: tex(2048, 1280, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, LIN), towns: tex(GW, GH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN), none: tex(4, 4, gl.R8, gl.RED, gl.UNSIGNED_BYTE, LIN, LIN) };
     gl.bindTexture(gl.TEXTURE_2D, this.T.lines); gl.generateMipmap(gl.TEXTURE_2D);
     this.F = { shape: fb(this.T.shape), a: fb(this.T.a), b: fb(this.T.b), light: fb(this.T.light) }; if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) throw new Error('no half floats to draw into'); this.empty = gl.createVertexArray(); this.mesh(640, 400);
     this.sun = [-.55, .60, .62]; this.seed = 3; this.rough = 1; this.gully = 1; this.zs = .25; this.style = 0; this.night = 0; this.frame = 1; this.cam = { x: A / 2, y: .5, zoom: 1, tilt: 0, turn: 0 }; this.relief = .155; this.pad = { l: 0, r: 0, t: 0, b: 0 };
   }
+  /** The land worked out with so many points across: the same land, finer or coarser. It is worked out anew at the next picture. */
+  finer(tw: number): void { if (tw === this.tw) return; const gl = this.gl; this.tw = tw; this.th = Math.round(tw / A); for (const k of ['shape', 'light'] as const) { gl.deleteFramebuffer(this.F[k]); gl.deleteTexture(this.T[k]); this.T[k] = texture(gl, this.tw, this.th, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, k === 'shape' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, k === 'shape' ? 8 : undefined); this.F[k] = target(gl, this.T[k]); } this.stale = true; }
   // A GRAPHICS DRIVER CAN TAKE SECONDS OVER A PROGRAM (Windows above all), and must not hold her window while it does. So each is begun and left alone, each look is a program of its own, begun when it is first asked for,
   // and until it is ready the look before it stands.
   begin(k: string, v: string, f: string): void { const gl = this.gl, p = gl.createProgram()!, S = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, text]) => { const o = gl.createShader(t as number)!; gl.shaderSource(o, text as string); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); this.making[k] = { p, S }; }
