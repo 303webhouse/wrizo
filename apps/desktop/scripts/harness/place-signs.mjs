@@ -94,12 +94,16 @@ await withHarness(async (app) => {
   const room = await look('.wz-world .board-canvas');
   const t = await q("(() => { const r = document.querySelector('.wz-world [data-split-box=\"tern\"] .wz-place-sign').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
   await press(t);
-  const roomOpen = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"]'); const p = document.querySelector('[data-world-panel=\"timeline\"]'); if (!d || !p) return null; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); return { inTimeline: Math.abs(a.left - b.left) <= 2, words: d.querySelector('.board-popup-editor')?.textContent }; })()");
+  // SUCCESSOR (FIX, Jan 1: L137's World room has one list panel at the Map's right, where a Card opens). The old line:
+  //> const roomOpen = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"]'); const p = document.querySelector('[data-world-panel=\"timeline\"]'); if (!d || !p) return null; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); return { inTimeline: Math.abs(a.left - b.left) <= 2, words: d.querySelector('.board-popup-editor')?.textContent }; })()");
+  const roomOpen = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"]'); const p = document.querySelector('[data-world-panel]:not([data-world-panel=\"map\"])'); if (!d || !p) return null; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); return { inTimeline: Math.abs(a.left - b.left) <= 2, words: d.querySelector('.board-popup-editor')?.textContent }; })()");
   await q("document.querySelector('[data-world-close]')?.click(); null"); await sleep(600);
   await q("document.querySelector('.wz-world [data-split-zoom=\"in\"]').click(); null"); await sleep(900);
   const zoomed = await look('.wz-world .board-canvas');
   await shot('signs-room-zoomed');
-  ok('B4: in the room one press opens the Card in the Timeline\'s place; zoomed in, the words keep their size', room.signs.length === 2 && !!roomOpen && roomOpen.inTimeline && /Tern Light/.test(roomOpen.words ?? '') && zoomed.signs.every((s) => Math.abs(s.font - 16) < 0.8), J({ room: fontsOf(room), roomOpen, zoomed: fontsOf(zoomed) }));
+  // SUCCESSOR (FIX, Jan 1: the same). The old line:
+  //> ok('B4: in the room one press opens the Card in the Timeline\'s place; zoomed in, the words keep their size', room.signs.length === 2 && !!roomOpen && roomOpen.inTimeline && /Tern Light/.test(roomOpen.words ?? '') && zoomed.signs.every((s) => Math.abs(s.font - 16) < 0.8), J({ room: fontsOf(room), roomOpen, zoomed: fontsOf(zoomed) }));
+  ok('B4: in the room one press opens the Card in the list\'s place; zoomed in, the words keep their size', room.signs.length === 2 && !!roomOpen && roomOpen.inTimeline && /Tern Light/.test(roomOpen.words ?? '') && zoomed.signs.every((s) => Math.abs(s.font - 16) < 0.8), J({ room: fontsOf(room), roomOpen, zoomed: fontsOf(zoomed) }));
   // zoomed out to the Board's third step and below: MOBILE-B's plan says which names stand and which places are dots
   for (let i = 0; i < 3; i += 1) { await q("document.querySelector('.wz-world [data-split-zoom=\"out\"]').click(); null"); await sleep(500); }
   await sleep(900);

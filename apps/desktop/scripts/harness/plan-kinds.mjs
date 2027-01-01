@@ -292,7 +292,9 @@ await withHarness(async (app) => {
   const p1 = { world: await doorOf('pk-world'), storyboard: await doorOf('pk-story'), blank: await doorOf('pk-unknown') };
   // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
   //> ok('P1: Presets open the Story door on a World Board, the Visual door on a Storyboard Board, and none on a Blank one', J(p1.world?.open) === J(['story']) && J(p1.storyboard?.open) === J(['visual']) && J(p1.blank?.open) === J([]), J(p1));
-  ok('P1 [New successor]: the Story family stands first on a World Board, the Visual family on a Storyboard Board, and a Blank one keeps New\'s own order', p1.world?.[0] === 'story' && p1.storyboard?.[0] === 'visual' && J(p1.blank) === J(['story', 'script', 'paper', 'work', 'visual']), J(p1));
+  // SUCCESSOR (FIX, Jan 1: L137 stands New's gallery by eight parts, in one order on every Board (needs.ts)). The old line:
+  //> ok('P1 [New successor]: the Story family stands first on a World Board, the Visual family on a Storyboard Board, and a Blank one keeps New\'s own order', p1.world?.[0] === 'story' && p1.storyboard?.[0] === 'visual' && J(p1.blank) === J(['story', 'script', 'paper', 'work', 'visual']), J(p1));
+  ok('P1 [New successor]: the eight parts stand in one order on a World, a Storyboard and a Blank Board alike', [p1.world, p1.storyboard, p1.blank].every((p) => J(p) === J(['start', 'shape', 'people', 'world', 'case', 'win', 'sort', 'draw'])), J(p1));
 
   ok('Z1: every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached.slice(0, 8)));
 });
