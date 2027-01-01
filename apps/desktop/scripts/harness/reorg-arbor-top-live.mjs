@@ -163,8 +163,11 @@ await withHarness(async (app) => {
   const t0b = (x) => !!x.day && !x.live && x.noDoor === true && !x.classic;
   ok('T0-B the reorg\'s top bar stands in Arbor under ?reorg=1 with no preview door (plateau.top on), and not in the classic Plateau, nor without the switch', t0b({ day, live, noDoor, classic }), { door: !!day, live, noDoor, classic });
   ok('MUT-T0-B the same reading with the cell off (no top bar without the door) turns T0-B\'s test red', !t0b({ day, live, noDoor: false, classic }), { noDoor: false });
-  ok('T1 on Section 2 the bar reads the Drawer, the Page and "2 of 3", with the Section\'s tag (C) just before its name',
-    !!day && /Fiction/i.test(day.text) && /The Mill/.test(day.text) && /2 of 3/.test(day.text) && !!day.tag && day.tag.slot === 'c' && day.tag.beforeName, day && { text: day.text, tag: day.tag });
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('T1 on Section 2 the bar reads the Drawer, the Page and "2 of 3", with the Section\'s tag (C) just before its name',
+  //>   !!day && /Fiction/i.test(day.text) && /The Mill/.test(day.text) && /2 of 3/.test(day.text) && !!day.tag && day.tag.slot === 'c' && day.tag.beforeName, day && { text: day.text, tag: day.tag });
+  ok('T1 on Section 2 the bar reads the Drawer, the Page and "2/3", with the Section\'s tag (C) just before its name',
+    !!day && /Fiction/i.test(day.text) && /The Mill/.test(day.text) && /\b2\/3\b/.test(day.text) && !!day.tag && day.tag.slot === 'c' && day.tag.beforeName, day && { text: day.text, tag: day.tag });
   ok('T2 the names are not bare buttons and the bar holds one row (names, stages, search door on one line inside the bar)', t2(day), day && { names: day.names.map((n) => [n.text, n.btnBg, n.btnBorder]), bar: day.bar, search: day.search, namesBox: day.namesBox });
   const wrapped = day && day.search ? { ...day, search: { ...day.search, t: day.search.t + 30, b: day.search.b + 30 } } : null;
   ok('MUT-T2 a reading with the search door wrapped under the names turns T2\'s test red', !!wrapped && wrapped.search.t !== day.search.t && !t2(wrapped), wrapped && wrapped.search);

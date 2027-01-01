@@ -35,6 +35,8 @@ await hand('ARBOR-RHIZOME', 9, async (k) => {
   k.ok('U4 it only ever grows, its long stems together, and is whole at the goal', grew && last.every((x) => x === 1) && half.every((x) => x > 0.2), { grew, whole: last.every((x) => x === 1), half: half.map((x) => x.toFixed(2)) });
 
   const say = () => k.ev('window.wrizoRhizome?.() ?? null');
+  // at rest: what shows has come all the way to what her words have earned (its last part of a percent takes seconds)
+  const still = async () => { let r = await say(); for (let i = 0; i < 60 && r && r.shown !== r.target; i += 1) { await sleep(150); r = await say(); } return r; };
   const type = async (from, to, gap = 12) => { for (const w of WORDS.slice(from, to)) { await k.app.typeKeys(`${w} `); await sleep(gap); } };
   await k.window(1536, 864, 1); await k.fresh();
   await k.ev("window.wrizoTheme.set('plateau'); localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'rhizome' })); window.wrizoSetWritingGoal({ n: 24, unit: 'words' }); null"); await sleep(400);
@@ -49,11 +51,11 @@ await hand('ARBOR-RHIZOME', 9, async (k) => {
   k.ok('L1 three words grow it over many frames, no step more than a third of the way, nothing drawn again', moving.length >= 12 && Math.max(...steps) < (end.shown - seen[0][1]) * 0.34 && end.whole === w0 && Math.abs(end.shown - end.target) < 0.01, { frames: moving.length, most: Math.max(...steps).toFixed(4), from: seen[0][1], to: end.shown, whole: [w0, end.whole] });
   // L2: Draft to Free Write
   await type(4, 12); await sleep(2600);
-  const before = await say();
+  const before = await still();
   await k.ev("[...document.querySelectorAll('.desk-mode-tab')].find((b) => /free write/i.test(b.textContent)).click(); null"); await sleep(1600);
-  const after = await say(), moved = after ? Math.max(...after.stems.map((s, i) => Math.max(Math.abs(s.x0 - before.stems[i].x0), Math.abs(s.y0 - before.stems[i].y0), Math.abs(s.x1 - before.stems[i].x1), Math.abs(s.y1 - before.stems[i].y1)))) : null;
+  const after = await still(), moved = after ? Math.max(...after.stems.map((s, i) => Math.max(Math.abs(s.x0 - before.stems[i].x0), Math.abs(s.y0 - before.stems[i].y0), Math.abs(s.x1 - before.stems[i].x1), Math.abs(s.y1 - before.stems[i].y1)))) : null;
   const hole = await k.ev("(() => { const e = document.querySelector('.arbor2-fluid'); return e ? { waits: e.hasAttribute('data-waits'), mask: getComputedStyle(e).maskImage.slice(0, 9), at: Number(getComputedStyle(e.firstChild).opacity) } : null; })()");
-  k.ok('L2 from Draft to Free Write every stem is where it was, and a hole stands for her words', after && after.stems.length === before.stems.length && moved < 1.5 && hole && !hole.waits && hole.mask === 'url("blob' && hole.at > 0.3, { moved, hole });
+  k.ok('L2 from Draft to Free Write every stem is where it was, and a hole stands for her words', after && after.stems.length === before.stems.length && moved < 0.5 && hole && !hole.waits && hole.mask === 'url("blob' && hole.at > 0.3, { moved, hole });
   await k.shot('free-write');
   // L3: the goal
   await k.ev("document.querySelector('.forward-only-editor')?.focus(); null"); await type(12, 22, 20);
@@ -66,7 +68,7 @@ await hand('ARBOR-RHIZOME', 9, async (k) => {
   const cost = await k.ev("new Promise((done) => { const ms = []; let n = 0, was = -1; const on = () => { const r = window.wrizoRhizome?.(); if (r && r.frames !== was) { was = r.frames; ms.push(r.ms); } n += 1; if (n < 120) requestAnimationFrame(on); else { ms.sort((a, b) => a - b); done({ n: ms.length, mid: ms[Math.floor(ms.length / 2)] ?? 0 }); } }; document.querySelector('.forward-only-editor')?.focus(); document.execCommand('insertText', false, 'and the lamp was low '); on(); })");
   k.ok('L4 a frame of growth costs under 3 ms', cost.n > 4 && cost.mid < 3, cost);
   await k.app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  const f0 = (await say()).frames; await type(30, 32); await sleep(500); const still = await say();
+  const f0 = (await say()).frames; await type(30, 32); await sleep(500); const calmly = await say();
   await k.app.cdp('Emulation.setEmulatedMedia', { features: [] });
-  k.ok('L5 with less motion asked for it is drawn at once', still.shown === still.target && still.frames - f0 <= 8, { frames: still.frames - f0, shown: still.shown, target: still.target });
+  k.ok('L5 with less motion asked for it is drawn at once', calmly.shown === calmly.target && calmly.frames - f0 <= 8, { frames: calmly.frames - f0, shown: calmly.shown, target: calmly.target });
 });

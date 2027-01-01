@@ -266,8 +266,14 @@ await withHarness(async (app) => {
   //     && !r.workshop && r.search && !r.planDoor && !r.pagesBtn && !r.oldCrumb
   //     && r.names.project.editable && r.names.doc.editable && r.names.part.editable, r);
   const boardsDoor = await app.evalJs("document.querySelector('.desk-frame-host > .sprint-nav [data-page-plan-door], .desk-frame-host .chrome-top.sprint-nav [data-page-plan-door]')?.textContent?.replace(/\\s+/g, ' ').trim() ?? null");
-  ok('T1 [successor] a Page of a set: Grants / Budget / "Section 2 of 3 · Budget two"; the five stages in the one set of words, Workshop among them; the search door; the "Boards →" switch; no Pages button or old crumb',
-    r.top && r.kind === 'page' && r.names.project?.text === 'Grants' && r.names.doc?.text === 'Budget' && r.partCount === 'Section 2 of 3' && r.names.part?.text === 'Budget two'
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('T1 [successor] a Page of a set: Grants / Budget / "Section 2 of 3 · Budget two"; the five stages in the one set of words, Workshop among them; the search door; the "Boards →" switch; no Pages button or old crumb',
+  //>   r.top && r.kind === 'page' && r.names.project?.text === 'Grants' && r.names.doc?.text === 'Budget' && r.partCount === 'Section 2 of 3' && r.names.part?.text === 'Budget two'
+  //>     && JSON.stringify(r.stages.map((x) => x.key)) === '["freewrite","draft","revise","workshop","publish"]' && JSON.stringify(r.stages.map((x) => x.word)) === '["Free Write","Draft","Revise","Workshop","Publish"]'
+  //>     && r.workshop && r.search && r.planDoor && boardsDoor === 'Boards →' && !r.pagesBtn && !r.oldCrumb
+  //>     && r.names.project.editable && r.names.doc.editable && r.names.part.editable, { ...r, boardsDoor });
+  ok('T1 [successor] a Page of a set: Grants / Budget / "Sec 2/3 · Budget two"; the five stages in the one set of words, Workshop among them; the search door; the "Boards →" switch; no Pages button or old crumb',
+    r.top && r.kind === 'page' && r.names.project?.text === 'Grants' && r.names.doc?.text === 'Budget' && r.partCount === 'Sec 2/3' && r.names.part?.text === 'Budget two'
       && JSON.stringify(r.stages.map((x) => x.key)) === '["freewrite","draft","revise","workshop","publish"]' && JSON.stringify(r.stages.map((x) => x.word)) === '["Free Write","Draft","Revise","Workshop","Publish"]'
       && r.workshop && r.search && r.planDoor && boardsDoor === 'Boards →' && !r.pagesBtn && !r.oldCrumb
       && r.names.project.editable && r.names.doc.editable && r.names.part.editable, { ...r, boardsDoor });
@@ -290,8 +296,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"): the original, verbatim:
   // ok('T2 a one-Part Doc: Top Drawer\'s word / its first line / "Part 1 of 1", with no Part name',
   //   r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Part 1 of 1' && !r.names.part && r.names.doc.editable, r);
-  ok('T2 [successor] a one-Section Page: Top Drawer\'s word / its first line / "Section 1 of 1", with no Section name',
-    r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Section 1 of 1' && !r.names.part && r.names.doc.editable, r);
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('T2 [successor] a one-Section Page: Top Drawer\'s word / its first line / "Section 1 of 1", with no Section name',
+  //>   r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Section 1 of 1' && !r.names.part && r.names.doc.editable, r);
+  ok('T2 [successor] a one-Section Page: Top Drawer\'s word / its first line / "Sec 1/1", with no Section name',
+    r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Sec 1/1' && !r.names.part && r.names.doc.editable, r);
 
   await open(app, 'machina', true, 'tr-j-1');
   const rj = await app.evalJs(READ_TOP);
@@ -317,8 +326,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
   //> ok('T4 [successor 3] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft, Workshop, Publish; Revise is not drawn until it works there)',
   //> r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 4 && !r.stages.some((x) => x.key === 'revise') && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('T4 [revise returns] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft and Revise live, beside Workshop and Publish)',
+  //>   r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,revise,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
   ok('T4 [revise returns] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft and Revise live, beside Workshop and Publish)',
-    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,revise,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Sec 1/1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,revise,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
 
   await open(app, 'machina', true, 'tr-g-b');
   r = await app.evalJs(READ_TOP);
@@ -385,7 +397,9 @@ await withHarness(async (app) => {
   const shown = await app.evalJs(READ_TOP);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"): the original, verbatim:
   // ok('R3b the Part line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Part 2 of 3', shown);
-  ok('R3b [successor] the Section line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Section 2 of 3', shown);
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('R3b [successor] the Section line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Section 2 of 3', shown);
+  ok('R3b [successor] the Section line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Sec 2/3', shown);
   s0 = s1;
   res = await rename(app, 'part', '   ');
   s1 = await app.evalJs(COLLECTIONS);
@@ -409,8 +423,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"): the original, verbatim:
   // ok('R4 a one-Part Doc\'s name is its page\'s pageSettings.name (one record, one name); the Part line still names no Part',
   //   res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Part 1 of 1' && !oneRead.names.part, { d, oneRead });
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('R4 [successor] a one-Section Page\'s name is its page\'s pageSettings.name (one record, one name); the Section line still names no Section',
+  //>   res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Section 1 of 1' && !oneRead.names.part, { d, oneRead });
   ok('R4 [successor] a one-Section Page\'s name is its page\'s pageSettings.name (one record, one name); the Section line still names no Section',
-    res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Section 1 of 1' && !oneRead.names.part, { d, oneRead });
+    res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Sec 1/1' && !oneRead.names.part, { d, oneRead });
 
   await open(app, 'machina', true, 'tr-g-2');
   const kept = await app.evalJs(READ_TOP);

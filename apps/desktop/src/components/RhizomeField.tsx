@@ -388,7 +388,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
 
   const w = m?.geo.width ?? 0, h = m?.geo.height ?? 0;
   // ARBOR v2 mockup r19 (spec draft 35 §18.1 F; Fable: Arbor's own presentation behind this seam): under the flag the same plan, the same k and
-  // the same kept laps are drawn as filled, tapered vines (src/arbor2/vines.tsx). Off the flag (lifeOn false) nothing below changes.
+  // Arbor's own rhizome is the splash's, grown by src/arbor2/FluidField.tsx (Nick, Dec 31). Off the flag (lifeOn false) nothing below changes.
   const vines = lifeOn && !!m;
   // D4: the vines wear the soft patch's bitmap as their mask (the page's hard hole is gone from the clip); until the bitmap is made they stay hidden, so nothing shows the hard edge
   const soft = vines && !!m?.patch && !!flashMask;

@@ -132,7 +132,9 @@ await withHarness(async (app) => {
         !!c && c.tag === 'BUTTON' && c.words === 'Create Account' && near(c.box.x + c.box.w / 2, c.door.x + c.door.w / 2, 1.5) && near(c.text.y - c.door.b, 10, 2) && c.box.h >= 24 && c.box.w >= 24 && c.hit && c.box.r <= c.vw && c.box.x >= 0, c);
       // PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
       //> ok(`C2 [${at}]: Alegreya Sans 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Alegreya Sans/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
-      ok(`C2 [${at}]: Arbor Garamond 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Arbor Garamond/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
+      // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "I don't like the all-caps font in Arbor for menus/headings. Let's go with a sans serif that will compliment the serif text on the page"). The old line, verbatim:
+      //> ok(`C2 [${at}]: Arbor Garamond 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Arbor Garamond/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
+      ok(`C2 [${at}]: Arbor Sans 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Arbor Sans/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
     });
   }
 

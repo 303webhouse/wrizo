@@ -253,7 +253,9 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   ok('(F6b) the flag is set after that decision, so only a completed sign-out sets it', attemptAt > 0 && markAt > attemptAt, '');
   ok('(F7) the blocked sheet is an overlay beside the routes, never inside <Routes>',
     app.indexOf('<LogoutBlockedSheet />') > 0 && !(app.indexOf('<LogoutBlockedSheet />') > app.indexOf('<Routes>') && app.indexOf('<LogoutBlockedSheet />') < app.indexOf('</Routes>')), '');
-  const casc = read('components/CascadePanels.tsx');
+  // SUCCESSOR (FIX, Dec 31: Settings waits in a file of its own, 254bb0c28; read beside the shared panels file). The old line, verbatim:
+  //> const casc = read('components/CascadePanels.tsx');
+  const casc = read('components/CascadePanels.tsx') + read('components/cascade/SettingsPanel.tsx');
   ok('(F8) the Settings sign-out no longer navigates away at once (a refused sign-out must not move the writer)',
     /onClick=\{\(\) => \{ requestLogout\(\); \}\}/.test(casc) && !/requestLogout\(\); navigate\('\/'\)/.test(casc), '');
 
@@ -438,7 +440,9 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
     /await attemptSignOut\(\(\) => syncForSignOut\(\), countDirtyRecords\)/.test(hbody) && !/await syncForSignOut\(\)/.test(hbody) && !/await syncOnce\(\)/.test(hbody), '');
   ok('(H18) the header buttons read "Signing out…" and are disabled while it runs (both layouts)',
     (app.match(/disabled=\{signingOut\}/g) || []).length === 2 && (app.match(/Signing out\\u2026/g) || []).length === 2, '');
-  const casc = read('components/CascadePanels.tsx');
+  // SUCCESSOR (FIX, Dec 31: Settings waits in a file of its own, 254bb0c28; read beside the shared panels file). The old line, verbatim:
+  //> const casc = read('components/CascadePanels.tsx');
+  const casc = read('components/CascadePanels.tsx') + read('components/cascade/SettingsPanel.tsx');
   ok('(H19) the Settings button reads "Signing out…" and is disabled while it runs',
     /disabled=\{signingOut\}/.test(casc) && /t\('logoutSigningOut'\)/.test(casc), '');
 }

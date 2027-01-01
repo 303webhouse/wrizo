@@ -90,7 +90,9 @@ await withHarness(async (app) => {
 
   await open(app, 'plateau', 1366, 768);
   const arbor = await app.evalJs("(document.querySelector('.reorg-top [data-top-part-count]') || {}).textContent || ''");
-  ok('F5 Arbor still counts "Section 1 of 2"', arbor.trim() === 'Section 1 of 2', arbor);
+  // SUCCESSOR (Fable, Dec 31; Nick, 5:41 pm: "the top rail in all themes could be condensed, truncated, abbreviated (as in the case of Section or Page numbers)"). The old line, verbatim:
+  //> ok('F5 Arbor still counts "Section 1 of 2"', arbor.trim() === 'Section 1 of 2', arbor);
+  ok('F5 Arbor counts short too, "Sec 1/2"', arbor.trim() === 'Sec 1/2', arbor);
 });
 
 ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
