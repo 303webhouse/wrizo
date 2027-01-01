@@ -5,3 +5,7 @@ const key = (): string | null => { try { return localStorage.getItem('wrizo-circ
 export const circleOpen = (): boolean => OPEN || !!key();
 /** which example the builders asked for */
 export const circleExample = (): string => key() ?? '1';
+/** The real road to Read, for the day the doors open; until then the stand-in answers (standin.ts). */
+export const circleLive = (): boolean => OPEN;
+/** how the builders' stand-in is to misbehave: 'slow', 'gone', 'arrive' or 'down' */
+export const circleFault = (): string | null => { try { return localStorage.getItem('wrizo-circle-fault'); } catch { return null; } };

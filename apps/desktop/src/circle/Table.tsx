@@ -9,6 +9,7 @@ import type { Circle, Person, Sheet } from './shapes';
 import { Camp, Dial, Hub, Ring, Trunk } from './tableArt';
 import { useSize } from './CircleSide';
 import { Talk } from './Talk';
+import { noticeWords } from './notice';
 
 /** the look and the hour of the room, followed as she changes them */
 export function useLook(): { theme: string; night: boolean } {
@@ -18,21 +19,24 @@ export function useLook(): { theme: string; night: boolean } {
   const [theme, night] = v.split('|'); return { theme: theme!, night: night === 'true' };
 }
 
-export interface TableProps { circle: Circle | undefined; others: { names: string[]; pick: (i: number) => void } | null; title: string; first: string; short: boolean; onSend: () => void; onMine: () => void; onRead: (id: string) => void; onStart: () => void; onLeave: () => void }
-export function Table({ circle, others, title, first, short, onSend, onMine, onRead, onStart, onLeave }: TableProps) {
+export interface TableProps { circle: Circle | undefined; /** its answer has not come: nothing to press yet */ quiet?: boolean; others: { names: string[]; pick: (i: number) => void } | null; title: string; first: string; short: boolean; onSend: () => void; onMine: () => void; onRead: (id: string) => void; onStart: () => void; onInvite: () => void; onJoin: () => void; onLeave: () => void }
+export function Table({ circle, quiet, others, title, first, short, onSend, onMine, onRead, onStart, onInvite, onJoin, onLeave }: TableProps) {
   const { t } = useDeskLexicon(), { theme, night } = useLook();
   const box = useRef<HTMLDivElement | null>(null), { w, h } = useSize(box), [more, setMore] = useState(false);
   const nobody: Person[] = useMemo(() => [{ id: 'you', name: '', you: true }, { id: 'a', name: '' }, { id: 'b', name: '' }, { id: 'c', name: '' }], []);
-  const people = circle ? [...circle.people.filter((p) => p.you), ...circle.people.filter((p) => !p.you)].slice(0, AT_TABLE) : nobody;
+  // a circle that reads blind keeps its pages from its people (Fable's 22): each page lies at a seat of its own, with nobody's name, and who has not sent is not said
+  const hers = circle?.people.filter((p) => p.you) ?? [], blind = circle?.names === 'blind';
+  const round: Person[] = !circle ? [] : blind ? circle.sheets.filter((s) => s.by !== 'you').map((s) => ({ id: s.by, name: '' })) : circle.people.filter((p) => !p.you);
+  const people = circle ? [...hers, ...round].slice(0, AT_TABLE) : nobody;
   const places = seatsAt(people.length, w || 600, h || 500), sheetOf = (p: Person): Sheet | undefined => circle?.sheets.find((s) => s.by === p.id);
   // beside a wide Page on a laptop the side is narrow: a page on the table is then its writer, its title and one word, and the table stays
   const narrow = w > 0 && w < 620;
   const lit = people.findIndex((p) => sheetOf(p)?.asks), day = circle?.closes ? new Date(`${circle.closes}T12:00:00`).getDay() : null;
   const art = { w: w || 600, h: h || 500, places, laid: people.map((p) => !!sheetOf(p) || (!!p.you && !!circle)), lit, night, day }, Art = theme === 'plateau' ? Trunk : theme === 'nomad' ? Camp : theme === 'flux' ? Hub : theme === 'volant' ? Ring : Dial;
-  const names = (ids: string[]): string => { const L = ids.map((id) => circle?.people.find((p) => p.id === id)).filter((p): p is Person => !!p).map((p) => (p.you ? t('circYouSmall') : called(p.name))); return L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} ${t('circAnd')} ${L[L.length - 1]}`; };
+  const names = (from: string[]): string => { const L = from.map(called); return L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} ${t('circAnd')} ${L[L.length - 1]}`; };
   const foot = (p: Person, s: Sheet): ReactNode => {
-    if (p.you && narrow) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}><span className="wz-sheet-from">{s.from.map((id) => circle?.people.find((q) => q.id === id)).filter((q): q is Person => !!q).map((q) => <Mark key={q.id} name={q.name} />)}</span></span> : null;
-    if (p.you) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}>{put(t('circFrom'), { who: '' }).trim()}<span className="wz-sheet-from">{s.from.map((id) => circle?.people.find((q) => q.id === id)).filter((q): q is Person => !!q).map((q) => <Mark key={q.id} name={q.name} />)}</span></span> : <span>{t('circNobodyYet')}</span>;
+    if (p.you && narrow) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}><span className="wz-sheet-from">{s.from.map((n) => <Mark key={n} name={n} />)}</span></span> : null;
+    if (p.you) return s.from?.length ? <span aria-label={put(t('circFrom'), { who: names(s.from) })} title={put(t('circFrom'), { who: names(s.from) })}>{put(t('circFrom'), { who: '' }).trim()}<span className="wz-sheet-from">{s.from.map((n) => <Mark key={n} name={n} />)}</span></span> : <span>{t('circNobodyYet')}</span>;
     if (s.asks) return <span className="is-asks">{t(narrow ? 'circReadShort' : 'circRead')}</span>;
     return s.done ? <span className="is-done" title={t('circDone')} aria-label={t('circDone')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 5" /></svg>{!narrow && t('circDone')}</span> : null;
   };
@@ -46,7 +50,7 @@ export function Table({ circle, others, title, first, short, onSend, onMine, onR
             <p>{t(circle.names === 'named' ? 'circNamed' : circle.names === 'blind' ? 'circBlind' : 'circChoose')}</p>
           </div>
           <span className="wz-table-acts">
-            {circle.leads && <button type="button" className="wz-circle-tool" aria-label={t('circInvite')} title={t('circInvite')} onClick={onStart}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="6.5" r="3" /><path d="M2.5 16.5c.4-3.4 2.6-5 5.5-5s5.1 1.6 5.5 5M15.5 5v6M12.500 8h6" /></svg></button>}
+            {circle.leads && <button type="button" className="wz-circle-tool" aria-label={t('circInvite')} title={t('circInvite')} onClick={onInvite}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="6.5" r="3" /><path d="M2.5 16.5c.4-3.4 2.6-5 5.5-5s5.1 1.6 5.5 5M15.5 5v6M12.500 8h6" /></svg></button>}
             <button type="button" className="wz-circle-tool" aria-label={put(t('circLeave'), { circle: circle.name })} title={put(t('circLeave'), { circle: circle.name })} onClick={onLeave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500H4.500v13h7M8.500 10h8.500M13.700 6.700L17 10l-3.300 3.300" /></svg></button>
           </span>
         </div>
@@ -54,17 +58,17 @@ export function Table({ circle, others, title, first, short, onSend, onMine, onR
       <div className="wz-table-top" ref={box}>
         {w > 0 && <Art {...art} />}
         <div className="wz-table-mid" style={{ left: art.w / 2, top: art.h / 2, '--ring': `${Math.round(ringOf(art.w, art.h))}px` } as CSSProperties}>
-          {circle ? (circle.closes ? <><span>{t('circCloses')}</span><b title={`${t('circCloses')} ${weekdayLong(circle.closes)}`}>{weekdayLong(circle.closes)}</b></> : <span>{t('circNoRounds')}</span>) : <><button type="button" className="wz-circle-do is-lit" data-circle-start="" onClick={onStart}>{t('circStart')}</button><button type="button" className="wz-circle-quiet" onClick={onStart}>{t('circHaveInvite')}</button></>}
+          {circle ? (circle.closes ? <><span>{t('circCloses')}</span><b title={`${t('circCloses')} ${weekdayLong(circle.closes)}`}>{weekdayLong(circle.closes)}</b></> : <span>{t('circNoRounds')}</span>) : quiet ? null : <><button type="button" className="wz-circle-do is-lit" data-circle-start="" onClick={onStart}>{t('circStart')}</button><button type="button" className="wz-circle-quiet" data-circle-join="" onClick={onJoin}>{t('circHaveInvite')}</button></>}
         </div>
         {people.map((p, i) => {
           const at = places[i]!, s = sheetOf(p), style = { left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, height: at.h, '--tilt': `${at.tilt}deg`, '--lines': at.h > 122 ? 3 : 2, '--from': `${Math.round((Math.atan2(at.y - art.h / 2, at.x - art.w / 2) * 180) / Math.PI + 90)}deg` } as CSSProperties;
-          const press = p.you ? (s ? onMine : onSend) : s ? () => onRead(s.id) : undefined, who = <span className="wz-seat-who"><Mark name={p.name || null} you={p.you} state={p.state} /><b>{p.you ? t('circYou') : called(p.name)}</b>{p.state && (!narrow || !sheetOf(p)) && !(narrow && p.you) && <span>{t(p.state === 'desk' ? 'circAtDesk' : p.state === 'reading' ? 'circReading' : 'circTalk')}</span>}</span>;
+          const press = p.you ? (s ? onMine : onSend) : s ? () => onRead(s.id) : undefined, who = blind && !p.you ? null : blind ? <span className="wz-seat-who"><b>{t('circYours')}</b></span> : <span className="wz-seat-who"><Mark name={p.name || null} you={p.you} state={p.state} /><b>{p.you ? t('circYou') : called(p.name)}</b>{p.state && (!narrow || !sheetOf(p)) && !(narrow && p.you) && <span>{t(p.state === 'desk' ? 'circAtDesk' : p.state === 'reading' ? 'circReading' : 'circTalk')}</span>}</span>;
           return (
             <div key={p.id} className="wz-seat" data-you={p.you || undefined} data-empty={!s || undefined} style={style}>
               {!s && !p.you && circle && who}
               {s ? (
                 <button type="button" className="wz-sheet" data-asks={i === lit || undefined} data-verse={s.verse || undefined} onClick={press}>
-                  {who}<strong>{s.title}</strong><span className="wz-sheet-first">{s.notice ? s.notice : s.first}</span><em>{foot(p, s)}</em>
+                  {who}<strong>{s.title}</strong><span className="wz-sheet-first">{s.notice ? noticeWords(s.notice, t) : s.first}</span><em>{foot(p, s)}</em>
                 </button>
               ) : p.you ? (
                 circle ? <button type="button" className="wz-sheet is-blank" data-circle-send="" onClick={onSend}>{who}<strong>{title}</strong><em><span className="is-send">{t('circSend')}</span></em></button>
@@ -74,7 +78,7 @@ export function Table({ circle, others, title, first, short, onSend, onMine, onR
           );
         })}
       </div>
-      {circle ? <Talk circle={circle} short={short} /> : <p className="wz-table-say">{t('circNobodySees')}</p>}
+      {circle ? (circle.lines ? <Talk circle={circle} short={short} /> : null) : <p className="wz-table-say">{t('circNobodySees')}</p>}
     </div>
   );
 }

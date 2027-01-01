@@ -2246,7 +2246,7 @@ function PageEditorView({ id }: { id: string }) {
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
-        {reorgTop && workshop === 'side' && !publishing && <WorkshopSide onClose={() => setWorkshop('in')} title={entryName(entry, dt('reorgUntitled'))} text={text} />}
+        {reorgTop && workshop === 'side' && !publishing && <WorkshopSide onClose={() => setWorkshop('in')} entryId={entry.id} title={entryName(entry, dt('reorgUntitled'))} text={text} />}
       </div>
     );
   }

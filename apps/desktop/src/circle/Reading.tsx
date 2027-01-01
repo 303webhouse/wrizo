@@ -4,15 +4,19 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { called, put } from './days';
 import { Mark } from './Mark';
-import type { Person, Sheet } from './shapes';
+import type { Circle, Person, Sheet } from './shapes';
+import { noticeWords } from './notice';
+import { pasteVerdict } from './paste';
 import { useSize } from './CircleSide';
 
 interface Said { id: number; para: number; from: number; to: number; text: string }
-export function Reading({ sheet, by, circle, onBack }: { sheet: Sheet; by: Person | undefined; circle: string; onBack: () => void }) {
+export function Reading({ sheet, by, circle, pen, onBack }: { sheet: Sheet; by: Person | undefined; circle: Circle; pen: string; onBack: () => void }) {
   const { t } = useDeskLexicon(), paras = useMemo(() => (sheet.text ?? sheet.first).split('\n').filter(Boolean), [sheet]);
   const [said, setSaid] = useState<Said[]>([]), [whole, setWhole] = useState(''), [open, setOpen] = useState<number | null>(null), [pick, setPick] = useState<{ para: number; from: number; to: number; x: number; y: number } | null>(null), [filed, setFiled] = useState(false), [pasted, setPasted] = useState(false);
   const box = useRef<HTMLDivElement | null>(null), page = useRef<HTMLDivElement | null>(null), { w } = useSize(box), beside = w >= 720, [tops, setTops] = useState<Record<number, number>>({});
   const some = said.some((s) => s.text.trim()) || !!whole.trim(), first = by ? called(by.name) : '';
+  // where readers choose (Fable's 23) she signs or not, each time, and is shown what the writer will see; a notice stands before the words until she reads on
+  const [signed, setSigned] = useState(true), [past, setPast] = useState(!sheet.notice);
   // the words she has marked, as a place in one paragraph
   const read = (): void => {
     const sel = window.getSelection(), root = page.current; if (!sel || sel.isCollapsed || !root || filed) { setPick(null); return; }
@@ -29,7 +33,8 @@ export function Reading({ sheet, by, circle, onBack }: { sheet: Sheet; by: Perso
     for (const s of said) { const m = root.querySelector<HTMLElement>(`[data-said="${s.id}"]`), card = root.querySelector<HTMLElement>(`[data-said-card="${s.id}"]`); if (!m) continue; const y = Math.max(low, m.getBoundingClientRect().top - at - 6); next[s.id] = y; low = y + (card?.offsetHeight ?? 60) + 10; }
     setTops((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   });
-  const noPaste = (e: React.ClipboardEvent): void => { e.preventDefault(); setPasted(true); };
+  // Read's own rule (paste.ts): what she types is typed; one bare web address is the only paste kept
+  const noPaste = (e: React.ClipboardEvent): void => { if (pasteVerdict(e.clipboardData.getData('text/plain')).ok) return; e.preventDefault(); setPasted(true); };
   const card = (s: Said) => (
     <div key={s.id} className="wz-remark" data-said-card={s.id} data-open={open === s.id || undefined} style={beside ? { top: tops[s.id] ?? 0 } : undefined}>
       {filed ? <p>{s.text}</p> : <textarea autoFocus={open === s.id} rows={2} value={s.text} placeholder={t('circSayAbout')} aria-label={t('circSayAbout')} onPaste={noPaste} onFocus={() => setOpen(s.id)} onChange={(e) => { const v = e.target.value; setPasted(false); setSaid((L) => L.map((x) => (x.id === s.id ? { ...x, text: v } : x))); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} />}
@@ -44,19 +49,21 @@ export function Reading({ sheet, by, circle, onBack }: { sheet: Sheet; by: Perso
   };
   return (
     <div className="wz-reading" ref={box} data-beside={beside || undefined} data-filed={filed || undefined}>
-      <button type="button" className="wz-reading-back" onClick={onBack}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>{circle}</button>
+      <button type="button" className="wz-reading-back" onClick={onBack}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>{circle.name}</button>
       <div className="wz-reading-scroll">
         <header><h2>{sheet.title}</h2><p className="wz-seat-who"><Mark name={by?.name ?? null} /><b>{by?.name ?? t('circReader')}</b></p>{sheet.word && <p className="wz-reading-word"><b>{put(t('circAsks'), { who: first })}</b> {sheet.word}</p>}</header>
-        <div className="wz-reading-page" ref={page} onMouseUp={() => setTimeout(read)} onKeyUp={read}>
+        {!past && <div className="wz-reading-notice" data-circle-notice=""><p>{noticeWords(sheet.notice!, t)}</p><button type="button" className="wz-circle-do" onClick={() => setPast(true)}>{t('circReadOn')}</button></div>}
+        {past && <div className="wz-reading-page" ref={page} onMouseUp={() => setTimeout(read)} onKeyUp={read}>
           {paras.map((p, i) => <div key={i}><p data-para={i} data-verse={sheet.verse || undefined}>{line(p, i)}</p>{!beside && said.filter((s) => s.para === i).map(card)}</div>)}
           {beside && <div className="wz-reading-margin">{said.map(card)}</div>}
           {pick && <button type="button" className="wz-reading-pick" data-circle-comment="" style={{ left: pick.x, top: pick.y }} onMouseDown={(e) => e.preventDefault()} onClick={add}>{t('circComment')}</button>}
-        </div>
+        </div>}
       </div>
       <footer>
         {filed ? <p>{t('circFiled')}</p> : (
           <>
             <textarea rows={1} value={whole} placeholder={t('circWholeHint')} aria-label={t('circWholeHint')} onPaste={noPaste} onChange={(e) => { setPasted(false); setWhole(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(160, e.target.scrollHeight)}px`; }} />
+            {some && circle.names === 'choose' && <label className="wz-reading-signed"><input type="checkbox" data-circle-signed="" checked={signed} onChange={(e) => setSigned(e.target.checked)} /><span><b>{t('circSignedTick')}</b>{signed ? pen : t('circReaderHere')}</span></label>}
             {some ? <button type="button" className="wz-circle-do is-lit" data-circle-file="" onClick={() => { setSaid((L) => L.filter((s) => s.text.trim())); setFiled(true); }}>{t('circFile')}</button> : <button type="button" className="wz-circle-do" onClick={onBack}>{t('circHaveRead')}</button>}
           </>
         )}

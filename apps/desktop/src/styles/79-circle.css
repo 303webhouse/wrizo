@@ -206,3 +206,11 @@ button.wz-sheet:hover{ translate:0 -2px; box-shadow:0 1px 1px rgba(40,24,6,.16),
 [data-theme='nomad'] :is(.wz-circle:not(:root[data-nomad-laid='night'] *), .wz-sheet:not(.is-blank)){ --c-hue-0:#9A4B26; --c-hue-1:#50692F; --c-hue-2:#2F6284; --c-hue-3:#7A5A14; --c-hue-4:#6D4878; --c-own:#4A3420; }
 [data-theme='nomad'][data-nomad-laid='night'] .wz-sheet:not(.is-blank, .is-nobody)::after{ content:''; position:absolute; inset:0; background:linear-gradient(var(--from), rgba(255,176,84,.3), rgba(40,14,6,.0) 46%, rgba(30,10,6,.42)); pointer-events:none; }
 [data-theme='nomad'][data-nomad-laid='night'] .wz-sheet[data-asks]{ outline-color:var(--c-act); }
+
+/* what the wiring added (WEAVE, Jan 1): Read out of reach, a line that did not go, a signed comment, a notice, the way out to Read */
+.wz-circle-out-of-reach{ flex:1; display:grid; align-content:center; justify-items:center; gap:18px; padding:28px; text-align:center; } .wz-circle-out-of-reach p{ max-width:30ch; font-size:18px; }
+.wz-circle-win-say, .wz-comment-told{ font-size:15px; color:var(--c-ink); } .wz-comment-told{ margin-top:6px !important; color:var(--c-mid); }
+.wz-circle-charter h4{ margin:12px 0 0; font-size:15px; font-weight:500; } .wz-circle-charter ol{ margin-top:6px !important; padding-left:20px !important; list-style:decimal; color:var(--c-mid); }
+.wz-circle-out{ display:inline-flex; align-items:center; gap:8px; color:inherit; font-size:17px; text-underline-offset:4px; } .wz-circle-out svg{ width:14px; height:14px; }
+.wz-reading-signed{ flex:none; display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; cursor:pointer; } .wz-reading-signed span{ display:grid; line-height:1.25; color:var(--c-mid); } .wz-reading-signed b{ color:var(--c-ink); font-weight:500; }
+.wz-reading-notice{ flex:1; display:grid; align-content:center; justify-items:center; gap:16px; padding:28px; text-align:center; font-size:18px; }

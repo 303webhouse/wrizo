@@ -8,8 +8,9 @@ import type { Circle } from './shapes';
 export function Talk({ circle, short }: { circle: Circle; short: boolean }) {
   const { t } = useDeskLexicon(), [up, setUp] = useState(false), [line, setLine] = useState('');
   const list = useRef<HTMLOListElement | null>(null);
-  useEffect(() => { const l = list.current; if (l) l.scrollTop = l.scrollHeight; }, [up, circle.lines.length]);
-  const shown = up ? circle.lines : circle.lines.slice(short ? -1 : -2), who = (id: string): string => circle.people.find((p) => p.id === id)?.name ?? '';
+  const lines = circle.lines ?? [];
+  useEffect(() => { const l = list.current; if (l) l.scrollTop = l.scrollHeight; }, [up, lines.length]);
+  const shown = up ? lines : lines.slice(short ? -1 : -2), who = (id: string): string => circle.people.find((p) => p.id === id)?.name ?? '';
   return (
     <section className="wz-talk" data-up={up || undefined} aria-label={put(t('circTalkName'), { circle: circle.name })}>
       <button type="button" className="wz-circle-tool wz-talk-up" aria-expanded={up} aria-label={t(up ? 'circTalkDown' : 'circTalkUp')} title={t(up ? 'circTalkDown' : 'circTalkUp')} onClick={() => setUp((u) => !u)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={up ? 'M3.5 6l4.500 4.500L12.500 6' : 'M3.5 10l4.500-4.500L12.500 10'} /></svg></button>

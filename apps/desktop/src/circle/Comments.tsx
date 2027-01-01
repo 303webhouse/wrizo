@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { called, dayWords, put, today } from './days';
 import { Mark } from './Mark';
+import { useSaid } from './Windows';
 import type { Circle, Comment, Workshop } from './shapes';
 
 /** the words of a comment on her Page: lit while `quote` is given, put out when it is not */
@@ -19,8 +20,9 @@ export function lightWords(quote: string | null): void {
   const ink = getComputedStyle(page).color.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0]; reg.set((ink[0]! + ink[1]! + ink[2]!) > 420 ? 'wz-reader-pale' : 'wz-reader', new H(r));
 }
 
-export function Comments({ shop, title, circle, onSend, onStart }: { shop: Workshop; title: string; circle: Circle | undefined; onSend: () => void; onStart: () => void }) {
-  const { t } = useDeskLexicon(), [on, setOn] = useState<string | null>(null), [answering, setAnswering] = useState<string | null>(null);
+export function Comments({ shop, title, circle, onSend, onStart, onReport }: { shop: Workshop; title: string; circle: Circle | undefined; onSend: () => void; onStart: () => void; onReport: (comment: string) => Promise<void> }) {
+  const { t } = useDeskLexicon(), said = useSaid(), [on, setOn] = useState<string | null>(null), [answering, setAnswering] = useState<string | null>(null), [told, setTold] = useState<{ id: string; line: string } | null>(null);
+  const report = (id: string): void => { void onReport(id).then(() => setTold({ id, line: t('circReported') }), (e) => setTold({ id, line: said(e) })); };
   const waits = shop.comments.find((c) => !c.answer)?.id ?? null, days = { today: t('circToday'), yesterday: t('circYesterday') };
   useEffect(() => { lightWords(shop.comments.find((c) => c.id === on)?.quote ?? null); return () => lightWords(null); }, [on, shop.comments]);
   if (!shop.sent || !circle) return (
@@ -43,9 +45,10 @@ export function Comments({ shop, title, circle, onSend, onStart }: { shop: Works
             <p className="wz-comment-acts">
               {!c.answer && <button type="button" data-circle-answer="" onClick={() => setAnswering(c.id)}>{t('circAnswer')}</button>}
               <button type="button" aria-pressed={!!c.helped}>{t('circHelped')}</button>
-              <button type="button" className="wz-circle-more" aria-label={t('circReport')} title={t('circReport')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14V2.500h8l-2 3 2 3H4" /></svg></button>
+              <button type="button" className="wz-circle-more" data-circle-report="" aria-label={t('circReport')} title={t('circReport')} onClick={() => report(c.id)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14V2.500h8l-2 3 2 3H4" /></svg></button>
             </p>
           )}
+        {told?.id === c.id && <p className="wz-comment-told" role="status">{told.line}</p>}
       </div>
     </li>
   );

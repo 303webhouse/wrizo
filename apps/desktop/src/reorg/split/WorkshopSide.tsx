@@ -22,7 +22,7 @@ const PAPER = '.mode-page, .script-sheet';
 
 interface Geo { left: number; top: number; height: number; width: number; min: number; max: number; roomLeft: number; roomW: number }
 
-export function WorkshopSide({ onClose, title = '', text = '' }: { onClose: () => void; title?: string; text?: string }) {
+export function WorkshopSide({ onClose, entryId, title = '', text = '' }: { onClose: () => void; entryId: string; title?: string; text?: string }) {
   const { t } = useDeskLexicon();
   const frac = useSplitWidth();
   const [geo, setGeo] = useState<Geo | null>(null);
@@ -91,7 +91,7 @@ export function WorkshopSide({ onClose, title = '', text = '' }: { onClose: () =
       <div className="wz-split-grip" role="separator" aria-orientation="vertical" aria-label={t('reorgSplitGrip')} tabIndex={0}
         aria-valuemin={Math.round(geo.min)} aria-valuemax={Math.round(Math.max(geo.min, geo.max))} aria-valuenow={Math.round(geo.left)}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onKeyDown={onKeyDown} />
-      {circleOpen() ? <Suspense fallback={null}><CircleSide title={title} text={text} onClose={onClose} /></Suspense> : (
+      {circleOpen() ? <Suspense fallback={null}><CircleSide entryId={entryId} title={title} text={text} onClose={onClose} /></Suspense> : (
       <div className="wz-split-reader">
         <div className="wz-split-head">
           <span className="wz-link-dock-kind">{t('modeWorkshop')}</span>

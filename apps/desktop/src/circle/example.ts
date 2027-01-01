@@ -10,10 +10,10 @@ const NIGHT_FERRY: Circle = {
   ],
   sheets: [
     { id: 's1', by: 'tomasz', title: 'The Cooper’s Yard', asks: true, first: 'My father counted staves the way other men counted money: twice, and out loud, in case the wood was listening. He had a word for a barrel that would not hold, and he used it for people.', word: 'Is the father too hard?' },
-    { id: 's2', by: 'noor', title: 'Instructions for Leaving a Rented Room', verse: true, done: true, from: ['you', 'ines'], first: 'Take the nail.\nLeave the hole it made.\nSomebody will hang a coat on it\nand never think of you.' },
+    { id: 's2', by: 'noor', title: 'Instructions for Leaving a Rented Room', verse: true, done: true, first: 'Take the nail.\nLeave the hole it made.\nSomebody will hang a coat on it\nand never think of you.' },
     { id: 's3', by: 'odile', title: 'Salt Year', asks: true, word: 'Do you believe the silence? I can’t tell any more.', first: 'The first thing the sea gave back was the bell, and nobody in the village would ring it. They set it on the quay with a cloth over it, as you would a birdcage.',
       text: 'The first thing the sea gave back was the bell, and nobody in the village would ring it. They set it on the quay with a cloth over it, as you would a birdcage.\nThe second thing was a door. It came in on the Tuesday tide, still in its frame, still locked. Old Perrin tried his own key in it, for something to do, and it turned.\nAfter that people began to go down in the mornings with their hands in their pockets. Nobody said what they were looking for. The baker found a drawer of spoons. The schoolmistress found the left half of a globe, and carried it home through the square with the oceans facing out.\nI was nine. I wanted my brother’s boots, and I knew better than to want my brother.\n“It isn’t giving,” my mother said. “It is putting things down.” She stood at the window with the flour still on her arms and did not come to the quay, not that week, nor the next.\nOn the last day of the month the tide went out farther than anybody had seen it go, and it left the street.' },
-    { id: 's4', by: 'ines', title: 'What the Ferryman Kept', done: true, from: ['you', 'tomasz', 'odile'], first: 'Eleven umbrellas. One glove for each hand, though not a pair. A letter that began without a name and went on as if you ought to know.' },
+    { id: 's4', by: 'ines', title: 'What the Ferryman Kept', done: true, first: 'Eleven umbrellas. One glove for each hand, though not a pair. A letter that began without a name and went on as if you ought to know.' },
   ],
   lines: [
     { id: 'l1', who: 'odile', at: '7:42', text: 'Tomasz, the yard made me late for work. Comments tonight.' },
@@ -31,6 +31,6 @@ export function exampleWorkshop(title: string, first: string): Workshop {
   const which = circleExample();
   if (which === 'new') return { pen: null, circles: [], sent: null, comments: [] };
   if (which === 'none') return { pen: 'Mara Quay', circles: [], sent: null, comments: [] };
-  if (which === 'sent') return { pen: 'Mara Quay', circles: [{ ...NIGHT_FERRY, sheets: [...NIGHT_FERRY.sheets, { id: 'mine', by: 'you', title, first, from: ['odile', 'tomasz', 'noor'] }] }], sent: { circle: 'night-ferry', day: '2026-12-28', changed: true }, comments: COMMENTS };
+  if (which === 'sent') return { pen: 'Mara Quay', circles: [{ ...NIGHT_FERRY, sheets: [...NIGHT_FERRY.sheets, { id: 'mine', by: 'you', title, first, from: ['Noor Haddad', 'Odile Roux', 'Tomasz Wilk'] }] }], sent: { circle: 'night-ferry', day: '2026-12-28', changed: true }, comments: COMMENTS };
   return { pen: 'Mara Quay', circles: [NIGHT_FERRY], sent: null, comments: [] };
 }
