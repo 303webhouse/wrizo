@@ -45,17 +45,18 @@ function face(GLYPHS, NAME) {
 const LOOKS = [
   ['nomad', "[data-nomad][data-nomad-land][data-theme='nomad']", 'Nomad Marks', 56, 1.1, "'Figtree Variable', system-ui, sans-serif", "'Figtree Variable', system-ui, sans-serif"],
   ['machina', "[data-theme='machina']", 'Machina Signs', 72, 1.1, "'IBM Plex Mono', monospace", "'IBM Plex Sans', sans-serif"],
-  ['arbor', "[data-arbor2][data-theme='plateau']", 'Arbor Signs', 60, 1.1, "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif", "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif"],
+  // (Nick, Dec 31: a sans in Arbor's menus beside the page's serif. The fields she writes in keep the serif: the third letter)
+  ['arbor', "[data-arbor2][data-theme='plateau']", 'Arbor Signs', 60, 1.1, "'Arbor Sans', 'Alegreya Sans', 'Figtree Variable', system-ui, sans-serif", "'Arbor Sans', 'Alegreya Sans', 'Figtree Variable', system-ui, sans-serif", "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif"],
   ['flux', "[data-theme='flux']", 'Flux Signs', 72, 1.1, "'Rajdhani', sans-serif", "'Chakra Petch', sans-serif"],
 ];
 const range = MAP.map(([ch]) => `U+${ch.toString(16).toUpperCase().padStart(4, '0')}`).join(', '), WRITES = ':is(.wz-note-box, .wz-notes-here-blank, .wz-who-bio, .wz-who-name, .board-popup-editor, .board-text, .wz-tagview-text, .wz-noteshome-text, .wz-read-rate, .wz-anim-speed)';
 // a drop-down's arrow, the same bend, in the ink of its own words, so that it is right on a paper Card in a dark room too; the browser gave its words four pixels of air at their left, and with its arrow they went (Nomad's own is in nomad-answers.css, 7)
 const HALF = (deg) => `linear-gradient(${deg}deg, transparent calc(50% - 1px), currentColor calc(50% - .45px), currentColor calc(50% + .45px), transparent calc(50% + 1px))`;
 const ARROW = (on) => `:root:not(#_)${on} select:not([multiple], [size]){ -webkit-appearance:none; appearance:none; text-indent:4px; padding-right:28px; background-image:${HALF(45)}, ${HALF(-45)}; background-repeat:no-repeat; background-size:5px 5px; background-position:right 13px center, right 9px center; }\n`;
-const sheet = ([look, on, name, w, k, chrome, content]) => { const set = (a, b) => `--font-chromeLabel:${a}; --font-contentLabel:${b};${look === 'arbor' ? ` --arbor2-chrome-face:${a};` : ''}`; return `@font-face{ font-family:'${name}'; font-style:normal; font-weight:100 900; font-display:block; unicode-range:${range}; src:url('data:font/ttf;base64,${face(shapes(w, k), name).toString('base64')}') format('truetype'); }
+const sheet = ([look, on, name, w, k, chrome, content, hers = chrome]) => { const set = (a, b) => `--font-chromeLabel:${a}; --font-contentLabel:${b};${look === 'arbor' ? ` --arbor2-chrome-face:${a};` : ''}`; return `@font-face{ font-family:'${name}'; font-style:normal; font-weight:100 900; font-display:block; unicode-range:${range}; src:url('data:font/ttf;base64,${face(shapes(w, k), name).toString('base64')}') format('truetype'); }
 :root:not(#_)${on}{ ${set(`'${name}', ${chrome}`, `'${name}', ${content}`)} }
 /* what she writes in keeps its own letters, and a speed ("1.5×") is a word */
-:root:not(#_)${on} ${WRITES}{ ${set(chrome, content)} --font-ui:${chrome}; }
+:root:not(#_)${on} ${WRITES}{ ${set(hers, hers === chrome ? content : hers)} --font-ui:${hers}; }
 /* a button nobody gave a letter to stands in the browser's own (Arial), and so did its ×: the least of all rules, so any other wins. The Font button in Export stands in the face it names, and Arbor's folds there in the book's own letter; their arrows do not */
 :where(:root${on}) button{ font-family:var(--font-ui); }
 :root:not(#_)${on} :is(.wz-export-face, .wz-export-fold) i[aria-hidden]{ font-family:var(--font-ui); }

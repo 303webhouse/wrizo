@@ -2,6 +2,7 @@
 // day and by night. Behind everything, still, never pressed; Minimal View takes them away. Nomad's room is its dunes (NomadDunes.tsx). Which one shows is the look on <html> (phone-mine.css).
 import type { ReactNode } from 'react';
 import './phone-mine.css';
+import './phone-fugue.css';
 
 // the mock-up's own leaves: its seeded throw (ground2.js, seed 23), so they lie where Nick saw them
 const BRANCH: ReadonlyArray<readonly [number, number, number]> = [[430, 6, 158], [402, 30, 150], [372, 50, 146], [346, 78, 138], [420, 88, 128], [396, 118, 122], [330, 26, 170], [300, 40, 160], [366, 104, 100], [438, 150, 118], [404, 170, 104], [268, 20, 176], [318, 70, 116], [420, 210, 96], [350, 8, 196], [388, 70, 88]];
@@ -26,6 +27,7 @@ export function PhoneRoom(): ReactNode {
         {Array.from({ length: 13 }, (_, i) => <circle key={i} cx="430" cy="-30" r={70 + i * 27} strokeWidth={i % 4 === 0 ? 1.4 : 0.8} opacity={(0.17 - i * 0.0105).toFixed(3)} />)}
       </svg>
       <span className="ph-room-flux" />
+      <span className="ph-room-fugue" />
     </div>
   );
 }

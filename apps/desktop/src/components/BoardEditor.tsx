@@ -167,7 +167,7 @@ import { holdsEvents as holdsEventCards, ofEvents, setWhenOfLine, withEventMoved
 import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
-import { planName } from './PlanFlag';
+import { pageCalled, planName } from './PlanFlag';
 const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux', 'volant'];
 
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -910,7 +910,7 @@ export function BoardEditor({ id }: { id: string }) {
   // ---- CONNECTOR-B: the Grafts / Links tab (the right drawer) reads the open board through a small seam ----
   useEffect(() => { publishBoardSnapshot({ boardId: id, boxes, selectedId }); }, [id, boxes, selectedId]);
   useEffect(() => {
-    registerBoardActions({ removeConnection: (connId) => removeConnectionRef.current(connId), addConnection: (a, b, had) => addConnectionRef.current(a, b, had) });
+    registerBoardActions({ birth: () => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }, removeConnection: (connId) => removeConnectionRef.current(connId), addConnection: (a, b, had) => addConnectionRef.current(a, b, had) });
     return () => { registerBoardActions(null); publishBoardSnapshot(null); };
   }, []);
   // a link made or removed anywhere redraws this board's footers
@@ -1447,6 +1447,9 @@ export function BoardEditor({ id }: { id: string }) {
   // own third reading of the same field.
   // a Page's own Board with no name of its own is called by its Page's, as every list calls it
   const title = planName(initialEntry, t('cascadePlanOwnSuffix')) ?? boardName(initialEntry.text, 'Untitled');
+  // in the top row a Page's own Board goes by the Page's name alone: what it is stands after it (reorg/TopRail.tsx, BoardTop)
+  const pairedPage = !initialEntry.text.trim() ? getPairedPageId(initialEntry.id) : null, pagePaired = pairedPage ? getJournalEntry(pairedPage) : null;
+  const topTitle = pagePaired && !pagePaired.deletedAt ? pageCalled(pagePaired) : title;
   // ITEM 133 — commit through the EXISTING store path. `patchJournalEntry`
   // takes the current text and the changes, so the rename is an ordinary edit
   // of an ordinary field; nothing here is a naming-specific pipe.
@@ -2250,7 +2253,7 @@ export function BoardEditor({ id }: { id: string }) {
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { if (choice.view === '3d' && mapLifts && (mapTool !== null || inkNow === 'ink')) { takeMapTool(null); penWas.current = false; setBoardInstrument('text'); } void mapLand.see(choice); }} onTry={mapLand.tryLook}
         made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes, ...(atlas && atlasShot.current ? { atlas: atlasShot.current } : {}) })} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
-      {STUDIO_GATE && !isSystemBoard && !atlas && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
+      {STUDIO_GATE && !isSystemBoard && !atlas && <DiceDoor key={id} host={diceHost} mark={false} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 
@@ -2692,7 +2695,7 @@ export function BoardEditor({ id }: { id: string }) {
           title={t('boardRenameLabel')}
           // the draft derives with an empty fallback, so a nameless board opens a nameless field, with no sentinel string to keep in step [BoardEditor §61]
           onClick={() => { setNameDraft(fullBoardName(getJournalEntry(id)?.text, '')); setRenaming(true); }}
-        >{title}</button>
+        >{topTitle}</button>
       )}
     </>
   );

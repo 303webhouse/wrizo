@@ -672,6 +672,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-head .mc-h { font-size: 28px; font-weight: 500; }
 .mc-shell button.mc-backline { display: flex; flex: 1; min-width: 0; min-height: 48px; align-items: center; gap: 2px; font: 15px var(--mc-ui); color: var(--mc-dim); }
 .mc-backline span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-shell .mc-head button.mc-backline.mc-done { flex: none; margin: 0; padding: 0 10px; color: var(--mc-tx); font-weight: 600; }   /* her own act, a word: no box round it */
 .mc-shell .mc-sections svg { width: 22px; height: 22px; }
 .mc-shell h1.mc-bigname { margin: 4px 24px 12px; font: 500 28px/1.2 var(--mc-prose); overflow-wrap: anywhere; }   /* (h1 named: the shell takes a bare heading's margin away) */   /* (its own name: .mc-title is a naming field) */
 /* sharing a picture of the Page or Board is a row of the Menu in the new frame: its mark does not hang alone under the name */
@@ -707,7 +708,6 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
    sheets, dark by night (a color of hers keeps its edge); the reading row is one line at every width. */
 :root[data-anew] .mc-shell .mc-write textarea.mc-pad { background: transparent; color: var(--mc-tx); caret-color: var(--ph-act, var(--mc-tx)); padding: 8px 24px calc(22px + env(safe-area-inset-bottom)); font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55; }
 :root[data-anew] .mc-shell .mc-write .mc-before { padding: 0 24px; font-family: var(--mc-prose); font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55; }
-:root[data-anew] .mc-shell .mc-write .mc-head .mc-h { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; font-size: 28px; font-weight: 500; line-height: 1.2; }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card { background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card[style*='border-top-color'] { border-top-width: 4px; }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card .mc-card-body { color: inherit; }

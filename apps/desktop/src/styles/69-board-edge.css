@@ -42,6 +42,9 @@
 :root:not(#_)[data-theme='plateau'] .wz-edge{ gap:4px; background:none; box-shadow:none; }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn{ --cloth:#56632E; --thread:#F4ECDD; background:var(--cloth); color:var(--thread); font-family:var(--arbor2-chrome-face, var(--font-prose)); }
 :root:not(#_)[data-theme='plateau'] .wz-edge-right .wz-edge-btn[data-board-edge='bring']{ --cloth:#7FA0BC; --thread:#16100A; }
+/* A BOARD'S OPEN MENU WEARS NO COLOUR OF ITS TAB (Nick, Dec 31: "I also don't like the way the tabs color is a kind of background color on the opened menus on a Board"): the strip at its head and the line round it go; the lit square beside it says which one it is */
+:root:not(#_):not(#_):not(#_)[data-theme='plateau'] [data-board-edges] [data-edge] .wz-drawer-slide{ border:0 !important; }
+:root:not(#_):not(#_):not(#_)[data-theme='plateau'] [data-board-edges] [data-edge] .wz-pgedge-head:not([data-bare]){ margin-top:0; border-top:0; }
 :root:not(#_)[data-theme='plateau'][data-tc-tabs] .wz-edge .wz-edge-btn{ --cloth:var(--tc-tab); --thread:var(--tc-tab-ink); }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn:is(:hover, :focus-visible){ filter:brightness(1.12); }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn[aria-pressed='true']{ outline:2px solid #F4ECDD; outline-offset:-4px; }
@@ -85,3 +88,28 @@
 .board-popup .board-popup-write{ margin:6px 16px 12px; }
 /* beside the chart, where the pop-up hangs from the Card, a tall one scrolls inside the window */
 .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup:has(.board-popup-write){ max-height:calc(100vh - var(--pc-top, 0px) - 16px); overflow-y:auto; }
+
+/* IMPORT, ON A BOARD (components/board/ImportHere.tsx; Nick, Dec 31): what kind of thing across the head, one list under it that fills the panel. Colours, sizes and the chosen look are the menus' own (58-drawn-look.css) */
+.wz-imp{ display:flex; flex-direction:column; gap:12px; min-height:0; padding:2px 0 14px; }
+.wz-imp-kinds{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; }
+:root [data-drawn]:not(#_) .wz-imp-tab.drawn-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:calc(var(--drawn-h) * 1.9); padding:6px 4px; border:0; border-radius:0; font-family:var(--font-ui); line-height:1.1; cursor:pointer; }
+.wz-imp-tab > svg{ width:calc(var(--drawn-h) * .62); height:calc(var(--drawn-h) * .62); fill:none; stroke:currentColor; stroke-width:1.2; stroke-linejoin:round; stroke-linecap:round; }
+:root [data-drawn]:not(#_) .wz-imp-find.drawn-box{ box-sizing:border-box; width:100%; padding:0 12px; border:0; border-radius:0; font-family:var(--font-ui); }
+.wz-imp-find:focus-visible{ outline:1.5px solid var(--drawn-line); outline-offset:0; }
+.wz-imp-group + .wz-imp-group{ margin-top:14px; }
+.wz-imp-head{ padding:0 2px 5px; font-family:var(--font-ui); font-size:calc(var(--drawn-words) - 1px); color:var(--drawn-quiet); }
+.wz-imp ul{ list-style:none; margin:0; padding:0; }
+.wz-imp-row{ display:grid; grid-template-columns:calc(var(--drawn-h) * .72) minmax(0, 1fr) auto calc(var(--drawn-h) * .8); align-items:center; gap:0 8px; box-sizing:border-box; width:100%; min-height:calc(var(--drawn-h) * 1.12); padding:0 4px 0 6px; border:0; background:none; color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words); text-align:left; cursor:pointer; }
+.wz-imp-row:is(:hover, :focus-visible){ background:var(--drawn-fill); outline:none; }
+.wz-imp-row:focus-visible{ box-shadow:inset 0 0 0 1.5px var(--drawn-line); }
+.wz-imp-row svg{ width:calc(var(--drawn-h) * .5); height:calc(var(--drawn-h) * .5); fill:none; stroke:currentColor; stroke-width:1.3; stroke-linejoin:round; stroke-linecap:round; }
+.wz-imp-kind, .wz-imp-row[aria-pressed='false'] .wz-imp-do{ color:var(--drawn-quiet); }
+.wz-imp-row:is(:hover, :focus-visible) .wz-imp-do{ color:var(--drawn-ink); }
+.wz-imp-row[aria-pressed='true'] .wz-imp-do{ color:var(--drawn-chosen-ink); stroke-width:1.8; }
+.wz-imp-do{ justify-self:center; }
+.wz-imp-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-imp-at{ max-width:12ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:calc(var(--drawn-words) - 1px); color:var(--drawn-quiet); }
+:root [data-drawn]:not(#_) .wz-imp-open.drawn-btn{ display:block; width:100%; margin-top:12px; border:0; border-radius:0; font-family:var(--font-ui); cursor:pointer; }
+.wz-imp-done{ position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:calc(var(--drawn-h) * 1.1); padding:0 12px; background:var(--drawn-fill); color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words); }
+.wz-imp-done > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-imp-done > button{ flex:none; padding:6px 2px; border:0; background:none; color:var(--drawn-chosen-ink); font:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }

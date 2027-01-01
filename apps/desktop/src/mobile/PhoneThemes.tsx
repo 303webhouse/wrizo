@@ -11,6 +11,7 @@ const TILES: ReadonlyArray<{ id: ThemeId; name: string; art: ReactNode }> = [
   { id: 'machina', name: 'Machina', art: <><b>MACHINA<i /></b><span className="ph-ticks"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></> },
   { id: 'flux', name: 'Flux', art: <><span className="ph-brackets" /><b>FLUX</b></> },
   { id: 'nomad', name: 'Nomad', art: <><svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150C40 128 70 150 104 138S146 128 160 134V200H0Z" /><path d="M0 172C36 154 80 176 116 162S150 158 160 160V200H0Z" /></svg><b>nomad</b></> },
+  { id: 'volant', name: 'Fugue', art: <span className="ph-slashes"><i /><i /></span> },
 ];
 
 /** A switch row, as the Settings rows stand. */

@@ -41,6 +41,11 @@ export function PhoneOpening(): ReactNode {
       const xs = [98, 98, 98, 73, 62, 32, 0];
       word.animate(xs.map((x) => ({ clipPath: `inset(0 calc(100% - ${x + (x === 98 ? 8 : 0)}px) 0 0)`, easing: 'steps(1)' })), { duration: 620, fill: 'both' });
       last = o.animate(xs.map((x) => ({ left: `${x}px`, easing: 'steps(1)' })), { duration: 620, fill: 'both' });
+    } else if (look === 'volant') {
+      // the slash goes along the word from its end, the letters go behind it, and it stands up where she writes
+      const at2 = (x: number, lean: number): Keyframe => ({ transform: `translateX(${x}px) skewX(${lean}deg)` }), cut = (x: number): Keyframe => ({ clipPath: `polygon(-20px 0, ${x + 9}px 0, ${x - 9}px 100%, -20px 100%)` });
+      run(word, [cut(128), { ...cut(128), offset: 0.3 }, { ...cut(0), offset: 0.84 }, cut(-20)], 640);
+      last = run(o, [at2(128, -26.565), { ...at2(128, -26.565), offset: 0.3 }, { ...at2(2, -26.565), offset: 0.84 }, at2(0, 0)], 640);
     } else if (look === 'nomad') {
       run(word, [{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0, offset: 0.7 }, { opacity: 0 }], 820);
       last = run(o, [{ transform: 'none' }, { transform: 'scale(1.5)', offset: 0.28 }, { transform: 'translate(-50px,-16px)', offset: 0.55 }, { transform: 'translate(-122px,12px)', offset: 0.84 }, { transform: 'translate(-123px,10px) scale(0.5,4.6)', offset: 1 }], 820);
@@ -56,6 +61,7 @@ export function PhoneOpening(): ReactNode {
       <div data-op-look="plateau"><span data-op-word>wriz</span><i data-op-o /></div>
       <div data-op-look="machina"><span data-op-word>WRIZ</span><i data-op-o /></div>
       <div data-op-look="flux"><span data-op-word>WRIZ</span><i data-op-o /></div>
+      <div data-op-look="volant"><span data-op-word>WRIZO</span><i data-op-o /></div>
       <div data-op-look="nomad"><svg data-op-word viewBox="0 0 1079 545"><path fill="currentColor" fillRule="evenodd" d={NOMAD_MARK_PATH} /></svg><i data-op-o /></div>
     </div>
   );

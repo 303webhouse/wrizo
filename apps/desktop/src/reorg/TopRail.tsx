@@ -334,11 +334,13 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
   const [navRef, fit] = useCrumbFit();
   // A SCREENPLAY WITH SCENES SAYS WHICH ONE SHE IS IN (Fable, Dec 23): "Act One · Scene 4 of 25", the Section's name and then the scene; the press still drops the Sections and their scenes
   const scened = sceneOf > 0 && !isJournalPage(latest);
-  const countWords = scened ? fill(t('reorgTopSceneOf'), { n: sceneN, m: sceneOf }) : fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length });
+  // SHORT IN THE ROW, WHOLE UNDER THE POINTER (Nick, Dec 31: the row in every theme condensed, titles cut, Section numbers abbreviated): "Sec 3/12", and "Section 3 of 12" is its title and what is read aloud
+  const at = scened ? { n: sceneN, m: sceneOf } : { n: parts.here, m: parts.parts.length };
+  const countWords = fill(t(scened ? 'reorgTopSceneShort' : 'reorgTopPartOf'), at), countWhole = fill(t(scened ? 'reorgTopSceneOf' : 'reorgTopPartWhole'), at);
   // in the Journal there are no Sections to open (Nick, Nov 30; section 8): the count reads, and opens nothing
-  const trackCount = isJournalPage(latest) ? <span className="reorg-top-part-count" data-top-part-count>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</span> : (
+  const trackCount = isJournalPage(latest) ? <span className="reorg-top-part-count" data-top-part-count title={countWhole}>{countWords}</span> : (
     <button type="button" className={`reorg-top-part-count${dropped ? ' is-open' : ''}`} data-top-part-count aria-expanded={dropped}
-      title={t('reorgTopPartsDrop')} onClick={() => setDropped((v) => !v)}>{countWords}</button>
+      title={`${countWhole} · ${t('reorgTopPartsDrop')}`} aria-label={`${countWhole}. ${t('reorgTopPartsDrop')}`} onClick={() => setDropped((v) => !v)}>{countWords}</button>
   );
   return (
     <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
@@ -457,7 +459,9 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
   const ownPlace = !!getSystemKind(latest);   // Notes, the Trash and the Shelf serve no Doc and are in no Project: each says its own name alone, with no "no page yet" and nothing to connect (Fable, Dec 26)
-  const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
+  // THE SAME WORDS ONCE (Nick, Dec 31: the row condensed, titles cut). A Page's own Board that she has not named goes by the Page's name, and then says what it is: Plan. One she gave the Page's name says Board.
+  const ownBoard = !(latest.text ?? '').trim() && !!getPairedPageId(latest.id);
+  const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length > 1 ? fill(t('reorgTopPlaceMany'), { n: docs.length }) : ownBoard ? t('reorgBackPlan') : sameWords(firstLine(latest.text ?? ''), docs[0].name) ? t('reorgTopPlaceBoard') : fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
   const { tripPage, goBack } = useTripBack(entry.id);
@@ -470,7 +474,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
         {!ownPlace && <Sep glyph={own ? '//' : undefined} />}
-        {!ownPlace && <span className="reorg-top-place" data-top-place>{place}</span>}
+        {!ownPlace && <span className="reorg-top-place" data-top-place title={docs.length === 1 ? docs[0].name : undefined}>{place}</span>}
         {boardAfter}
       </nav>
       {!ownPlace && <span className="reorg-top-connect-wrap">

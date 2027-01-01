@@ -207,9 +207,12 @@ try {
     ok('F16 by night the field she writes in is the room, not a white box', fields.every((x) => x.lum !== null && x.lum < 60), fields);
     ok('F17 by night a Board\'s Cards are dark sheets', sheets.every((x) => x.lum !== null && x.lum < 70), sheets);
     await open('#/append/p-count', "document.querySelector('[data-mc-append]')");
-    const name = await js("(() => { const h = document.querySelector('.mc-write .mc-h'), s = getComputedStyle(h); return { lines: Math.round(h.getBoundingClientRect().height / parseFloat(s.lineHeight)), size: parseFloat(s.fontSize), cut: s.textOverflow }; })()");
+    // SUCCESSOR (Fable, Dec 31: both writing screens stand under the one top line of a Page she reads; her Page's name is the way back to it, and the room it took goes to her words). The old lines, verbatim:
+//>     const name = await js("(() => { const h = document.querySelector('.mc-write .mc-h'), s = getComputedStyle(h); return { lines: Math.round(h.getBoundingClientRect().height / parseFloat(s.lineHeight)), size: parseFloat(s.fontSize), cut: s.textOverflow }; })()");
+    const name = await js("(() => { const h = document.querySelector('.mc-write .mc-head [data-back] span'), s = getComputedStyle(h); const r = h.getBoundingClientRect(), d = document.querySelector('.mc-write [data-done]').getBoundingClientRect(); return { lines: Math.round(r.height / (parseFloat(s.fontSize) * 1.4)), says: h.textContent, cut: s.textOverflow, wrap: s.whiteSpace, clear: r.right <= d.left, level: Math.abs((r.top + r.height / 2) - (d.top + d.height / 2)) <= 3, again: [...document.querySelectorAll('.mc-write h1, .mc-write .mc-h')].length }; })()");
     await shot('edit');
-    ok('F18 in Edit her Page\'s name is one line at the size it has on the Page, cut at its end', name.lines === 1 && name.size === 28 && name.cut === 'ellipsis', name);
+//>     ok('F18 in Edit her Page\'s name is one line at the size it has on the Page, cut at its end', name.lines === 1 && name.size === 28 && name.cut === 'ellipsis', name);
+    ok('F18 in Edit her Page\'s name is one line, the way back to it, cut at its end and clear of Done, and is not said twice', name.lines === 1 && name.says.length > 0 && name.cut === 'ellipsis' && name.wrap === 'nowrap' && name.clear && name.level && name.again === 0, name);
     await open('#/doc/p-count/read', "document.querySelector('[data-row-listen]')");
     await press('[data-row-listen]', 1000);
     const tops = await js("[...document.querySelectorAll('.mc-aloud-row > *')].map((e) => { const r = e.getBoundingClientRect(); return { mid: Math.round(r.top + r.height / 2), w: Math.round(r.width), right: Math.round(r.right) }; })");

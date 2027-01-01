@@ -1,0 +1,64 @@
+/* FUGUE ON THE PHONE (Fable, Dec 31). Her desk's fifth theme had no clothes here: a phone whose desk wears Fugue stood in Machina's. What it is on the desk, for a thumb: two tones of one gray and a slash, one across for two down; no signs for the
+   menus' own words, and no boxes; a press is a word between two slashes, as on its splash; the Menu's groups hang each on one long slash. Colors and letters are the desk's (styles/fugue-desk.css). */
+:root[data-dress='volant'] {
+  --pf-light: #07080A; --pf-slash: #7C838A;
+  --mc-room: #131519; --mc-surf: #1D2026; --mc-line: #2A2E35; --mc-line2: #7C838A; --mc-tx: #E8E9E6; --mc-dim: #A6ABB1; --mc-label: #A6ABB1;
+  --mc-page: #1A1D22; --mc-solid: #E8E9E6; --mc-solidtx: #131519; --mc-focus: #FF9800; --mc-brass: #FF9800; --mc-bar: #131519;
+  --mc-ui: 'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; --mc-read: 'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; --mc-prose: 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; --mc-hers: 21px;
+  --mc-pageink: #E8E9E6; --mc-pagedim: #A6ABB1; --mc-pageline: #343942;
+  --mc-wallbg: #131519; --mc-wallink: #E8E9E6; --mc-walldim: #A6ABB1; --mc-wallline: #343942; --mc-wallfocus: #FF9800;
+  --mc-cardbg: #1D2026; --mc-cardink: #E8E9E6; --mc-cardsub: #A6ABB1; --mc-cardline: transparent; --mc-cardtop: #7C838A;
+  --ph-bf: transparent; --ph-bi: #E8E9E6; --ph-bs: #7C838A; --ph-bl: transparent; --ph-ble: #FF9800; --ph-tx: #E8E9E6; --ph-fog: rgba(19, 21, 25, .95); --ph-act: #FF9800;
+  --ink-walnut: #E8E9E6;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-dress='volant'] {
+    --pf-light: #F4F4F1; --pf-slash: #6E747A;
+    --mc-room: #DFDFDC; --mc-surf: #EBEBE8; --mc-line: #C9CAC6; --mc-line2: #6E747A; --mc-tx: #23272B; --mc-dim: #4E545B; --mc-label: #4E545B;
+    --mc-page: #FFFFFF; --mc-solid: #23272B; --mc-solidtx: #F4F4F1; --mc-focus: #944F00; --mc-brass: #B86200; --mc-bar: #DFDFDC;
+    --mc-pageink: #23272B; --mc-pagedim: #4E545B; --mc-pageline: #C9CAC6;
+    --mc-wallbg: #DFDFDC; --mc-wallink: #23272B; --mc-walldim: #4E545B; --mc-wallline: #C9CAC6; --mc-wallfocus: #944F00;
+    --mc-cardbg: #F4F4F1; --mc-cardink: #23272B; --mc-cardsub: #4E545B; --mc-cardline: transparent; --mc-cardtop: #6E747A;
+    --ph-bi: #23272B; --ph-bs: #6E747A; --ph-ble: #B86200; --ph-tx: #23272B; --ph-fog: rgba(223, 223, 220, .95); --ph-act: #944F00;
+    --ink-walnut: #23272B;
+  }
+}
+/* the room: two folds of light, each from one slash, going out to the right of it */
+.ph-room-fugue { inset: 0; background: linear-gradient(116.565deg, transparent 27.9%, var(--pf-light) 28%, transparent 56%), linear-gradient(116.565deg, transparent 69.9%, var(--pf-light) 70%, transparent 96%); }
+:root[data-dress='volant'] .ph-room-fugue { display: block; }
+
+/* the row: words between slashes */
+:root[data-dress='volant'] .mc-row4 { bottom: calc(env(safe-area-inset-bottom) + 18px); }
+:root[data-dress='volant'] .mc-shell button.mc-b4 { justify-content: center; height: 56px; padding: 0 clamp(10px, 3.7vw, 18px); }
+:root[data-dress='volant'] .mc-b4 .mc-fx, :root[data-dress='volant'] .mc-li4 .mc-fx { display: none; }
+:root[data-dress='volant'] .mc-b4 .mc-wd { margin: 0; font: 400 15px/1 var(--mc-ui); letter-spacing: .13em; text-indent: .13em; text-transform: uppercase; }
+:root[data-dress='volant'] .mc-b4::before, :root[data-dress='volant'] .mc-b4:last-of-type::after { content: ''; position: absolute; top: 11px; bottom: 11px; left: -.7px; width: 1.4px; background: var(--pf-slash); transform: skewX(-26.565deg); }
+:root[data-dress='volant'] .mc-b4:last-of-type::after { left: auto; right: -.7px; }
+:root[data-dress='volant'] .mc-shell button.mc-b4.mc-lit { color: var(--ph-act); }
+:root[data-dress='volant'] .mc-b4.mc-lit::before, :root[data-dress='volant'] .mc-b4.mc-lit:last-of-type::after { background: var(--ph-act); }
+
+/* the Menu: each group of rows on one slash, its words against it */
+:root[data-dress='volant'] .mc-list4 { right: 22px; bottom: calc(env(safe-area-inset-bottom) + 92px); display: flex; flex-direction: column; align-items: flex-end; }
+:root[data-dress='volant'] .mc-shell button.mc-li4 { height: 48px; margin-right: calc((3 - var(--in, 0)) * 24px); padding-right: 22px; }
+:root[data-dress='volant'] .mc-li4 .mc-nm { font: 400 20px/1.1 var(--mc-ui); letter-spacing: .01em; }
+:root[data-dress='volant'] .mc-li4::after { content: ''; position: absolute; right: 0; top: 0; height: 48px; width: 1.4px; background: var(--pf-slash); transform: skewX(-26.565deg); }
+:root[data-dress='volant'] .mc-shell button.mc-li4.mc-gap { margin-top: 22px; }
+:root[data-dress='volant'] .mc-shell button.mc-li4.mc-lit { color: var(--ph-act); }
+:root[data-dress='volant'] .mc-li4.mc-lit::after { background: var(--ph-act); width: 2.4px; }
+
+:root[data-dress='volant'] .mc-note-plus .mc-fx { --f: 44px; background: none; border: 0; }
+:root[data-dress='volant'] .ph-switch::before { display: none; }
+:root[data-dress='volant'] .ph-switch { background: linear-gradient(var(--mc-line2) 0 0) 0 50% / 100% 1.4px no-repeat; }
+:root[data-dress='volant'] .ph-switch::after { left: 3px; width: 2.4px; height: 22px; margin-top: -11px; background: var(--mc-dim); transform: skewX(-26.565deg); }
+:root[data-dress='volant'] .ph-set[aria-checked='true'] .ph-switch::after { left: 33px; background: var(--ph-act); }
+:root[data-dress='volant'] .mc-shell :is(.mc-chip, .mc-seg .mc-tab, button, .mc-sheet-in, textarea, input) { border-radius: 0; }
+:root[data-dress='volant'] .mc-shell button.mc-lastpage { border-color: transparent; }
+
+/* its tile among the Themes: two slashes on the light, as on the desk; it does not say its name */
+.mc-shell button.ph-tile-volant { background: linear-gradient(116.565deg, #DFDFDC 37.9%, #fff 38% 62%, #DFDFDC 62.1%); }
+.ph-slashes { position: absolute; inset: 0; }
+.ph-slashes i { position: absolute; top: 27%; bottom: 27%; left: 39.5%; width: 2.2px; background: #23272B; transform: skewX(-26.565deg); }
+.ph-slashes i + i { left: 59%; }
+
+.ph-open [data-op-look='volant'] [data-op-word] { left: 0; top: 0; color: var(--mc-tx); font: 400 27px/32px 'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; letter-spacing: .24em; }
+.ph-open [data-op-look='volant'] [data-op-o] { left: 0; top: 1px; width: 2px; height: 30px; background: var(--ph-act); }
