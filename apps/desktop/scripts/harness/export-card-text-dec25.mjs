@@ -19,7 +19,9 @@ if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 700)}`}`); };
 const card = (id, text, x, y, more = {}) => ({ id, kind: 'text', x, y, w: 0.18, h: 0.12, z: 1, text, updatedAt: AT, sizedByHand: true, ...more });
-const CARDS = [card('boat', 'The Ninth Boat\nIt left on time. It was the only one that did.', 0.12, 0.08), card('maren', 'Maren Oake\nShe counts the hulls.', 0.42, 0.08, { cardKind: 'person' })];
+// SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in its own field; the seeded note gets a name line, so the words below are the ones this file works on). The old line:
+//> const CARDS = [card('boat', 'The Ninth Boat\nIt left on time. It was the only one that did.', 0.12, 0.08), card('maren', 'Maren Oake\nShe counts the hulls.', 0.42, 0.08, { cardKind: 'person' })];
+const CARDS = [card('boat', 'Harbour\nThe Ninth Boat\nIt left on time. It was the only one that did.', 0.12, 0.08), card('maren', 'Maren Oake\nShe counts the hulls.', 0.42, 0.08, { cardKind: 'person' })];
 const PIECES = '[data-aa-row] > button, [data-eight] button, [data-font-line] .wz-type-face, [data-font-line] .wz-type-step, [data-font-line] .wz-type-num';
 const SEE = `(() => {
   const w = document.querySelector('.board-popup'), d = w?.querySelector('.board-popup-dock'), e = w?.querySelector('.board-popup-editor');

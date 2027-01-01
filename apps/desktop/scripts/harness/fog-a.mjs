@@ -99,7 +99,9 @@ try { await withHarness(async (app) => {
   // the probe: the highest-contrast 3x3 block of card A (against the paper colour) in a screenshot taken BEFORE the card opens: the card's text ink, where every skin shows a difference from the paper
   const probe = async (paperRgb) => {
     const box = await ev("(() => { const e = document.querySelector('.board-box[data-box-id=\"bb-a\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.max(0, Math.round(r.left)), y: Math.max(0, Math.round(r.top)), w: Math.round(r.width), h: Math.round(r.height) }; })()");
-    if (!box || !paperRgb) return null;
+    // SUCCESSOR (FIX, Jan 1: L137, the note's window is wider and covers the right of card A; the ink pixel is looked for left of it (the window's left edge is at 303 here)). The old line:
+    //> if (!box || !paperRgb) return null;
+    if (!box || !paperRgb) return null; box.w = Math.max(12, Math.min(box.w, 296 - box.x));
     const shot = (await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x: box.x, y: box.y, width: box.w, height: box.h, scale: 1 } })).data;
     const at = await ev(`(async () => { const i = new Image(); await new Promise((res, rej) => { i.onload = res; i.onerror = rej; i.src = 'data:image/png;base64,' + ${JSON.stringify(shot)}; }); const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, cv.width, cv.height).data, P = ${JSON.stringify(paperRgb)}; let best = -1, bx = 0, by = 0;
       for (let y = 1; y + 4 < cv.height; y += 3) for (let xx = 1; xx + 4 < cv.width; xx += 3) { let s = [0, 0, 0]; for (let dy = 0; dy < 3; dy += 1) for (let dx = 0; dx < 3; dx += 1) { const k = ((y + dy) * cv.width + xx + dx) * 4; s[0] += d[k]; s[1] += d[k + 1]; s[2] += d[k + 2]; } const dist = Math.abs(s[0] / 9 - P[0]) + Math.abs(s[1] / 9 - P[1]) + Math.abs(s[2] / 9 - P[2]); if (dist > best) { best = dist; bx = xx + 1; by = y + 1; } }

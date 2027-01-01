@@ -80,7 +80,9 @@ await withHarness(async (app) => {
   await q("document.querySelector('[data-box-id=\"tern\"][data-sign]').focus(); null");
   const focused = await q("({ on: document.activeElement?.dataset.boxId ?? null, says: document.activeElement?.getAttribute('aria-label') ?? null, tab: document.activeElement?.tabIndex })");
   await app.key('Enter'); await sleep(900);
-  const opened = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"] .board-popup-editor'); return d ? d.textContent : null; })()");
+  // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in its own field). The old line:
+  //> const opened = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"] .board-popup-editor'); return d ? d.textContent : null; })()");
+  const opened = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"] .board-popup-editor'); const n = document.querySelector('.board-popup [data-note-name]'); return d ? (n ? n.value : '') + ' ' + d.textContent : null; })()");
   ok('B3: Tab reaches it, it says its name and Size, and Enter opens the Card', focused.on === 'tern' && focused.tab === 0 && focused.says === 'Tern Light, tower' && /Tern Light/.test(opened ?? ''), J({ focused, opened }));
   await q("document.querySelector('.board-popup-done')?.click(); null"); await sleep(900);
 

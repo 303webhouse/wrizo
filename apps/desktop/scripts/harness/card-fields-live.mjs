@@ -74,7 +74,9 @@ await withHarness(async (app) => {
   await open(app, 'cf-off', { plans: 0 });
   await openCard(app, 'a');
   const off = await screen(app);
-  ok('O1: switch off: today\'s box, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup' && off.eyebrow === 'Card' && !off.facts && off.panel === null, J(off));
+  // SUCCESSOR (FIX, Jan 1: L137, a note opens in its own window (.wz-nw), which has no eyebrow line). The old line:
+  //> ok('O1: switch off: today\'s box, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup' && off.eyebrow === 'Card' && !off.facts && off.panel === null, J(off));
+  ok('O1: switch off: the note\'s window, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup wz-nw' && off.eyebrow === null && !off.facts && off.panel === null, J(off));
   await open(app, 'cf-off', { theme: 'plateau' });   // Arbor
   await openCard(app, 'a');
   // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.

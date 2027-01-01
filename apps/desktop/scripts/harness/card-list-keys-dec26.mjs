@@ -36,11 +36,17 @@ try {
     await open('c1');
     await app.key('Enter'); await sleep(250); await app.typeKeys('two'); await sleep(200); const next = await said();
     await app.key('Tab'); await sleep(300); const inner = await said();
-    ok('CL1 Enter at the end of a bullet makes the next one, and Tab takes it a level in', next === 'Things to pack\n- one\n- two' && inner === 'Things to pack\n- one\n\t- two', { next, inner });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in a field of its own over the words). The old line:
+    //> ok('CL1 Enter at the end of a bullet makes the next one, and Tab takes it a level in', next === 'Things to pack\n- one\n- two' && inner === 'Things to pack\n- one\n\t- two', { next, inner });
+    ok('CL1 Enter at the end of a bullet makes the next one, and Tab takes it a level in', next === '- one\n- two' && inner === '- one\n\t- two', { next, inner });
     await app.key('Tab', { shift: true }); await sleep(300); const out = await said();
-    ok('CL4 Shift + Tab brings it a level out', out === 'Things to pack\n- one\n- two', { out });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in a field of its own over the words). The old line:
+    //> ok('CL4 Shift + Tab brings it a level out', out === 'Things to pack\n- one\n- two', { out });
+    ok('CL4 Shift + Tab brings it a level out', out === '- one\n- two', { out });
     await app.key('Enter'); await sleep(250); await app.key('Enter'); await sleep(250); await app.typeKeys('Leave the lamp'); await sleep(250); const ended = await said();
-    ok('CL2 Enter on an empty item ends the list; what she types next is a plain line', ended === 'Things to pack\n- one\n- two\nLeave the lamp', { ended });
+    // SUCCESSOR (FIX, Jan 1: L137, a note's first line is its name, in a field of its own over the words). The old line:
+    //> ok('CL2 Enter on an empty item ends the list; what she types next is a plain line', ended === 'Things to pack\n- one\n- two\nLeave the lamp', { ended });
+    ok('CL2 Enter on an empty item ends the list; what she types next is a plain line', ended === '- one\n- two\nLeave the lamp', { ended });
     await shut();
 
     await open('c3');

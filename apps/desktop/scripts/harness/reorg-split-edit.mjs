@@ -343,7 +343,9 @@ await withHarness(async (app) => {
   // Board is (the side stops a key before the document). So that one call site may pass `scoped={inSplit}` and nothing else may. The two lines before, verbatim:
 //>  const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<BoardCardPopup\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]) })));
 //>  const s2b = (sites) => { const board = sites.filter((s) => s.file !== SPLIT); return { pass: docListen && scopedProp && board.length >= 2 && board.every((s) => !s.scoped) && sites.some((s) => s.file === SPLIT && s.scoped), board: board.map((s) => `${s.file}${s.scoped ? ' SCOPED' : ''}`), split: sites.filter((s) => s.file === SPLIT).map((s) => s.scoped) }; };
-  const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<BoardCardPopup\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]), inSplit: /\bscoped=\{inSplit\}/.test(m[0]) })));
+  // SUCCESSOR (FIX, Jan 1: L137, the Board and the split open a card through CardBox (the note's window), which hands scoped on to BoardCardPopup). The old line:
+  //> const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<BoardCardPopup\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]), inSplit: /\bscoped=\{inSplit\}/.test(m[0]) })));
+  const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<(?:BoardCardPopup|CardBox)\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]), inSplit: /\bscoped=\{inSplit\}/.test(m[0]) })));
   const files = walk(SRC).map((f) => [path.relative(SRC, f).replace(/\\/g, '/'), fs.readFileSync(f, 'utf8')]);
   const s2b = (sites) => { const board = sites.filter((s) => s.file !== SPLIT); return { pass: docListen && scopedProp && board.length >= 2 && board.every((s) => !s.scoped || (s.file === 'reorg/world/WorldRoom.tsx' && s.inSplit)) && sites.some((s) => s.file === SPLIT && s.scoped), board: board.map((s) => `${s.file}${s.scoped ? ' SCOPED' : ''}`), split: sites.filter((s) => s.file === SPLIT).map((s) => s.scoped) }; };
   const s2 = s2b(sitesIn(files));

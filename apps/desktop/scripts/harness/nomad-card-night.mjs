@@ -96,9 +96,13 @@ await withHarness(async (app) => {
       if (room === 'dark') {
         ok('C1 night: the words she typed read on the open Card, 4.5:1 or more', typedIn && q(r.typed) >= 4.5, J(row));
         ok('C2 night: the editor\'s own ink and its caret read on the sheet, 4.5:1 or more', q(r.editor) >= 4.5 && q(r.caret) >= 4.5, J(row));
-        ok('C3 night: the strip\'s eyebrow and the close X read, 3:1 or more', q(r.eyebrow) >= 3 && q(r.close) >= 3, J(row));
+        // SUCCESSOR (FIX, Jan 1: L137, the note's window has no eyebrow line; the X still has to read). The old line:
+        //> ok('C3 night: the strip\'s eyebrow and the close X read, 3:1 or more', q(r.eyebrow) >= 3 && q(r.close) >= 3, J(row));
+        ok('C3 night: the close X reads, 3:1 or more', q(r.close) >= 3, J(row));
       } else {
-        ok('C4 day: her typed words, the ink and caret 4.5:1 or more, the eyebrow and X 3:1 or more', typedIn && q(r.typed) >= 4.5 && q(r.editor) >= 4.5 && q(r.caret) >= 4.5 && q(r.eyebrow) >= 3 && q(r.close) >= 3, J(row));
+        // SUCCESSOR (FIX, Jan 1: L137, the note's window has no eyebrow line; the X still has to read). The old line:
+        //> ok('C4 day: her typed words, the ink and caret 4.5:1 or more, the eyebrow and X 3:1 or more', typedIn && q(r.typed) >= 4.5 && q(r.editor) >= 4.5 && q(r.caret) >= 4.5 && q(r.eyebrow) >= 3 && q(r.close) >= 3, J(row));
+        ok('C4 day: her typed words, the ink and caret 4.5:1 or more, the X 3:1 or more', typedIn && q(r.typed) >= 4.5 && q(r.editor) >= 4.5 && q(r.caret) >= 4.5 && q(r.close) >= 3, J(row));
       }
       // PARKED, NOT DELETED (Fable, Dec 22, 5:32 pm: "The open Card is day cream at night. It wears the night's own colours, like every other window"):
       //>  ok(`C5 ${T}: the sheet is still the Card's cream stock`, r.sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 1), J(r.sheet));
