@@ -1,0 +1,7 @@
+L135, pre-deploy (CHAT 1, Dec 31)
+cleared 54ff2ddda (origin fix/l135-4-checks); train-l135-1 9d4833c4b; way back train-l134-2 10f7f42a7
+guards: everything live is in the cleared head; no server, package, workflow or railway.json change; 0 database statements; 0 new env names; merges clean with main
+hosted: browserless 53064214589 success; 65 harness files 53064217203: 64 clean, one red, default-trap-dec22
+  that one was the check's own (its stub table lacked ../store/ownKeys, ../store/fontSize and a peek read); 3 lines on chat1/l135-check 6b57ed5cc, D1-D4 pass: 53067426115 success
+bundle index-SCfO62_l.js/2908957b hosted = built on this PC; first file squeezed 932 KB
+smoke: 6/6 before

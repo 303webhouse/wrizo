@@ -1,0 +1,9 @@
+default 1: success lines 1/1 | CLEAN — tree=9d4833c4b bundle=index-SCfO62_l.js/2908957b
+default 2: success lines 13/13 | CLEAN — tree=9d4833c4b bundle=index-SCfO62_l.js/2908957b
+default 6: failure lines 12/12 | NOT CLEAN — tree=9d4833c4b bundle=index-SCfO62_l.js/2908957b
+     FAIL default-trap-dec22.mjs :: DEFAULT-TRAP-DEC22 VERIFY: FAIL - 1/1 failed
+default 4: success lines 16/16 | CLEAN — tree=9d4833c4b bundle=index-SCfO62_l.js/2908957b
+default 3: success lines 10/10 | CLEAN — tree=9d4833c4b bundle=index-SCfO62_l.js/2908957b
+default 5: success lines 13/13 | CLEAN — tree=9d4833c4b bundle=index-SCfO62_l.js/2908957b
+RED 1 default:default-trap-dec22.mjs
+UNFINISHED 0 
