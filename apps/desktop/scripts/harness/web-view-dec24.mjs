@@ -85,7 +85,9 @@ await withHarness(async (app) => {
   await press('[data-web-only]'); const all = await read();
   // SUCCESSOR (FIX, Jan 1: L137 says under each view in More what it is for). The old line:
   //> await press('[data-web-open]', 1200); const popup = await ev("document.querySelector('.board-popup')?.innerText ?? null");
-  await press('[data-web-open]', 1200); const popup = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? [...p.querySelectorAll('input')].map((i) => i.value).join(' ') + ' ' + p.innerText : null; })()");
+  // SUCCESSOR (FIX, Jan 1: L137 writes a note's name in a field of its own, a textarea). The old line:
+  //> await press('[data-web-open]', 1200); const popup = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? [...p.querySelectorAll('input')].map((i) => i.value).join(' ') + ' ' + p.innerText : null; })()");
+  await press('[data-web-open]', 1200); const popup = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? [...p.querySelectorAll('input, textarea')].map((i) => i.value).join(' ') + ' ' + p.innerText : null; })()");
   ok('V4 Show Only These leaves the dot and its ties, Show All brings them back; Open Card opens the Card', only.dots === 6 && all.dots === 15 && !!popup && /Ilse Varro/.test(popup), J({ only: only.dots, all: all.dots, popup: (popup || '').slice(0, 80) }));
 
   await open('machina', 'wv-board', 2560, 1250); await toWeb();
@@ -96,7 +98,9 @@ await withHarness(async (app) => {
   ok('V5 a dragged dot moves, opens nothing and writes nothing', !!from && !!to && Math.abs(to.x - from.x - 120) < 3 && Math.abs(to.y - from.y + 72) < 3 && before === after && !held.panel, J({ from, to, same: before === after, panel: held.panel }));
 
   await open('machina', 'wv-few', 2560, 1250); await toWeb(); const few = await read();
-  ok('V6 fewer than two ties: one quiet line, and no dots', few.dots === 0 && !few.sheet && /Connect two Cards/.test(few.empty || ''), J(few));
+  // SUCCESSOR (FIX, Jan 1: L137's quiet line names the one tie she has). The old line:
+  //> ok('V6 fewer than two ties: one quiet line, and no dots', few.dots === 0 && !few.sheet && /Connect two Cards/.test(few.empty || ''), J(few));
+  ok('V6 fewer than two ties: one quiet line, and no dots', few.dots === 0 && !few.sheet && /One tie\. One more, and the web stands\./.test(few.empty || ''), J(few));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
