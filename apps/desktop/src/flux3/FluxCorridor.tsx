@@ -23,8 +23,9 @@
 //     after the pace effect ran (flux-v3.css is a dynamic import) is never left running.
 //   - AT SPEED a lime frame shows (never a score), asked of the flash budget like every flash.
 //   - THE POP: a brass tint and one brass frame flying past, ~0.3 s, once per milestone (FluxCheckpointPop sends 'flux3-pop'); one change through the flash budget.
-//   - PAST THE SPEED OF LINES (Nick, Dec 21 and Jan 2; hyper/): from rate 5.2 to 7.4 the frames and rails give way to light drawn out along the way, and a milestone reached in it opens a nebula. It is drawn in a
-//     worker; this file only tells it the speed, on the tick that sets it, and the milestone. Slowing down it comes back the same way, so at rest the corridor stands as it did.
+//   - PAST THE SPEED OF LINES (Nick, Dec 21 and Jan 2; hyper/): ANOTHER LEVEL, earned by three minutes at a healthy writing pace (hyper/stamina.ts). Once it is hers any healthy pace carries her to the top, the frames and rails
+//     give way to light drawn out along the way, and a milestone reached in it can open a nebula (hyper/flight.ts). It is drawn in a worker; this file only tells it the speed, on the tick that sets it, and the milestone.
+//     Slowing down it comes back the same way, so at rest the corridor stands as it did; until it is earned nothing of the corridor is other than it was.
 //   - THE GLOW (Nick, Nov 9 3:43 pm): it BUILDS as she nears her goal. It reads the same progress as the Glitch bar's units (useGoalProgress over WORD_GOAL, as the bar, the burst edge and the pop
 //     do), is 0 at the start of a lap and none when no goal is set, and at the goal reaches the ruled recipe: --f3-goal-glow, #57D0F5 at 12% at the centre, 4% at 55%, none at the edge, never above
 //     14%. One static gradient; only its opacity follows progress (the after-a-goal hold, the 40% floor and the easing are in the constants GLOW_*).
@@ -40,6 +41,7 @@ import { useWritingGoal } from '../store/writingGoal';
 import { useWritingSettings } from '../store/writingSettings';
 import { useGoalProgress, WORD_GOAL } from '../components/WritingIncentives';
 import type { Hyper } from './hyper/hyper';
+import { stamina } from './hyper/stamina';
 
 export const PACE = {
   tickMs: 250,       // the speed is set at most this often (4 Hz)
@@ -75,7 +77,8 @@ export const GLOW_SETTLE_MS = 3000;   // then eases down this long to the floor
 export const GLOW_FLOOR = 0.4;        // and from her first goal on never falls under 40% for this session (memory only: nothing is saved)
 export const GLOW_EASE_MS = 1200;     // a change in her count eases over this
 const STEP_S = 1.1;          // a frame's step from one slot to the next at playbackRate 1 (flux-v3.css flux3-cor-step: keep the two in step)
-const HYPER_ASK = 3;         // the rate at which the part past the speed of lines is fetched (hyper/hyper.ts): well before it is wanted
+const LONG_BREATH_MS = 3500; // past the speed of lines a breath this long drops nothing (a healthy pace has longer ones than a quick one)
+const HEALTHY_KPS = 2;       // and once it is hers, this much of a pace, breaths counted out, is enough for the top
 const MAX_RATE = 8;          // the playbackRate of a held quickish pace (W1: was 5, at 12 keys a second)
 // the playback rate she is heading for: the top while her pace is held at holdKps or more (W1: earned by holding, the climb is climbPerSec's); under it the slope as ever (5 rate per 12 keys a second), minRate at least
 export const rateFor = (pace: number, held = false): number => (held ? MAX_RATE : Math.max(PACE.minRate, Math.min(pace, PACE.holdKps) * (PACE.climbFrom / PACE.kneeKps)));
@@ -222,7 +225,9 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
   useEffect(() => {
     if (!box || still) return undefined;
     const keys: number[] = [];
-    const onKey = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') keys.push(performance.now()); };
+    const long = stamina((window as unknown as { __wrizoHyperNeed?: number }).__wrizoHyperNeed);   // (a check may ask for less than three minutes)
+    let level = false;       // past the speed of lines is hers
+    const onKey = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') { const t = performance.now(); keys.push(t); long.key(t); } };
     let pace = 0;            // the pace the speed is following: it moves only on a clear step
     let rate = 0;
     let vel = 0;             // how fast the speed itself is changing (per second), so a ramp has no corners
@@ -236,18 +241,18 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     let plan: { at: number; from: number; dist: number; r0: number; hold: number; down: number; land: boolean } | null = null;
     let wasHeld = false;     // the slow-down in hand, or the run just begun, came out of a held climb
     // past the speed of lines (hyper/): told the speed while there is anything of it to see, and the tunnel's own lines give way by as much
-    let asked = false, gone = false, told = 0, past: ((r: number) => number) | null = null;
+    let asked = false, gone = false, told = 0;
     const tellHyper = () => {
-      if (rate >= HYPER_ASK && !asked) {
+      if (level && !asked) {
         asked = true;
-        void import('./hyper/hyper').then((m) => { if (gone || !sky.current) return; past = m.hyperAt; hyper.current = m.hyperIn(box, sky.current, () => { hyper.current = null; box.style.removeProperty('--wire'); }); }).catch(() => undefined);
+        void import('./hyper/hyper').then((m) => { if (gone || !sky.current) return; hyper.current = m.hyperIn(box, sky.current, () => { hyper.current = null; }); }).catch(() => undefined);
       }
-      if (!hyper.current || !past) return;
+      if (!hyper.current) return;
       hyper.current.line();
-      if (rate === told || (told === 0 && past(rate) === 0)) return;
-      told = rate;
-      hyper.current.rate(rate);
-      box.style.setProperty('--wire', (1 - 0.96 * past(rate)).toFixed(3));
+      const now = level ? rate : 0;   // (not hers any more: it goes as if she had stopped)
+      if (now === told) return;
+      told = now;
+      hyper.current.rate(now);
     };
     const STEP = STEP_S * 1000;
     // the FRAMES' animations only (CSSAnimation). The glow's opacity TRANSITION lives in the same box: stopping every animation at rest froze it mid-ease (the harness read its target at 0.40 and its
@@ -309,7 +314,8 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       while (keys.length && now - keys[0] > PACE.windowMs) keys.shift();
       const average = keys.length / (PACE.windowMs / 1000);
       // her unbroken run of keys: back from the newest while no gap is as long as quietMs (breathMs in a held climb: a breath of up to two seconds drops nothing)
-      const gap = driving && held ? PACE.breathMs : PACE.quietMs;
+      level = long.tick(now);
+      const gap = driving && level && rate > PACE.climbFrom ? LONG_BREATH_MS : driving && held ? PACE.breathMs : PACE.quietMs;
       let run = keys.length ? 1 : 0;
       while (run && run < keys.length && keys[keys.length - run] - keys[keys.length - run - 1] < gap) run += 1;
       const writing = run > 0 && now - keys[keys.length - 1] < gap;
@@ -332,7 +338,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
         const wp = writingPace(keys, now, began);
         const waits = wasHeld && rate > 0 && wp === 0;   // back from a breath in a held climb: the speed stands until her pace can be read
         if (!waits) wasHeld = false;
-        held = held ? wp >= PACE.holdLeaveKps : wp >= PACE.holdKps;
+        held = (held ? wp >= PACE.holdLeaveKps : wp >= PACE.holdKps) || (level && wp >= HEALTHY_KPS);
         const to = rateFor(pace, held), w = PACE.followPerSec, dt = PACE.tickMs / 1000;
         const off = rate - to, b = vel + w * off, fall = Math.exp(-w * dt);
         const eased = to + (off + b * dt) * fall;
@@ -355,7 +361,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     document.addEventListener('keydown', onKey, { capture: true, passive: true });
     // the corridor stands still until she types: its animations start PAUSED (css), and [data-run] runs them
     const iv = window.setInterval(tick, PACE.tickMs);
-    return () => { document.removeEventListener('keydown', onKey, { capture: true }); window.clearInterval(iv); window.clearTimeout(settle); box.removeAttribute('data-fast'); box.removeAttribute('data-run'); gone = true; hyper.current?.end(); hyper.current = null; box.style.removeProperty('--wire'); };
+    return () => { document.removeEventListener('keydown', onKey, { capture: true }); window.clearInterval(iv); window.clearTimeout(settle); box.removeAttribute('data-fast'); box.removeAttribute('data-run'); gone = true; hyper.current?.end(); hyper.current = null; };
   }, [box, still]);
 
   // THE POP: brass for POP_MS, once per milestone (FluxCheckpointPop asked the flash budget before it sent this)

@@ -1,7 +1,6 @@
-// The corridor's side of it: a canvas in the corridor's box, handed to the worker, and three things to tell it. Loaded when she first writes at a good pace (FluxCorridor.tsx), so a page that never flies never fetches it.
+// The corridor's side of it: a canvas in the corridor's box, handed to the worker, and three things to tell it. Loaded when it is first earned (stamina.ts, FluxCorridor.tsx), so a page that never flies so never fetches it.
 import type { FromHyper, Line, ToHyper } from './hyper.worker';
 
-export { hyperAt } from './flight';
 export interface Hyper { /** her line, if it has moved */ line: () => void; rate: (r: number) => void; milestone: (goal: boolean) => void; end: () => void }
 
 let never = false;   // too slow here, or no such picture in this browser: not asked again before the next load
@@ -20,15 +19,16 @@ export function hyperIn(box: HTMLElement, room: HTMLElement, gone: () => void): 
   try {
     worker = new Worker(new URL('./hyper.worker.ts', import.meta.url), { type: 'module' });
     const held = canvas.transferControlToOffscreen();
-    tell({ canvas: held, w: window.innerWidth, h: window.innerHeight, line: line(), keep: (window as unknown as { __wrizoHyperKeep?: number }).__wrizoHyperKeep ?? 0 }, [held]);
+    tell({ canvas: held, w: window.innerWidth, h: window.innerHeight, line: line(), keep: (window as unknown as { __wrizoHyperKeep?: number }).__wrizoHyperKeep ?? 0, soon: (window as unknown as { __wrizoHyperNeed?: number }).__wrizoHyperNeed !== undefined }, [held]);
   } catch { canvas.remove(); never = true; return null; }
   let was = line();
   const sized = (): void => { was = line(); tell({ w: window.innerWidth, h: window.innerHeight, line: was }); };
   window.addEventListener('resize', sized);
-  const end = (): void => { window.removeEventListener('resize', sized); worker.terminate(); canvas.remove(); box.removeAttribute('data-hyper'); box.removeAttribute('data-nebula'); };
+  const end = (): void => { window.removeEventListener('resize', sized); worker.terminate(); canvas.remove(); box.removeAttribute('data-hyper'); box.removeAttribute('data-nebula'); box.style.removeProperty('--wire'); };
   worker.onmessage = (e: MessageEvent<FromHyper>) => {
     if ('off' in e.data) { never = true; end(); gone(); return; }
     if (e.data.shows) box.setAttribute('data-hyper', ''); else box.removeAttribute('data-hyper');
+    box.style.setProperty('--wire', (1 - 0.96 * e.data.gone).toFixed(3));
     if (e.data.nebula) box.setAttribute('data-nebula', ''); else box.removeAttribute('data-nebula');
   };
   worker.onerror = () => { never = true; end(); gone(); };
