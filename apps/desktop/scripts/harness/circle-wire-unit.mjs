@@ -10,7 +10,10 @@
 //   S5  a blind circle's pages carry no handle and no name
 //   S6  one import for each Section; when one fails, what went is said and nothing after it is sent
 //   S7  an invitation is taken as a link or as its key, and nothing else
+//   P1  a page's words are read as Read's desk reads them, each line with its place, so that an anchor holds (Fable, Jan 1: slice C)
+//   P2  what she is half way through is kept under its own key, and sign-out forgets it
 //   F1  the two files shared with Read are Read's, byte for byte
+//   F2  the anchor functions and the reading of a page's words are Read's lines, by the fingerprints they state
 // Run: node apps/desktop/scripts/harness/circle-wire-unit.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,15 +27,15 @@ const SRC = path.join(DESKTOP, 'src');
 const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
-const checks = [], WANT = 14;
+const checks = [], WANT = 17;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length, clean = n === WANT && checks.length === WANT; console.log(`\nCIRCLE-WIRE-UNIT VERIFY: ${clean ? 'PASS' : 'FAIL'} - ${n} of ${checks.length}, ${WANT} expected`); process.exit(clean ? 0 : 1); };
 
 const store = {};
-globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+globalThis.localStorage = new Proxy({ getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, { ownKeys: () => Reflect.ownKeys(store), getOwnPropertyDescriptor: (_, k) => (k in store ? { value: store[k], enumerable: true, configurable: true } : undefined) });
 let M;
 try {
-  const res = await build({ stdin: { contents: "export * from './circle/source'; export * from './circle/readExport'; export { standIn } from './circle/standin'; export * from './circle/memory';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')], define: { 'process.env.NODE_ENV': '"production"' } });
+  const res = await build({ stdin: { contents: "export * from './circle/source'; export * from './circle/readExport'; export { standIn } from './circle/standin'; export * from './circle/memory'; export * from './circle/anchors';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')], define: { 'process.env.NODE_ENV': '"production"' } });
   M = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 } catch (e) { ok('E1 there is a module to ask', false, String(e?.message || e).split('\n')[0]); done(); }
 
@@ -80,4 +83,16 @@ const there = M.sheetOf(leafOf, 0, 'https://read.test'), nowhere = M.sheetOf(lea
 ok('S9 a Board is opened on Read at the path Read sends; with no address for Read there is no link', there.kind === 'board' && there.url === 'https://read.test/#/piece/p1?room=g' && nowhere.kind === 'board' && !nowhere.url && !page.kind && !page.url, [there, nowhere, page]);
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC, 'circle', f))).digest('hex');
 ok('F1 paste.ts is Read\'s, byte for byte (docs/contracts/shared-files.md in Read)', sha('paste.ts') === 'd15d09c6698f5d8bd96410f5f3ad95f1fcc86266a7a29acc10db3f35ee834884', sha('paste.ts'));
+const words = '# Salt\n\nThe **bell** came \\* first.\n\tThen a door.', read = M.parasOf?.(words, 'Salt');
+const made = read && M.anchorOf(read.text, read.text.indexOf('bell'), read.text.indexOf('bell') + 4);
+ok('P1 marks and the title heading off; every line where it says it is; an anchor found again', !!read && read.text === 'The bell came * first.\n\tThen a door.' && read.paras.every((p) => read.text.slice(p.at, p.at + p.text.length) === p.text && p.runs.map((r) => r.text).join('') === p.text) && read.paras[0].runs.some((r) => r.b && r.text === 'bell') && J(M.findAnchor(read.text, made.anchor)) === J({ start: 4, end: 8 }), [read, made]);
+const d = { said: [{ id: 1, at: 0, to: 3, anchor: { quote: 'The', before: '', after: '' }, body: '' }], whole: '', signed: true };
+M.keepDraft?.('a|c|p|r', d); const back = M.draftOf?.('a|c|p|r'), stranger = M.draftOf?.('b|c|p|r'), keys = Object.keys(store).filter((k) => k.startsWith('wrizo-circle-draft:')); M.forgetDrafts?.();
+ok('P2 kept under her own key; another writer starts clean; forgotten', J(back) === J(d) && stranger?.said.length === 0 && keys.length === 1 && M.draftOf?.('a|c|p|r').said.length === 0, [back, stranger, keys]);
+const body = (f) => (fs.existsSync(path.join(SRC, 'circle', f)) ? fs.readFileSync(path.join(SRC, 'circle', f), 'utf8') : ''), hash = (x) => crypto.createHash('sha256').update(x).digest('hex');
+const anchors = body('anchors.ts'), reader = body('readText.ts');
+const lines = anchors.slice(anchors.indexOf('after: string }\n\n') + 'after: string }\n\n'.length, -1);
+const theirs = reader.split('\n').slice(2).join('\n').replace("const ALLOWED_LINK_SCHEMES = [\"https\", \"http\", \"mailto\"] as const;   // Read's contracts/links.ts, in place of its import\n", 'import { ALLOWED_LINK_SCHEMES } from "@wrizo/contracts/links";\n');
+const stated = (x) => /sha256(?: of those lines[^:]*:)? ?([0-9a-f]{64})/.exec(x)?.[1];
+ok('F2 anchors.ts and readText.ts are Read\'s lines, by their stated fingerprints', !!stated(anchors) && hash(lines) === stated(anchors) && !!stated(reader) && hash(theirs) === stated(reader), [stated(anchors), hash(lines), stated(reader), hash(theirs)]);
 done();

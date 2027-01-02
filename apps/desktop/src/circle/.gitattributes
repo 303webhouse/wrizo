@@ -1,2 +1,5 @@
 # Shared with Read byte for byte (circle-wire-unit F1): LF on every machine
 paste.ts text eol=lf
+# and Read's own lines, checked by fingerprint (circle-wire-unit F2)
+anchors.ts text eol=lf
+readText.ts text eol=lf
