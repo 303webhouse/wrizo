@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../store/theme';
 import { caretWidth } from '../store/fluxReadouts';
 import { caretRow } from './useTypewriterFade';
+import { subscribeSplit } from '../reorg/split/splitStore';
 
 // TH2 Slice 5 — the orange block caret (canon §13); FLUX V2 slimmed it to a third of its old width (store/fluxReadouts.ts caretWidth). One global mount
 // point (the VoiceWallWhisper pattern: a single document-level
@@ -249,6 +250,8 @@ export function FluxBlockCaret() {
     let settle: number[] = [];
     const onResize = () => { moved(); settle.forEach((t) => window.clearTimeout(t)); settle = [150, 400, 900].map((ms) => window.setTimeout(moved, ms)); };
     window.addEventListener('resize', onResize);
+    // what opens beside her Page moves the Page, and so does the divider, with no resize of the window: the block stood where the Page had been until her next letter (Fable, Jan 1)
+    const unsplit = subscribeSplit(onResize);
     update();
     return () => {
       cancelAnimationFrame(raf);
@@ -261,7 +264,7 @@ export function FluxBlockCaret() {
       document.removeEventListener('scroll', moved, { capture: true });
       document.removeEventListener('wz-caret-moved', moved);
       document.fonts?.removeEventListener('loadingdone', moved);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', onResize); unsplit();
       clearActive();
     };
   }, [theme]);

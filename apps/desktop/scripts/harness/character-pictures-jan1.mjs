@@ -50,10 +50,10 @@ await hand('CHARACTER-PICTURES-JAN1', 13, async (k) => {
   const line = await ev("document.querySelector('.wz-who-says')?.textContent ?? null"), after = await slot('maren', 'portrait');
   ok('P2a what is not a picture changes nothing and is told in a line', none.figure === 'initial' && !!line && /picture/i.test(line) && after === null, { none, line, after });
   await choose(PNG); await app.waitFor("(() => { const i = document.querySelector('.wz-who-picture'); return !!i && i.naturalWidth > 0; })()", { label: 'her picture', timeout: 15000 }).catch(() => {}); await sleep(500);
-  const up = { big: await big(), slot: await slot('maren', 'portrait'), cast: await ev("document.querySelectorAll('[data-who-cast=\"maren\"] image').length") }; await k.shot('charpic-upload');
+  const up = { big: await big(), slot: await slot('maren', 'portrait'), cast: await ev("document.querySelectorAll('[data-who-cast=\"maren\"] image').length"), fills: await ev("document.querySelector('[data-who-cast=\"maren\"] image')?.getAttribute('preserveAspectRatio') ?? null") }; await k.shot('charpic-upload');
   await ev(`location.hash = '#/world/${drawer}'; null`); await sleep(3500);
   up.world = await ev("(() => { const i = document.querySelector('[data-world-card=\"maren\"] .wz-world-portrait img'); return !!i && i.naturalWidth > 0; })()");
-  ok('P2b her picture is theirs at once: large, in the Cast, in the World; only its name is kept', up.big.figure === 'picture' && up.big.shown && !up.big.drawn && J(Object.keys(up.slot ?? {}).sort()) === J(['e', 'file']) && up.slot.e === '' && /^file:[\w-]+$/.test(up.slot.file) && up.cast === 1 && up.world, up);
+  ok('P2b her picture is theirs at once: large, in the Cast (where it fills its place, whatever its shape), in the World; only its name is kept', up.big.figure === 'picture' && up.big.shown && !up.big.drawn && J(Object.keys(up.slot ?? {}).sort()) === J(['e', 'file']) && up.slot.e === '' && /^file:[\w-]+$/.test(up.slot.file) && up.cast === 1 && up.fills === 'xMidYMin slice' && up.world, up);
 
   await who('cp-people', 'maren', 'plateau'); await choose(PNG); await sleep(2200); const second = await slot('maren', 'portrait');
   await k.press('[data-who-undo]', 700); const back = await slot('maren', 'portrait'); await k.press('[data-who-clear]', 700); const clear = { slot: await slot('maren', 'portrait'), fig: await big() };
