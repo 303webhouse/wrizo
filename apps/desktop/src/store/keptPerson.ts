@@ -5,6 +5,7 @@
 // EVERY reader of a Card's values asks `isKept` and passes it by: a kept person is not words, not a link, not a count, and is in no file but one: her Folder of Notes carries it in that person's note,
 // and the import reads it back from there (Nick, Dec 24, 1:54 pm; store/worldFolder.ts).
 import type { CardValue } from '../types';
+import { isOwnPicture } from './ownPicture';
 import type { Person } from '../studio/people/types';
 
 /** the three colours a kept person has: the NAME of one of the sets, and the skin and the hair */
@@ -17,7 +18,7 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 /** is this value a kept person (of any version: an older or newer copy's is passed by and kept whole just the same). `p3` is a person once kept in 3D (Dec 24 to 25; the code is on the branch
  * ink/shelf-people-3d): nothing draws her now, she stands as her initial does, and the value stays in her Card untouched */
-export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && (held((v as { sil?: unknown }).sil) || held((v as { face?: unknown }).face) || held((v as { p3?: unknown }).p3));
+export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && (held((v as { sil?: unknown }).sil) || held((v as { face?: unknown }).face) || held((v as { p3?: unknown }).p3) || isOwnPicture(v));   // (a picture or a drawing she put there herself is passed by in the same way: store/ownPicture.ts)
 const held = (x: unknown): boolean => typeof x === 'object' && x !== null;
 
 

@@ -53,6 +53,7 @@ import type { Box, Stroke } from '../types';
 import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
 import { fileUrl, startFiles } from '../store/files';
+import { nameOfFigure } from '../store/ownPicture';
 import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
 import { sendPhoto, sendWaiting, waitingNotes, writeNote, keptNote } from './sendNote';
@@ -722,7 +723,7 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
   useEffect(() => {
     let live = true;
     for (const img of body.current?.querySelectorAll<HTMLImageElement>('img[data-fig-file]') ?? []) {
-      void fileUrl(`file:${img.dataset.figFile}`).then((url) => { if (!live) return; if (url) img.src = url; else img.replaceWith(img.dataset.figMissing ?? ''); });
+      void fileUrl(nameOfFigure(img.dataset.figFile!)).then((url) => { if (!live) return; if (url) img.src = url; else img.replaceWith(img.dataset.figMissing ?? ''); });
     }
     return () => { live = false; };
   }, [html, marked]);

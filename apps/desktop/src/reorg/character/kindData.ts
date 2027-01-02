@@ -6,6 +6,7 @@ import { walkOrder } from '../../store/walk';
 import type { PersonRow } from '../../store/worldRoom';
 import { faceKind } from '../CardFields';
 import { castOf, yearsOf, type Place, type Year } from './characterData';
+import { pictureOfSlot } from '../../store/ownPicture';
 
 export type ScreenKind = 'person' | 'house' | 'place';
 export const kindOf = (p: Place): ScreenKind => faceKind(liveBoxes(p.board.boxes ?? []), p.card) ?? 'person';
@@ -40,7 +41,7 @@ export function seatOf(p: Place): { name: string; crest?: string } | null {
       if (faceKind(boxes, house) !== 'house') continue;
       const seat = house.fields?.seat;
       if (seat && typeof seat === 'object' && (seat as { b?: string }).b === place && (seat as { e?: string }).e === board) {
-        const crest = house.fields?.crest, file = crest && typeof crest === 'object' ? boxes.find((x) => x.id === (crest as { b?: string }).b)?.file : undefined;
+        const file = pictureOfSlot(house.fields?.crest, (_, b) => boxes.find((x) => x.id === b));
         return { name: (house.text ?? '').split('\n')[0]!.trim(), ...(file ? { crest: file } : {}) };
       }
     }

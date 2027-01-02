@@ -13,6 +13,7 @@ import { FLAT, SITE } from './signs';
 import { shift, together, type Packed } from './kit';
 import { isBuilt, numberOf, raise, roads, SWELL } from './sites';
 import { BUILT, type Built } from './towns';
+import { RoadLayer, type Road, type RoadGround } from './road';
 
 export type AtlasTool = 'hand' | 'land' | 'water' | 'raise' | 'flatten' | 'woods' | 'marsh' | 'river' | 'road' | 'border' | 'place' | 'name' | 'box' | 'pen' | 'rub';
 export type Take = 'woods' | 'lines' | 'places' | 'words' | 'peaks' | 'all';
@@ -60,6 +61,7 @@ export class AtlasStage {
   private drawings = new Map<AtlasThing, SVGElement>(); private order: SVGElement[] = []; private outline = svg('path', { class: 'atlas-around' }); private fence = svg('path', { class: 'atlas-around atlas-kept' });
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; /** dots to a pixel: the most this screen can show, and what it gets while the view moves */ private best: number; private quick: number; private slow = 16; private brushed = 16; private ran = false; private at4 = ''; private tried = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(ONE.gw * ONE.gh); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
+  /** a person's road over the land (road.ts), and whether a way of it is drawing itself */ private way: RoadLayer | null = null; private walks = false;
   private fixed = false; private least = 0; private long = 0; private lived = false; heavy = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
@@ -237,7 +239,7 @@ export class AtlasStage {
   private wrap(text: string, most: number): [string[], number] { this.measure.font = `500 15px ${this.face()}`; const out: string[] = [], wide = (s: string) => this.measure.measureText(s).width; for (const row of text.split('\n')) { let line = ''; for (const w of row.split(/\s+/)) { const next = line ? `${line} ${w}` : w; if (line && wide(next) > most) { out.push(line); line = w; } else line = next; } out.push(line); } return [out, Math.max(24, ...out.map(wide))]; }
   private sheet(w: number, h: number, body: SVGElement, cls = 'atlas-sheet'): SVGElement { const f = svg('g', { transform: `translate(${-w / 2} ${-h - 12})` }); f.append(svg('path', { class: cls, d: `M0 0H${w}V${h}H${w / 2 + 6}L${w / 2} ${h + 11}L${w / 2 - 6} ${h}H0z` }), body); return f; }
   private build(): void {
-    this.over.textContent = ''; this.drawings.clear(); this.order = []; this.widths.clear(); const defs = svg('defs'); this.over.append(defs);
+    this.over.textContent = ''; this.drawings.clear(); this.order = []; this.widths.clear(); this.downs.clear(); const defs = svg('defs'); this.over.append(defs); if (this.way) this.over.append(this.way.under);
     this.things.forEach((t, i) => {
       const g = svg('g', { class: `atlas-${t.is}${t.id === this.picked ? ' sel' : ''}` }); g.dataset.id = t.id; this.drawings.set(t, g);
       if (this.stands(t)) { g.classList.add('of-built'); g.append(svg('path', { class: 'atlas-foot' })); if (t.is === 'place' && t.name) { const n = svg('text', { class: `atlas-word of-place size-${t.sign}` }); n.textContent = t.name; g.append(n); } }
@@ -248,8 +250,9 @@ export class AtlasStage {
       else g.append(svg('path', { class: `atlas-pen${t === this.ink ? ' live' : ''}` }));
       this.over.append(g);
     });
-    this.over.append(this.fence, this.outline); this.place();
+    this.onTop(); this.place();
   }
+  private onTop(): void { this.over.append(this.fence, this.outline); if (this.way) this.over.append(this.way.over); }
   /** a name as large as `least` asks: a place's letters alone (its sign stays as it is), or a lettering whole, by what comes back */
   private atLeast(g: SVGElement, t: AtlasThing, by: number): number {
     const word = g.querySelector<SVGElement>('.atlas-word'); if (!word) return 1;
@@ -260,20 +263,51 @@ export class AtlasStage {
     const z = this.view.near(), wide = this.canvas.clientWidth >= 700, k = Math.pow(z / (wide ? 1 : 1.7), 0.5) * (wide ? 1.05 : 0.92), flat = (1.6 / 1130) * Math.pow(z, -0.32) * (wide ? 1 : 1.2), show = clamp(this.rise * 2 - 1, 0, 1), ys: [number, SVGElement][] = [];
     for (const t of this.things) {
       const g = this.drawings.get(t); if (!g) continue; const [x, y] = this.screen(t.x, t.y); ys.push([y, g]); let op = show;
-      if (this.stands(t)) { const at = this.rim(t, 0.96).map(([a, b]) => this.screen(a, b)), low = Math.max(...at.map((p) => p[1])); (g.firstChild as SVGElement).setAttribute('d', `M${at.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}z`); const s = Math.max(Math.min(k, 1.3) * (SCALE[(t as { sign: string }).sign] ?? 0.92), this.least / 15.5); this.labels.set(t, [x, low, s]); if (g.childNodes.length > 1) (g.lastChild as SVGElement).setAttribute('transform', `translate(${x} ${low + 13 * s}) scale(${s})`); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.2; }
+      if (this.stands(t)) { const at = this.rim(t, 0.96).map(([a, b]) => this.screen(a, b)), ring = this.way?.ring(t.id) ?? 0, low = Math.max(...(ring ? this.rim(t, ring + 0.06).map(([a, b]) => this.screen(a, b)) : at).map((p) => p[1])); (g.firstChild as SVGElement).setAttribute('d', `M${at.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}z`); const s = Math.max(Math.min(k, 1.3) * (SCALE[(t as { sign: string }).sign] ?? 0.92), this.least / 15.5); this.labels.set(t, [x, low, s]); if (g.childNodes.length > 1) (g.lastChild as SVGElement).setAttribute('transform', `translate(${x} ${low + (ring ? 16 : 13) * s}) scale(${s})`); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.2; }
       else if (t.is === 'ink') { const p = g.firstChild as SVGElement; p.setAttribute('d', t.strokes.map((s) => curve(s.map(([a, b]) => this.screen(a, b)))).join('')); p.style.strokeWidth = String(clamp((2.6 * z) / t.zoom, 0.4, 14)); }
       else if (t.is === 'name' || (t.is === 'place' && FLAT.has(t.sign))) { const e = 0.004, h = this.rises(t.x, t.y) * this.rise, a = this.screen(t.x + e, t.y, h), b = this.screen(t.x, t.y + e, h), s = (flat * (t.is === 'name' ? 1 : 2.5 * (t.big ?? 1))) / e, turn = ((t.is === 'name' ? t.turn ?? 0 : 0) * Math.PI) / 180, c = Math.cos(turn), n = Math.sin(turn), by = this.least ? this.atLeast(g, t, Math.hypot(a[0] - x, a[1] - y) * s) : 1, X = [(a[0] - x) * s * by, (a[1] - y) * s * by], Y = [(x - b[0]) * s * by, (y - b[1]) * s * by]; g.setAttribute('transform', `matrix(${X[0] * c + Y[0] * n} ${X[1] * c + Y[1] * n} ${Y[0] * c - X[0] * n} ${Y[1] * c - X[1] * n} ${x} ${y})`); }
-      else { g.setAttribute('transform', `translate(${x} ${y}) scale(${k * (t.big ?? 1)})`); if (this.least) this.atLeast(g, t, k * (t.big ?? 1)); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.16; }
+      else { g.setAttribute('transform', `translate(${x} ${y}) scale(${k * (t.big ?? 1)})`); if (t.is === 'place') this.stepDown(g, t, y, k * (t.big ?? 1), z); if (this.least) this.atLeast(g, t, k * (t.big ?? 1)); if (t.id !== this.picked && this.hidden(t.x, t.y)) op *= 0.16; }
       g.style.opacity = String(op);
     }
-    this.apart(k); if (this.shown.view === '3d') { ys.sort((a, b) => a[0] - b[0]); const next = ys.map((q) => q[1]); if (next.some((g, i) => g !== this.order[i])) { this.order = next; for (const g of next) this.over.append(g); this.over.append(this.fence, this.outline); } }
+    this.apart(k); if (this.shown.view === '3d') { ys.sort((a, b) => a[0] - b[0]); const next = ys.map((q) => q[1]); if (next.some((g, i) => g !== this.order[i])) { this.order = next; for (const g of next) this.over.append(g); this.onTop(); } }
     const kept = this.shown.kept; this.fence.setAttribute('d', kept?.length ? `M${kept.map(([x, y]) => this.screen(x, y).map((v) => v.toFixed(1)).join(' ')).join('L')}z` : '');
     const poly = this.down?.poly; this.outline.setAttribute('d', poly ? `${curve(poly.map(([x, y]) => this.screen(x, y)))}z` : ''); if (this.picked) { const t = this.things.find((v) => v.id === this.picked), g = t && this.drawings.get(t); if (g) this.asks.choose(this.picked, g.getBoundingClientRect()); }
+    this.layWay(z);
+  }
+  /** her road, laid where the land lies in her view now; alone, without the land under it, while a way is only drawing itself */
+  private layWay(z = this.view.near()): void { this.walks = !!this.way?.place(this.lend(z), this.fixed ? Infinity : performance.now()); }
+  private lend(z = this.view.near()): RoadGround {
+    return { at: (id) => { const t = this.things.find((v) => v.id === id); return t ? { x: t.x, y: t.y, reach: this.stands(t) ? this.taken(t) : this.signReach(z), tall: this.signTall(t, z) } : null; }, screen: (x, y) => this.screen(x, y), hidden: (x, y) => this.hidden(x, y) };
+  }
+  /** how far a sign that is drawn upright stands up from its place, on the screen: what is written over it stands clear of that */
+  private signTall(t: AtlasThing, z: number): number { if (t.is !== 'place' || this.stands(t) || FLAT.has(t.sign)) return 0; const wide = this.canvas.clientWidth >= 700; return 42 * Math.pow(z / (wide ? 1 : 1.7), 0.5) * (wide ? 1.05 : 0.92) * (t.big ?? 1); }
+  get road(): Road | null { return this.way?.road ?? null; }
+  /** what stands over the land: a name for a place pressed by the keyboard or the pointer is shown from here */
+  get overlay(): SVGSVGElement { return this.over; }
+  /** A person's road, drawn on the land, or none (studio/map/follow/WorldFollow.tsx). While a way draws itself both its ends are in her sight. */
+  setRoad(road: Road | null): void {
+    if (!road && !this.way) return; this.way?.under.remove(); this.way?.over.remove(); this.way = road ? new RoadLayer(road) : null; this.dirty = true;
+    if (!this.way) return; this.over.querySelector('defs')?.after(this.way.under); this.over.append(this.way.over); if (road!.drawing !== null) this.bring(this.way.wayOf(road!.drawing, this.lend()));
+  }
+  private inSight(pts: readonly Pt[]): boolean { const p = this.view.pad, w = this.canvas.clientWidth, h = this.canvas.clientHeight, edge = 56; return pts.every(([a, b]) => { const [x, y] = this.screen(a, b); return x >= p.l + edge && x <= w - p.r - edge && y >= p.t + edge && y <= h - p.b - edge; }); }
+  /** the map goes to where all of these are in her sight, no farther out than it must */
+  private bring(pts: readonly Pt[]): void {
+    if (!pts.length || this.inSight(pts)) return; const c = this.view.cam, was = { ...c }, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    Object.assign(c, { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }); for (let i = 0; i < 20 && !this.inSight(pts); i += 1) c.zoom *= 0.9; this.hold(); const to = { ...c }; Object.assign(c, was); this.go(to, 700);
+  }
+  /** the ground under a sign that is drawn: how far a road's ring round it reaches */
+  private signReach(z: number): number { return 0.024 * clamp(Math.pow(z, -0.5), 0.34, 1); }
+  private downs = new Map<string, number>();
+  /** a sign's name stands under it, and below the ring where a road stops there */
+  private stepDown(g: SVGElement, t: AtlasThing, y: number, s: number, z: number): void {
+    const ring = this.way?.ring(t.id) ?? 0, down = ring ? Math.max(14, (this.screen(t.x, t.y - this.signReach(z) * (ring + 0.06))[1] - y + 16 * Math.min(1, s)) / s) : 14; if ((this.downs.get(t.id) ?? 14) === down) return;
+    this.downs.set(t.id, down); g.querySelector('.atlas-word')?.setAttribute('y', down.toFixed(1));
   }
   /** built as a model, and not a sign drawn on the paper */
   private stands(t: AtlasThing): boolean { return t.is === 'place' && isBuilt(t.sign); }
   /** the edge of the ground a place takes (`k` of it), on the map */
-  private rim(t: AtlasThing, k: number): Pt[] { const r = (this.raised.get(t.id)?.reach ?? 0.03) * k * (1 + (this.view.swell() - 1) * (SWELL[(t as { sign: string }).sign] ?? 1)); return Array.from({ length: 28 }, (_, i) => [t.x + Math.cos((i / 28) * 2 * Math.PI) * r, t.y + Math.sin((i / 28) * 2 * Math.PI) * r] as Pt); }
+  private taken(t: AtlasThing): number { return (this.raised.get(t.id)?.reach ?? 0.03) * (1 + (this.view.swell() - 1) * (SWELL[(t as { sign: string }).sign] ?? 1)); }
+  private rim(t: AtlasThing, k: number): Pt[] { const r = this.taken(t) * k; return Array.from({ length: 28 }, (_, i) => [t.x + Math.cos((i / 28) * 2 * Math.PI) * r, t.y + Math.sin((i / 28) * 2 * Math.PI) * r] as Pt); }
   /** What stands on the land, built: each place once; one that she moves goes as it is. Only the ground that changed hands is worked out again. */
   private raiseAll(): void {
     const had = this.raised, now: typeof had = new Map(); let part: [number, number, number, number] | null = null; const touched = (m: { x: number; y: number; reach: number }) => { const r = m.reach * 1.2; part = part ? [Math.min(part[0], m.x - r), Math.min(part[1], m.y - r), Math.max(part[2], m.x + r), Math.max(part[3], m.y + r)] : [m.x - r, m.y - r, m.x + r, m.y + r]; };
@@ -288,7 +322,7 @@ export class AtlasStage {
   }
   /** two names never lie over each other: the larger place keeps its name, the other shows its sign alone until she comes closer */
   private widths = new Map<string, number>();
-  private apart(k: number): void { const taken: number[][] = [], L = this.things.filter((t): t is Extract<AtlasThing, { is: 'place' }> => t.is === 'place' && !!t.name).sort((a, b) => Number(b.id === this.picked) - Number(a.id === this.picked) || (SCALE[b.sign] ?? 0.5) * (b.big ?? 1) - (SCALE[a.sign] ?? 0.5) * (a.big ?? 1)); for (const t of L) { const g = this.drawings.get(t); if (!g) continue; let w0 = this.widths.get(t.name); if (w0 === undefined) { this.measure.font = `600 15.5px ${this.face()}`; w0 = this.measure.measureText(t.name).width; this.widths.set(t.name, w0); } const label = this.stands(t) ? this.labels.get(t) : undefined, s = label ? label[2] : k * (t.big ?? 1), [x, y] = label ?? this.screen(t.x, t.y), w = (w0 * s) / 2 + 2, b = [x - w, y + s, x + w, y + 19 * s], on = Number(g.style.opacity) > 0.4 && !taken.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); (g.lastChild as SVGElement).style.display = on ? '' : 'none'; if (on) taken.push(b); } }
+  private apart(k: number): void { const taken: number[][] = [], L = this.things.filter((t): t is Extract<AtlasThing, { is: 'place' }> => t.is === 'place' && !!t.name).sort((a, b) => Number(b.id === this.picked) - Number(a.id === this.picked) || (SCALE[b.sign] ?? 0.5) * (b.big ?? 1) - (SCALE[a.sign] ?? 0.5) * (a.big ?? 1)); for (const t of L) { const g = this.drawings.get(t); if (!g) continue; let w0 = this.widths.get(t.name); if (w0 === undefined) { this.measure.font = `600 15.5px ${this.face()}`; w0 = this.measure.measureText(t.name).width; this.widths.set(t.name, w0); } const label = this.stands(t) ? this.labels.get(t) : undefined, s = label ? label[2] : k * (t.big ?? 1), [x, y] = label ?? this.screen(t.x, t.y), w = (w0 * s) / 2 + 2, dn = label ? 0 : (this.downs.get(t.id) ?? 14) - 14, b = [x - w, y + (1 + dn) * s, x + w, y + (19 + dn) * s], on = Number(g.style.opacity) > 0.4 && !taken.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); (g.lastChild as SVGElement).style.display = on ? '' : 'none'; if (on) taken.push(b); } }
   /** behind a mountain, from where she stands */
   private hidden(x: number, y: number): boolean { if (this.shown.view !== '3d') return false; const e = this.view.eye(), up = this.view.up(), z0 = Math.max(0, this.height(x, y)) * up + 0.008, n = Math.hypot(e[0] - x, e[1] - y) || 1, dx = (e[0] - x) / n, dy = (e[1] - y) / n, dz = (e[2] - z0) / n; for (let s = 0.02; s < 0.4; s += 0.01) { const X = x + dx * s, Y = y + dy * s, z = z0 + dz * s; if (z > up || !this.inside([X, Y])) return false; if (this.height(X, Y) * up > z + 0.004) return true; } return false; }
   /** the place or the Card under a point of the screen, for what lies over the map and asks (How Long) */
@@ -325,7 +359,7 @@ export class AtlasStage {
       }
       this.ran = true;
     } else {
-      this.ran = false;
+      this.ran = false; if (this.walks) this.layWay();
       if (!this.lost && this.stood && this.ratio < this.best && !this.heavy && this.slow < 130 && now - this.drawn > 160) { this.grain(this.best); this.paint(now); }
       // One picture is timed, once everything stands. A quick computer works the land out twice as fine. One that draws without a graphics chip (a quarter of a second and more, twice running) keeps to the coarser picture and to still water, so that what she types is never kept waiting
       else if (this.tried < 2 && !this.fixed && !this.touch && !this.lost && this.stood && this.rise >= 1 && now - this.drawn > 700) { this.tried += 1; this.time((ms) => { if (ms > 250) { if (this.tried > 1) { this.heavy = this.view.spare = true; this.best = this.quick = Math.min(1, this.best); if (this.ratio > this.best) { this.grain(this.best); this.paint(performance.now()); } } return; } this.tried = 2; if (ms < 30 && this.view.asked === 1536) { this.view.finer(3072); this.dirty = true; } }); }

@@ -148,6 +148,7 @@ export function BoardCardPopup({
       if (!prompt) return;
       el.setAttribute('data-prompt', prompt);
       el.setAttribute('data-body-empty', (whole ? !plain.trim() : bodyIsEmpty(plain)) ? 'true' : 'false');
+      if (!whole && plain.trim()) el.setAttribute('data-named', ''); else el.removeAttribute('data-named');   // (the question stands under a name that is there, not in the name's own place: 63-world.css)
     };
     syncPrompt(initialText);
     decorateEditorFor(el, initialText, initialText.length, setCaretOffset, text => decorateMarkdownForCard(text, initialText.length));

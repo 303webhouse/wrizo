@@ -8,6 +8,7 @@ import { useFileUrl } from '../store/useFileUrl';
 import { KeptFigure } from './KeptFigure';
 import type { Box } from '../types';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { pictureOfSlot } from '../store/ownPicture';
 
 // THE PEOPLE CHART (PRESETS-B; Part C; Fable, Dec 22, 4:21 pm: world-a 02 to 04, Nick's eight defaults; 5:32 pm: seven to bring it to the drawings). A third view mark on a People Board, beside the grid and the
 // rows: Family and Houses. Drawn from the links she set (store/peopleChart.ts), never saved, never guessed. A press on anyone opens their Card at the chart's right. "No Parent Yet" and "No House Yet" stand under
@@ -54,7 +55,7 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
   const card = new Map(boxes.map((b) => [b.id, b]));
   const name = (id: string) => boardName(card.get(id)?.text ?? '', '—');
   const born = (id: string) => { const v = card.get(id)?.fields?.born; return typeof v === 'string' ? v : undefined; };
-  const linkedFile = (id: string, field: string) => { const v = card.get(id)?.fields?.[field]; return typeof v === 'object' && v.e === boardId && v.b ? card.get(v.b)?.file : undefined; };
+  const linkedFile = (id: string, field: string) => pictureOfSlot(card.get(id)?.fields?.[field], (e, b) => (e === boardId ? card.get(b) : undefined));
   const houseOf = new Map<string, string>();
   for (const h of chart.houses) if (!h.gap) for (const p of h.people) if (!houseOf.has(p)) houseOf.set(p, h.card);
   const seated = new Set(chart.rows.flat(2).map((s) => s.card));

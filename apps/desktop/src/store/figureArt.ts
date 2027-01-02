@@ -2,6 +2,7 @@
 // files can hold; a chart's own drawing is painted to one. Either that cannot be had is null, and the file says so (a picture) or keeps the chart's numbers as a table.
 import { fileUrl } from './files';
 import { jpegUrl, type Art, type OutFigure } from './figureOut';
+import { nameOfFigure } from './ownPicture';
 
 const SIDE = 1600;   // the longest side a picture keeps in a file: a printed page's width at 250 dots an inch
 
@@ -18,7 +19,7 @@ async function jpegOf(source: CanvasImageSource, w: number, h: number, from?: [n
 }
 
 async function pictureArt(id: string): Promise<Art | null> {
-  const url = await fileUrl(`file:${id}`);
+  const url = await fileUrl(nameOfFigure(id));
   if (!url) return null;
   const answer = await fetch(url);
   if (!answer.ok) return null;
@@ -31,7 +32,7 @@ async function pictureArt(id: string): Promise<Art | null> {
 
 /** A portrait is cut from the middle of her picture to 3 by 4, as her page shows it (components/CastBody.tsx, object-fit: cover), so every file shows the same face. */
 async function portraitArt(id: string): Promise<Art | null> {
-  const url = await fileUrl(`file:${id}`);
+  const url = await fileUrl(nameOfFigure(id));
   if (!url) return null;
   const answer = await fetch(url);
   if (!answer.ok) return null;
@@ -84,7 +85,7 @@ export function fillPictures(root: HTMLElement | null): void {
   root?.querySelectorAll<HTMLImageElement>('img[data-fig-file]:not([src])').forEach((img) => {
     const gone = () => { const line = document.createElement('p'); line.className = 'fignote'; line.textContent = img.dataset.figMissing ?? ''; img.replaceWith(line); };
     img.onerror = gone;
-    void fileUrl(`file:${img.dataset.figFile}`).then((url) => { if (url) img.src = url; else gone(); }, gone);
+    void fileUrl(nameOfFigure(img.dataset.figFile ?? '')).then((url) => { if (url) img.src = url; else gone(); }, gone);
   });
   root?.querySelectorAll<HTMLImageElement>('img[data-fig-map]:not([src])').forEach((img) => {
     const f = framed.get(img.dataset.figMap ?? '');

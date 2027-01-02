@@ -16,6 +16,7 @@ import { walkOrder } from './walk';
 import { safeFileName, uniqueNames } from './zipStore';
 import { cardKey as key, packBoards, type PackCard, type PackInput } from './worldPack';
 import type { WorldBoard } from './worldRoom';
+import { isOwnPicture } from './ownPicture';
 
 export const SIDECAR = '_wrizo.json';
 export const PICTURES = 'Pictures';
@@ -104,7 +105,7 @@ export function keptWorld(input: FolderInput): KeptWorld {
       const { textMarks, fields, text, ...rest } = x;
       const said = untag(text ?? '', textMarks, (t) => map && t === 'scale');
       // a link to a Card that stays behind goes; a link to a Page stays (the Page is not part of her world); a person kept from the Silhouettes tray is left out here too: it goes out in her note (below)
-      const links = fields && Object.fromEntries(Object.entries(fields).filter(([, v]) => typeof v === 'string' || (!isKept(v) && (!v.b || shown.has(key(v.e, v.b)) || photos.has(key(v.e, v.b))))));
+      const links = fields && Object.fromEntries(Object.entries(fields).filter(([, v]) => typeof v === 'string' || isOwnPicture(v) || (!isKept(v) && (!v.b || shown.has(key(v.e, v.b)) || photos.has(key(v.e, v.b))))));
       return { ...rest, ...(text === undefined ? {} : said), ...(links && Object.keys(links).length ? { fields: links } : {}) };
     };
     return { id: b.id, name: b.name, boxes: boxes.filter(keep).map(clean), ...(b.strokes?.length ? { strokes: b.strokes } : {}) };

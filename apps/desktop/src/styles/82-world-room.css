@@ -8,6 +8,9 @@
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head :is(.wz-map-looks button, .wz-world-add):is(:hover, :focus-visible){ color:var(--mk-ink, var(--ink-on-paper)); }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head .wz-map-looks button:is([aria-pressed='true'], [aria-expanded='true']){ color:var(--mk-ink, var(--ink-on-paper)); background:color-mix(in srgb, var(--mk-ink, var(--ink-on-paper)) 13%, transparent); }
 :root:not(#_):not(#_):not(#_) .wz-world[data-tier='mid'] .wz-world-map > .wz-world-head .wz-map-looks{ gap:2px; }
+/* the road of a person she follows, and its Play: in the same ink as the marks beside them (they were the theme's pale words, and could not be seen on the map's own ground) */
+:root:not(#_):not(#_):not(#_) .wz-world:not([data-tier='narrow']) .wz-world-map > .wz-world-head .wz-follow-door > button{ width:38px; height:38px; color:color-mix(in srgb, var(--mk-ink, var(--ink-on-paper)) 78%, transparent); }
+:root:not(#_):not(#_):not(#_) .wz-world:not([data-tier='narrow']) .wz-world-map > .wz-world-head .wz-follow-door > button:is(:hover, :focus-visible, [aria-pressed='true']){ color:var(--mk-ink, var(--ink-on-paper)); }
 
 /* the line under the open tab is the theme's own; Flux's map is dark, and so are the marks on it */
 :root[data-theme='machina'] .wz-world, :root[data-fugue] .wz-world{ --world-tab:var(--text-hi); } :root[data-theme='nomad'] .wz-world{ --world-tab:var(--nomad-ink); } :root[data-theme='flux'] .wz-world{ --world-tab:var(--flux-glow); }

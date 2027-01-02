@@ -26,6 +26,7 @@ import { readNotes, writeMarkers } from '../reorg/footnotes';
 import { footParts } from '../reorg/footHome';
 import { inlineHtml, markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import { noteMarker, publicationText } from '../reorg/publishingText';
+import { pictureOfSlot } from '../store/ownPicture';
 
 const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
 
@@ -112,6 +113,7 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
     // a person kept from the Silhouettes tray (store/keptPerson.ts): the drawing's code is 653 KB as it travels, over Fable's 120 KB line, so her initial stands and the phone says where she is drawn. Never a hole
     // a face (INK, Dec 26) is over it too with the grown kit (some 300 KB packed): the same
     // a person kept in 3D is their initial alone on the phone (the trial's edge)
+    const own = isPictureField(f.id) ? pictureOfSlot(v, () => undefined) : undefined; if (own) return [{ id: f.id, name: f.name, text: '', file: own }];   // her own picture or drawing (store/ownPicture.ts)
     if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(keptOf(v) || faceOf(v) ? {} : { bare: true }) }];
     const at = getJournalEntry(v.e);
     const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;

@@ -25,6 +25,32 @@
 .wz-who-pick button{ padding:0; border:2px solid transparent; background:none; cursor:pointer; color:inherit; font:inherit; }
 .wz-who-pick button:hover, .wz-who-pick button:focus-visible{ border-color:var(--text-hi); }
 .wz-who-pick img{ display:block; width:64px; height:80px; object-fit:cover; }
+/* HER OWN PICTURE OF THEM (Nick, Jan 1, 2027; character/pictureDoors.tsx): the doors stand in the floor of the sheet, under their feet, in the sheet's own ink. On a wide sheet each has its word; on a laptop's Upload and Draw have theirs; in a narrow column and in Nomad they are signs alone */
+.wz-who-fig{ container:who-fig / inline-size; }
+.wz-who-doors{ position:absolute; left:0; right:0; bottom:var(--who-doors, 8px); z-index:3; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; padding:0 12px; pointer-events:none; }
+.wz-who-doors > *{ pointer-events:auto; }
+:root:not(#_) .wz-who .wz-who-doors > .wz-who-tool{ position:static; flex:none; width:36px; height:36px; } :root:not(#_) .wz-who .wz-who-doors > .wz-who-tool > svg{ flex:none; width:18px; height:18px; }
+:root:not(#_) .wz-who .wz-who-doors > .wz-who-door{ display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; min-width:36px; padding:0 12px; font-family:var(--font-ui); font-weight:500; font-size:14.5px; line-height:1; white-space:nowrap; }
+@container who-fig (max-width:429.98px){
+  .wz-who-doors{ gap:4px; padding:0 4px; }
+  :root:not(#_) .wz-who .wz-who-doors > .wz-who-tool{ width:29px; height:29px; } :root:not(#_) .wz-who .wz-who-doors > .wz-who-tool > svg{ width:16px; height:16px; }
+  :root:not(#_) .wz-who .wz-who-doors > .wz-who-door{ width:auto; min-width:29px; padding:0 7px; gap:5px; font-size:13px; }
+  :root:not(#_) .wz-who .wz-who-doors > .wz-who-door:not([data-who-upload], [data-who-draw]){ width:29px; padding:0; } .wz-who-door:not([data-who-upload], [data-who-draw]) > span{ display:none; }
+  .wz-who-doors > [data-who-undo] + [data-who-clear]{ display:none; }   /* one of the two at a time where there is little room */
+}
+@container who-fig (max-width:279.98px){
+  .wz-who-doors{ gap:2px; padding:0 2px; }
+  :root:not(#_) .wz-who .wz-who-doors > .wz-who-tool, :root:not(#_) .wz-who .wz-who-doors > .wz-who-door{ width:26px; min-width:26px; height:28px; padding:0; } .wz-who-doors > .wz-who-door > span{ display:none; }
+}
+@container who-fig (max-width:189.98px){   /* inside the border, whatever the look's border is; Clear is on the full screen and in the Note */
+  .wz-who-doors{ gap:1px; padding:0; }
+  :root:not(#_) .wz-who .wz-who-doors > .wz-who-tool, :root:not(#_) .wz-who .wz-who-doors > .wz-who-door{ width:24px; min-width:24px; height:26px; } .wz-who-doors > [data-who-clear]{ display:none; }
+}
+.wz-who-says{ position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:max-content; max-width:calc(100% - 24px); padding:8px 14px; background:var(--ink-900); color:var(--text-hi); font-family:var(--font-ui); font-size:14.5px; line-height:1.35; text-align:center; }
+:root:not(#_) .wz-who .wz-who-here{ top:auto; right:auto; left:50%; bottom:calc(var(--who-doors, 8px) + 44px); transform:translateX(-50%); width:max-content; max-width:calc(100% - 28px); max-height:60%; overflow-y:auto; }
+.wz-who-picture[data-drawn]{ padding:0; background:none; }
+.wz-who-placepic[data-drawn]{ object-fit:contain; background:#F8F3E6; }   /* (the paper it is drawn on goes on round it) */
+.wz-who-fig:has(> .wz-who-placepic) > :is(.wz-who-doors > .wz-who-tool, .wz-who-back){ background:rgba(20,22,24,.74); color:#F4F4F0; } .wz-who-fig:has(> .wz-who-placepic) > .wz-who-doors > .wz-who-tool:is(:hover, [aria-pressed='true'], [aria-expanded='true']){ background:rgba(20,22,24,.92); }
 /* the middle: House, name, words, her lines, the family */
 .wz-who-mid{ min-width:0; min-height:0; overflow-y:auto; padding-top:2px; }
 .wz-who-house{ display:flex; align-items:center; gap:12px; height:30px; margin:6px 0 12px; font-family:var(--font-mono); font-weight:500; font-size:17px; line-height:1; color:var(--who-quiet); }
@@ -288,9 +314,9 @@
 }
 
 /* ======== A HOUSE AND A PLACE (house-place-brief-dec24.md): the same screen, what stands on the sheet and what lies along the foot ======== */
-.wz-who-sign{ position:absolute; left:50%; top:50%; width:46%; height:70%; object-fit:contain; transform:translate(-50%, -50%); }
+.wz-who-sign{ position:absolute; left:50%; top:calc((100% - var(--who-doors, 8px) - 36px) / 2); width:46%; height:calc((100% - var(--who-doors, 8px) - 36px) * .74); object-fit:contain; transform:translate(-50%, -50%); }
 .wz-who-placepic{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.wz-who-noshape{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0; padding:0 24px; font-family:var(--font-prose); font-style:italic; font-size:21px; color:#5B5F55; text-align:center; }
+.wz-who-noshape{ position:absolute; inset:0 0 calc(var(--who-doors, 8px) + 36px); display:flex; align-items:center; justify-content:center; margin:0; padding:0 24px; font-family:var(--font-prose); font-style:italic; font-size:21px; color:#5B5F55; text-align:center; }
 .wz-who-castunder{ font-family:var(--font-mono); fill:#5B6068; }
 .wz-who .wz-who-housego{ display:flex; align-items:center; gap:12px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
 .wz-who .wz-who-housego:is(:hover, :focus-visible){ text-decoration:underline; text-underline-offset:3px; }
@@ -326,5 +352,5 @@
   :root[data-theme='machina'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 268px; }
   :root[data-theme='machina'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:496px minmax(0,1fr) 440px; grid-template-rows:372px minmax(0,1fr); }
 }
-.wz-who.beside > .wz-who-fig .wz-who-sign{ width:50%; height:72%; }
+.wz-who.beside > .wz-who-fig .wz-who-sign{ width:50%; }
 
