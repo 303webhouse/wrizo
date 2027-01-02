@@ -227,7 +227,8 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     const keys: number[] = [];
     const long = stamina((window as unknown as { __wrizoHyperNeed?: number }).__wrizoHyperNeed);   // (a check may ask for less than three minutes)
     let level = false;       // past the speed of lines is hers
-    const onKey = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') { const t = performance.now(); keys.push(t); long.key(t); } };
+    let fed = 0;             // the last key its time has been told of (on the tick: a key only stamps the time)
+    const onKey = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') keys.push(performance.now()); };
     let pace = 0;            // the pace the speed is following: it moves only on a clear step
     let rate = 0;
     let vel = 0;             // how fast the speed itself is changing (per second), so a ramp has no corners
@@ -311,6 +312,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     const tick = () => {
       box.dispatchEvent(new Event('cor-line'));
       const now = performance.now();
+      for (const t of keys) if (t > fed) { long.key(t); fed = t; }
       while (keys.length && now - keys[0] > PACE.windowMs) keys.shift();
       const average = keys.length / (PACE.windowMs / 1000);
       // her unbroken run of keys: back from the newest while no gap is as long as quietMs (breathMs in a held climb: a breath of up to two seconds drops nothing)
