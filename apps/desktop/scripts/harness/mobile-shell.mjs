@@ -689,7 +689,9 @@ try {
       const WANT = {
         // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
         //> plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
-        plateau: { name: 'Arbor', ui: 'EB Garamond', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        // SUCCESSOR (Fable, Jan 1, 2027: Nick's letters for Arbor's menus, Afacad Flux, are the phone's too; her own words stay in EB Garamond). The old line, verbatim:
+        //> plateau: { name: 'Arbor', ui: 'EB Garamond', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        plateau: { name: 'Arbor', ui: 'Arbor Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
         // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
         //> flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
         flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Crimson Pro', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },

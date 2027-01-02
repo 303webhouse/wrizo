@@ -124,7 +124,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .mc-boardroom .mc-list > li { margin-bottom: 10px; }
 .mc-shell .mc-card { width: 100%; min-height: 96px; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--mc-cardbg); color: var(--mc-cardink); border: 1px solid var(--mc-cardline); border-top: 4px solid var(--mc-cardtop); border-radius: 2px; box-shadow: 0 1px 2px rgba(35, 39, 43, .12); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
-.mc-shell .mc-wall .mc-card { max-height: 16em; overflow: hidden; }
+.mc-shell .mc-wall .mc-card { max-height: 24em; overflow: hidden; }
+.mc-wall .mc-card-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; }   /* whole lines, and three dots where there is more (it opens whole) */
 .mc-card-name { font-size: 15px; font-weight: 600; }
 .mc-card-body { font-size: 13px; line-height: 1.45; color: var(--mc-cardsub); }
 .mc-shell .mc-card-open { min-height: 200px; }
@@ -216,7 +217,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
   --mc-room: #120a06; --mc-surf: #1b120c; --mc-line: #3a2a1c; --mc-line2: #8a7455; --mc-tx: #efe4cb; --mc-dim: #b9aa8c; --mc-label: #a7b27e;
   --mc-page: #f3ede1; --mc-pageink: #241a10; --mc-pagedim: #6b5f4e; --mc-pageline: #d8c8b4;
   --mc-solid: #efe4cb; --mc-solidtx: #1b120c; --mc-focus: #c9a46b; --mc-ring: transparent; --mc-brass: #85914c; --mc-bar: #241912;
-  --mc-ui: 'EB Garamond Variable', 'EB Garamond', Georgia, serif; --mc-read: 'EB Garamond Variable', 'EB Garamond', Georgia, serif; --mc-prose: 'EB Garamond Variable', 'EB Garamond', Georgia, serif;
+  --mc-ui: 'Arbor Sans', 'Afacad Flux', system-ui, sans-serif; --mc-read: 'Arbor Sans', 'Afacad Flux', system-ui, sans-serif; --mc-prose: 'EB Garamond Variable', 'EB Garamond', Georgia, serif;   /* menus in the desk's sans (Nick, Jan 1); her own words in Garamond */
   --mc-hers: 22px;
   --mc-wallbg: #e8dfc8; --mc-wallink: #2b2014; --mc-walldim: #4a4030; --mc-wallline: #a77f45; --mc-wallfocus: #4f6b2c;
   --mc-cardbg: #fbf6ea; --mc-cardink: #2b2014; --mc-cardsub: #4a4030; --mc-cardline: #d8c8b4; --mc-cardtop: #8a6a38;
@@ -309,9 +310,11 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-landfull{ position:fixed; inset:0; z-index:60; overflow:auto; display:flex; flex-direction:column; justify-content:center; gap:12px; background:var(--mc-room); }
 .mc-landfull > .mc-btn{ position:absolute; top:calc(12px + env(safe-area-inset-top, 0px)); right:12px; margin:0; }
 
-/* her highlights and comments (Fable, Dec 24): the desk's three colors (59-marks.css), each with a line of its own, on the phone's page paper */
+/* her highlights and comments (Fable, Dec 24): the desk's three colors (59-marks.css), each with a line of its own, on the ground she reads on. That ground is the room itself since Dec 26, dark by night in every look and by day too in Flux
+   (MOBILE-B's walk, Jan 1: pale pink lay under pale letters in Arbor and Machina by night and in Flux by day) */
 :root{ --mc-mk-fill-1:#A3C8F1; --mc-mk-fill-2:#F1ACBF; --mc-mk-fill-3:#C1BCAD; --mc-mk-line-1:#2B5FA8; --mc-mk-line-2:#B0305A; --mc-mk-line-3:#6B5E48; --mc-mk-p:50%; }
-@media (prefers-color-scheme: dark){ :root[data-dress='flux']{ --mc-mk-fill-1:#5B8FD9; --mc-mk-fill-2:#E0708F; --mc-mk-fill-3:#B3A58A; --mc-mk-line-1:#8DB6F0; --mc-mk-line-2:#F08BAA; --mc-mk-line-3:#C4B598; --mc-mk-p:34%; } }
+@media (prefers-color-scheme: dark){ :root{ --mc-mk-fill-1:#5B8FD9; --mc-mk-fill-2:#E0708F; --mc-mk-fill-3:#B3A58A; --mc-mk-line-1:#8DB6F0; --mc-mk-line-2:#F08BAA; --mc-mk-line-3:#C4B598; --mc-mk-p:34%; } }
+:root[data-dress='flux']{ --mc-mk-fill-1:#5B8FD9; --mc-mk-fill-2:#E0708F; --mc-mk-fill-3:#B3A58A; --mc-mk-line-1:#8DB6F0; --mc-mk-line-2:#F08BAA; --mc-mk-line-3:#C4B598; --mc-mk-p:34%; }
 .mc-shell .wz-mk{ border-bottom:2px solid var(--mc-mk-line); background-color:color-mix(in srgb, var(--mc-mk-fill) var(--mc-mk-p), var(--mc-page)); }
 .mc-shell .wz-mk-1{ --mc-mk-fill:var(--mc-mk-fill-1); --mc-mk-line:var(--mc-mk-line-1); }
 .mc-shell .wz-mk-2{ --mc-mk-fill:var(--mc-mk-fill-2); --mc-mk-line:var(--mc-mk-line-2); border-bottom:3px double var(--mc-mk-line); }
@@ -444,13 +447,13 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-dress='plateau'] .mc-lit > .mc-fx { color: var(--ph-open); }
 :root[data-dress='plateau'] .mc-lit > .mc-fx::before { background: transparent; border: 2px solid var(--ph-open); }
 :root[data-dress='plateau'] .mc-row4 .mc-b4 { width: 86px; }
-:root[data-dress='plateau'] .mc-b4 .mc-wd { font-size: 16.5px; margin-top: 1px; }
+:root[data-dress='plateau'] .mc-b4 .mc-wd { font-size: 15px; margin-top: 1px; }
 :root[data-dress='plateau'] .mc-list4 { left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 137px); height: 0; }
 :root[data-dress='plateau'] .mc-shell button.mc-li4 { position: absolute; left: 0; right: 0; height: 42.43px; bottom: calc(var(--step) * 42.43px); pointer-events: none; }
 :root[data-dress='plateau'] .mc-li4 > * { pointer-events: auto; }
 :root[data-dress='plateau'] .mc-li4 .mc-fx { position: absolute; top: 50%; left: calc(50% + 129px); transform: translate(-50%, -50%); }
 :root[data-dress='plateau'] .mc-li4[data-side='near'] .mc-fx { left: calc(50% + 86.6px); }
-:root[data-dress='plateau'] .mc-li4 .mc-nm { position: absolute; right: calc(50% - 32px); font-size: 21px; padding: 8px 0; }
+:root[data-dress='plateau'] .mc-li4 .mc-nm { position: absolute; right: calc(50% - 32px); font-size: 19px; padding: 8px 0; }
 
 /* Machina: one solid bar, four keys; its list one panel standing on it */
 :root[data-dress='machina']:not([data-nomad]) .mc-row4 { left: 14px; right: 14px; height: 74px; bottom: calc(env(safe-area-inset-bottom) + 16px); background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 4px; box-shadow: 0 8px 22px rgba(10, 14, 18, .18); }
@@ -681,7 +684,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-secgap { width: 100%; border: 0; border-top: 1px solid var(--mc-line); margin: 4px 0; }
 :root[data-anew] .mc-body.mc-reading { padding: 0; }
 :root[data-anew] .mc-shell .mc-reading .mc-page { background: transparent; color: var(--mc-tx); border: 0; border-radius: 0; padding: 0 24px 24px; font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55;
-  --mc-pageink: var(--mc-tx); --mc-pagedim: var(--mc-dim); --mc-pageline: var(--mc-line); }
+  --mc-page: var(--mc-room); --mc-pageink: var(--mc-tx); --mc-pagedim: var(--mc-dim); --mc-pageline: var(--mc-line); }
 :root[data-anew] .mc-reading [data-mc-aloud] { display: none; }   /* Listen is in the row */
 :root[data-anew] .mc-body.mc-boardcards { padding: 0 16px 16px; }
 /* a note still waiting for the signal is a note like every other: a small clock in its corner (Fable, Dec 27, 3:10 am) */
@@ -700,6 +703,10 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-head:not(.mc-line1):not(:has(.mc-back)) .mc-h, :root[data-anew] .mc-shell .ph-place .ph-h { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.2; }
 :root[data-anew] .mc-shell .ph-place { padding: calc(env(safe-area-inset-top) + 22px) 24px 24px; }
 :root[data-anew] .mc-shell .ph-place .ph-h { margin-bottom: 18px; }
+/* in Arbor the app's own heads stand in capitals, as on the desk (Nick, Jan 1); a name she gave keeps her letters */
+:root[data-dress='plateau'][data-anew] .mc-shell .mc-head:not(.mc-line1):not(:has(.mc-back)) .mc-h, :root[data-dress='plateau'][data-anew] .mc-shell .ph-place .ph-h { text-transform: uppercase; letter-spacing: .04em; font-size: 25px; font-weight: 600; }
+:root[data-dress='plateau'] .mc-shell .mc-h2:not([data-hers]) { text-transform: uppercase; letter-spacing: .06em; }
+:root[data-dress='plateau'] .mc-shell :is(.mc-card-name, .mc-card-body) { font-family: var(--mc-prose); }   /* her Notes keep her letters */
 :root[data-anew] .mc-shell .mc-head .mc-find { margin: 0 24px 12px; }
 :root[data-anew] .mc-shell .mc-body:not(.mc-reading):not(.mc-boardcards) { padding-left: 24px; padding-right: 24px; }
 :root[data-anew] .mc-shell .mc-shelfrow { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }

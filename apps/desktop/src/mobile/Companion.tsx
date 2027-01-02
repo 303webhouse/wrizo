@@ -453,8 +453,8 @@ function Rows({ rows, to, kind, icon }: { rows: Array<{ id: string; name: string
 const toDoc = (id: string) => ['doc', id, 'read'];
 const toBoard = (id: string) => ['board', id, 'wall'];
 const toProject = (id: string) => ['project', id];
-function Section({ title, children }: { title: string; children: ReactNode }): ReactNode {
-  return <section className="mc-section"><h2 className="mc-h2">{title}</h2>{children}</section>;
+function Section({ title, hers, children }: { title: string; /** the head is a name she gave */ hers?: boolean; children: ReactNode }): ReactNode {
+  return <section className="mc-section"><h2 className="mc-h2" data-hers={hers ? '' : undefined}>{title}</h2>{children}</section>;
 }
 /** An empty place. On the new phone (Fable, Dec 26, 10:16 pm) there is no "Nothing here yet": the blank thing itself and one press where something can be made here, and nothing where it cannot. */
 function Nothing({ t, make, what }: { t: T; make?: () => void; what?: DeskTermId }): ReactNode {
@@ -797,8 +797,8 @@ function Assets({ t, words, doc, part }: { t: T; words: Words; doc: string; part
       <div className="mc-seg" role="tablist" aria-label={t('mobileShowAs')}>
         {filters.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={show === id} className="mc-tab" data-filter={id} onClick={() => setShow(id)}>{t(word)}</button>)}
       </div>
-      {count(view.part) > 0 && <Section title={part.name}>{list(view.part)}</Section>}
-      {count(view.doc) > 0 && <Section title={doc}>{list(view.doc)}</Section>}
+      {count(view.part) > 0 && <Section hers title={part.name}>{list(view.part)}</Section>}
+      {count(view.doc) > 0 && <Section hers title={doc}>{list(view.doc)}</Section>}
       {count(view.part) + count(view.doc) === 0 && <Nothing t={t} />}
     </>
   );
@@ -1047,7 +1047,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           {choosing && inDoc && docPlaces && (
             <div className="mc-pick">
               <button type="button" className="mc-back mc-ib mc-pick-back mc-tipped" data-tip-start aria-label={t('mobileBack')} onClick={() => setInDoc(null)}><Sign icon="back" name={t('mobileBack')} /></button>
-              <h2 className="mc-h2">{docs.find((d) => d.id === inDoc)?.name}</h2>
+              <h2 className="mc-h2" data-hers="">{docs.find((d) => d.id === inDoc)?.name}</h2>
               {docPlaces.kind === 'many' && <ul className="mc-list">{docPlaces.boards.map((b) => boardRow(b.id))}</ul>}
               {docPlaces.kind === 'none' && (
                 <>

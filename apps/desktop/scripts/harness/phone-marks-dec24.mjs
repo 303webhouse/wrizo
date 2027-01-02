@@ -3,6 +3,7 @@
 //   M1  her highlight and her comment stand over her words in their colors, her words unchanged, with no line saying they are on the computer
 //   M2  a press on a comment opens it at the foot, and it shuts; a highlight without one opens nothing
 //   M3  a comment whose words changed is listed at the foot with its words
+//   M4  (Fable, Jan 1, 2027; MOBILE-B's walk of 2:58 pm) on the new phone she reads on the room itself, dark by night in every look and by day too in Flux: her marked words read at 4.5 to 1 in all ten. RED before (Arbor by night 1.2 to 1)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-marks-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/phone-marks-dec24.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
@@ -27,7 +28,7 @@ const lands = await import('data:text/javascript;base64,' + Buffer.from(made.out
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 3;
+const WANT = 4;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the stand-in account ----
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -112,6 +113,12 @@ try {
     ok('M2 a press on a mark opens it at the foot, its Comment in it, and it shuts', onPlain !== null && !onPlain.includes('Say how early.') && (onComment || '').includes('Say how early.') && (onComment || '').includes('down before the boats') && shut === null, { onPlain, onComment, shut });
     const moved = await js("document.querySelector('[data-mc-marksmoved]')?.innerText ?? ''");
     ok('M3 a comment whose words changed is listed at the foot with its words', moved.includes('the tide was low') && moved.includes('Was it?') && !moved.includes('Say how early.'), { moved });
+    const reads = [], RATIO = "(() => { const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }), rgb = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; }, lum = ([r, g, b]) => { const f = (v) => { const y = v / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }; return [...document.querySelectorAll('.mc-page .wz-mk')].map((e) => { const s = getComputedStyle(e), a = lum(rgb(s.color)), b = lum(rgb(s.backgroundColor)); return Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100; }); })()";
+    for (const look of ['plateau', 'machina', 'flux', 'nomad', 'volant']) for (const scheme of ['dark', 'light']) {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] }); await js(`localStorage.setItem('wrizo-theme', '${look}'); null`);
+      await app.cdp('Page.navigate', { url: `${url}/m/?anew=1&say=${look}-${scheme}#/doc/s-one/read` }); await sleep(900); await until("document.querySelector('.mc-page [data-mk]')", 20000); await sleep(700); reads.push([look, scheme, await js("document.documentElement.dataset.dress ?? ''"), await js(RATIO)]);
+    }
+    ok('M4 on the new phone her marked words read at 4.5 to 1, in every look, by night and by day', reads.length === 10 && reads.every(([, , , r]) => r.length >= 2 && r.every((v) => v >= 4.5)), reads);
   });
 } finally { server.close(); }
 
