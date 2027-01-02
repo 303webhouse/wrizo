@@ -470,7 +470,7 @@ await withHarness(async (app) => {
     })()`);
     ok('Style control: the Progress metric Seg itself is reachable (sanity check before the absence proof)', progressTimeBtn === true, '');
     await sleep(200);
-    const seenUnderTime = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
+    const seenUnderTime = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress Style'))");
     ok('Style control: ABSENT (not greyed) the instant Progress metric leaves Words — the M1 R1 "offered only when it exists" law',
       seenUnderTime === false, String(seenUnderTime));
   }
