@@ -177,9 +177,12 @@ await withHarness(async (app) => {
   // 1.25x line-height — never a multi-line jump, whether the caret is still
   // descending (pre-scroll) or holding near the writing zone's bound.
   const caretDeltas = rows.slice(1).map((r, i) => Math.abs(r.caretBottom - rows[i].caretBottom));
-  const noPop = caretDeltas.every(d => d <= lineHeight * 1.25 + 0.5);
+  // SUCCESSOR (FIX, Jan 1: her line now goes down the page line by line before it is held, so the first steps are a whole line as the SCREEN shows it: the page is shown larger than its CSS pixels). The old line:
+  //> const noPop = caretDeltas.every(d => d <= lineHeight * 1.25 + 0.5);
+  const shown = await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); return e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1; })()");
+  const noPop = caretDeltas.every(d => d <= lineHeight * shown * 1.25 + 0.5);
   ok('S1: no per-line pop — every line-to-line caret delta is <= 1.25x line-height',
-    noPop, JSON.stringify(caretDeltas));
+    noPop, JSON.stringify({ caretDeltas, lineHeight, shown }));
 
   // No locked caret: the caret genuinely moves for the first several lines
   // (monotonically down), before the writing zone's lower bound engages.
