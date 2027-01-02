@@ -306,7 +306,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         <div className="wz-who-house" data-who-house-line="">{me ? house && (houses && houseLink
           ? <button type="button" className="wz-who-housego" data-who-housego="" onClick={() => turn(houseLink.b, houseLink.e)}>{house.crest && <Crest file={house.crest} />}{house.name}</button>
           : <>{house.crest && <Crest file={house.crest} />}{house.name}</>)
-          : kind === 'house' ? t('peopleKindHouse') : seat ? <>{seat.crest && <Crest file={seat.crest} />}{t('whoSeatOf').replace('{name}', () => seat.name)}</> : t('placeKind')}</div>
+          : kind === 'house' ? <span data-said="">{t('peopleKindHouse')}</span> : seat ? <>{seat.crest && <Crest file={seat.crest} />}{t('whoSeatOf').replace('{name}', () => seat.name)}</> : <span data-said="">{t('placeKind')}</span>}</div>
         <textarea data-curls="" ref={nameRef} className="wz-who-name" rows={1} aria-label={t('cardKindName')} value={text.name} placeholder={t('cardFieldPlain')} onChange={(e) => type({ ...text, name: e.target.value.replace(/\n/g, ' ') })} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} onPaste={wall} onDrop={wall} data-who-name="" />
         <textarea data-curls="" className="wz-who-bio" aria-label={t(kind === 'place' ? 'whoPlaceAbout' : 'whoAbout')} value={text.words} placeholder={t(kind === 'place' ? 'whoPlaceAbout' : 'whoAbout')} rows={2} onChange={(e) => type({ ...text, words: e.target.value })} onPaste={wall} onDrop={wall} data-who-bio="" />
         <CardFacts key={cardId} face boardId={boardId} boxes={boxes} card={card} apply={apply} asks={asks} go={kind === 'house' && screenOn('place', theme) ? (b, c) => turn(c, b) : undefined}

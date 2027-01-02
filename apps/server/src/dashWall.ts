@@ -6,9 +6,11 @@
 //   dash_support  the app switches to this for the owner's account lookup. It may run one function, in a schema of its own (support_desk), and read nothing. It cannot sign in.
 // No view and no function goes in `dash` (either would run with its owner's rights and so reach past the wall). scripts/dash-wall-pg.mjs asks a real database what each role can reach.
 //
+// The roles and the two schemas are laid by whoever runs the database, once (dashFoundations.ts); on the live database the app may not.
 // The wall keeps the DASHBOARD from her words. It does not keep whoever runs the database from them.
 import type { Pool } from 'pg';
 import { ALPHA_DOORS } from './alphaDoors';
+import { foundations } from './dashFoundations';
 
 // head counts: stored empty when fewer than five writers stand behind them. The table keeps the strict floor itself (dashFloor.ts is the same rule as a function): see totals_floor below.
 const COUNTS = [
@@ -55,29 +57,15 @@ export async function buildDashWall(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('begin');
-    for (const [role, login] of [['dash_read', 'login'], ['dash_fill', 'nologin'], ['dash_note', 'nologin'], ['dash_support', 'nologin']]) {
-      const there = await client.query('select 1 from pg_roles where rolname = $1', [role]);
-      if (!there.rowCount) await client.query(`create role ${role} ${login}`);
+    // what only the one who runs the database may do (dashFoundations.ts): found in place, or laid here where the app may
+    const at = (await client.query(`select current_user as app, current_database() as db, current_setting('server_version_num')::int as version`)).rows[0] as { app: string; db: string; version: number };
+    for (const stone of foundations(at.app, at.db, at.version)) {
+      const stands = async (): Promise<boolean> => (await client.query(stone.so)).rows[0]?.so === true;
+      if (await stands()) continue;
+      try { await client.query(stone.lay); } catch (e) { throw Object.assign(new Error(`not in place: ${stone.name}`), { code: 'FOUNDATIONS', cause: e }); }
+      // (a grant, or a right taken back, by a role that may not is only a warning to Postgres, not an error: asked once more. FIX read this, Jan 1)
+      if (!(await stands())) throw Object.assign(new Error(`not in place: ${stone.name}`), { code: 'FOUNDATIONS' });
     }
-    await client.query(`alter role dash_read set statement_timeout = '5s'`);
-    await client.query(`alter role dash_read set default_transaction_read_only = on`);
-
-    // the app may switch to dash_fill without taking on anything of it otherwise
-    const version = Number((await client.query('show server_version_num')).rows[0].server_version_num);
-    await client.query(`grant dash_fill to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
-    await client.query(`grant dash_note to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
-
-    await client.query(`grant dash_support to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
-
-    // and to dash_read, for the owner's own page (dashDoor.ts): the totals are read as the role that can read them and nothing else, never as the app
-    await client.query(`grant dash_read to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
-
-    // nobody makes things beside her tables, or scratch tables, unless named to (the app owns the database and keeps both)
-    await client.query('revoke create on schema public from public');
-    const db = (await client.query('select current_database() as name')).rows[0].name as string;
-    await client.query(`revoke temporary on database "${db.replace(/"/g, '""')}" from public`);
-
-    await client.query('create schema if not exists dash');
     await client.query(
       `create table if not exists dash.totals (
          span text not null,
@@ -126,23 +114,22 @@ export async function buildDashWall(pool: Pool): Promise<void> {
       `alter table dash.totals add constraint totals_floor check (how in ('exact', 'atleast') and (value is null or (measure in (${list(AMOUNTS)}) and value >= 0 and how = 'exact') or (measure not in (${list(AMOUNTS)}) and coalesce(of_group, 0) >= 5 and ((how = 'exact' and value <= of_group and (value = 0 or (value >= 5 and (of_group - value = 0 or of_group - value >= 5)))) or (how = 'atleast' and of_group >= 9 and value = of_group - 4))))) not valid`,
     );
 
-    for (const schema of ['public', 'dash']) {
-      await client.query(`revoke all on all tables in schema ${schema} from dash_read, dash_fill, dash_note, dash_support`);
-      await client.query(`revoke all on all sequences in schema ${schema} from dash_read, dash_fill, dash_note, dash_support`);
-    }
+    // everything of the app's own, one by one: a table or view beside hers that belongs to whoever runs the database (an extension's) is not the app's to take anything back from, and asking stopped the whole wall
+    const ours = (await client.query(
+      `select c.oid::regclass::text as name, c.relkind = 'S' as counts from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname in ('public', 'dash') and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S') and pg_get_userbyid(c.relowner) = current_user`)).rows as { name: string; counts: boolean }[];
+    for (const o of ours) await client.query(`revoke all on ${o.counts ? 'sequence' : 'table'} ${o.name} from dash_read, dash_fill, dash_note, dash_support`);
     await client.query('grant usage on schema dash to dash_read, dash_fill, dash_note');
     await client.query('grant select on dash.totals to dash_read');
     await client.query('grant select on dash.copies to dash_read');
     await client.query('grant select on dash.opened to dash_read');
     await client.query('grant insert on dash.opened to dash_note');
     await client.query('grant select, insert on dash.totals to dash_fill');
-    await client.query('grant usage on schema public to dash_fill');
     for (const [table, columns] of Object.entries(FILL_COLUMNS)) {
       await client.query(`grant select (${columns.join(', ')}) on public.${table} to dash_fill`);
     }
     // THE ACCOUNT LOOKUP (Nick, Dec 15, 2:03 pm; accountLookup.ts). In a schema of its own, so dash still holds plain tables only. One view of the five facts, which NO role may read, and one function that dash_support alone may run: it runs with
     // its owner's rights, writes the lookup into dash.opened FIRST, and answers only for the whole address typed. The 14 days is accountTables.ts's DELETE_GRACE_DAYS (account-lookup-pg K12 holds them equal).
-    await client.query('create schema if not exists support_desk');
     await client.query('revoke all on schema support_desk from public');
     await client.query(
       `create or replace view support_desk.account_facts as
@@ -186,7 +173,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
   }
 }
 
-/** At boot, after the migrations and before the app serves (turn-on list, C1). Safe to run again, so every boot repeats it. A failure logs its code only and the app still starts. */
+/** At boot, after the migrations and before the app serves (turn-on list, C1). Safe to run again, so every boot repeats it. A failure logs its code only and the app still starts. FOUNDATIONS: scripts/dash-foundations.mjs has not been run on this database yet. */
 export async function buildWallAtBoot(pool: Pool): Promise<void> {
   try {
     await buildDashWall(pool);
