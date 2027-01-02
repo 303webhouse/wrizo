@@ -17,6 +17,7 @@
 //   K14 one writer cannot call without end, and another is not held back by it
 //   K15 a door answers nothing to an account that has pressed Delete, even on a sign-in that survived it
 //   K16 with a test Read and the real one both set, the doors go to the real one, whichever was set first
+//   K17 an answer of Read's says where Read is, for "Open in Read"; an answer of Wrizo's own does not
 //   M1-M3 (mutants) "any id will do", "try again whatever Read answers" and "never ask about the account" each turn a check red
 import { createPublicKey, generateKeyPairSync, randomBytes, randomUUID, verify } from 'node:crypto';
 import fs from 'node:fs';
@@ -24,7 +25,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { loadServer, swap, svRequire, SERVER_SRC } from '../../../server/scripts/tutor-eval/load-server.mjs';
 
-const EXPECTED = 20;
+const EXPECTED = 21;
 let count = 0, fails = 0;
 const J = (v) => JSON.stringify(v);
 const out = process.stdout.write.bind(process.stdout);
@@ -300,6 +301,12 @@ try {
     const both = doors.readDoorsFromEnv(db, true)?.client;
     for (const k of [...Object.keys(SETTINGS), 'SIGNER_CLIENT_1', 'SIGNER_CLIENT_2']) delete process.env[k];
     ok('K16 with a test Read and the real one both set, the doors go to the real one, whichever was set first', both?.id === 'wrizo-read' && both?.api === 'https://real.check.invalid', both);
+  }
+  { // K17
+    got.length = 0;
+    replies = [{ status: 200, body: { pieces: [] } }, { status: 500, body: {} }];
+    const a = await call('GET', '/api/read/home'), b = await call('GET', '/api/read/home');
+    ok('K17 an answer of Read\'s says where Read is, for "Open in Read"; an answer of Wrizo\'s own does not', a.status === 200 && a.headers['read-address'] === API && b.status === 502 && b.headers['read-address'] === undefined, { a: a.headers['read-address'] ?? null, b: b.headers['read-address'] ?? null });
   }
   { // M3
     const m = load({ 'readDoors.ts': swap('if (!rows.length)', 'if (false)') });

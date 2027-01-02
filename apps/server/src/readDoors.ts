@@ -134,6 +134,8 @@ function ask(door: Door, deps: ReadDoorDeps) {
         else res.status(502).json({ error: r.status === 401 ? 'read_refused' : 'read_failed' });
         return;
       }
+      // where Read is, for "Open in Read": the address the doors use already, so nobody sets it a second time (Fable, Jan 1, for WEAVE)
+      res.setHeader('Read-Address', deps.client.api);
       const wait = r.headers.get('retry-after');
       if (wait) res.setHeader('Retry-After', wait);
       if (!data.length) { res.status(r.status).end(); return; }
