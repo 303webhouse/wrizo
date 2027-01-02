@@ -47,7 +47,7 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 683);
   await app.goto('/');
   const open = async (id, more = '') => {
-    await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-splash-hold','50'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','4'],['wrizo-theme','flux'],['wrizo-mode-page-${id}','journal']]) localStorage.setItem(k, v); ${more} null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','flux'); localStorage.setItem('wrizo-mode-page-${id}','journal'); ${more} null`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoSetWritingGoal?.({ n: 250, unit: 'words' }); window.wrizoCreateJournalPage({ id: '${id}', text: '', createdAt: new Date().toISOString(), origin: 'loose', source: 'page' }); window.wrizoFlushNow(); history.replaceState(null, '', '/#/page/${id}'); null`);
     await app.reload(); await app.waitFor("!!document.querySelector('[data-flux3-corridor]') && !document.querySelector('.wz-splash')", { label: 'the tunnel', timeout: 30000 }); await sleep(4200);
