@@ -110,8 +110,9 @@ function noise(n: number): Uint8Array {
 }
 
 /** A pen for that picture on this canvas, or null where the browser has none. `wait`: until the chip has drawn it (to measure it, and for the checks' pictures). */
-export function skyPen(canvas: OffscreenCanvas | HTMLCanvasElement): ((sky: Sky, wait?: boolean) => void) | null {
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }) as WebGL2RenderingContext | null;
+/** `any`: a check's machine, where the processor draws it. On a writer's with no graphics chip it is not asked for at all: there it took ten seconds to find that it was too slow, and her keys were slower while it did (FIX, Jan 2) */
+export function skyPen(canvas: OffscreenCanvas | HTMLCanvasElement, any = false): ((sky: Sky, wait?: boolean) => void) | null {
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !any }) as WebGL2RenderingContext | null;
   if (!gl) return null;
   const part = (type: number, text: string): WebGLShader => { const s = gl.createShader(type)!; gl.shaderSource(s, text); gl.compileShader(s); return s; };
   const pr = gl.createProgram()!;

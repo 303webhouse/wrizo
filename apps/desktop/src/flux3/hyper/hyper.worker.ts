@@ -45,7 +45,7 @@ const wake = (): void => { if (!running && !fly.done && pen && !off) { running =
 
 port.onmessage = (e) => {
   const m = e.data;
-  if ('canvas' in m) { canvas = m.canvas; fly = flight(m.soon ? HYPER_SOON : HYPER); size = { w: m.w, h: m.h }; heard(m.line); fly.sky.Y = line.y; keep = m.keep; if (keep >= 1) at = SHARE.length - 1; fit(); try { pen = skyPen(canvas); } catch { pen = null; } if (!pen) stop(); else canvas.addEventListener('webglcontextlost', stop); }
+  if ('canvas' in m) { canvas = m.canvas; fly = flight(m.soon ? HYPER_SOON : HYPER); size = { w: m.w, h: m.h }; heard(m.line); fly.sky.Y = line.y; keep = m.keep; if (keep >= 1) at = SHARE.length - 1; fit(); try { pen = skyPen(canvas, keep > 0); } catch { pen = null; } if (!pen) stop(); else canvas.addEventListener('webglcontextlost', stop); }
   else if ('rate' in m) fly.rate(m.rate);
   else if ('milestone' in m) fly.milestone(m.milestone === 'goal');
   else { heard(m.line); if ('w' in m) { size = { w: m.w, h: m.h }; fit(); } }

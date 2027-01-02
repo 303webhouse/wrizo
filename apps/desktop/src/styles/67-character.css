@@ -85,7 +85,7 @@
 .wz-who-kin-initial{ font-family:var(--font-mono); font-weight:700; font-size:54px; color:#B9AF94; }
 :root[data-theme='machina'] .wz-who-kin small{ display:block; font-size:15px; color:var(--who-quiet); }
 /* the right: what names them, and their years */
-.wz-who-right{ display:grid; grid-template-rows:minmax(0,max-content) max-content; align-content:start; gap:38px; min-width:0; min-height:0; padding-right:6px; }
+.wz-who-right{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,max-content) max-content; align-content:start; gap:38px; min-width:0; min-height:0; padding-right:6px; }
 .wz-who-said{ display:flex; flex-direction:column; min-height:0; }
 .wz-who-lines{ flex:1 1 auto; min-height:0; overflow-y:auto; }
 :root[data-theme='machina'] .wz-who .wz-said-grouphead{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin:16px 0 8px; padding:0; border:0; background:none; color:var(--who-quiet); font-family:var(--font-mono); font-weight:600; font-size:16px; line-height:1.2; cursor:pointer; }
