@@ -216,7 +216,7 @@ function nomad(svg: SVGSVGElement, uid: string): Paint {
   const at = BIRD.stars.map(([x, y]) => [CX - 48 + x * 96, 4 + y * 66]);
   const lines = BIRD.edges.map(([a, b]) => el('line', { x1: at[a]![0]!, y1: at[a]![1]!, x2: at[b]![0]!, y2: at[b]![1]!, stroke: '#F3EAD9', 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0 }, svg));
   const stars = at.map(([x, y], i) => el('circle', { cx: x!, cy: y!, r: i % 3 ? 1.5 : 2, fill: '#FFF6E4', opacity: 0 }, svg));
-  word(svg, 'NOMAD', { y: 113, fill: '#F0E9D6', 'font-family': F_NOMAD, 'font-weight': 600, 'font-size': 22, 'letter-spacing': '7', dx: 3.5 });
+  word(svg, 'nomad', { y: 113, fill: '#F0E9D6', 'font-family': F_NOMAD, 'font-weight': 600, 'font-size': 29, 'letter-spacing': '.3' });   // (in small letters, as its tile in Themes)
   return (t) => {
     stars.forEach((s, i) => { const k = ease(clamp((t - 200 - i * 260) / 320)), lit = t > 2850 && t < 3900; s.setAttribute('opacity', String(k)); (s as SVGElement).style.filter = lit ? 'drop-shadow(0 0 3px rgba(255,246,228,.8))' : 'none'; });
     // drawn in one second as the last star comes on, bright once, then quiet

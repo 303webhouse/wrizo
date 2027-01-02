@@ -56,7 +56,9 @@ const FINISHED = `(() => {
   let underLast = null;
   if (mTop && mRect) { const e = mTop.getExtentOfChar(6), x = +mRect.getAttribute('x'), w = +mRect.getAttribute('width'); underLast = Math.abs(x - e.x) < 4 && Math.abs(x + w - (e.x + e.width)) < 6; }
   const fWord = flux && words(flux).filter((t) => t.textContent === 'FLUX');
-  const nStars = nomad ? [...nomad.querySelectorAll(':scope > circle')].map((e) => e.getAttribute('opacity')) : [], nLines = nomad ? [...nomad.querySelectorAll(':scope > line')].map((e) => +e.getAttribute('opacity')) : [], nName = nomad && words(nomad).find((t) => t.textContent === 'NOMAD');
+  // SUCCESSOR (Fable, Jan 2, L139C: Nomad's name is in small letters here too, as on its tile in Themes). The old line, verbatim:
+  //> const nStars = nomad ? [...nomad.querySelectorAll(':scope > circle')].map((e) => e.getAttribute('opacity')) : [], nLines = nomad ? [...nomad.querySelectorAll(':scope > line')].map((e) => +e.getAttribute('opacity')) : [], nName = nomad && words(nomad).find((t) => t.textContent === 'NOMAD');
+  const nStars = nomad ? [...nomad.querySelectorAll(':scope > circle')].map((e) => e.getAttribute('opacity')) : [], nLines = nomad ? [...nomad.querySelectorAll(':scope > line')].map((e) => +e.getAttribute('opacity')) : [], nName = nomad && words(nomad).find((t) => t.textContent === 'nomad');
   const fName = fug && words(fug).find((t) => /FUGUE/i.test(t.textContent));
   return { aName: fill(aName), aPaths, mTop: fill(mTop), underLast, fluxFills: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').map(fill), fluxOnce: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').length === 2, nomadLit: nStars.length === 9 && nStars.every((o) => o === '1') && nLines.length === 8 && nLines.every((o) => o > 0.35 && o < 0.5) && fill(nName) === 'rgb(240, 233, 214)' && !!nomad.querySelector('g[transform] path'), fugueNameOpacity: fName ? getComputedStyle(fName).opacity : null };
 })()`;

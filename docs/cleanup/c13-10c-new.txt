@@ -1400,7 +1400,7 @@ boardPictureFailed=That couldn’t be added.
 #> boardPictureFailed=That couldn't be added.
 boardPictureTooMany=Add up to 10 at a time.
 # GLITCH v2 (FIX, Nov 26): Docs › Session's rows for Flux (src/reorg/session/SessionGroup.tsx)
-sessionMeterStyle=Meter style
+sessionMeterStyle=Meter Style
 sessionGlitchHint=Glitch: the CHECKPOINT meter, and glitches while you are still.
 sessionBarHint=Bar: a plain meter. No glitches.
 sessionFlickerHint=The glitches while you are still: words and the screen.
@@ -1458,7 +1458,7 @@ doorFamGame=Game and Interactive
 # #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
 writeLeave=Leave {mode}
 # GLITCH v3 (FIX, Nov 30): Flux's Screen tears switch (src/reorg/session/SessionGroup.tsx)
-sessionTears=Screen tears
+sessionTears=Screen Tears
 sessionTearsHint=Bands that tear across the screen while you are still.
 # THE FIRST-OPEN CHOOSER (FIX, Nov 30; flourish-v3 section 4, components/ThemeChooser.tsx): Wrizo's plain voice, the same in every theme
 chooserHead=Pick where you’ll write.
@@ -1730,10 +1730,10 @@ themesGlitch=Glitch
 themesGlitchHint=the CHECKPOINT meter’s glitches
 themesFlickerHint=glitches while you are still
 themesTearsHint=under Flicker; off until you want it
-themesGround=Moving ground
+themesGround=Moving Ground
 themesGroundHint=the circuit current under the page
 themesGroundHint@flux=the circuit current under the doc
-themesHologram=Hologram and corridor
+themesHologram=Hologram and Corridor
 themesHologramHint=the zoom show and the long room
 themesGrid=Grid
 themesGridHint=the faint grid round the page
@@ -1795,7 +1795,7 @@ themesOwnPick=Pick your own color
 themesMovedPage=Moved to the nearest shade your words read on.
 themesMoved=Moved to the nearest shade that shows.
 themesPageTaken=The page color in Customize is in use.
-themesAsSet=As set above
+themesAsSet=As Set Above
 themesGlow=Glow
 themesCyan=Cyan
 themesPink=Pink

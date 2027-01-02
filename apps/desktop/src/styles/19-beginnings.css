@@ -595,3 +595,5 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 /* a name she put in her sentence stays there, before the number */
 .md-cite[data-kind="note"][data-name]::before{ content:attr(data-name) "\2060"; }
 .md-cite-t::before{ content:attr(data-t); text-decoration:underline dotted color-mix(in srgb, currentColor 55%, transparent); text-underline-offset:.22em; }
+/* the Terms and the Privacy notice stand in the sentence that names them, in its own letters (in Arbor they were the menus' sans in the middle of a line of serif; Fable, Jan 2, 2027) */
+.wz-arrival .wz-popout .wz-consent .wz-link{ font-family:inherit; }

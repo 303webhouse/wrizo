@@ -489,7 +489,8 @@
 :root[data-arbor2][data-theme='plateau']{ --arbor2-chrome-face:'Arbor Sans', 'Figtree Variable', system-ui, sans-serif; --font-chromeLabel:var(--arbor2-chrome-face); --font-contentLabel:var(--arbor2-chrome-face); --arbor2-key-face:'Arbor Sans', system-ui, sans-serif; }
 :root[data-arbor2][data-theme='plateau'] kbd{ font-family:var(--arbor2-key-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.desk-frame-strip .wz-strip-label, .desk-rail-label),
-:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav :is(.sprint-crumb, .btn-quiet){ font-family:var(--arbor2-chrome-face); font-weight:400; font-size:13px; letter-spacing:.04em; }
+:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav :is(.sprint-crumb, .btn-quiet){ font-family:var(--arbor2-chrome-face); font-weight:400; letter-spacing:.04em; }
+:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav :is(.sprint-crumb, .btn-quiet:not(.page-plan-door)){ font-size:13px; }   /* (the Boards door is as large as the modes beside it, 53-size-s2b.css: it stood at 13 beside their 12, and beside their 14 on the big screen) */
 :root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)){ font-family:var(--arbor2-chrome-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)) :is(button, input, select, label):not([style*='font-family']){ font-family:var(--arbor2-chrome-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ font-family:var(--arbor2-chrome-face); font-variant-caps:small-caps;

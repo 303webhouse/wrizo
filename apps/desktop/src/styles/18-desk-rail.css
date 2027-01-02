@@ -513,7 +513,7 @@ body:has(.walk)::after{ z-index:-1; }
 .sprint-nav .page-plan-door{
   font-family:var(--font-ui); font-size:10.4px; padding:9px 12.8px;
   text-transform:uppercase; letter-spacing:.08em;
-  color:var(--accent-rest); text-decoration:none;
+  color:var(--accent-rest); text-decoration:none; gap:.4em;   /* (its arrow stood against the word: a flex row keeps no space) */
 }
 .sprint-nav .page-plan-door:hover{ color:var(--accent-rest); text-decoration:none; }
 /* ITEM arbor-quiet-brass — same heading-colour law as .mode-rail-h above; Arbor keeps
