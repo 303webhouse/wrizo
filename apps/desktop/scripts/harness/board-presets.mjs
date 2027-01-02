@@ -204,7 +204,9 @@ await withHarness(async (app) => {
       const tile = `${NEW} [data-new-group] :is([data-deck-id="${r.id}"], [data-visual-id="${r.id}"], [data-kinds-preset="${r.id}"])`;
       await run(app, `document.querySelector(${JSON.stringify(tile)})?.scrollIntoView({ block: 'nearest' });`);
       const p = await spot(tile); if (!p) continue;
-      await app.mouseMove(p[0] + p[2] / 2, p[1] + p[3] / 2); await sleep(120);
+      // SUCCESSOR (FIX, Jan 2: a tile she comes into going right waits 140 ms before it takes the preview (reorg/newWindow/aim.ts; Fable, Jan 1)). The old line:
+      //> await app.mouseMove(p[0] + p[2] / 2, p[1] + p[3] / 2); await sleep(120);
+      await app.mouseMove(p[0] + p[2] / 2, p[1] + p[3] / 2); await sleep(220);
       const m = await run(app, `const b = document.querySelector('${NEW} .wz-pg-look [data-preset-note] .wz-drawer-note-btn'); if (!b) return null; const parse = (s) => { const n = (s.match(/-?[\\d.]+(e-?\\d+)?/g) || []).map(Number); if (s.startsWith('color(')) return [n[0] * 255, n[1] * 255, n[2] * 255, n[3] === undefined ? 1 : n[3]]; return [n[0], n[1], n[2], n[3] === undefined ? 1 : n[3]]; };
         const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
         let g = [0, 0, 0, 1]; for (let n = b; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c[3] > 0.5) { g = c; break; } }

@@ -284,10 +284,20 @@ function makeEditor(m, id) {
     const WHO = 'reorg/character/CharacterScreen.tsx';
     const whoSrc = fs.existsSync(path.join(SRC, WHO)) ? read(WHO).split('\r\n').join('\n') : '';
     const who = whoSrc ? 1 : 0;
-    ok(`(D3-ALL-E) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}), the tag view's editor (${view}), the World room's Card (${world}) and the Character screen (${who})`,
-      callSites(texts12a) === wired.length + extra + view + world + who, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view} + world ${world} + who ${who}`);
-    ok('(D3-ALL-E) mutant: a planted extra caller makes the count differ',
-      callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view + world + who, '');
+    // SUCCESSOR (FIX, Jan 2; call sites 7, was 6): the Character screen’s picture doors (reorg/character/pictureDoors.tsx) keep the drawing she is on and register their OWN flush for it. The old lines:
+    //> ok(`(D3-ALL-E) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}), the tag view's editor (${view}), the World room's Card (${world}) and the Character screen (${who})`,
+    //> callSites(texts12a) === wired.length + extra + view + world + who, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view} + world ${world} + who ${who}`);
+    //> ok('(D3-ALL-E) mutant: a planted extra caller makes the count differ',
+    //> callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view + world + who, '');
+    const DOORS = 'reorg/character/pictureDoors.tsx';
+    const doorsSrc = fs.existsSync(path.join(SRC, DOORS)) ? read(DOORS).split('\r\n').join('\n') : '';
+    const doors = doorsSrc ? 1 : 0;
+    ok(`(D3-ALL-F) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}), the tag view's editor (${view}), the World room's Card (${world}) the Character screen (${who}) and its picture doors (${doors})`,
+      callSites(texts12a) === wired.length + extra + view + world + who + doors, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view} + world ${world} + who ${who} + doors ${doors}`);
+    ok('(D3-ALL-F) mutant: a planted extra caller makes the count differ',
+      callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view + world + who + doors, '');
+    if (doors) ok('(D3-Doors) the picture doors register the drawing’s save and take it back, saving, when they close',
+      /const off = registerFlush\(now\);\s*return \(\) => \{ document\.removeEventListener\('visibilitychange', hide, true\); off\(\); saveRef\.current\(\); \};/.test(doorsSrc), '');
     if (who) ok('(D3-Who) the Character screen registers its flush and takes it back, flushing, when she leaves',
       /const unregister = registerFlush\(\(\) => flushRef\.current\(\)\); return \(\) => \{ unregister\(\); flushRef\.current\(\); \};/.test(whoSrc), '');
     // SUCCESSOR (FIX, Jan 1: L137, the tag view opens a note in the note's window, and NoteAway registers its save). The old line:

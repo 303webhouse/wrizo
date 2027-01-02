@@ -145,7 +145,9 @@ const at = '2026-04-01T00:00:00.000Z', scaled = (words) => ({ id: 's', kind: 'te
 const held = m.hold(two), boardOf = (words) => [{ id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: at, land: { held, at } }, scaled(words)];
 const stroke = [{ points: Array.from({ length: 9 }, (_, i) => ({ x: 0.1 + (0.1 * i) / 8, y: 0.5 })) }];
 const share = (p) => ({ x: p.x / 1600, y: p.y / 1600 }), legs = [{ key: 'open', a: share({ x: 200, y: 500 }), b: share({ x: 600, y: 500 }) }, { key: 'strait', a: share(west), b: share(east) }];
-const timed = (words) => new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf(words), stroke, 1000, legs, (k, d) => got.push([k, d]), () => true); setTimeout(() => done(got), 1500); });
+// SUCCESSOR (FIX, Jan 2: a leg is told as its way and its days now (the new map draws the ways); a leg with no days says nothing, as before). The old line:
+//> const timed = (words) => new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf(words), stroke, 1000, legs, (k, d) => got.push([k, d]), () => true); setTimeout(() => done(got), 1500); });
+const timed = (words) => new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf(words), stroke, 1000, legs, (k, d) => { if (d.days !== undefined) got.push([k, d.days]); }, () => true); setTimeout(() => done(got), 1500); });
 const miles = await timed('10 miles'), mine = await timed('3 varsts'), stopped = await new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf('10 miles'), stroke, 1000, legs, (k, d) => got.push([k, d]), () => false); setTimeout(() => done(got), 300); });
 const legDaysGot = Object.fromEntries(miles);
 ok('H15 a followed road’s legs: each its days from the Map’s own scale and ground, one at a time; a unit of her own says nothing', miles.length === 2 && near(legDaysGot.open, 1.25, 0.05) && legDaysGot.strait === 0.5 && mine.length === 0 && stopped.length === 0, J({ miles, mine, stopped }));

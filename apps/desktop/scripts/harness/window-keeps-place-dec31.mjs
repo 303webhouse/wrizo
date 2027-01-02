@@ -11,7 +11,9 @@ await hand('WINDOW-KEEPS-PLACE-DEC31', 8, async (k) => {
   const { ev, ok } = k;
   for (const [theme, w, h] of [['machina', 2048, 1152], ['nomad', 1366, 600]]) {
     const tag = `[${theme} ${w}]`; await k.window(w, h); await k.fresh(); await k.go('zp', { theme }); await sleep(900);
-    await k.press('.wz-strip-item[data-category="reorg-projects"]', 1100); await k.press('.wz-one-new', 1300);
+    // SUCCESSOR (FIX, Jan 2: New Project is a gallery of pictures now (Fable, Jan 1); the Guide that asks, whose window this check holds in place, is behind its “Not Sure?”). The old line:
+    //> await k.press('.wz-strip-item[data-category="reorg-projects"]', 1100); await k.press('.wz-one-new', 1300);
+    await k.press('.wz-strip-item[data-category="reorg-projects"]', 1100); await k.press('.wz-one-new', 1300); await k.press('[data-project-guide]', 1300);
     const first = await ev(BOX), seen = [], says = [], answers = await ev("[...document.querySelectorAll('.guide-ans')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })");
     for (const at of [...answers, ...answers.slice().reverse()]) { await k.app.mouseMove(...at); await sleep(140); seen.push(await ev(BOX)); says.push(await ev("[...document.querySelectorAll('[data-guide-makes]')].filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.getAttribute('data-guide-makes')).join()")); }
     ok(`${tag} K1 over every answer its head and its height stay as they were`, !!first && answers.length >= 4 && seen.every((b) => b && b.join() === first.join()), { first, seen });

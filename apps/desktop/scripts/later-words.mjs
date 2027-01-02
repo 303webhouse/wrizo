@@ -9,6 +9,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const IMPORT = /^[ \t]*(?:import|export)\b(?!\s+type\b)[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]|^[ \t]*import\s*['"]([^'"]+)['"]/gm, NAME = /[A-Za-z_$][\w$]*/g, ID = 'virtual:later-words';
+// Vite hands a module's id with forward slashes; on Windows path.join gives backslashes, so both are read the same way (FIX, Jan 1).
+const fwd = (p) => p.replace(/\\/g, '/');
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 /** the names a module could put together: what stands before and after the part it fills in */
 const made = (s) => { const out = []; for (const m of s.matchAll(/`([A-Za-z]\w*)?\$\{[^`]*?\}(\w*)`/g)) if ((m[1] ?? '').length + m[2].length > 2) out.push([m[1] ?? '', m[2]]); for (const m of s.matchAll(/['"]([A-Za-z]\w{2,})['"]\s*\+/g)) out.push([m[1], '']); for (const m of s.matchAll(/\+\s*['"](\w{3,})['"]/g)) out.push(['', m[1]]); return out; };
@@ -43,23 +45,23 @@ export function laterWords({ src, entry }) {
     },
     resolveId(id) { return id === ID ? REAL : null; },
     load(id) {
-      const file = id.replace(/\?.*$/, '');
-      if (file === CHROME) return `export const CANONICAL_CHROME = ${JSON.stringify(first)};`;
-      if (id === REAL) return `import { laterWordsIn } from ${JSON.stringify(DESK)};\nlaterWordsIn(${JSON.stringify(later)});`;
+      const file = fwd(id.replace(/\?.*$/, ''));
+      if (file === fwd(CHROME)) return `export const CANONICAL_CHROME = ${JSON.stringify(first)};`;
+      if (fwd(id) === fwd(REAL)) return `import { laterWordsIn } from ${JSON.stringify(DESK)};\nlaterWordsIn(${JSON.stringify(later)});`;
       return null;
     },
     transform(code, id) {
-      const file = id.replace(/\?.*$/, ''); if (!file.startsWith(src) || !/\.tsx?$/.test(file) || file.startsWith(LEX)) return null;
+      const file = fwd(id.replace(/\?.*$/, '')); if (!file.startsWith(fwd(src)) || !/\.tsx?$/.test(file) || file.startsWith(fwd(LEX))) return null;
       const ask = '?.[term] ?? CANONICAL[term];';
-      if (file === DESK && code.split(ask).length !== 2) this.error('later-words: deskLexicon.ts no longer reads a word as it did; this file follows it');
+      if (file === fwd(DESK) && code.split(ask).length !== 2) this.error('later-words: deskLexicon.ts no longer reads a word as it did; this file follows it');
       // a word asked for before it came says so in the console, and the checks fail on it (runtime-verify.mjs)
-      if (file === DESK) return { code: `${code.replace('return OVERRIDES[resolved]?.[term] ?? CANONICAL[term];', "const word = OVERRIDES[resolved]?.[term] ?? CANONICAL[term]; if (word === undefined) { console.error('WZ-WORD-MISSING ' + term); return ''; } return word;")}\nexport function laterWordsIn(words: Record<string, string>): void { Object.assign(CANONICAL, words); const seam = typeof window === 'undefined' ? undefined : (window as unknown as { wrizoDeskLexicon?: { CANONICAL_TERMS: string[] } }).wrizoDeskLexicon; if (seam) seam.CANONICAL_TERMS = Object.keys(CANONICAL); }\nif (typeof window !== 'undefined') (window as unknown as { wrizoDeskLexicon: { whole?: () => Promise<unknown> } }).wrizoDeskLexicon.whole = () => import(${JSON.stringify(ID)});\n`, map: null };   // (`whole`: a check that reads the whole lexicon through its seam asks for it, WS_ALL_WORDS=1)
+      if (file === fwd(DESK)) return { code: `${code.replace('return OVERRIDES[resolved]?.[term] ?? CANONICAL[term];', "const word = OVERRIDES[resolved]?.[term] ?? CANONICAL[term]; if (word === undefined) { console.error('WZ-WORD-MISSING ' + term); return ''; } return word;")}\nexport function laterWordsIn(words: Record<string, string>): void { Object.assign(CANONICAL, words); const seam = typeof window === 'undefined' ? undefined : (window as unknown as { wrizoDeskLexicon?: { CANONICAL_TERMS: string[] } }).wrizoDeskLexicon; if (seam) seam.CANONICAL_TERMS = Object.keys(CANONICAL); }\nif (typeof window !== 'undefined') (window as unknown as { wrizoDeskLexicon: { whole?: () => Promise<unknown> } }).wrizoDeskLexicon.whole = () => import(${JSON.stringify(ID)});\n`, map: null };   // (`whole`: a check that reads the whole lexicon through its seam asks for it, WS_ALL_WORDS=1)
       if (/[?&]worker/.test(id) || !says(code)) return null;
       return { code: `import ${JSON.stringify(ID)};\n${code}`, map: null };
     },
     generateBundle(_o, bundle) {
       for (const c of Object.values(bundle)) if (c.type === 'chunk' && c.isEntry) { const all = new Set([c.fileName]), go = (n) => { for (const i of bundle[n]?.imports ?? []) if (!all.has(i)) { all.add(i); go(i); } }; go(c.fileName);
-        for (const n of all) if (bundle[n]?.modules && REAL in bundle[n].modules) { const who = Object.keys(bundle[n].modules).filter((m) => m.startsWith(src)).slice(0, 5); this.error(`later-words: the first file would fetch the words of the parts that wait (${n}, with ${who.join(', ') || 'nothing else'})`); } }
+        for (const n of all) if (bundle[n]?.modules && Object.keys(bundle[n].modules).some((m) => fwd(m) === fwd(REAL))) { const who = Object.keys(bundle[n].modules).filter((m) => fwd(m).startsWith(fwd(src))).slice(0, 5); this.error(`later-words: the first file would fetch the words of the parts that wait (${n}, with ${who.join(', ') || 'nothing else'})`); } }
     },
   };
 }
