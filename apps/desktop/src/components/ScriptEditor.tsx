@@ -1451,7 +1451,7 @@ export function ScriptEditor({ id }: { id: string }) {
         <WriteQuiet on={zoomed} />
         {portOpen && <PortToBoardSheet sourceIds={[id]} onClose={() => setPortOpen(false)} />}
         {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
-        {reorgTop && workshop === 'side' && <WorkshopSide onClose={() => setWorkshop('in')} />}
+        {reorgTop && workshop === 'side' && <WorkshopSide onClose={() => setWorkshop('in')} entryId={id} />}
 
         {showPublish && (
           <div className="sprint-modal-backdrop" onClick={() => setShowPublish(false)}>

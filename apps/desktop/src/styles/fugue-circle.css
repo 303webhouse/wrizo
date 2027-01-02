@@ -1,0 +1,34 @@
+/* FUGUE: WORKSHOP'S RIGHT SIDE (circle/; Fable, Dec 31). The table is one line in a ring, open toward the page that waits for her; pages are tones on the room, people are rings with their letters, all of them in ink: a color would say more than Fugue does. */
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle{ --c-ink:var(--fg-ink); --c-mid:var(--fg-word); --c-line:var(--fg-chosen); --c-act:var(--fg-act); --c-on-act:var(--fg-paper); --c-own:var(--fg-ink); --c-on:var(--fg-paper); --c-paper:var(--fg-paper); --c-paper-ink:var(--fg-ink); --c-paper-mid:var(--fg-word); --c-over:var(--fg-ink); --c-over-mid:var(--fg-word); --c-pop:var(--fg-pane); --c-field:var(--fg-tone); --c-read:var(--fg-mark); --c-head:var(--font-prose); --c-face:var(--font-ui); --c-hue-0:var(--fg-ink); --c-hue-1:var(--fg-ink); --c-hue-2:var(--fg-ink); --c-hue-3:var(--fg-ink); --c-hue-4:var(--fg-ink); --c-sheet:var(--fg-light); --c-asks:var(--fg-paper); font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue][data-fugue-room='night'] .wz-circle{ --c-sheet:var(--fg-tone); --c-asks:var(--fg-chosen); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle-head [role="tab"]::after{ left:50%; right:auto; bottom:0; width:5px; height:5px; translate:-50% 0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle-head [role="tab"][aria-selected="true"]::after{ background:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle-head [role="tab"]{ letter-spacing:.03em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-initials{ border:1.4px solid var(--m, var(--fg-ink)); border-radius:50%; background:none; box-shadow:none; color:var(--m, var(--fg-ink)); font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-initials[data-nobody]{ border-color:var(--fg-faint); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-table-art.is-ring :is(path, circle){ fill:none; stroke:var(--fg-mark); stroke-width:1.5; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet{ rotate:none; background:var(--c-sheet) !important; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle button.wz-sheet:is(:hover, :focus-visible){ translate:none; box-shadow:none; background:var(--fg-chosen) !important; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet[data-asks]{ outline:0; background:var(--c-asks) !important; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet[data-asks] em{ background:none; color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet[data-asks] .is-asks{ color:var(--fg-act-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet.is-blank, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet.is-nobody{ outline:1.2px dashed var(--fg-faint); background:var(--fg-pane) !important; box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-sheet strong{ font-weight:400; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-family:var(--font-prose); font-weight:400; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-table-mid b{ font-family:var(--font-ui); font-weight:400; letter-spacing:.04em; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-do{ position:relative; min-height:40px; padding:0 26px !important; border:0 !important; background:none; color:var(--fg-ink); font:400 14px/1.2 var(--font-ui); letter-spacing:.12em; text-transform:uppercase; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-do::before, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-do::after{ content:''; position:absolute; top:24%; bottom:24%; left:8px; width:0; border-left:1.5px solid currentColor; transform:skewX(-26.57deg); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-do::after{ left:auto; right:8px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-do:is(:hover, :focus-visible):not(:disabled)::before, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-do:is(:hover, :focus-visible):not(:disabled)::after{ border-color:var(--fg-act); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-table-others, .wz-circle-win, .wz-reading-typed){ box-shadow:none; background:var(--fg-pane); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle-veil{ background:color-mix(in srgb, var(--fg-room) 78%, transparent); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-talk, .wz-comment, .wz-fellows li, .wz-reading footer){ border-top:0; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-talk form, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-comment-write, .wz-reading footer, .wz-circle-field) :is(input, textarea){ border:0; background:var(--fg-tone); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-talk form :is(input, button){ background:none; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-comment-write, .wz-circle-win-acts) button, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-circle-days, .wz-circle-what, .wz-circle-kinds) button{ border:0; box-shadow:none; background:var(--fg-tone); color:var(--fg-word); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-circle-days, .wz-circle-what) button{ margin-left:2px; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-circle-days, .wz-circle-what, .wz-circle-kinds) button[aria-checked="true"]{ box-shadow:none; background:var(--fg-chosen); color:var(--fg-ink); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle :is(.wz-comment-write, .wz-circle-win-acts) .is-do, :root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-comment[data-waits] [data-circle-answer]{ background:var(--fg-ink); color:var(--fg-paper); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-circle-link{ border:0; background:var(--fg-tone); }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-reading-pick{ background:var(--fg-ink) !important; color:var(--fg-paper) !important; }
+:root:not(#_):not(#_):not(#_)[data-fugue] .wz-circle .wz-seat:not(:has(.wz-sheet)) .wz-seat-who{ width:max-content; margin-inline:auto; padding:3px 10px 3px 6px; background:var(--fg-pane); }
