@@ -264,8 +264,10 @@ await withHarness(async (app) => {
     // ----------------------------------------------------------------------
     await app.evalJs("document.querySelector('.wz-sliver-instruments-btn[aria-label=\"Settings\"]').click()");
     await sleep(250);
+    // SUCCESSOR (FIX, Jan 2: L139C writes the setting "Progress Style"). The old line, inside the script below:
+    //>       const row = [...document.querySelectorAll('.mode-settings .mode-crow')].find(r => r.textContent.includes('Progress style'));
     const clicked = await app.evalJs(`(() => {
-      const row = [...document.querySelectorAll('.mode-settings .mode-crow')].find(r => r.textContent.includes('Progress style'));
+      const row = [...document.querySelectorAll('.mode-settings .mode-crow')].find(r => r.textContent.includes('Progress Style'));
       const btn = row ? [...row.querySelectorAll('button')].find(b => b.textContent === 'Bar') : null;
       if (btn) btn.click();
       return !!btn;

@@ -453,13 +453,17 @@ await withHarness(async (app) => {
     // ----------------------------------------------------------------------
     await app.evalJs("document.querySelector('.wz-sliver-instruments-btn[aria-label=\"Settings\"]').click()");
     await sleep(200);
-    const seenUnderWords = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
+    // SUCCESSOR (FIX, Jan 2: L139C writes the setting "Progress Style"; with the old words the two "absent" rows below pass without testing anything). The old lines, in order:
+    //>     const seenUnderWords = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
+    //>       const row = [...document.querySelectorAll('.mode-settings .mode-crow')].find(r => r.textContent.startsWith('Progress') && !r.textContent.includes('style'));
+    //>     const seenUnderTime = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
+    const seenUnderWords = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress Style'))");
     ok('Style control: OFFERED under framed + Progress:Words', seenUnderWords === true, String(seenUnderWords));
 
     // Switch Progress metric to Time via the SAME panel — the style Seg
     // must disappear (absent, not disabled).
     const progressTimeBtn = await app.evalJs(`(() => {
-      const row = [...document.querySelectorAll('.mode-settings .mode-crow')].find(r => r.textContent.startsWith('Progress') && !r.textContent.includes('style'));
+      const row = [...document.querySelectorAll('.mode-settings .mode-crow')].find(r => r.textContent.startsWith('Progress') && !r.textContent.includes('Style'));
       const btn = row ? [...row.querySelectorAll('button')].find(b => b.textContent === 'Time') : null;
       if (btn) btn.click();
       return !!btn;
@@ -478,7 +482,9 @@ await withHarness(async (app) => {
     await freshProsePage(app, 600, 1400);
     await app.evalJs("document.querySelector('.mode-gear').click()");
     await sleep(200);
-    const seenLegacy = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
+    // SUCCESSOR (FIX, Jan 2: as above, "Progress Style"). The old line:
+    //>     const seenLegacy = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
+    const seenLegacy = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress Style'))");
     ok("Style control: ABSENT from the legacy corner gear entirely (this build's own framed-only scope for the growth engine — see RhizomeField.tsx's header comment)",
       seenLegacy === false, String(seenLegacy));
   }
