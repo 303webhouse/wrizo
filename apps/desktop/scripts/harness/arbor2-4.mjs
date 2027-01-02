@@ -167,7 +167,9 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
     // OUTER edge - it sat inside, over "Font" - so open it no longer stands where it does flag-off: on x 96, off x 209). Original, verbatim:
     // ok(`K2 [${room}] Tools drawer open: the left tab is where it is flag-off`, sameRect(l.gripL, offL.gripL), JSON.stringify({ on: l.gripL, off: offL.gripL }));
     // SUCCESSOR K2c: open, the left tab rides the drawer's outer edge - its right edge on the panel's left edge (within 1 px), at its flag-off height.
-    const rides = !!l.gripL && !!l.panelL && !!offL.gripL && Math.abs(l.gripL.x + l.gripL.w - l.panelL.x) <= 1 && Math.abs(l.gripL.y - offL.gripL.y) <= 1 && Math.abs(l.gripL.h - offL.gripL.h) <= 1;
+    // SUCCESSOR (FIX, Jan 1: Arbor’s top bar is 3 px taller with its new letters, so the new desk and its tabs stand that much lower than the old one’s; the tab moves with the page and by no more). The old line:
+    //> const rides = !!l.gripL && !!l.panelL && !!offL.gripL && Math.abs(l.gripL.x + l.gripL.w - l.panelL.x) <= 1 && Math.abs(l.gripL.y - offL.gripL.y) <= 1 && Math.abs(l.gripL.h - offL.gripL.h) <= 1;
+    const rides = !!l.gripL && !!l.panelL && !!offL.gripL && Math.abs(l.gripL.x + l.gripL.w - l.panelL.x) <= 1 && Math.abs((l.gripL.y - offL.gripL.y) - (l.page.y - offL.page.y)) <= 1 && Math.abs(l.page.y - offL.page.y) <= 3.5 && Math.abs(l.gripL.h - offL.gripL.h) <= 1;
     ok(`K2c [${room}] Tools drawer open on Free Write: the left tab rides the drawer's outer edge, at its flag-off height`, rides, JSON.stringify({ on: l.gripL, panel: l.panelL, off: offL.gripL }));
     // PARKED 2026-11-04 (SUPERSEDED by r19, spec draft 35 §18.3 (Nick, Nov 4; handoff-FABLE-arbor-r19.md §1 A), harness run 41904658793, Arbor 8dd766dc: the
     // drawer's border is its chosen tab's colour - 3 px on the top, the outer side and the bottom, the page side flush; the 2 px --arbor-line
@@ -212,7 +214,9 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
     // drawer's OUTER (right) edge, as the Tools opener already does on the left (K2c above) - so open it no longer stands where it does flag-off). Original, verbatim:
     // ok(`K2 [${room}] Tutor drawer open: the right tab is where it is flag-off`, sameRect(r.gripR, offR.gripR), JSON.stringify({ on: r.gripR, off: offR.gripR }));
     // SUCCESSOR K2d: open, the right tab rides the drawer's outer edge - its left edge on the Tutor panel's right edge (within 1 px), at its flag-off height.
-    const ridesR = !!r19.gripR && !!r19.panelR && !!offR.gripR && Math.abs(r19.gripR.x - (r19.panelR.x + r19.panelR.w)) <= 1 && Math.abs(r19.gripR.y - offR.gripR.y) <= 1 && Math.abs(r19.gripR.h - offR.gripR.h) <= 1;
+    // SUCCESSOR (FIX, Jan 1: Arbor’s top bar is 3 px taller with its new letters, so the new desk and its tabs stand that much lower than the old one’s; the tab moves with the page and by no more). The old line:
+    //> const ridesR = !!r19.gripR && !!r19.panelR && !!offR.gripR && Math.abs(r19.gripR.x - (r19.panelR.x + r19.panelR.w)) <= 1 && Math.abs(r19.gripR.y - offR.gripR.y) <= 1 && Math.abs(r19.gripR.h - offR.gripR.h) <= 1;
+    const ridesR = !!r19.gripR && !!r19.panelR && !!offR.gripR && Math.abs(r19.gripR.x - (r19.panelR.x + r19.panelR.w)) <= 1 && Math.abs((r19.gripR.y - offR.gripR.y) - (r19.page.y - offR.page.y)) <= 1 && Math.abs(r19.page.y - offR.page.y) <= 3.5 && Math.abs(r19.gripR.h - offR.gripR.h) <= 1;
     ok(`K2d [${room}] Tutor drawer open on Free Write: the right tab rides the drawer's outer edge, at its flag-off height`, ridesR, JSON.stringify({ on: r19.gripR, panel: r19.panelR, off: offR.gripR }));
     // PARKED 2026-10-31 (SUPERSEDED, r5, run 41240761804: spec §9c - Tutor olive (main), Grafts cold blue, Board madder; no walnut, sea, oxblood or iron
     // cloth). Original, verbatim:

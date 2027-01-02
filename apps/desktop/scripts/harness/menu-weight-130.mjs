@@ -165,7 +165,10 @@ try {
   });
 } catch (err) { ok('the run reached its end', false, String((err && err.stack) || err).split('\n').slice(0, 3).join(' | ')); }
 
-const heavy = (x) => (x.kind === 'TEXT' && x.wt > 400) || (x.kind === 'LABEL' && x.wt > 500);
+// SUCCESSOR (FIX, Jan 1: Arbor’s menu heads are headings now, capitals at weight 600 (arbor-case.css); every other line keeps the ruling). The old line:
+//> const heavy = (x) => (x.kind === 'TEXT' && x.wt > 400) || (x.kind === 'LABEL' && x.wt > 500);
+const head = (x) => x.kind === 'LABEL' && x.font === 'Arbor Signs' && /wz-pgedge-word|wz-ink-studio-word/.test(String(x.cls)) && x.wt <= 600;
+const heavy = (x) => !head(x) && ((x.kind === 'TEXT' && x.wt > 400) || (x.kind === 'LABEL' && x.wt > 500));
 const hOk = (items) => items.length > 0 && !items.some(heavy);
 // the offenders, grouped by class and kind (one line each: the weight, the font, where, and a sample of the words)
 const groups = (items) => { const m = new Map(); for (const x of items.filter(heavy)) { const k = `${x.reg} ${x.cls} ${x.kind} ${x.wt} ${x.font}`; const g = m.get(k) || { n: 0, sample: [] }; g.n += 1; if (g.sample.length < 4 && !g.sample.includes(x.text)) g.sample.push(x.text); m.set(k, g); } return [...m].map(([k, g]) => `${k} x${g.n} [${g.sample.join(' | ')}]`); };

@@ -58,6 +58,8 @@ try { await withHarness(async (app) => {
     await sleep(4000);
   };
 
+  // (FIX, Jan 1: Free Write's microphone stands with the X now, so this machine's own speech engine must not decide what is drawn: a stand-in that has its pack, as in dictate-live. A runner's Chrome says the pack is coming down, and that is said on the Page.)
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.SpeechRecognition = class { start() {} stop() {} abort() {} }; window.SpeechRecognition.available = async () => 'available'; window.webkitSpeechRecognition = window.SpeechRecognition;" });
   await app.goto('/');
   for (const [theme, T] of THEMES) {
     const id = `wq-${theme}`;
@@ -74,7 +76,10 @@ try { await withHarness(async (app) => {
     await move(600, 200);
     const moved = await controls();
     const x = await seen('[data-flux3-leave]'), p = await seen('[data-flux3-prompt]');
-    ok(`${T} P a pointer move brings exactly the X and the prompt button, lower right`, moved.drawn.length === 2 && !!x && !!p && x[2] > 1366 - 60 && x[3] > 768 - 60 && p[2] <= x[0] + 2 && (await gone()).length === 0, J({ drawn: moved.drawn, x, p }));
+    // SUCCESSOR (FIX, Jan 1: Nick, 1:32 pm: the microphone comes and goes with them, third from the corner). The old line:
+    //> ok(`${T} P a pointer move brings exactly the X and the prompt button, lower right`, moved.drawn.length === 2 && !!x && !!p && x[2] > 1366 - 60 && x[3] > 768 - 60 && p[2] <= x[0] + 2 && (await gone()).length === 0, J({ drawn: moved.drawn, x, p }));
+    const mic = await seen('[data-dictate-button]');
+    ok(`${T} P a pointer move brings exactly the X, the prompt button and the microphone, lower right`, moved.drawn.length === 3 && !!x && !!p && !!mic && mic[2] <= p[0] + 2 && x[2] > 1366 - 60 && x[3] > 768 - 60 && p[2] <= x[0] + 2 && (await gone()).length === 0, J({ drawn: moved.drawn, x, p, mic }));
 
     // Fable, Nov 28, 1:13 pm: Machina's orange is for positions, completions, Publish and the mark; hover and focus on these buttons wear its steel #7FA0BC
     if (theme === 'machina' && x) {

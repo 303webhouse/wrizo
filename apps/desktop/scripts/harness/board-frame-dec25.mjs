@@ -50,7 +50,9 @@ try {
         const beside = !!d.left.box && !!d.strip && near(d.left.box.l, d.strip.r) && d.left.box.w >= 300 && d.left.box.b <= (d.stage?.b ?? 0) + 60;
         await pressAt(d.draw.box); const d2 = await see(); await pressAt(d2.draw.box); const d3 = await see(); await pressAt(d3.left.x); const d4 = await see(); await pressAt(d4.draw.box); await key('Escape', 'Escape'); await sleep(500); const d5 = await see();
         const x = (m) => !!m.x && !!m.box && near(m.x.w, 36, 1) && m.x.r <= m.box.r + 1 && m.x.r >= m.box.r - 34 && m.x.t >= m.box.t && m.x.t <= m.box.t + 34;
-        ok(`${tag} B2 Draw opens Ink beside the strip, with its word and ×, and no tab row`, beside && d.draw.on && d.left.word === 'Ink' && near(d.left.fs, 22, 0.1) && d.left.tabs === 0 && x(d.left), { menu: d.left, strip: d.strip, draw: d.draw });
+        // SUCCESSOR (FIX, Jan 1: Arbor’s menu heads are headings now, in capitals at 18 px; the other looks keep 22). The old line:
+        //> ok(`${tag} B2 Draw opens Ink beside the strip, with its word and ×, and no tab row`, beside && d.draw.on && d.left.word === 'Ink' && near(d.left.fs, 22, 0.1) && d.left.tabs === 0 && x(d.left), { menu: d.left, strip: d.strip, draw: d.draw });
+        ok(`${tag} B2 Draw opens Ink beside the strip, with its word and ×, and no tab row`, beside && d.draw.on && d.left.word === 'Ink' && near(d.left.fs, theme === 'plateau' ? 18 : 22, 0.1) && d.left.tabs === 0 && x(d.left), { menu: d.left, strip: d.strip, draw: d.draw });
         ok(`${tag} B2b Draw again, the × and Esc each shut it and put the pen down`, !d2.left.open && !d2.draw.on && d3.left.open && !d4.left.open && !d4.draw.on && !d5.left.open && !d5.draw.on, [d2, d3, d4, d5].map((v) => [v.left.open, v.draw.on]));
 
         await pressAt((await see()).bring.box); await free(W, H); const b = await see(); await shot(name('bring-in'));
