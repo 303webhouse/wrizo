@@ -746,7 +746,9 @@ if (process.env.HARNESS_PARKED === '1') {
   console.log(JSON.stringify(parkedChecks, null, 2));
   // POLISH #10 item 17 - S1 (C2)'s original premise (row 0 not yet scrolled) is parked; this record re-verifies the new truth from the live run.
   parkedChecks.push({ name: 'PARKED (was "S1 (C2): a fresh/short page never fades before it has actually scrolled") - polish #10 item 17: the line Enter makes is paid at Enter, so row 0 has moved one line; the first line is still unfaded; live successor: S1 (C2) [item 17 successor]',
-    pass: !!fx1C2Seen && fx1C2Seen.row.scrolled === true && fx1C2Seen.row.firstOpacity === 1 && fx1C2Seen.row.scrollTop > 0 && fx1C2Seen.row.scrollTop <= fx1C2Seen.lineHeight * 1.25 + 0.5, detail: JSON.stringify(fx1C2Seen) });
+    // SUCCESSOR (FIX, Jan 1: Enter no longer pays a line by scrolling here: her line goes down the screen first (to 60% of the column) and the page stays where it is). The old line:
+    //> pass: !!fx1C2Seen && fx1C2Seen.row.scrolled === true && fx1C2Seen.row.firstOpacity === 1 && fx1C2Seen.row.scrollTop > 0 && fx1C2Seen.row.scrollTop <= fx1C2Seen.lineHeight * 1.25 + 0.5, detail: JSON.stringify(fx1C2Seen) });
+    pass: !!fx1C2Seen && fx1C2Seen.row.scrolled === false && fx1C2Seen.row.firstOpacity === 1 && fx1C2Seen.row.scrollTop <= 0.5, detail: JSON.stringify(fx1C2Seen) });
   const parkedPass = parkedChecks.every((c) => c.pass);
   // eslint-disable-next-line no-console
   console.log(parkedPass
