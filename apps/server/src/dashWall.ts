@@ -60,8 +60,11 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     // what only the one who runs the database may do (dashFoundations.ts): found in place, or laid here where the app may
     const at = (await client.query(`select current_user as app, current_database() as db, current_setting('server_version_num')::int as version`)).rows[0] as { app: string; db: string; version: number };
     for (const stone of foundations(at.app, at.db, at.version)) {
-      if ((await client.query(stone.so)).rows[0]?.so === true) continue;
+      const stands = async (): Promise<boolean> => (await client.query(stone.so)).rows[0]?.so === true;
+      if (await stands()) continue;
       try { await client.query(stone.lay); } catch (e) { throw Object.assign(new Error(`not in place: ${stone.name}`), { code: 'FOUNDATIONS', cause: e }); }
+      // (a grant, or a right taken back, by a role that may not is only a warning to Postgres, not an error: asked once more. FIX read this, Jan 1)
+      if (!(await stands())) throw Object.assign(new Error(`not in place: ${stone.name}`), { code: 'FOUNDATIONS' });
     }
     await client.query(
       `create table if not exists dash.totals (

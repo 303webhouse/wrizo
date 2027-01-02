@@ -27,6 +27,15 @@ export function foundationsOf(app, db, version) {
 /** the role the app signs in as: the owner of her tables */
 export async function appRole(db) { return String((await db.query(`select pg_get_userbyid(relowner) as app from pg_class where oid = 'public.users'::regclass`)).rows[0].app); }
 
+/** ONLY THE WAY THAT NEVER SAYS THE PASSWORD. The database's certificate is its own and cannot be checked, so whoever answers could ask for the password itself, or for an old kind of hash of it, and the library would send it. This connection answers neither: only SCRAM, which proves the password without saying it. */
+export function scramOnly(client) {
+  for (const old of ['_handleAuthCleartextPassword', '_handleAuthMD5Password']) {
+    if (typeof client[old] !== 'function') throw Object.assign(new Error('this library is not the one this was written for'), { code: 'LIBRARY' });
+    client[old] = () => client.connection.emit('error', Object.assign(new Error('asked for the password itself'), { code: 'NOT-SCRAM' }));
+  }
+  return client;
+}
+
 /** `db`: one connection, as a superuser. Lays what is missing, all or nothing; with `look` it only asks. Returns each stone's name and whether it was there, was laid, or is missing. */
 export async function layFoundations(db, { look = false } = {}) {
   const at = (await db.query(`select current_database() as db, current_setting('server_version_num')::int as version`)).rows[0], app = await appRole(db), out = [];
@@ -49,7 +58,7 @@ async function main() {
   const url = process.env.DATABASE_PUBLIC_URL || process.env.DATABASE_URL;
   if (!url) { console.error('No database connection is set. Run it through the Railway tool, as the note at the top of this file says.'); process.exit(2); }
   const { Client } = require('pg'), where = new URL(url), ssl = ['127.0.0.1', 'localhost'].includes(where.hostname) ? false : { rejectUnauthorized: false };
-  const first = new Client({ connectionString: url, ssl }); let boss = null;
+  const first = scramOnly(new Client({ connectionString: url, ssl })); let boss = null;
   try {
     await first.connect();
     const pre = await preflight(first); for (const line of pre.lines) console.log(line);
@@ -57,7 +66,7 @@ async function main() {
     const user = argAfter('--user') || 'postgres';
     const password = await readLine(`Password of the database's superuser "${user}" (typing is hidden): `, { hidden: true });
     if (!password) { console.error('No password entered. Nothing was changed.'); process.exit(2); }
-    boss = new Client({ host: where.hostname, port: Number(where.port || 5432), database: decodeURIComponent(where.pathname.slice(1)), user, password, ssl });
+    boss = scramOnly(new Client({ host: where.hostname, port: Number(where.port || 5432), database: decodeURIComponent(where.pathname.slice(1)), user, password, ssl }));
     await boss.connect();
     if ((await boss.query('select rolsuper from pg_roles where rolname = current_user')).rows[0]?.rolsuper !== true) { console.error('That role is not a superuser. Nothing was changed.'); process.exit(2); }
     const look = process.argv.includes('--look'), done = await layFoundations(boss, { look });
@@ -66,7 +75,7 @@ async function main() {
     console.log(look ? `\n${n ? `${n} missing. Nothing was changed.` : 'Everything is in place.'}` : `\nDONE. ${n} made, ${done.length - n} were there already.`);
   } catch (err) {
     const code = err && err.code ? String(err.code) : 'error';
-    console.error(code === '28P01' ? 'That password was not taken. Nothing was changed. Run it again.' : `Could not finish (${code}). Nothing was changed.`);
+    console.error(code === '28P01' ? 'That password was not taken. Nothing was changed. Run it again.' : code === 'NOT-SCRAM' ? 'Stopped (NOT-SCRAM): whoever answered asked for the password itself, which this never sends. Nothing was changed. Tell Fable.' : `Could not finish (${code}). Nothing was changed.`);
     process.exitCode = 1;
   } finally {
     await boss?.end().catch(() => {}); await first.end().catch(() => {});
