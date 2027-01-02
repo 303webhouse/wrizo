@@ -48,7 +48,9 @@ await hand('CIRCLE-WIRE-JAN1', 11, async (k) => { const { app, ev, ok } = k; awa
 
   await workshop('1'); await k.press('.wz-sheet[data-asks]', 900); await k.press('.wz-reading footer textarea', 200); await type('It turned.'); await sleep(200);
   const signed = await ev("document.querySelector('.wz-reading-signed')?.innerText ?? null"); await k.press('[data-circle-signed]', 300); const unsigned = await ev("document.querySelector('.wz-reading-signed')?.innerText ?? null");
-  ok('W6 she signs or not, and is shown what the writer will see', /Mara Quay/.test(signed ?? '') && /reader in this circle/i.test(unsigned ?? ''), [signed, unsigned]);
+  // SUCCESSOR (WEAVE, Jan 2): Read's desk now says the made-up name an unsigned comment carries, so that is what she is shown. The old line, verbatim:
+  //> ok('W6 she signs or not, and is shown what the writer will see', /Mara Quay/.test(signed ?? '') && /reader in this circle/i.test(unsigned ?? ''), [signed, unsigned]);
+  ok('W6 she signs or not, and is shown what the writer will see', /Mara Quay/.test(signed ?? '') && /Plain Heron/.test(unsigned ?? '') && !/Mara Quay/.test(unsigned ?? ''), [signed, unsigned]);
 
   await workshop('1', 'down', "!!document.querySelector('[data-circle-out]')"); const out = await ev("[document.querySelector('[data-circle-out]')?.innerText ?? null, !!document.querySelector('.wz-table')]");
   await ev("localStorage.removeItem('wrizo-circle-fault'); null"); await k.press('[data-circle-out] button', 1200); const back = await ev("document.querySelector('.wz-table-name h2')?.innerText ?? null");

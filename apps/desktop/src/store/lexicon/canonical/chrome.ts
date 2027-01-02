@@ -4883,7 +4883,7 @@ export const CANONICAL_CHROME = {
   circAgain: "Try Again",
   circNoGo: "That didn\u2019t go. Nothing of yours is lost.",
   circWent: "Already sent: {what}. Sending again is safe.",
-  circNoPost: "None of your circles takes a Page from you.",
+  circNoPost: "You can't send a Page to any of your circles.",
   circYours: "Yours",
   circShow: "Show My Circles",
   circOpenRead: "Open in Read",

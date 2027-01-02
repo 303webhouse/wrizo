@@ -9,5 +9,3 @@ export const circleExample = (): string => key() ?? '1';
 export const circleLive = (): boolean => OPEN;
 /** how the builders' stand-in is to misbehave: 'slow', 'gone', 'arrive' or 'down' */
 export const circleFault = (): string | null => { try { return localStorage.getItem('wrizo-circle-fault'); } catch { return null; } };
-/** Where Read stands, for the way out to a piece on it; unset, there is no link. The stand-in has an address that leads nowhere. */
-export const readOrigin = (): string => (OPEN ? (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_READ_ORIGIN ?? '' : 'https://read.example');

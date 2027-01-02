@@ -10,7 +10,8 @@ const ok = (body: unknown, status = 200) => ({ status, body });
 
 export function standIn(here: Here): Ask {
   const shop = exampleWorkshop('', ''), state = { pen: shop.pen as string | null, circles: [...shop.circles], left: new Set<string>() };
-  return async (method, path, body) => {
+  const readings = new Map<string, { id: string; signed: boolean; filed: boolean; notes: Record<string, unknown>[] }>();
+  const answer: Ask = async (method, path, body) => {
     ((globalThis as { wrizoCircleAsked?: string[] }).wrizoCircleAsked ??= []).push(`${method} ${path.split('?')[0]}`);   // what was asked, for the checks
     const fault = circleFault(), b = (body ?? {}) as Record<string, string>;
     if (fault === 'slow') await new Promise((r) => setTimeout(r, 9500));
@@ -54,6 +55,26 @@ export function standIn(here: Here): Ask {
     if (is('POST', '/join/look')) return fault === 'gone' ? ok({ error: 'door_closed', message: 'That door is closed.' }, 404) : ok({ guildName: 'The Lantern Table', invitedBy: 'Bo Lindqvist', law: { reviewMode: 'readers_choose', cadenceWeekday: 4 }, member: false });
     if (is('POST', '/join')) { if (!circles.some((x) => x.id === 'lantern')) state.circles.push({ id: 'lantern', name: 'The Lantern Table', names: 'choose', closes: null, leads: false, people: [{ id: 'you', name: state.pen!, you: true }, { id: 'bo', name: 'Bo Lindqvist' }], sheets: [], lines: [] }); return ok({}); }
     if (is('POST', '/reports')) return ok({}, 201);
+    // the desk: a piece's words, her one reading, and, once hers are filed, what another reader left
+    const piece = seg[1]!, on = circles.find((x) => x.sheets.some((s) => s.id === piece)), s = on?.sheets.find((x) => x.id === piece), mine = readings.get(piece);
+    if (is('GET', '/pieces/:id/desk')) {
+      if (!on || !s || fault === 'gone') return ok({ error: 'Not found', message: 'That door is closed.' }, 404);
+      const words = s.text ?? s.first, quote = words.slice(0, words.indexOf(' ', 12));
+      const theirs = mine?.filed ? [{ id: 'n_other', kind: 'comment', body: 'I would start the story here.', by: 'Noor Haddad', mine: false, anchor: { quote, before: '', after: words.slice(quote.length, quote.length + 40) } }] : [];
+      return ok({ piece: { id: s.id, title: s.title, viewing: 'rv_example', body: { dialect: 'wrizo-page/1', text: words } }, voice: { mode: on.names === 'named' ? 'displayName' : on.names === 'blind' ? 'pseudonym' : 'choose', name: on.names === 'named' ? state.pen : 'Plain Heron' },
+        reading: mine ? { id: mine.id, filed: mine.filed } : null, notes: [...(mine?.notes ?? []), ...theirs] });
+    }
+    if (is('POST', '/pieces/:id/readings')) { const r = mine ?? { id: `rd-${piece}`, signed: !!(body as { signed?: boolean }).signed, filed: false, notes: [] }; readings.set(piece, r); return ok({ reading: { id: r.id } }); }
+    if (is('POST', '/pieces/:id/readings/:rid/file')) {
+      if (!mine || mine.id !== seg[3]) return ok({ error: 'Not found' }, 404);
+      if (mine.filed) return ok({ error: 'already_filed', message: 'You have filed these comments.' }, 409);
+      const f = body as { comments: { anchor: unknown; body: string }[]; whole?: string; signed?: boolean }, by = on?.names === 'named' || f.signed ? state.pen : 'Plain Heron';
+      mine.filed = true; mine.notes = [...f.comments.map((c, i) => ({ id: `n_${i}`, kind: 'comment', body: c.body, by, mine: true, anchor: c.anchor })), ...(f.whole ? [{ id: 'n_whole', kind: 'whole', body: f.whole, by, mine: true, anchor: null }] : [])];
+      (globalThis as { wrizoCircleFiled?: unknown }).wrizoCircleFiled = f;   // what left her browser, for the checks
+      return ok({ reading: { id: mine.id } });
+    }
+    if (is('POST', '/pieces/:id/read')) { if (!mine) return ok({ error: 'Not found' }, 404); if (s) { delete s.asks; } return ok({ reading: { id: mine.id } }); }
     return ok({ error: 'Not found' }, 404);
   };
+  return async (method, path, body) => ({ ...(await answer(method, path, body)), address: 'https://read.example' });
 }

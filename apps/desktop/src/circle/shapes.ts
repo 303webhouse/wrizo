@@ -17,6 +17,16 @@ export interface Circle {
   /** the day the round closes, as a plain day; null keeps no rounds */ closes: string | null;
   leads: boolean; people: Person[]; sheets: Sheet[]; /** the talk; none where there is no room yet */ lines?: Line[];
 }
+/** One line of a page's words as Read reads them: where it starts in the whole, and how it is dressed. */
+export interface Para { at: number; text: string; runs: { text: string; b?: boolean; i?: boolean; u?: boolean; s?: boolean }[]; align?: 'center' | 'right'; head?: boolean }
+/** A piece as it lies before one reader: its words, how she is signed here, her reading, and the comments Read lets her see. */
+export interface Desk {
+  revision: string; text: string; paras: Para[];
+  /** where readers choose, she signs or not */ choose: boolean; /** the made-up name an unsigned comment of hers carries; null where she is always named */ as: string | null;
+  /** she has already read on past the writer's content notice */ passed: boolean;
+  reading: { id: string; filed: boolean } | null;
+  notes: { id: string; by: string | null; text: string; mine: boolean; anchor?: { quote: string; before: string; after: string } }[];
+}
 /** What an invitation shows before she joins. */
 export interface Glimpse { name: string; by: string | null; names: Circle['names']; day: number | null; member: boolean }
 /** Read's charter, as it sends it. */

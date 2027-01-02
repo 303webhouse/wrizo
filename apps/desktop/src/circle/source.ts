@@ -1,19 +1,21 @@
 // WHERE THE RIGHT SIDE GETS WHAT IT SHOWS (WEAVE, Jan 1; Fable's forty lines). Her browser asks Wrizo's server, one path for each of Read's doors (TRUST's list, apps/server/src/readDoors.ts), and Wrizo asks Read. Until the server's half
 // stands, the same paths are answered by standin.ts, behind the builders' key (gate.ts). NOTHING OF IT IS KEPT: the answers live in memory while the side is open, and nothing asks again by itself.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { circleLive, readOrigin } from './gate';
+import { circleLive } from './gate';
 import { readExport, revisionOf, type ExportOf } from './readExport';
 import { standIn } from './standin';
-import type { Charter, Circle, Comment, Glimpse, Sheet, Workshop } from './shapes';
+import { beginsWithTitle, lineReadingText, readPage } from './readText';
+import type { Anchor } from './anchors';
+import type { Charter, Circle, Comment, Desk, Glimpse, Para, Sheet, Workshop } from './shapes';
 
-export interface Answer { status: number; body: any }   // eslint-disable-line @typescript-eslint/no-explicit-any
+export interface Answer { status: number; body: any; /** where Read is, as Wrizo's server says it with every answer of Read's (`Read-Address`) */ address?: string | null }   // eslint-disable-line @typescript-eslint/no-explicit-any
 export type Ask = (method: 'GET' | 'POST', path: string, body?: unknown) => Promise<Answer>;
 
 /** The real road: Wrizo's own address, with her time zone so that Read prints her days. No answer at all reads as Read not being reached. */
 export const live: Ask = async (method, path, body) => {
   try {
     const r = await fetch(`/api/read${path}`, { method, credentials: 'same-origin', headers: { 'Read-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) }, body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined });
-    return { status: r.status, body: await r.json().catch(() => null) };
+    return { status: r.status, body: await r.json().catch(() => null), address: r.headers.get('Read-Address') };
   } catch { return { status: 503, body: { error: 'read_unreachable' } }; }
 };
 
@@ -25,6 +27,9 @@ async function want(ask: Ask, method: 'GET' | 'POST', path: string, body?: unkno
   if (a.status >= 200 && a.status < 300) return a.body;
   throw refusal(a);
 }
+
+/** Read's own address, from the answer just had: `readPath` is joined to it (Fable, Jan 1). No setting of the browser's own. */
+export const originOf = (address?: string | null): string => (address && /^https?:\/\//.test(address) ? address.replace(/\/+$/, '') : '');
 
 /** A day of hers, from one of Read's instants. */
 const dayOf = (at: string): string => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -82,13 +87,38 @@ export async function loadShop(ask: Ask, here: Here, shown: number): Promise<Wor
   const guilds = (await Promise.all((home.guilds as { id: string }[]).map(async (g) => { const a = await ask('GET', `/guilds/${g.id}`); if (a.status === 404) return null; if (a.status !== 200) throw refusal(a); return a.body; })))
     .filter((g) => g && g.preset !== 'class');
   const at = Math.min(shown, Math.max(0, guilds.length - 1));
-  const table = guilds[at] ? await want(ask, 'GET', `/guilds/${guilds[at].id}/table`) : null;
-  const circles = guilds.map((g, i) => circleOf(g, i === at ? table : null, readOrigin()));
+  const tabled = guilds[at] ? await ask('GET', `/guilds/${guilds[at].id}/table`) : null;
+  if (tabled && (tabled.status < 200 || tabled.status >= 300)) throw refusal(tabled);
+  const circles = guilds.map((g, i) => circleOf(g, i === at ? tabled?.body : null, originOf(tabled?.address)));
   const feed = await ask('GET', `/notes-feed?writePieceId=${encodeURIComponent(here.pageId)}`);   // 404: she never sent it
   if (feed.status !== 200 && feed.status !== 404) throw refusal(feed);
   const sent = feed.status === 200 ? sentOf(feed.body, here, await revisionOf(here.text)) : null;
   return { pen: me.body.displayName, circles, sent, comments: feed.status === 200 ? commentsOf(feed.body.notes) : [], ...(home.room ? { room: true } : {}), ...(home.byPiece ? { byPiece: true } : {}) };
 }
+
+/** A page's words as Read's desk reads them (readText.ts is Read's own reader): the lines, each with its place in the one text a comment is anchored in. A first heading that only says the title is left off, as Read leaves it. */
+export function parasOf(words: string, title: string): { text: string; paras: Para[] } {
+  const all = readPage(words); let from = 0, at = 0;
+  if (beginsWithTitle(words, title)) { from = 1; while (from < all.length && lineReadingText(all[from]!).trim() === '') from += 1; }
+  const paras = all.slice(from).map((line) => {
+    const said = lineReadingText(line), p: Para = { at, text: said, runs: [...(line.indent ? [{ text: '\t'.repeat(line.indent) }] : []), ...line.spans.map((s) => ({ text: s.text, ...(s.bold ? { b: true } : {}), ...(s.italic ? { i: true } : {}), ...(s.underline ? { u: true } : {}), ...(s.strike ? { s: true } : {}) }))], ...(line.align ? { align: line.align } : {}), ...(line.heading ? { head: true } : {}) };
+    at += said.length + 1; return p;
+  });
+  return { text: paras.map((p) => p.text).join('\n'), paras };
+}
+
+/** Read's desk payload as the reading page takes it. Other readers' comments are in it only once hers are filed: Read's seal, kept by Read. */
+export function deskOf(d: any): Desk {   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const p = d.piece, words = parasOf(typeof p.body?.text === 'string' ? p.body.text : '', p.title);
+  return {
+    revision: p.viewing, ...words, choose: d.voice?.mode === 'choose', as: d.voice?.mode === 'displayName' ? null : d.voice?.name ?? null, passed: !!p.gatePassed,
+    reading: d.reading ? { id: d.reading.id, filed: !!d.reading.filed } : null,
+    notes: (d.notes as any[]).filter((n) => (n.kind === 'comment' || n.kind === 'whole') && !n.removed).map((n) => ({ id: n.id, by: n.by, text: n.body, mine: !!n.mine, ...(n.anchor ? { anchor: n.anchor as Anchor } : {}) })),   // eslint-disable-line @typescript-eslint/no-explicit-any
+  };
+}
+
+/** What she files: her comments on the words, what she says of the whole, and, where readers choose, whether she signs. */
+export interface Filing { comments: { anchor: Anchor; body: string }[]; whole?: string; signed?: boolean }
 
 /** Send: one import for each Section. If one fails, what went is said, and sending again is safe. */
 export async function sendSections(ask: Ask, sections: ExportOf[], circle: string, word: string): Promise<void> {
@@ -116,9 +146,15 @@ export interface Asks {
   charter: () => Promise<Charter>;
   comeIn: (name: string) => Promise<void>;
   report: (comment: string) => Promise<void>;
+  /** opening a page asks for its desk and makes no reading: looking leaves no trace on the roll */
+  desk: (piece: string, circle: string) => Promise<Desk>;
+  file: (piece: string, circle: string, reading: string | null, filing: Filing) => Promise<void>;
+  hasRead: (piece: string, circle: string, reading: string | null) => Promise<void>;
 }
 export function asksFor(ask: Ask, after: () => void): Asks {
   const done = <T,>(v: T): T => { after(); return v; };
+  // Read opens a reading only when she files or says she has read it
+  const opened = async (piece: string, circle: string, reading: string | null, signed?: boolean): Promise<string> => reading ?? (await want(ask, 'POST', `/pieces/${piece}/readings`, { room: circle, ...(signed === undefined ? {} : { signed }) })).reading.id;
   return {
     destinations: async () => ((await want(ask, 'GET', '/me/destinations')).destinations as any[]).filter((d) => d.kind === 'guild' && d.mayPost).map((d) => d.id as string),   // eslint-disable-line @typescript-eslint/no-explicit-any
     send: async (sections, circle, word) => { await sendSections(ask, sections, circle, word); after(); },
@@ -131,6 +167,9 @@ export function asksFor(ask: Ask, after: () => void): Asks {
     charter: () => want(ask, 'GET', '/charter'),
     comeIn: async (name) => { await want(ask, 'POST', '/me/display-name', { displayName: name }); await want(ask, 'POST', '/me/charter-seen'); after(); },
     report: async (comment) => { await want(ask, 'POST', '/reports', { kind: 'note', subjectId: comment }); },
+    desk: async (piece, circle) => deskOf(await want(ask, 'GET', `/pieces/${piece}/desk?room=${encodeURIComponent(circle)}`)),
+    file: async (piece, circle, reading, filing) => done(void (await want(ask, 'POST', `/pieces/${piece}/readings/${await opened(piece, circle, reading, filing.signed)}/file`, filing))),
+    hasRead: async (piece, circle, reading) => { await opened(piece, circle, reading); done(void (await want(ask, 'POST', `/pieces/${piece}/read`, { room: circle }))); },
   };
 }
 

@@ -2,9 +2,10 @@
 // This file is the face. What it shows comes from source.ts, and what she presses goes back through it; until the server's half stands, a stand-in answers there (standin.ts).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { docOfPage } from '../reorg/pageActs';
-import { entryName } from '../reorg/pins';
+import { ownName } from '../reorg/pageHead';
+import { borrowedName, firstLine } from '../store/entryText';
 import { getCurrentUser } from '../store/currentUser';
-import { docCalled } from '../store/docName';
+import { docTitle, pageNameBorrowed } from '../store/docName';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { wordCount } from '../store/wordCount';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -12,6 +13,7 @@ import { knownCircle, rememberCircle } from './memory';
 import { useWorkshop, type Here } from './source';
 import type { ExportOf } from './readExport';
 import type { Circle, Sheet, Workshop } from './shapes';
+import type { JournalEntry } from '../types';
 import { Table } from './Table';
 import { Comments } from './Comments';
 import { Reading } from './Reading';
@@ -23,19 +25,31 @@ type Place = 'page' | 'circle' | 'people';
 type Window = 'send' | 'start' | 'invite' | 'join' | 'leave' | 'arrive' | 'elsewhere' | null;
 const NOBODY: Workshop = { pen: null, circles: [], sent: null, comments: [] };
 
+/** Her first words as the app borrows them for a name: cut at a word, with an ellipsis where something was left off. */
+function borrowed(text: string, untitled: string): string {
+  const line = firstLine(text).trim(); if (!line) return untitled;
+  const short = borrowedName(line);
+  return line.startsWith(short) && /^[\s.!?…]*$/.test(line.slice(short.length)) ? line : `${short}…`;
+}
+/** The name a Section goes under (Fable, Jan 2): her own for it; failing that the Page's, where she named it; failing that her first words. */
+function sentName(section: JournalEntry, untitled: string): string {
+  const set = docOfPage(section.id)?.set;
+  return ownName(section) || (set ? docTitle(set) : null) || (pageNameBorrowed(section) ? borrowed(section.text, untitled) : firstLine(section.text).trim().slice(0, 200) || untitled);
+}
+
 /** What goes when she sends: the open Section, or every Section of the Page in her order, each under the Page's one `work`. The open one's words are the ones on her screen. */
 function sectionsToSend(entryId: string, text: string, untitled: string, what: 'section' | 'page'): ExportOf[] {
   flushNow();
   const doc = docOfPage(entryId), at = new Date().toISOString(); if (!doc) return [];
   return doc.parts.map((p, position) => ({ p, position })).filter(({ p }) => what === 'page' || p.id === entryId).map(({ p, position }) => {
     const section = p.id === entryId ? { ...(getJournalEntry(p.id) ?? p), text } : getJournalEntry(p.id) ?? p;
-    return { section, title: entryName(section, untitled), words: wordCount(section.text), at, ...(doc.set ? { work: { id: doc.set.id, title: docCalled(doc.set), position } } : {}) };
+    return { section, title: sentName(section, untitled), words: wordCount(section.text), at, ...(doc.set ? { work: { id: doc.set.id, title: docTitle(doc.set) ?? borrowed(doc.lead?.text ?? section.text, untitled), position } } : {}) };
   });
 }
 
-export function CircleSide({ entryId, title, text, onClose }: { entryId: string; title: string; text: string; onClose: () => void }) {
+export function CircleSide({ entryId, text, onClose }: { entryId: string; title: string; text: string; onClose: () => void }) {
   const { t } = useDeskLexicon();
-  const first = useMemo(() => text.trim().replace(/\n+/g, '\n').slice(0, 260), [text]), name = title || entryName(getJournalEntry(entryId), t('reorgUntitled'));
+  const first = useMemo(() => text.trim().replace(/\n+/g, '\n').slice(0, 260), [text]), section = getJournalEntry(entryId), name = section ? sentName({ ...section, text }, t('reorgUntitled')) : t('reorgUntitled');
   const here: Here = { pageId: docOfPage(entryId)?.set?.id ?? entryId, sectionId: entryId, text };
   // she is asked about only when she means it (Fable, Jan 1): a press, or this browser remembering her circle. `wanted` is what that press was for.
   const writer = getCurrentUser()?.id ?? 'here', [on, setOn] = useState(() => knownCircle(writer)), wanted = useRef<'show' | 'start' | 'join' | null>(null);
@@ -73,7 +87,7 @@ export function CircleSide({ entryId, title, text, onClose }: { entryId: string;
     }
     if (place === 'page' && came) return <Comments shop={shop} title={name} circle={shop.circles.find((c) => c.id === shop.sent?.circle)} onSend={() => show('send')} onStart={start} onReport={asks.report} />;
     const sheet = place === 'circle' ? circle?.sheets.find((s) => s.id === reads) : undefined;
-    if (circle && sheet) return <Reading key={sheet.id} sheet={sheet} by={circle.people.find((p) => p.id === sheet.by)} circle={circle} pen={shop.pen ?? ''} onBack={() => setReads(null)} />;
+    if (circle && sheet) return <Reading key={sheet.id} sheet={sheet} by={circle.people.find((p) => p.id === sheet.by)} circle={circle} pen={shop.pen ?? ''} writer={writer} asks={asks} onBack={() => setReads(null)} />;
     if (place === 'people' && circle) return <FellowWriters circles={shop.circles} />;
     return <Table key={circle?.id ?? 'none'} circle={circle} quiet={!came} others={shop.circles.length > 1 ? { names: shop.circles.map((c) => c.name), pick: setAt } : null} title={name} first={first} short={size.h < 700}
       onSend={() => show('send')} onMine={() => setPlace('page')} onRead={read} onStart={start} onInvite={() => show('invite')} onJoin={join} onLeave={() => show('leave')} />;
