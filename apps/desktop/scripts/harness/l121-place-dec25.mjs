@@ -30,6 +30,7 @@ await withHarness(async (app) => {
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(700);
     return true;
   };
+  // ADDED (FIX, Jan 1): nameFaces, nameOff and ringed, for the window's sheets (the successors of W2, W3 and W4 below)
   const READ = `(() => {
     const d = document.querySelector('[data-place-page]'); if (!d) return null;
     const probe = document.createElement('i'); probe.style.fontFamily = 'var(--font-contentLabel)'; d.appendChild(probe); const face = getComputedStyle(probe).fontFamily; probe.remove();
@@ -41,6 +42,8 @@ await withHarness(async (app) => {
       // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: the head's letter is the Export window's, the rows' the menus'). As it stood:
       //> faces: [title, ...words].every((e) => getComputedStyle(e).fontFamily === face), face,
       faces: words.every((e) => getComputedStyle(e).fontFamily === face), face, newLast: rows[rows.length - 1]?.hasAttribute('data-place-new') ?? false,
+      nameFaces: words.every((e) => getComputedStyle(e).fontFamily === getComputedStyle(title).fontFamily), nameOff: rows.map((b) => { const s = b.querySelector('.wz-pg-sheet'), n = b.querySelector('.dz-rowtitle'); return s && n ? left(n) - Math.round(s.getBoundingClientRect().left) : 99; }),
+      ringed: (() => { const look = (b) => { const s = b.querySelector('.wz-pg-sheet'), c = s && getComputedStyle(s); return c ? [c.outlineStyle, c.outlineColor, c.outlineWidth, c.boxShadow, c.borderTopColor, c.borderTopWidth].join() : ''; }; const plain = rows.filter((b) => b !== held && !b.hasAttribute('data-place-new')).map(look); return rows.includes(held) && plain.length > 1 && plain.every((x) => x === plain[0]) && look(held) !== plain[0]; })(),
       titled: (() => { const p = document.createElement('i'); p.style.fontFamily = document.documentElement.getAttribute('data-theme') === 'plateau' ? 'var(--font-contentLabel)' : 'var(--font-chromeLabel)'; d.appendChild(p); const f = getComputedStyle(p).fontFamily; p.remove(); return getComputedStyle(title).fontFamily === f; })(),
       titleLeft: left(title), lefts: words.map(left),
       mark: hs ? { outline: hs.outlineStyle, shadow: hs.boxShadow, under: hs.borderBottomWidth, ground: hs.backgroundColor } : null,
@@ -81,12 +84,20 @@ await withHarness(async (app) => {
   //> ok('W1 the window is headed "A Page", and + New Page is its first row and holds the keyboard', all((s) => s.at.head === 'A Page' && s.at.first && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
   // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
   //> ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add a Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
-  ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
+  // SUCCESSOR (FIX, Jan 1: her Pages are chosen as sheets since L137, New Page first). The old line:
+  //> ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
+  ok('W1 the window is headed "Add a Page", New Page is its first sheet and holds the keyboard', all((s) => s.at.head === 'Add Page' && s.at.first && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
   // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: a window's head is in the Export window's letter, its rows in the menus'). As it stood:
   //> ok('W2 its title and every row are written in the menus\' face', all((s) => s.at.faces), say((s) => s.at.face));
-  ok('W2 its title is written in the windows\' letter and every row in the menus\' face', all((s) => s.at.titled && s.at.faces), say((s) => s.at.face));
-  ok('W3 every row\'s words start where the title starts', all((s) => s.at.lefts.every((x) => Math.abs(x - s.at.titleLeft) <= 1)), say((s) => [s.at.titleLeft, s.at.lefts]));
-  ok('W4 the row that holds the keyboard is marked as in a menu: its ground lifts, no line under it', all((s) => [s.second.mark].every((m) => m && m.outline === 'none' && m.shadow === 'none' && m.under === '0px' && !/, 0\)$/.test(m.ground) && m.ground !== 'transparent')), say((s) => [s.at.mark, s.second.mark]));
+  // SUCCESSOR (FIX, Jan 1: her Pages are chosen as sheets since L137, and their names are in the windows’ letter). The old line:
+  //> ok('W2 its title is written in the windows\' letter and every row in the menus\' face', all((s) => s.at.titled && s.at.faces), say((s) => s.at.face));
+  ok('W2 its title is written in the windows\' letter and every sheet\'s name in it too', all((s) => s.at.titled && s.at.nameFaces), say((s) => s.at.face));
+  // SUCCESSOR (FIX, Jan 1: her Pages are chosen as sheets since L137: the first stands under the title, each name at its sheet’s left). The old line:
+  //> ok('W3 every row\'s words start where the title starts', all((s) => s.at.lefts.every((x) => Math.abs(x - s.at.titleLeft) <= 1)), say((s) => [s.at.titleLeft, s.at.lefts]));
+  ok('W3 the first sheet\'s name starts where the title starts, and every name at its sheet\'s left', all((s) => Math.abs(s.at.lefts[0] - s.at.titleLeft) <= 3 && s.at.nameOff.every((d) => Math.abs(d) <= 3)), say((s) => [s.at.titleLeft, s.at.lefts]));
+  // SUCCESSOR (FIX, Jan 1: her Pages are chosen as sheets since L137: the mark is a ring round the sheet). The old line:
+  //> ok('W4 the row that holds the keyboard is marked as in a menu: its ground lifts, no line under it', all((s) => [s.second.mark].every((m) => m && m.outline === 'none' && m.shadow === 'none' && m.under === '0px' && !/, 0\)$/.test(m.ground) && m.ground !== 'transparent')), say((s) => [s.at.mark, s.second.mark]));
+  ok('W4 the sheet that holds the keyboard is ringed, and no other', all((s) => s.second.ringed), say((s) => [s.at.mark, s.second.mark]));
   ok('W5 the window stands whole at every size, its rows seen and reached', all((s) => s.at.whole && s.at.reached), say((s) => [s.at.whole, s.at.reached]));
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });

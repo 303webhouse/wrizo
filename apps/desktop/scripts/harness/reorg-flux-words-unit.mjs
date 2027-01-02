@@ -101,7 +101,9 @@ const EXACT = {
   // tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your canon, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.",
   tutorDisclosureBodyV4: "Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your canon, and your notes on file.",
   tutorBibleEmpty: 'No canon yet.',
-  tutorBibleAddPlaceholder: 'Add a fact\u2026',
+  // SUCCESSOR (FIX, Jan 1: L138 took "a" and "an" out of names). The old line:
+  //> tutorBibleAddPlaceholder: 'Add a fact\u2026',
+  tutorBibleAddPlaceholder: 'Add fact\u2026',
   tutorFreeWritePrompt: 'Writing prompt',
 };
 const SAMPLES = {

@@ -74,6 +74,7 @@ await withHarness(async (app) => {
       })()`) : null;
       const before = await snapshot(app);
       const hit = pt ? await app.evalJs(`(() => { const e = document.elementFromPoint(${pt.x}, ${pt.y}); return e ? (e.className && typeof e.className === 'string' ? e.className.split(' ')[0] : e.tagName) : null; })()`) : null;
+      const inWindow = pt ? await app.evalJs(`!!document.elementFromPoint(${pt.x}, ${pt.y})?.closest('[data-new-window]')`) : false;
       if (pt) await click(app, pt);
       await sleep(400);
       const after = await snapshot(app);
@@ -82,7 +83,9 @@ await withHarness(async (app) => {
       //>   opened && !!pt && hit === 'deck-wizard-backdrop' && after.wizard === false && after.hash === before.hash && after.cards === before.cards,
       //>   JSON.stringify({ opened, pt, hit, before, after }));
       ok(`${T} (${where}): a click ${where === 'rail' ? 'at the centre of the rail' : 'on the open backdrop'} hits the Presets window's backdrop and only closes it - same address, same cards`,
-        opened && !!pt && hit === 'wz-new-over' && after.wizard === false && after.hash === before.hash && after.cards === before.cards,
+        // SUCCESSOR (FIX, Jan 1: L137's preset gallery is wide enough to cover the rail's middle at 1366: a press there stays in the window, and the rail still does nothing). The old line:
+        //> opened && !!pt && hit === 'wz-new-over' && after.wizard === false && after.hash === before.hash && after.cards === before.cards,
+        opened && !!pt && (hit === 'wz-new-over' ? after.wizard === false : where === 'rail' && inWindow && after.wizard === true) && after.hash === before.hash && after.cards === before.cards,
         JSON.stringify({ opened, pt, hit, before, after }));
       // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
       //> if (after.wizard) { await app.key('Escape'); await sleep(300); }

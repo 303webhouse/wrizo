@@ -123,7 +123,9 @@ try {
     await sleep(2500);
     const rows = await js("Array.from(document.querySelectorAll('.mc-list [data-row] .mc-name'), (e) => e.textContent)");
     await frame('desk-sketch');
-    ok('W4 a drawing with no words is "A sketch" on the Desk, as the computer names it', rows.includes('A sketch') && !rows.includes('Untitled'), rows);
+    // SUCCESSOR (FIX, Jan 1: L138 took "a" out of names). The old line:
+    //> ok('W4 a drawing with no words is "A sketch" on the Desk, as the computer names it', rows.includes('A sketch') && !rows.includes('Untitled'), rows);
+    ok('W4 a drawing with no words is "Sketch" on the Desk, as the computer names it', rows.includes('Sketch') && !rows.includes('Untitled'), rows);
 
     // W5: a Page from the computer, known by its first line
     put('journalEntries', { id: 'walk-log', text: "The keeper's log\nNight one. Forty ships, forty counted back.", projectId: null, source: 'page', origin: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });

@@ -1069,7 +1069,9 @@ if (process.env.HARNESS_PARKED === '1') {
     pok('PARKED, generation 8 (was generation 7\'s re-assertion with shelfOpen "Open the Shelf") — #13 step 11: cascadeShelfOpen is deleted from the lexicon; the other seven terms are unchanged and still pinned',
       lexiconTermsNow.shelfHome === 'Shelf'
         && lexiconTermsNow.shelfEmpty === 'Nothing waiting.'
-        && (lexiconTermsNow.shelfOpen === 'Open the Shelf' || lexiconTermsNow.shelfOpen === undefined || lexiconTermsNow.shelfOpen === null)
+        // SUCCESSOR (FIX, Jan 1: in L138 a word that is gone reads as empty, never as undefined). The old line:
+        //> && (lexiconTermsNow.shelfOpen === 'Open the Shelf' || lexiconTermsNow.shelfOpen === undefined || lexiconTermsNow.shelfOpen === null)
+        && (lexiconTermsNow.shelfOpen === 'Open the Shelf' || lexiconTermsNow.shelfOpen === undefined || lexiconTermsNow.shelfOpen === null || lexiconTermsNow.shelfOpen === '')
         && lexiconTermsNow.addExisting === '+ Filed Pages'
         && lexiconTermsNow.placesTitle === 'Places'
         && lexiconTermsNow.placesLoose === 'Loose'

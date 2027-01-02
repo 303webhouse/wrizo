@@ -40,6 +40,8 @@ const KINDS = [
   // SUPERSEDED (Fable, Dec 24, 5:37 am: the Map's line was out of date - a land can be drawn or randomized and places stand on it). The former row, verbatim:
   //>  ['map', 'Map', 'A drawing surface for maps. Pins come later.'],
   ['map', 'Map', 'Randomize a land or draw your own. Places stand on it.'],
+  // ADDED (FIX, Jan 1: L138's Interior Map, beside the Map)
+  ['inside', 'Interior Map', 'The rooms of a castle, a house, a ship or a starship, and the doors between them'],
   ['storyboard', 'Storyboard', 'Frames in a row with notes under each.'],
   // PARKED, NOT DELETED (Fable, Dec 9, 6:00 pm: no "files" on a Machina reading). The former row, verbatim:
   //>  ['sources', 'Sources', 'Imported files, links and quotes, sorted.'],
@@ -143,7 +145,9 @@ await withHarness(async (app) => {
   const before2 = await app.evalJs(COUNTS);   // what is there before the dialog is first asked (the switch-off part above makes rows of its own)
   await newBoardFromProject();
   const n1 = await app.evalJs(DIALOG);
-  ok('N1: "+ New board" opens "New Board" - name field, "Kind", the six tiles in order with their words, Blank chosen, the foot line, Cancel and Make Board',
+  // SUCCESSOR (FIX, Jan 1: L138's Interior Map is a seventh tile, beside the Map). The old line:
+  //> ok('N1: "+ New board" opens "New Board" - name field, "Kind", the six tiles in order with their words, Blank chosen, the foot line, Cancel and Make Board',
+  ok('N1: "+ New board" opens "New Board" - name field, "Kind", the seven tiles in order with their words, Blank chosen, the foot line, Cancel and Make Board',
     !!n1 && n1.title === 'New Board' && n1.label === 'Kind' && n1.name && J(n1.tiles) === J(KINDS) && J(n1.chosen) === J(['blank']) && n1.foot === DIALOG_FOOT && n1.cancel === 'Cancel' && n1.make === 'Make Board', J(n1));
   const c0 = await app.evalJs(COUNTS);
   const closed = [];

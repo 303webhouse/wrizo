@@ -44,7 +44,9 @@ try {
       const who = await openCard('who'); await shot(`${theme}-shut`);
       ok(`${tag} S1 a Person's Card opens shut, as wide as a Card with no kind, "Fields" under the last field`, !!who && !who.panel && !!who.box && !!plain?.box && Math.abs(who.box.w - plain.box.w) <= 2 && who.said === 'Fields' && who.sign && who.expanded === 'false' && !!who.press && !!who.last && who.press.t >= who.last.b - 1, { who, plain: plain && plain.box });
       const open = await pressFields(); await shot(`${theme}-open`);
-      ok(`${tag} S2 pressed, the list opens at the right with its fields`, !!open && !!open.panel && open.expanded === 'true' && !!who?.box && open.box.w > who.box.w + 200 && open.panel.l >= open.press.r && J(open.names) === J(['Role', 'Age']), open);
+      // SUCCESSOR (FIX, Jan 1: in the note's own window the list opens under its button, inside the window (L137; Nick, Dec 31)). The old line:
+      //> ok(`${tag} S2 pressed, the list opens at the right with its fields`, !!open && !!open.panel && open.expanded === 'true' && !!who?.box && open.box.w > who.box.w + 200 && open.panel.l >= open.press.r && J(open.names) === J(['Role', 'Age']), open);
+      ok(`${tag} S2 pressed, the list opens under its button, inside the window, with its fields`, !!open && !!open.panel && open.expanded === 'true' && !!who?.box && open.panel.t >= open.press.b - 1 && open.panel.l >= open.box.l - 1 && open.panel.r <= open.box.r + 1 && J(open.names) === J(['Role', 'Age']), open);
       const again = await pressFields();
       ok(`${tag} S3 pressed again, it shuts`, !!again && !again.panel && again.expanded === 'false' && !!who?.box && Math.abs(again.box.w - who.box.w) <= 2, again);
       await pressFields(); await shut();
@@ -54,8 +56,13 @@ try {
       ok(`${tag} S4 left open, the next Card of a kind opens with it; after a reload it is shut again`, !!next && !!next.panel && next.expanded === 'true' && !!after && !after.panel && after.expanded === 'false', { next, after });
       await shut();
       await openCard('plain');
-      await ev("(() => { const s = document.querySelector('.board-popup [data-card-kind]'); if (!s) return; s.value = ' new'; s.dispatchEvent(new Event('change', { bubbles: true })); })(); null"); await sleep(600);
-      await ev("document.querySelector('.board-popup [data-card-kind-name]')?.focus(); null"); await app.typeKeys('Ship'); await sleep(300); await app.key('Enter'); await sleep(900);
+      // SUCCESSOR (FIX, Jan 1: what a note is, is chosen in the window's third tab now (L137)). The old line:
+      //> await ev("(() => { const s = document.querySelector('.board-popup [data-card-kind]'); if (!s) return; s.value = ' new'; s.dispatchEvent(new Event('change', { bubbles: true })); })(); null"); await sleep(600);
+      await ev("document.querySelector('.board-popup [data-note-tab=\"settings\"]')?.click(); null"); await sleep(500);
+      await ev("document.querySelector('[data-note-is-new]')?.click(); null"); await sleep(400);
+      // SUCCESSOR (FIX, Jan 1: the name is typed in the field that press shows). The old line:
+      //> await ev("document.querySelector('.board-popup [data-card-kind-name]')?.focus(); null"); await app.typeKeys('Ship'); await sleep(300); await app.key('Enter'); await sleep(900);
+      await ev("document.querySelector('[data-note-is-name]')?.focus(); null"); await app.typeKeys('Ship'); await sleep(300); await app.key('Enter'); await sleep(900);
       const made = await ev(READ);
       ok(`${tag} S6 a kind she has just made opens its list`, !!made && !!made.panel && made.expanded === 'true', made);
       await shut();
