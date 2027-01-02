@@ -42,7 +42,7 @@ export function FluxCheckpointPop({ unitCount }: { unitCount: number }) {
     // the pop is the milestone's one flash, so a refused ask tries again (the budget refills in under a second); the letter shows either way
     if (!still) {
       let tries = 0;
-      const ask = () => { if (tryFlash('f3-pop')) window.dispatchEvent(new CustomEvent('flux3-pop')); else if ((tries += 1) < 4) window.setTimeout(ask, 350); };
+      const ask = () => { if (tryFlash('f3-pop')) window.dispatchEvent(new CustomEvent('flux3-pop', { detail: { goal: celebrating } })); else if ((tries += 1) < 4) window.setTimeout(ask, 350); };
       ask();
     }
     setShow({ i: filled - 1, goal: celebrating, filled });
