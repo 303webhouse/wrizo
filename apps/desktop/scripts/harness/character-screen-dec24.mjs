@@ -168,13 +168,17 @@ await withHarness(async (app) => {
   ok('R4 Back is the World\'s mark, and their years follow the lines', g4.b === 'M14.5 5.5 8 12l6.5 6.5' && g4.gap >= 0 && g4.gap <= 60, g4);
   // C2: a new person
   await open('pell');
-  await soft(`(${who('pell')}?.querySelector('[data-who-said]')?.textContent ?? '').includes('No line')`, 'the empty lines of Pell');
+  // SUCCESSOR (Fable, Jan 2: an empty place says what goes there, with no zero and no "yet"). The old line, verbatim:
+  //> await soft(`(${who('pell')}?.querySelector('[data-who-said]')?.textContent ?? '').includes('No line')`, 'the empty lines of Pell');
+  await soft(`(${who('pell')}?.querySelector('[data-who-said]')?.textContent ?? '').includes('Lines that name them')`, 'the empty lines of Pell');
   const c2 = await ev(`(() => { const w = ${who('pell')}; const asks = [...w.querySelectorAll('.wz-cf-row[data-card-field] input, .wz-cf-row[data-card-field] select')].map((e) => e.placeholder || e.selectedOptions?.[0]?.textContent || '');
     return { figure: w.querySelector('[data-who-figure]')?.getAttribute('data-who-figure'), letter: w.querySelector('.wz-who-initial')?.textContent, nobody: !!w.querySelector('[data-who-fig] .wz-who-nobody path') && !!w.querySelector('[data-who-cast="pell"] .wz-who-nobody path'), shape: w.querySelector('.wz-who-shape')?.textContent, asks,
       bio: w.querySelector('[data-who-bio]')?.placeholder, said: w.querySelector('[data-who-said]')?.textContent, years: w.querySelector('[data-who-years]')?.textContent, family: !!w.querySelector('[data-who-family]') }; })()`);
   // SUPERSEDED (round two, 7: somebody with no portrait stands as a plain shape), verbatim:
   //> ok('C2 a new person: the initial, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === 'S' && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
-  ok('C2 a new person: a plain shape in a coat, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === '' && c2.nobody && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
+  // SUCCESSOR (Fable, Jan 2: an empty place says what goes there, with no zero and no "yet"). The old line, verbatim:
+  //> ok('C2 a new person: a plain shape in a coat, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === '' && c2.nobody && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
+  ok('C2 a new person: a plain shape in a coat, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === '' && c2.nobody && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said === 'Where Did I Say That?Lines that name them show here.' && c2.years === 'TimelineEvents they take part in show here.' && !c2.family, c2);
   await frame('character-pell-2560');
   // C3: a picture
   await open('pic');

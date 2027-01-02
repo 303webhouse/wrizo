@@ -330,16 +330,16 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
 
       <section className="wz-who-right" data-who-words="">
         <div className="wz-who-said" data-who-said="">
-          <h2>{t('whereSaid')} <small>{lineCount}</small></h2>
+          <h2>{t('whereSaid')}{lineCount > 0 && <> <small>{lineCount}</small></>}</h2>
           <div className="wz-who-lines">
             {read && lineCount > 0 ? <Groups scope={read.scope} lines={read.lines} here={null} cur={null} shut={shutGroups} onShut={setShutGroups} onLine={goLine} />
-              : read !== null || !place ? <p className="wz-who-quiet">{t('whoNoLines')}</p> : null}
+              : read !== null || !place ? <p className="wz-who-quiet">{t(me ? 'whoNoLines' : 'whoNoLinesIt')}</p> : null}
             {read?.offer && <button type="button" className="wz-who-offer" data-who-offer="" onClick={() => take(read.offer!.word)}>{(read.offer.n === 1 ? t('storyNamesOfferOne') : t('storyNamesOffer')).replace('{word}', () => read.offer!.word).replace('{n}', String(read.offer.n))}</button>}
             {taken?.card === cardId && <p className="wz-who-taken" data-who-taken="">{t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => me.name)} <button type="button" onClick={() => { taken.undo(); setTaken(null); setAgain((n) => n + 1); }}>{t('storyNamesUndo')}</button></p>}
           </div>
         </div>
         {me ? (<div className="wz-who-years" data-who-years="">
-          <h2>{t('guideProjBoardTimeline')} <small>{years.length}</small>{years.some((y) => me.born && y.when && ageAt(me.born, y.when) !== null) && <em>{t('worldBuiltIn')}</em>}</h2>
+          <h2>{t('guideProjBoardTimeline')}{years.length > 0 && <> <small>{years.length}</small></>}{years.some((y) => me.born && y.when && ageAt(me.born, y.when) !== null) && <em>{t('worldBuiltIn')}</em>}</h2>
           {!years.length && <p className="wz-who-quiet">{t('whoNoEvents')}</p>}
           {years.map((y) => {
             const age = me.born && y.when ? ageAt(me.born, y.when) : null;
@@ -352,8 +352,8 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
           })}
         </div>) : (
         <div className="wz-who-years" data-who-years="">
-          <h2>{t('guideProjBoardTimeline')} <small>{theirs?.length ?? 0}</small>{theirs?.some((y) => y.who.length) && <em>{t('worldBuiltIn')}</em>}</h2>
-          {theirs && !theirs.length && <p className="wz-who-quiet">{t('whoNoEvents')}</p>}
+          <h2>{t('guideProjBoardTimeline')}{!!theirs?.length && <> <small>{theirs.length}</small></>}{theirs?.some((y) => y.who.length) && <em>{t('worldBuiltIn')}</em>}</h2>
+          {theirs && !theirs.length && <p className="wz-who-quiet">{t(kind === 'place' ? 'whoNoEventsPlace' : 'whoNoEventsHouse')}</p>}
           {theirs?.map((y) => {
             const eventBoard = place.boards.find((b) => liveBoxes(b.boxes ?? []).some((x) => x.id === y.event.card));
             return (
