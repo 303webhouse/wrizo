@@ -1,0 +1,6 @@
+﻿Starting Container
+[migrate] settings cleared on Docs deleted for good: 0
+[migrate] done: nothing new
+dash wall failed: FOUNDATIONS
+Writer Studio server listening on :8080
+dash job failed: 22023

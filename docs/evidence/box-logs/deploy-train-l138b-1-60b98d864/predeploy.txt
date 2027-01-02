@@ -1,0 +1,8 @@
+L138B, pre-deploy (CHAT 1, Jan 1)
+cleared 2e7c4806f (origin/fix/l138b-checks); train-l138b-1 60b98d864 (it adds main's ledger only); way back train-l138-1 f0f645f13
+guards: L138's cleared commit 22d7525e0 is an ancestor; merges clean with main; no dependency, workflow or railway.json change; no new setting name
+server files this time: dashWall.ts, dashFoundations.ts (new), scripts dash-foundations.mjs and dash-foundations-pg.mjs (new), tutor-eval/load-server.mjs
+database: no new column or table; at boot the dashboard's set-up is expected to stop at its first missing part and log dash wall failed: FOUNDATIONS
+hosted: browserless 53251437843 green on the train; FIX's whole pair read this code (2e7c4806f: 1959 + 277 files, none new, 22 box files read), per Fable's clearance
+my own run 53251440864 (388 files) was still waiting for a machine; Fable, Jan 1 11:16 pm: deploy without waiting for it
+bundle: hosted index-PyJ27Wab.js. This PC built index-iSXu4AP8.js/2934222b: Windows does not split the words, so the live site is compared with the hosted build's names
