@@ -92,28 +92,30 @@
 :root[data-wirein][data-theme='flux'] .flux3-corridor[data-pop] .flux3-cor-frame[data-kind='brass']{ animation:flux3-cor-pass .3s linear 1 forwards; }
 @keyframes flux3-cor-pass{ from{ transform:scale(.4); opacity:.9; } to{ transform:scale(1.4); opacity:0; } }
 :root[data-wirein][data-theme='flux'] .flux3-corridor[data-pop]{ --c-line:var(--c-brass); }
-/* the quiet lane: the FRAMES AND RAILS thin in a soft oval around her words (the ground's own colour, no box, no band), so their motion never crosses the line she is writing. It sits under the glow */
 /* past the speed of lines (hyper/): the tunnel's own lines give way (--wire, set with the speed, four times a second at most) to one small picture stretched over the window; out of sight, and nothing to draw, until then */
 :root[data-wirein][data-theme='flux'] .flux3-cor-wire{ position:absolute; inset:0; opacity:var(--wire, 1); transition:opacity .25s linear; }
 :root[data-wirein][data-theme='flux'] .flux3-cor-sky{ position:absolute; inset:0; }
 :root[data-wirein][data-theme='flux'] .flux3-hyper{ position:absolute; inset:0; width:100%; height:100%; display:block; visibility:hidden; }
 :root[data-wirein][data-theme='flux'] .flux3-corridor[data-hyper] .flux3-hyper{ visibility:visible; }
-:root[data-wirein][data-theme='flux'] .flux3-cor-lane{ position:absolute; inset:0;
-  background:radial-gradient(ellipse 46% 15% at 50% var(--cor-line-y, 55%), var(--f3-term-ground) 0%, color-mix(in srgb, var(--f3-term-ground) 70%, transparent) 55%, transparent 100%); }
-/* the glow: the ONE token (--f3-goal-glow), centred on her writing line, ABOVE the lane. Its box is tall enough to reach the window's top and bottom whichever side of the middle her line stands (a shorter box left a hard edge at the top). Its opacity is her progress toward the goal (0 at the start of a lap, 1 at the goal): it builds */
-:root[data-wirein][data-theme='flux'] .flux3-cor-glow{ position:absolute; left:0; width:100%; height:calc(2 * max(var(--cor-line-y, 55%), 100% - var(--cor-line-y, 55%))); top:calc(var(--cor-line-y, 55%) - max(var(--cor-line-y, 55%), 100% - var(--cor-line-y, 55%))); display:block; background:var(--f3-goal-glow);
-  transition:opacity var(--glow-ease, 1200ms) ease-out; }
+/* the quiet lane: the FRAMES AND RAILS thin in a soft oval around her words (the ground's own colour, no box, no band), so their motion never crosses the line she is writing. It sits under the glow */
+/* both are twice the window's height and stand with their middle on her line (--cor-line-y): when it goes down a line they are moved by the chip, never painted anew (Fable, Jan 2) */
+:root[data-wirein][data-theme='flux'] :is(.flux3-cor-lane, .flux3-cor-glow){ position:absolute; left:0; top:-50%; width:100%; height:200%; display:block; transform:translateY(calc(var(--cor-line-y, 55vh) - 50vh)); will-change:transform; }
+:root[data-wirein][data-theme='flux'] .flux3-cor-lane{ transition:transform .3s ease-out;
+  background:radial-gradient(ellipse 46% 7.5% at 50% 50%, var(--f3-term-ground) 0%, color-mix(in srgb, var(--f3-term-ground) 70%, transparent) 55%, transparent 100%); }
+/* the glow: the ONE token (--f3-goal-glow), centred on her writing line, ABOVE the lane, and a little taller than the window (a shorter one left a hard edge at the top; it ends in nothing). Its opacity is her progress toward the goal (0 at the start of a lap, 1 at the goal): it builds */
+:root[data-wirein][data-theme='flux'] .flux3-cor-glow{ background:var(--f3-goal-glow) center / 100% 58% no-repeat;
+  transition:opacity var(--glow-ease, 1200ms) ease-out, transform .3s ease-out; }
 /* the still state: the frames at their places, nothing running, no lime, no brass tint, the glow without its fade */
 :root[data-wirein][data-theme='flux'] .flux3-corridor[data-still] .flux3-cor-frame{ animation:none; will-change:auto; }
 :root[data-wirein][data-theme='flux'] .flux3-corridor[data-still] .flux3-cor-frame[data-kind]{ visibility:hidden; }
-:root[data-wirein][data-theme='flux'] .flux3-corridor[data-still] .flux3-cor-glow{ transition:none; }
+:root[data-wirein][data-theme='flux'] .flux3-corridor[data-still] :is(.flux3-cor-glow, .flux3-cor-lane){ transition:none; }
 /* NOTHING ELSE FROM THE PAGE'S CHROME STANDS IN THE TERMINAL (the Wrizors' Corridor review, Nov 9): the sheet's inner edge (its ::after offset shadow stood at the zoomed sheet's left edge, a 1 px
    line at x 422), the WRIZO mark (.brand-mark, its ::before: orange, and the only orange is hers) and the page's own goal glow (the corridor carries the glow now). Paint only: nothing moves */
 :root[data-wirein][data-theme='flux'][data-flux3-jacked] .mode-pagecol[data-zoom='true'] .mode-page::before,
 :root[data-wirein][data-theme='flux'][data-flux3-jacked] .mode-pagecol[data-zoom='true'] .mode-page::after{ display:none; }
 :root[data-wirein][data-theme='flux'][data-flux3-jacked] :is(.brand-mark, .wz-mark, .wz-flux-wordmark){ visibility:hidden !important; opacity:0 !important; }
 :root[data-wirein][data-theme='flux'][data-flux3-jacked] .wz-goal-glow{ display:none; }
-@media (prefers-reduced-motion: reduce){ :root[data-wirein][data-theme='flux'] .flux3-cor-glow{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ :root[data-wirein][data-theme='flux'] :is(.flux3-cor-glow, .flux3-cor-lane){ transition:none; } }
 /* THE MILESTONE LETTERS: CHECKPOINT under her line. Earned letters are LIME, the newly earned one pops in BRASS, the ones not yet earned are DOTS (the approved video's own; ghost letters were text at 1.87:1).
    Fixed to the window, nothing moves the page */
 :root[data-wirein][data-theme='flux'] .flux3-pop{ position:fixed; left:0; right:0; top:87%; z-index:70; pointer-events:none; display:flex; justify-content:center; gap:.6em;
