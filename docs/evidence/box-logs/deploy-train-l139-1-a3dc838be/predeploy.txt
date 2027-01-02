@@ -1,0 +1,10 @@
+L139, pre-deploy (CHAT 1, Jan 2)
+cleared 7ff11b6e4 (origin/fix/l139-checks); train-l139-1 a3dc838be (it adds main's ledger only); way back train-l138b-1 60b98d864
+guards: L138B's cleared commit 2e7c4806f is an ancestor; merges clean with main; main has no code the head lacks; no dependency, workflow or railway.json change
+server files this time: accountDelete.ts, accountPurgeJob.ts, index.ts, migrate.ts, readDoors.ts, signer.ts, signerEvents.ts, signerSignIn.ts (last four new); scripts make-signer-keys.html, signer-events-pg.mjs, signer-signin-pg.mjs
+setting names new: SIGNER_ISSUER, SIGNER_KEY, SIGNER_KEY_NEXT, SIGNER_ID_SECRET; with none set the server starts as before. SIGNER_ON and DOORS_ON are false
+database: one new table, read_events, made if not there; dash-foundations.mjs unchanged
+live before: index-PyJ27Wab, smoke 6/6 (smoke-before.txt); boot of f9ec4012 read once: dash wall failed: FOUNDATIONS
+hosted: FIX's whole pair stands for the train, per Fable's clearance (Jan 2, 2:00 am); my own run 53277449474 (425 files) is queued behind FIX's
+build: none on this PC (FIX holds it); the live site is compared with GitHub's build of the train
+browserless 53277446671 green on the train (a3dc838be); no hold in the newest orders entry; up 02:35
