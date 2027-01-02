@@ -62,6 +62,7 @@ export class AtlasStage {
   private due: 'all' | [number, number, number, number] | null = 'all'; private dueLines = true; private dirty = true; private frame = 0; private ratio: number; /** dots to a pixel: the most this screen can show, and what it gets while the view moves */ private best: number; private quick: number; private slow = 16; private brushed = 16; private ran = false; private at4 = ''; private tried = 0; private last = 0; private drawn = 0; private touched = 0;
   private raised = new Map<string, { key: string; x: number; y: number; parts: Packed; reach: number }>(); private grounds = new Uint8Array(ONE.gw * ONE.gh); private dueBuilt = true; private dueRoads = true; private ways: Packed | null = null; private labels = new Map<AtlasThing, [number, number, number]>();
   /** a person's road over the land (road.ts), and whether a way of it is drawing itself */ private way: RoadLayer | null = null; private walks = false;
+  /** how far past its own edge the map may be moved: enough to see its frame; 0 in a window that shows land alone */ side = 0.045;
   private fixed = false; private least = 0; private long = 0; private lived = false; heavy = false;
   private rise = 1; private risen = 0; private riseMs = 1; private going = 0; private space = false; picked: string | null = null; private stood = false; private lost = false;
   private fingers = new Map<number, Pt>(); private doing: '' | 'two' | 'turn' | 'move' | 'thing' | 'word' | 'ink' | 'line' | 'around' | 'brush' = '';
@@ -123,6 +124,11 @@ export class AtlasStage {
     let out = ''; if (view.draw(0)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(canvas, 0, 0); out = c.toDataURL('image/jpeg', 0.92); }
     canvas.width = was.w; canvas.height = was.h; Object.assign(view.cam, was.cam); Object.assign(view, { plain: false, pad: was.pad, frame: was.frame, seed: was.seed, alive: was.alive, relief: was.relief, stale: true }); this.due = 'all'; this.dueLines = true; this.dirty = true; return out;
   }
+  /** the view stands over this one with so much of the map across its window (a Place's own page), at once or by a slide */
+  above(id: string, across: number, ms = 0): void {
+    const t = this.things.find((v) => v.id === id), c = this.view.cam, w = this.canvas.clientWidth; if (!t || !w) return; const was = { ...c };
+    c.zoom *= (this.view.unit() * w) / across; Object.assign(c, { x: t.x, y: t.y - 20 * this.view.unit() /* its name stands under it */, turn: 0 }); this.hold(); if (ms) { const to = { ...c }; Object.assign(c, was); this.go(to, ms); } else this.going += 1;
+  }
   /** the keyboard stands on this one: it is picked as a press picks it, and where it lies out of her sight the map slides to it */
   reach(id: string): void {
     const t = this.things.find((v) => v.id === id); if (!t) return;
@@ -158,7 +164,7 @@ export class AtlasStage {
     return lines.map((l) => (l.kind === 'road' || l.pts.length < 2 ? l : { ...l, pts: sides(l.pts.map(([x, y]) => ({ x: x * 1000, y: (1 - y) * 1000 }))).map((p): Pt => [p.x / 1000, 1 - p.y / 1000]) }));
   }
   screen(x: number, y: number, h = this.rises(x, y) * this.rise): Pt { const [a, b] = this.view.project(x, y, h); return [a * this.canvas.clientWidth, b * this.canvas.clientHeight]; }
-  private room(): Pt { const { cam: c, pad: p } = this.view, u = this.view.unit(), w = ((this.canvas.clientWidth - p.l - p.r) * u) / 2, h = ((this.canvas.clientHeight - p.t - p.b) * u) / 2 / Math.max(0.3, Math.cos(c.tilt)), a = Math.abs(Math.cos(c.turn)), b = Math.abs(Math.sin(c.turn)), side = 0.045; return [Math.max(0, this.view.sheet.w / 2 - (a * w + b * h) + side), Math.max(0, this.view.sheet.h / 2 - (b * w + a * h) + side)]; }
+  private room(): Pt { const { cam: c, pad: p } = this.view, u = this.view.unit(), w = ((this.canvas.clientWidth - p.l - p.r) * u) / 2, h = ((this.canvas.clientHeight - p.t - p.b) * u) / 2 / Math.max(0.3, Math.cos(c.tilt)), a = Math.abs(Math.cos(c.turn)), b = Math.abs(Math.sin(c.turn)), side = this.side; return [Math.max(0, this.view.sheet.w / 2 - (a * w + b * h) + side), Math.max(0, this.view.sheet.h / 2 - (b * w + a * h) + side)]; }
   get fits(): boolean { const [x, y] = this.room(); return x < 0.06 && y < 0.06; }
   private hold(): void { const c = this.view.cam, o = this.view.whole(c.tilt, c.turn); if (c.zoom < o.zoom * 0.94) c.zoom = o.zoom * 0.94; const [x, y] = this.room(), [cx, cy] = this.view.mid, mx = o.x + (cx - o.x) * Math.min(1, x * 3), my = o.y + (cy - o.y) * Math.min(1, y * 3); c.x = clamp(c.x, mx - x, mx + x); c.y = clamp(c.y, my - y, my + y); this.dirty = true; }
   private slide(dx: number, dy: number): void { const c = this.view.cam, r = this.canvas.getBoundingClientRect(), p = this.view.pad, mx = r.left + (r.width + p.l - p.r) / 2, my = r.top + (r.height + p.t - p.b) / 2, a = this.ground(mx, my), b = this.ground(mx - dx, my - dy); c.x += b[0] - a[0]; c.y += b[1] - a[1]; this.hold(); }
