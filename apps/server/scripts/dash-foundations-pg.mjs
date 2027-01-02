@@ -5,10 +5,13 @@
 //   G4  the app was given nothing else: it may make no role and no schema, is a member of the four roles and no more, and takes on nothing of theirs unless it switches
 //   G5  the wall is the same wall: dash_read reads the totals and not one column of hers; dash_fill reads the named columns and not her words; the night's count runs; the owner's lookup answers
 //   G6  (mutant) the boot builder that lays the roles itself fails here, as it did
+//   G7  a right that came back to everybody (a restored copy) and that the app may not take away is not passed over: the boot says FOUNDATIONS, the script mends it, and the next boot builds
+//   G8  the script never sends the password to one who asks for it in the open, or for an old hash of it
 // SAFETY: refuses to run unless both addresses name a database on THIS machine.
 //   DATABASE_URL=<the app's> DASH_BOSS_URL=<a superuser's, same database> node apps/server/scripts/dash-foundations-pg.mjs
 import { loadServer, svRequire } from './tutor-eval/load-server.mjs';
-import { layFoundations } from './dash-foundations.mjs';
+import net from 'node:net';
+import { layFoundations, scramOnly } from './dash-foundations.mjs';
 
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 700)}`}`); };
@@ -38,6 +41,13 @@ try {
   const found = await as('dash_support', `select state from support_desk.look_up('owner', 'WZ@check.invalid')`);
   ok('G5 the wall is the same wall: totals and nothing of hers for dash_read, the named columns and none of her words for dash_fill, the night’s count runs, and the owner’s lookup answers', Array.isArray(reads.totals) && reads.hers === '42501' && reads.mail === '42501' && Array.isArray(reads.fill) && reads.fillText === '42501' && reads.fillMail === '42501' && !reads.job && found?.[0]?.state === 'open', { reads, found });
   ok('G6 (mutant) a boot builder that makes the roles itself is refused here, as L138’s was', (await code(pool, 'create role dash_read_too login')) === '42501');
+  const name = (await boss.query('select current_database() as db')).rows[0].db; await boss.query(`grant temporary on database "${name}" to public`);
+  const open = await said(() => wall.buildWallAtBoot(pool)), mended = (await layFoundations(boss)).filter((x) => x.state === 'laid').map((x) => x.name), closed = await said(() => wall.buildWallAtBoot(pool));
+  ok('G7 a right that came back to everybody is not passed over: the boot says so, the script mends it, the next boot builds', open === 'dash wall failed: FOUNDATIONS' && mended.length === 1 && closed === 'dash wall: built', { open, mended, closed });
+  const asks = async (kind) => { let heard = ''; const srv = net.createServer((c) => { let n = 0; c.on('data', (d) => { n += 1; if (n === 1) c.write(kind === 5 ? Buffer.from([0x52, 0, 0, 0, 12, 0, 0, 0, 5, 1, 2, 3, 4]) : Buffer.from([0x52, 0, 0, 0, 8, 0, 0, 0, 3])); else heard += d.toString('latin1'); }); c.on('error', () => {}); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const c = scramOnly(new pg.Client({ host: '127.0.0.1', port: srv.address().port, user: 'postgres', database: 'x', password: 'WZSECRET', ssl: false })); c.on('error', () => {}); const why = await Promise.race([c.connect().then(() => 'in', (e) => e.code || 'error'), new Promise((r) => setTimeout(() => r('nothing'), 4000))]); await new Promise((r) => setTimeout(r, 300)); void c.end().catch(() => {}); srv.close(); return { why, said: heard.includes('WZSECRET') || /^p/.test(heard) }; };
+  const plain = await asks(3), hash = await asks(5);
+  ok('G8 the script never sends the password to one who asks for it in the open, or for an old hash of it', plain.why === 'NOT-SCRAM' && !plain.said && hash.why === 'NOT-SCRAM' && !hash.said, { plain, hash });
 } catch (e) { fails += 1; console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`); }
 finally { await pool.end().catch(() => {}); await boss.end().catch(() => {}); s.cleanup(); }
 console.log(`\nDASH-FOUNDATIONS-PG VERIFY: ${fails ? `FAIL - ${fails}/${count}` : `PASS (${count} checks)`}`); process.exit(fails ? 1 : 0);
