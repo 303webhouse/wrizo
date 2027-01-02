@@ -32,7 +32,7 @@ let frac: number = savedWidth() ?? SPLIT_DEFAULT;
 let dragging = false;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
-const subscribeSplit = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+export const subscribeSplit = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 // UNDER NARROW_W THERE IS NO ROOM FOR TWO (Fable, Dec 26, 12:12 am): an open split is hidden, not closed, so it is back when the window is wide again, and its doors are not drawn (15-boards-connected.css)
 const tooNarrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(`(max-width: ${NARROW_W - 1}px)`) : null;
