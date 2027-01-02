@@ -57,6 +57,7 @@
 /* its tile among the Themes: two slashes on the light, as on the desk; it does not say its name */
 .mc-shell button.ph-tile-volant { background: linear-gradient(116.565deg, #DFDFDC 37.9%, #fff 38% 62%, #DFDFDC 62.1%); }
 .ph-slashes { position: absolute; inset: 0; }
+.mc-shell button.ph-tile-volant b { position: absolute; left: 0; right: 0; bottom: 11%; text-align: center; font: 400 14px/1 'Fugue Jost', 'Figtree Variable', system-ui, sans-serif; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: #23272B; }   /* (the desk shows it under the pointer: a phone has none) */
 .ph-slashes i { position: absolute; top: 27%; bottom: 27%; left: 39.5%; width: 2.2px; background: #23272B; transform: skewX(-26.565deg); }
 .ph-slashes i + i { left: 59%; }
 

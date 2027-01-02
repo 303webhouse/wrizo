@@ -94,10 +94,13 @@ await withHarness(async (app) => {
   await openPage('The ferry was late, so Ada counted gulls.');
   await openTools('format');
   const before = await app.evalJs(BOX), born = await app.evalJs(EDITOR);
+  const bornNow = await app.evalJs("(() => { const e = window.wrizoCreateJournalPage(); return e && e.pageSettings ? e.pageSettings.size : null; })()");
   // SUCCESSOR (#143, Nick, Nov 27: "her type reads at the size the box says"): the page lays a point out 1.456 times smaller (13-desk-frame.css --wz-pt) because the page's own scale and zoom paint it
   // that much larger, so the computed px is pt x 4/3 / 1.456. The box still says the same numbers. The original, verbatim:
   // ok(`G5 PAGE SIZE: a page born in Arbor is 11 pt (${born && born.px} px; the size box says ${before && before.value})`, !!born && near(born.px, 14.667, 0.05) && !!before && before.value === '11', J({ born, before }));
-  ok(`G5 PAGE SIZE: a page born in Arbor is 11 pt (${born && born.px} px; the size box says ${before && before.value})`, !!born && near(born.px, 14.667 / 1.456, 0.05) && !!before && before.value === '11', J({ born, before }));
+  // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor; a Page a check asks for by its own door keeps the 11 of before). The old line, verbatim:
+  //> ok(`G5 PAGE SIZE: a page born in Arbor is 11 pt (${born && born.px} px; the size box says ${before && before.value})`, !!born && near(born.px, 14.667 / 1.456, 0.05) && !!before && before.value === '11', J({ born, before }));
+  ok(`G5 PAGE SIZE: a Page of before reads its 11 points (${born && born.px} px; the size box says ${before && before.value}), and a Page born now is 14`, !!born && near(born.px, 14.667 / 1.456, 0.05) && !!before && before.value === '11' && bornNow === 14, J({ born, before, bornNow }));
   const setSize = async (n) => {
     const at = await app.evalJs("(() => { const i = document.querySelector('.wz-type .wz-type-num'); if (!i || i.disabled) return null; const r = i.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
     if (!at) return false;

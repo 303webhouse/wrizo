@@ -261,7 +261,7 @@ export function createLooseHomePage(): JournalEntry {
     createdAt: now,
     updatedAt: now,
   };
-  newPageSize(entry);   // ARBOR v2 MOCKUP r17: a page born under the flag starts at 11 pt (../../arbor2/newPageSize.ts)
+  newPageSize(entry);   // a Page is born at its theme's size (../pageDefaults.ts)
   saveJournalEntry(entry);
   return entry;
 }

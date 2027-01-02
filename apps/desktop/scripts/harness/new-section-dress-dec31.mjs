@@ -18,6 +18,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
+    const BORN = () => ev("({ plateau: 14, flux: 13 })[document.documentElement.getAttribute('data-theme')] ?? 12");   // what a new Page is born at (store/pageDefaults.ts)
     const until = async (js, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await ev(js)) return true; await sleep(120); } return false; };
     const at = async (find) => ev(`(() => { const e = ${find}; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width > 2 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
     const tap = async (p, wait) => { if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
@@ -53,7 +54,9 @@ try {
 
     await begin('story', 'The ferry came in late. ');
     const born = await ev(KEPT), plain = await ev(LOOK);
-    ok('D5 a Page of its own is born in the app\'s dress', born[0].size === 11 && born[0].line === 1.6 && born[0].face === null, born[0]);
+    // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor, 13 in Flux, 12 in Machina, Nomad and Fugue, a line as long as Word's; it was 11 in every theme). The old line, verbatim:
+    //> ok('D5 a Page of its own is born in the app\'s dress', born[0].size === 11 && born[0].line === 1.6 && born[0].face === null, born[0]);
+    ok('D5 a Page of its own is born in the app\'s dress', born[0].size === await BORN() && born[0].line === 1.6 && born[0].face === null, born[0]);
     await named('Larger'); await named('Larger'); await named('Line Spacing 2');
     const a = await add('Lamplight', 'The lamp went out twice. ');
     ok('D1 the Section added to a Page in larger letters, two lines apart, is drawn the same before its first word and after it, and kept so', !same(a.first, plain) && same(a.before, a.first) && same(a.after, a.first) && a.kept[0].name === 'Lamplight' && a.kept[0].size === a.kept[1].size && a.kept[0].line === 2 && a.kept[1].line === 2, { plain, ...a });
@@ -69,14 +72,18 @@ try {
       const P = W.wrizoParts; if (!P?.newPart) return null; const plain = P.newPart(id, {}), paper = P.newPart(id, { template: 'newspaper' }); W.wrizoFlushNow();
       const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'), s = (x) => { const e = es.find((y) => y.id === x)?.pageSettings || {}; return { size: e.size ?? null, line: e.lineSpacing ?? null, margins: e.margins ?? null, numbers: e.pageNumbers?.on ?? null, own: e.own ?? null }; }; return { plain: s(plain), paper: s(paper) }; })()`);
     ok('D3 the last Section\'s own margins are not handed on; the Page\'s rows and size are', !!c && same(c.plain, { size: 13, line: 1.5, margins: 'narrow', numbers: true, own: null }), c);
-    ok('D4 a newspaper in her story takes nothing from the Page', !!c && c.paper.size === 11 && c.paper.margins === 'normal', c?.paper);
+    // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor, 13 in Flux, 12 in Machina, Nomad and Fugue, a line as long as Word's; it was 11 in every theme). The old line, verbatim:
+    //> ok('D4 a newspaper in her story takes nothing from the Page', !!c && c.paper.size === 11 && c.paper.margins === 'normal', c?.paper);
+    ok('D4 a newspaper in her story takes nothing from the Page', !!c && c.paper.size === await BORN() && c.paper.margins === 'normal', c?.paper);
 
     // a Drawer's own set holds loose Pages, each a Page of its own: a new one there takes nothing from its neighbor
     const set = await ev("(() => { const W = window, d = W.wrizoCreateDrawer('Odds'); const r = W.wrizoParts.autoSet(d.id ?? d); const id = typeof r === 'string' ? r : r?.id; W.wrizoCreateJournalPage({ id: 'nd-l', text: 'A loose one.', projectId: id, origin: 'project', source: 'page', createdAt: '2026-04-04T00:00:00.000Z' }); W.wrizoPatchEntry('nd-l', { pageSettings: { margins: 'wide', lineSpacing: 2, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, size: 16 } }); W.wrizoFlushNow(); return id ?? null; })()");
     await ev(`location.hash = '#/page/new?binder=${set}'; null`); await sleep(1500);
     await press('.forward-only-editor', 400); await app.typeKeys('A second loose one. '); await sleep(1300);
     const d = (await ev(KEPT))[0];
-    ok('D6 a loose Page made beside another in a Project takes nothing from its neighbor', !!set && d.size === 11 && d.line === 1.6 && d.margins === 'normal', { set, d });
+    // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor, 13 in Flux, 12 in Machina, Nomad and Fugue, a line as long as Word's; it was 11 in every theme). The old line, verbatim:
+    //> ok('D6 a loose Page made beside another in a Project takes nothing from its neighbor', !!set && d.size === 11 && d.line === 1.6 && d.margins === 'normal', { set, d });
+    ok('D6 a loose Page made beside another in a Project takes nothing from its neighbor', !!set && d.size === await BORN() && d.line === 1.6 && d.margins === 'normal', { set, d });
   });
 } catch (e) {
   n += 1; bad += 1; console.log('HARNESS ERROR: ' + String(e && e.stack || e).slice(0, 900));
