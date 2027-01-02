@@ -8,15 +8,26 @@
 //   W7  Read out of reach: the calm line and Try Again, and no table made up; with Read back, Try Again brings it
 //   W8  a slow Read: nothing at first, then the bare table with nothing to press, then the calm line
 const { hand, sleep } = await import('../nomad-hand.mjs');
-await hand('CIRCLE-WIRE-JAN1', 8, async (k) => { const { app, ev, ok } = k; await k.window(2048, 1152, 1.25); await k.fresh();
-  const workshop = async (key, fault, wait = "!!document.querySelector('[data-circle] .wz-table, [data-circle] .wz-page-side')") => {
-    await ev(`localStorage.setItem('wrizo-circle', '${key}'); ${fault ? `localStorage.setItem('wrizo-circle-fault', '${fault}')` : "localStorage.removeItem('wrizo-circle-fault')"}; null`); await k.go('zp', { theme: 'machina', tone: 'dark' }); await sleep(900);
+await hand('CIRCLE-WIRE-JAN1', 11, async (k) => { const { app, ev, ok } = k; await k.window(2048, 1152, 1.25); await k.fresh();
+  // `press` is her own press of Show My Circles: until then nothing is asked of Read (W0)
+  const workshop = async (key, fault, wait = "!!document.querySelector('[data-circle] .wz-table, [data-circle] .wz-page-side')", press = true, keep = false) => {
+    await ev(`${keep ? '' : "localStorage.removeItem('wrizo-circle-in'); "}localStorage.setItem('wrizo-circle', '${key}'); ${fault ? `localStorage.setItem('wrizo-circle-fault', '${fault}')` : "localStorage.removeItem('wrizo-circle-fault')"}; null`); await k.go('zp', { theme: 'machina', tone: 'dark' }); await sleep(900);
     await ev("[...document.querySelectorAll('button')].find((e) => /^workshop$/i.test((e.getAttribute('aria-label') || e.textContent || '').trim()))?.click(); null");
-    await app.waitFor("!!document.querySelector('[data-circle]')", { label: 'the side', timeout: 12000 }).catch(() => {}); if (wait) { await app.waitFor(wait, { label: 'what it shows', timeout: 12000 }).catch(() => {}); await sleep(700); } };
+    await app.waitFor("!!document.querySelector('[data-circle]')", { label: 'the side', timeout: 12000 }).catch(() => {}); if (press) { await sleep(300); await ev("document.querySelector('[data-circle-show]')?.click(); null"); await sleep(200); } if (wait) { await app.waitFor(wait, { label: 'what it shows', timeout: 12000 }).catch(() => {}); await sleep(700); } };
   const type = async (words) => { for (const ch of words) { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(8); } };
   const win = () => ev("document.querySelector('[data-circle-win]')?.innerText ?? null");
 
-  await workshop('new'); await k.press('[data-circle-start]', 700); const first = await win(); await k.press('[data-circle-win=arrive] input', 200); await type('Wren'); await k.press('[data-circle-win=arrive] [type=submit]', 900);
+  const asked = () => ev("[(globalThis.wrizoCircleAsked ?? []), performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/read')).length]");
+  await workshop('1', null, undefined, false); await sleep(1500); const quiet = await asked();
+  const doors = await ev("[!!document.querySelector('[data-circle-start]'), !!document.querySelector('[data-circle-join]'), document.querySelector('[data-circle-show]')?.innerText ?? null]");
+  ok('W0 the Workshop opens with its two doors and Show My Circles, and asks nothing', quiet[0].length === 0 && quiet[1] === 0 && doors[0] && doors[1] && /show my circles/i.test(doors[2] ?? ''), [quiet, doors]);
+  await k.press('[data-circle-show]', 900); const pressed = await asked();
+  await workshop('1', null, undefined, false, true); const kept = await ev("[document.querySelector('.wz-table-name h2')?.innerText ?? null, !!document.querySelector('[data-circle-show]')]");
+  ok('W9 pressed, it asks who she is first; and this browser remembers her circle', pressed[0][0] === 'GET /me' && /Night Ferry/i.test(kept[0] ?? '') && !kept[1], [pressed, kept]);
+  await workshop('new', null, "!!document.querySelector('[data-circle-win=arrive]')"); const named = await win();
+  ok('W10 unknown to Read and pressed, she is asked her name', /call you/i.test(named ?? ''), named);
+
+  await workshop('new', null, undefined, false); await k.press('[data-circle-start]', 700); await sleep(500); const first = await win(); await k.press('[data-circle-win=arrive] input', 200); await type('Wren'); await k.press('[data-circle-win=arrive] [type=submit]', 900);
   const inside = await ev("[!!document.querySelector('[data-circle-win]'), !!document.querySelector('[data-circle-start]')]");
   ok('W1 asked what to call her, with the charter; then the bare table', /call you/i.test(first ?? '') && /How We Read Here/i.test(first ?? '') && !inside[0] && inside[1], [first, inside]);
 

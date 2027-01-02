@@ -24,7 +24,7 @@ const SRC = path.join(DESKTOP, 'src');
 const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
-const checks = [], WANT = 12;
+const checks = [], WANT = 14;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length, clean = n === WANT && checks.length === WANT; console.log(`\nCIRCLE-WIRE-UNIT VERIFY: ${clean ? 'PASS' : 'FAIL'} - ${n} of ${checks.length}, ${WANT} expected`); process.exit(clean ? 0 : 1); };
 
@@ -32,7 +32,7 @@ const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 let M;
 try {
-  const res = await build({ stdin: { contents: "export * from './circle/source'; export * from './circle/readExport'; export { standIn } from './circle/standin';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')], define: { 'process.env.NODE_ENV': '"production"' } });
+  const res = await build({ stdin: { contents: "export * from './circle/source'; export * from './circle/readExport'; export { standIn } from './circle/standin'; export * from './circle/memory';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')], define: { 'process.env.NODE_ENV': '"production"' } });
   M = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 } catch (e) { ok('E1 there is a module to ask', false, String(e?.message || e).split('\n')[0]); done(); }
 
@@ -71,6 +71,13 @@ const failed = await M.sendSections(failing, sections, 'g', '').then(() => null,
 ok('S6 one import for each Section; a refusal says what went and stops', J(asked) === J(['a', 'b']) && J(failed?.went) === J(['A']) && /listen/.test(failed?.said ?? ''), [asked, failed?.went, failed?.said]);
 const key = 'an-example-invitation-key-0000';
 ok('S7 a link or a key, and nothing else', M.tokenFrom(`https://wrizo.test/#invite=${key}`) === key && M.tokenFrom(`https://read.test/#/join/${key}`) === key && M.tokenFrom(` ${key} `) === key && M.tokenFrom('come and join us') === null && M.tokenFrom('https://wrizo.test/') === null);
+M.rememberCircle('writer-a', true);
+const hers = M.knownCircle('writer-a'), anothers = M.knownCircle('writer-b');
+M.forgetCircle();
+ok('S8 this browser remembers she is in a circle for her alone, and forgets', hers && !anothers && !M.knownCircle('writer-a'), [hers, anothers]);
+const leafOf = { id: 'p1', title: 'T', byline: { kind: 'writer' }, handle: 'h', firstLines: '', pieceKind: 'board', readPath: '/#/piece/p1?room=g' };
+const there = M.sheetOf(leafOf, 0, 'https://read.test'), nowhere = M.sheetOf(leafOf, 0, ''), page = M.sheetOf({ ...leafOf, pieceKind: 'page' }, 0, 'https://read.test');
+ok('S9 a Board is opened on Read at the path Read sends; with no address for Read there is no link', there.kind === 'board' && there.url === 'https://read.test/#/piece/p1?room=g' && nowhere.kind === 'board' && !nowhere.url && !page.kind && !page.url, [there, nowhere, page]);
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC, 'circle', f))).digest('hex');
 ok('F1 paste.ts is Read\'s, byte for byte (docs/contracts/shared-files.md in Read)', sha('paste.ts') === 'd15d09c6698f5d8bd96410f5f3ad95f1fcc86266a7a29acc10db3f35ee834884', sha('paste.ts'));
 done();
