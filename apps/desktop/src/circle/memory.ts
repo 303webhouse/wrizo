@@ -5,7 +5,7 @@ export function knownCircle(writer: string): boolean { try { return localStorage
 export function rememberCircle(writer: string, inOne: boolean): void { if (!inOne) return forgetCircle(); try { localStorage.setItem(CIRCLE_KEY, writer); } catch { /* blocked storage: she is asked to press again */ } }
 export function forgetCircle(): void { try { localStorage.removeItem(CIRCLE_KEY); } catch { /* blocked storage: nothing was remembered */ } }
 
-// WHAT SHE IS HALF WAY THROUGH SAYING (Fable, Jan 1; Read keeps it the same way, R4-13): her unfiled comments, in this browser only, by account, circle, piece and version. Nothing of it is sent before she files.
+// WHAT SHE IS HALF WAY THROUGH SAYING (Fable, Jan 1; Read keeps it the same way, R4-13): her unfiled comments, in this browser only, by account, circle and piece (`wrizo-circle-draft:<account>|<circle>|<piece>`), so that a new version of the piece loses none of it. Nothing of it is sent before she files.
 const DRAFTS = 'wrizo-circle-draft:';
 export interface Draft { said: { id: number; at: number; to: number; anchor: { quote: string; before: string; after: string }; body: string }[]; whole: string; signed: boolean }
 export function draftOf(key: string): Draft { try { const d = JSON.parse(localStorage.getItem(DRAFTS + key) ?? 'null') as Draft | null; if (d && Array.isArray(d.said)) return d; } catch { /* blocked or broken storage: she starts clean */ } return { said: [], whole: '', signed: true }; }

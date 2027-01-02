@@ -20,25 +20,30 @@ export function Reading({ sheet, by, circle, pen, writer, asks, onBack }: { shee
   const { t } = useDeskLexicon();
   const [desk, setDesk] = useState<Desk | null>(null), [shut, setShut] = useState<string | null>(null), [turn, setTurn] = useState(0);
   const [draft, setDraft] = useState<Draft>(NOTHING), [open, setOpen] = useState<string | null>(null), [pick, setPick] = useState<{ at: number; to: number; x: number; y: number } | null>(null), [pasted, setPasted] = useState(false);
-  const [going, setGoing] = useState(false), [no, setNo] = useState<string | null>(null);
+  const [going, setGoing] = useState(false), [no, setNo] = useState<string | null>(null), [held, setHeld] = useState<Draft>(NOTHING);
   const box = useRef<HTMLDivElement | null>(null), page = useRef<HTMLDivElement | null>(null), { w } = useSize(box), beside = w >= 720, [tops, setTops] = useState<Record<string, number>>({});
-  const line = (e: unknown): string => (e instanceof Refused && e.why === 'no' && e.said ? e.said : t(e instanceof Refused && e.why === 'busy' ? 'circBusy' : 'circSlow'));
-  // what she is half way through is kept per account, circle, piece and version; a new version of the piece starts clean, as on Read's own desk
-  const key = desk ? `${writer}|${circle.id}|${sheet.id}|${desk.revision}` : null;
+  // what happened, in one line; `taken`: the piece is not there for her any more (Read answers 404 to a door that has closed)
+  const line = (e: unknown): string => { if (!(e instanceof Refused)) return t('circSlow'); if (e.status === 401) return t('circSignedOut'); if (e.status === 404) return t('circTaken'); if (e.why === 'busy') return t('circBusy'); return e.why === 'no' && e.said ? e.said : t('circSlow'); };
+  // what she is half way through is kept per account, circle and piece (memory.ts). It is found again by its words, whatever version lies on the table
+  const key = `${writer}|${circle.id}|${sheet.id}`;
   useEffect(() => {
     let gone = false; setShut(null);
-    asks.desk(sheet.id, circle.id).then((d) => { if (gone) return; setDraft(draftOf(`${writer}|${circle.id}|${sheet.id}|${d.revision}`)); setDesk(d); }, (e) => { if (!gone) setShut(line(e)); });
+    asks.desk(sheet.id, circle.id).then((d) => { if (gone) return; if (d.reading?.filed) { keepDraft(key, NOTHING); setDraft(NOTHING); } else setDraft(draftOf(key)); setDesk(d); }, (e) => { if (!gone) { setShut(line(e)); setHeld(draftOf(key)); } });
     return () => { gone = true; };
   }, [sheet.id, circle.id, turn]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const change = (next: (d: Draft) => Draft): void => setDraft((d) => { const n = next(d); if (key) keepDraft(key, n); return n; });
+  const change = (next: (d: Draft) => Draft): void => setDraft((d) => { const n = next(d); keepDraft(key, n); return n; });
 
   const filed = !!desk?.reading?.filed, paras = desk?.paras ?? [];
+  // where a comment's words lie on the version shown: by its anchor, as Read finds them
+  const placed = (d: Draft['said'][number]): { start: number; end: number } | null => (!desk ? null : desk.text.slice(d.at, d.to) === d.anchor.quote ? { start: d.at, end: d.to } : findAnchor(desk.text, d.anchor));
   // her own unfiled ones, or, once filed, what Read sends: hers and then what others left
   const said: Said[] = (!desk ? [] : filed
     ? desk.notes.flatMap((n) => { const sp = n.anchor ? findAnchor(desk.text, n.anchor) : null; return sp ? [{ id: n.id, at: sp.start, to: sp.end, text: n.text, by: n.mine ? undefined : n.by }] : []; })
-    : draft.said.map((d) => ({ id: String(d.id), at: d.at, to: d.to, text: d.body }))).sort((a, b) => a.at - b.at || a.to - b.to);
+    : draft.said.flatMap((d) => { const sp = placed(d); return sp ? [{ id: String(d.id), at: sp.start, to: sp.end, text: d.body }] : []; })).sort((a, b) => a.at - b.at || a.to - b.to);
   // of the whole of it, and any whose words are no longer on this version: none is ever dropped
   const apart = filed && desk ? desk.notes.filter((n) => !n.anchor || !findAnchor(desk.text, n.anchor)) : [];
+  // hers whose words are no longer there: shown with their words, to keep or take back
+  const adrift = !filed && desk ? draft.said.filter((d) => !placed(d)) : [];
   const some = draft.said.some((s) => s.body.trim()) || !!draft.whole.trim(), first = by ? called(by.name) : '';
   const [read_on, setReadOn] = useState(false), past = !sheet.notice || !!desk?.passed || read_on;
 
@@ -62,12 +67,12 @@ export function Reading({ sheet, by, circle, pen, writer, asks, onBack }: { shee
     if (!desk || going) return; setGoing(true); setNo(null);
     const comments = draft.said.filter((s) => s.body.trim()).map((s) => ({ anchor: s.anchor, body: s.body.trim() })), whole = draft.whole.trim();
     asks.file(sheet.id, circle.id, desk.reading?.id ?? null, { comments, ...(whole ? { whole } : {}), ...(desk.choose ? { signed: draft.signed } : {}) })
-      .then(() => { if (key) keepDraft(key, NOTHING); setDraft(NOTHING); setTurn((n) => n + 1); }, (e) => { setNo(line(e)); if (e instanceof Refused && e.status === 409) setTurn((n) => n + 1); })
+      .then(() => { keepDraft(key, NOTHING); setDraft(NOTHING); setTurn((n) => n + 1); }, (e) => { if (e instanceof Refused && e.status === 409) { setTurn((n) => n + 1); return; } setNo(`${line(e)} ${t(e instanceof Refused && e.status === 404 ? 'circKeptOnly' : 'circKept')}`); })
       .finally(() => setGoing(false));
   };
   const haveRead = (): void => {
     if (!desk || going) return; setGoing(true); setNo(null);
-    asks.hasRead(sheet.id, circle.id, desk.reading?.id ?? null).then(onBack, (e) => setNo(line(e))).finally(() => setGoing(false));
+    asks.hasRead(sheet.id, circle.id, desk.reading?.id ?? null).then(() => setTurn((n) => n + 1), (e) => setNo(line(e))).finally(() => setGoing(false));
   };
   // beside the text a comment stands level with its words, and gives way downward to the one above it
   useLayoutEffect(() => {
@@ -99,10 +104,12 @@ export function Reading({ sheet, by, circle, pen, writer, asks, onBack }: { shee
       <div className="wz-reading-scroll">
         <header><h2>{sheet.title}</h2><p className="wz-seat-who"><Mark name={by?.name ?? null} /><b>{by?.name ?? t('circReader')}</b></p>{sheet.word && <p className="wz-reading-word"><b>{put(t('circAsks'), { who: first })}</b> {sheet.word}</p>}</header>
         {shut && <div className="wz-reading-notice" data-circle-out=""><p>{shut}</p><button type="button" className="wz-circle-do" onClick={() => setTurn((n) => n + 1)}>{t('circAgain')}</button></div>}
+        {shut && (held.said.length > 0 || held.whole) && <div className="wz-reading-held" data-circle-held=""><p>{t('circKeptOnly')}</p>{held.said.map((d) => <blockquote key={d.id}><cite>{d.anchor.quote}</cite>{d.body}</blockquote>)}{held.whole && <blockquote>{held.whole}</blockquote>}</div>}
         {!past && <div className="wz-reading-notice" data-circle-notice=""><p className={sheet.notice!.text ? 'wz-circle-word' : undefined}>{noticeWords(sheet.notice!, t)}</p><button type="button" className="wz-circle-do" onClick={() => setReadOn(true)}>{t('circReadOn')}</button></div>}
         {past && desk && <div className="wz-reading-page" ref={page} onMouseUp={() => setTimeout(read)} onKeyUp={read}>
           {apart.map((n) => <p key={n.id} className="wz-reading-whole" data-theirs={!n.mine || undefined}>{!n.mine && <bdi className="wz-circle-named">{n.by ?? t('circReader')}</bdi>}{n.text}</p>)}
           {paras.filter((p) => p.text.trim()).map((p) => <div key={p.at}><p data-para={p.at} data-verse={sheet.verse || undefined} data-head={p.head || undefined} style={p.align ? { textAlign: p.align } : undefined}>{words(p)}</p>{!beside && said.filter((s) => s.at >= p.at && s.at <= p.at + p.text.length).map(card)}</div>)}
+          {adrift.map((d) => <div key={d.id} className="wz-remark" data-adrift=""><p><cite>{d.anchor.quote}</cite>{d.body}</p><button type="button" className="wz-circle-more" aria-label={t('circTakeBack')} title={t('circTakeBack')} onClick={() => drop(String(d.id))}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button></div>)}
           {beside && <div className="wz-reading-margin">{said.map(card)}</div>}
           {pick && <button type="button" className="wz-reading-pick" data-circle-comment="" style={{ left: pick.x, top: pick.y }} onMouseDown={(e) => e.preventDefault()} onClick={add}>{t('circComment')}</button>}
         </div>}
@@ -112,7 +119,7 @@ export function Reading({ sheet, by, circle, pen, writer, asks, onBack }: { shee
           <>
             <textarea rows={1} value={draft.whole} placeholder={t('circWholeHint')} aria-label={t('circWholeHint')} onPaste={noPaste} onChange={(e) => { const v = e.target.value; setPasted(false); change((d) => ({ ...d, whole: v })); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(160, e.target.scrollHeight)}px`; }} />
             {some && desk.choose && <label className="wz-reading-signed"><input type="checkbox" data-circle-signed="" checked={draft.signed} onChange={(e) => { const v = e.target.checked; change((d) => ({ ...d, signed: v })); }} /><span><b>{t('circSignedTick')}</b>{draft.signed ? <bdi className="wz-circle-named">{pen}</bdi> : desk.as ? <bdi className="wz-circle-named">{desk.as}</bdi> : t('circReaderHere')}</span></label>}
-            {some ? <button type="button" className="wz-circle-do is-lit" data-circle-file="" disabled={going} onClick={file}>{t('circFile')}</button> : <button type="button" className="wz-circle-do" data-circle-read="" disabled={going} onClick={haveRead}>{t('circHaveRead')}</button>}
+            {some ? <button type="button" className="wz-circle-do is-lit" data-circle-file="" disabled={going} onClick={file}>{t('circFile')}</button> : desk.reading?.read ? <p className="wz-reading-said" data-circle-said="">{t('circSaidRead')}</p> : <button type="button" className="wz-circle-do" data-circle-read="" disabled={going} onClick={haveRead}>{t('circHaveRead')}</button>}
           </>
         )}
         {no && <p className="wz-reading-typed" role="status" data-circle-no="">{no}</p>}

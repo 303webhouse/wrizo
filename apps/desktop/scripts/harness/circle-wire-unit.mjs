@@ -12,6 +12,7 @@
 //   S7  an invitation is taken as a link or as its key, and nothing else
 //   P1  a page's words are read as Read's desk reads them, each line with its place, so that an anchor holds (Fable, Jan 1: slice C)
 //   P2  what she is half way through is kept under its own key, and sign-out forgets it
+//   A1  the anchors answer a few cases exactly as Read's own anchors.ts answered them (Read's commit c7d54d0), so the two cannot drift apart unseen
 //   F1  the two files shared with Read are Read's, byte for byte
 //   F2  the anchor functions and the reading of a page's words are Read's lines, by the fingerprints they state
 // Run: node apps/desktop/scripts/harness/circle-wire-unit.mjs
@@ -27,7 +28,7 @@ const SRC = path.join(DESKTOP, 'src');
 const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
-const checks = [], WANT = 17;
+const checks = [], WANT = 18;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length, clean = n === WANT && checks.length === WANT; console.log(`\nCIRCLE-WIRE-UNIT VERIFY: ${clean ? 'PASS' : 'FAIL'} - ${n} of ${checks.length}, ${WANT} expected`); process.exit(clean ? 0 : 1); };
 
@@ -89,6 +90,11 @@ ok('P1 marks and the title heading off; every line where it says it is; an ancho
 const d = { said: [{ id: 1, at: 0, to: 3, anchor: { quote: 'The', before: '', after: '' }, body: '' }], whole: '', signed: true };
 M.keepDraft?.('a|c|p|r', d); const back = M.draftOf?.('a|c|p|r'), stranger = M.draftOf?.('b|c|p|r'), keys = Object.keys(store).filter((k) => k.startsWith('wrizo-circle-draft:')); M.forgetDrafts?.();
 ok('P2 kept under her own key; another writer starts clean; forgotten', J(back) === J(d) && stranger?.said.length === 0 && keys.length === 1 && M.draftOf?.('a|c|p|r').said.length === 0, [back, stranger, keys]);
+const T = 'The bell rang.\nThe door stayed shut, and the bell rang again.\n\tNobody came.';
+const theirsOf = [[0, 8, 'The bell', '', ' rang.\nThe door stayed shut, and the bel', 0, 8], [4, 14, 'bell rang.', 'The ', '\nThe door stayed shut, and the bell rang', 4, 14], [14, 24, 'The door', 'The bell rang.\n', ' stayed shut, and the bell rang again.\n\t', 15, 23], [48, 61, 'l rang again.', ' rang.\nThe door stayed shut, and the bel', '\n\tNobody came.', 48, 61], [60, 75, '.\n\tNobody came.', 'oor stayed shut, and the bell rang again', '', 60, 75], [3, 5, 'b', 'The ', 'ell rang.\nThe door stayed shut, and the ', 4, 5]];
+const found = [['bell rang', 'and the ', ' again.', 45, 54], ['bell rang', 'The ', '.\nThe door', 4, 13], ['bell rang', 'zzz', 'zzz'], ['Nobody came.', '', '', 63, 75], ['the ferry', '', '']];
+const cut = theirsOf.map(([a, b]) => M.anchorOf?.(T, a, b)), places = found.map(([quote, before, after]) => M.findAnchor?.(T, { quote, before, after }));
+ok('A1 cut and found as Read cuts and finds', J(cut) === J(theirsOf.map(([, , quote, before, after, start, end]) => ({ anchor: { quote, before, after }, span: { start, end } }))) && J(places) === J(found.map(([, , , start, end]) => (start === undefined ? null : { start, end }))), [cut, places]);
 const body = (f) => (fs.existsSync(path.join(SRC, 'circle', f)) ? fs.readFileSync(path.join(SRC, 'circle', f), 'utf8') : ''), hash = (x) => crypto.createHash('sha256').update(x).digest('hex');
 const anchors = body('anchors.ts'), reader = body('readText.ts');
 const lines = anchors.slice(anchors.indexOf('after: string }\n\n') + 'after: string }\n\n'.length, -1);

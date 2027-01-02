@@ -24,7 +24,7 @@ export interface Desk {
   revision: string; text: string; paras: Para[];
   /** where readers choose, she signs or not */ choose: boolean; /** the made-up name an unsigned comment of hers carries; null where she is always named */ as: string | null;
   /** she has already read on past the writer's content notice */ passed: boolean;
-  reading: { id: string; filed: boolean } | null;
+  reading: { id: string; filed: boolean; /** she pressed I've Read It: Read keeps the press and tells nobody */ read: boolean } | null;
   notes: { id: string; by: string | null; text: string; mine: boolean; anchor?: { quote: string; before: string; after: string } }[];
 }
 /** What an invitation shows before she joins. */

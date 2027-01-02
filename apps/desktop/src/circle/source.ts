@@ -112,7 +112,7 @@ export function deskOf(d: any): Desk {   // eslint-disable-line @typescript-esli
   const p = d.piece, words = parasOf(typeof p.body?.text === 'string' ? p.body.text : '', p.title);
   return {
     revision: p.viewing, ...words, choose: d.voice?.mode === 'choose', as: d.voice?.mode === 'displayName' ? null : d.voice?.name ?? null, passed: !!p.gatePassed,
-    reading: d.reading ? { id: d.reading.id, filed: !!d.reading.filed } : null,
+    reading: d.reading ? { id: d.reading.id, filed: !!d.reading.filed, read: !!d.reading.hasRead } : null,
     notes: (d.notes as any[]).filter((n) => (n.kind === 'comment' || n.kind === 'whole') && !n.removed).map((n) => ({ id: n.id, by: n.by, text: n.body, mine: !!n.mine, ...(n.anchor ? { anchor: n.anchor as Anchor } : {}) })),   // eslint-disable-line @typescript-eslint/no-explicit-any
   };
 }

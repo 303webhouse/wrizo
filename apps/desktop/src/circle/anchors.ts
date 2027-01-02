@@ -1,5 +1,5 @@
-// READ'S OWN ANCHORS (Fable, Jan 1, 4:57 am): the functions alone, letter for letter, without the schema lines; no new package.
-// From Read's packages/contracts/src/anchors.ts at 2ce99326d, lines 16-17, 18-19, 30-34, 36-52, 54-59, 60-65, 67-77, 79-84, 86-109. sha256 of those lines, joined by one line break: 8b8e29e2495ed307cd0a8aa591e2a90339e0d5ccd8fc0e2666b1395adef93ec0
+// COPIED FROM Read's packages/contracts/src/anchors.ts AT COMMIT c7d54d0: the functions alone, letter for letter, without the schema lines; no new package (Fable, Jan 1 and 2).
+// Its lines 16-17, 18-19, 30-34, 36-52, 54-59, 60-65, 67-77, 79-84, 86-109. sha256 of those lines, joined by one line break: 8b8e29e2495ed307cd0a8aa591e2a90339e0d5ccd8fc0e2666b1395adef93ec0
 
 /** Read's `Anchor`, which it infers from its schema; said here in plain types. */
 export interface Anchor { quote: string; before: string; after: string }

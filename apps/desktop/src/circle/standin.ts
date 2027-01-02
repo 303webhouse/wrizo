@@ -10,12 +10,14 @@ const ok = (body: unknown, status = 200) => ({ status, body });
 
 export function standIn(here: Here): Ask {
   const shop = exampleWorkshop('', ''), state = { pen: shop.pen as string | null, circles: [...shop.circles], left: new Set<string>() };
-  const readings = new Map<string, { id: string; signed: boolean; filed: boolean; notes: Record<string, unknown>[] }>();
+  const readings = new Map<string, { id: string; signed: boolean; filed: boolean; read?: boolean; notes: Record<string, unknown>[] }>();
   const answer: Ask = async (method, path, body) => {
     ((globalThis as { wrizoCircleAsked?: string[] }).wrizoCircleAsked ??= []).push(`${method} ${path.split('?')[0]}`);   // what was asked, for the checks
     const fault = circleFault(), b = (body ?? {}) as Record<string, string>;
     if (fault === 'slow') await new Promise((r) => setTimeout(r, 9500));
     if (fault === 'down') return ok({ error: 'read_unreachable' }, 503);
+    if (path.startsWith('/pieces/') && fault === 'signedout') return ok({ error: 'Not authenticated' }, 401);
+    if (path.startsWith('/pieces/') && fault === 'taken') return ok({ error: 'Not found' }, 404);
     const [route, query] = path.split('?'), seg = route!.split('/').filter(Boolean), is = (m: string, p: string): boolean => method === m && new RegExp(`^${p.replace(/:\w+/g, '[^/]+')}$`).test(route!);
     if ((fault === 'arrive' || !state.pen) && !is('GET', '/charter') && !is('POST', '/me/display-name') && !is('POST', '/me/charter-seen')) return ok({ error: 'read_arrival_needed' }, 409);
     const circles = state.circles.filter((c) => !state.left.has(c.id)), c = circles.find((x) => x.id === seg[1]);
@@ -62,7 +64,7 @@ export function standIn(here: Here): Ask {
       const words = s.text ?? s.first, quote = words.slice(0, words.indexOf(' ', 12));
       const theirs = mine?.filed ? [{ id: 'n_other', kind: 'comment', body: 'I would start the story here.', by: 'Noor Haddad', mine: false, anchor: { quote, before: '', after: words.slice(quote.length, quote.length + 40) } }] : [];
       return ok({ piece: { id: s.id, title: s.title, viewing: 'rv_example', body: { dialect: 'wrizo-page/1', text: words } }, voice: { mode: on.names === 'named' ? 'displayName' : on.names === 'blind' ? 'pseudonym' : 'choose', name: on.names === 'named' ? state.pen : 'Plain Heron' },
-        reading: mine ? { id: mine.id, filed: mine.filed } : null, notes: [...(mine?.notes ?? []), ...theirs] });
+        reading: mine ? { id: mine.id, filed: mine.filed, hasRead: !!mine.read || mine.filed } : null, notes: [...(mine?.notes ?? []), ...theirs] });
     }
     if (is('POST', '/pieces/:id/readings')) { const r = mine ?? { id: `rd-${piece}`, signed: !!(body as { signed?: boolean }).signed, filed: false, notes: [] }; readings.set(piece, r); return ok({ reading: { id: r.id } }); }
     if (is('POST', '/pieces/:id/readings/:rid/file')) {
@@ -71,9 +73,9 @@ export function standIn(here: Here): Ask {
       const f = body as { comments: { anchor: unknown; body: string }[]; whole?: string; signed?: boolean }, by = on?.names === 'named' || f.signed ? state.pen : 'Plain Heron';
       mine.filed = true; mine.notes = [...f.comments.map((c, i) => ({ id: `n_${i}`, kind: 'comment', body: c.body, by, mine: true, anchor: c.anchor })), ...(f.whole ? [{ id: 'n_whole', kind: 'whole', body: f.whole, by, mine: true, anchor: null }] : [])];
       (globalThis as { wrizoCircleFiled?: unknown }).wrizoCircleFiled = f;   // what left her browser, for the checks
-      return ok({ reading: { id: mine.id } });
+      return fault === 'lost' ? ok({ error: 'read_unreachable' }, 503) : ok({ reading: { id: mine.id } });   // 'lost': it was filed, and the answer never came
     }
-    if (is('POST', '/pieces/:id/read')) { if (!mine) return ok({ error: 'Not found' }, 404); if (s) { delete s.asks; } return ok({ reading: { id: mine.id } }); }
+    if (is('POST', '/pieces/:id/read')) { if (!mine) return ok({ error: 'Not found' }, 404); mine.read = true; if (s) { delete s.asks; } return ok({ reading: { id: mine.id } }); }
     return ok({ error: 'Not found' }, 404);
   };
   return async (method, path, body) => ({ ...(await answer(method, path, body)), address: 'https://read.example' });
