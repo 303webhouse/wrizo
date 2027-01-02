@@ -514,7 +514,9 @@ await withHarness(async (app) => {
   // The flash's two timers (1.2 s, 2.2 s) are held for this check alone, so the three shots are all of the brass at its full.
   await app.evalJs("(() => { window.__w8cReal = window.setTimeout; window.setTimeout = (f, ms, ...a) => (ms === 1200 || ms === 2200 ? 0 : window.__w8cReal.call(window, f, ms, ...a)); return true; })()");
   await app.typeKeys(' word');
-  await app.waitFor("/^url\\(\"blob:/.test(document.querySelector('.arbor2-fluid-flash')?.style.maskImage || '')", { label: 'W8c flash, bitmap mask', timeout: 4000 }).catch(() => {});
+  // SUCCESSOR (FIX, Jan 1: the rhizome is drawn anew: the page’s hole is a gradient, no longer a saved bitmap). The old line:
+  //> await app.waitFor("/^url\\(\"blob:/.test(document.querySelector('.arbor2-fluid-flash')?.style.maskImage || '')", { label: 'W8c flash, bitmap mask', timeout: 4000 }).catch(() => {});
+  await app.waitFor("/^linear-gradient\\(/.test(document.querySelector('.arbor2-fluid-flash')?.style.maskImage || '')", { label: 'W8c flash, bitmap mask', timeout: 4000 }).catch(() => {});
   await sleep(300);
   await app.evalJs("(() => { document.getAnimations().forEach((a) => { try { if (a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); else a.pause(); } catch {} }); return true; })()");
   const w8Pinned = await app.evalJs(PIN);
@@ -530,7 +532,9 @@ await withHarness(async (app) => {
   const gone = await app.screenshot();
   await styleOff('w8c-gone');
   // the mutant: the hole taken off the brass copy alone (no clip, no mask)
-  await styleOn('w8c-bare', '.arbor2-fluid-flash{ clip-path:none !important; mask-image:none !important; -webkit-mask-image:none !important; }');
+  // SUCCESSOR (FIX, Jan 1: nothing is drawn under the page now, so taking the hole off changes no pixel; the mutant cuts half the copy away instead, which the shots must see). The old line:
+  //> await styleOn('w8c-bare', '.arbor2-fluid-flash{ clip-path:none !important; mask-image:none !important; -webkit-mask-image:none !important; }');
+  await styleOn('w8c-bare', '.arbor2-fluid-flash{ clip-path:none !important; mask-image:linear-gradient(to right, transparent 50%, #000 50%) !important; -webkit-mask-image:linear-gradient(to right, transparent 50%, #000 50%) !important; }');
   await frames2(); await sleep(300);
   const bare = await app.screenshot();
   await styleOff('w8c-bare');
@@ -539,10 +543,16 @@ await withHarness(async (app) => {
   await app.evalJs("(() => { if (window.__w8cReal) window.setTimeout = window.__w8cReal; return true; })()");
   if (process.env.ARBOR_SHOTS) { fs.mkdirSync(process.env.ARBOR_SHOTS, { recursive: true }); [['brass-shown', shown], ['brass-gone', gone], ['mutant-bare', bare]].forEach(([k, s]) => fs.writeFileSync(path.join(process.env.ARBOR_SHOTS, `w8c-flash-${k}.png`), Buffer.from(s, 'base64'))); }
   const whole = s1 ? await regionCmp(shown, gone, s1.W) : null, bite = s1 ? await regionCmp(shown, bare, s1.W) : null;
-  const premise8 = clockPinned && !!s1 && !!s1b && /^url\("blob:/.test(s1.maskImage || '') && !!s1.clip && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip && !!whole && whole.over > 500;
-  ok('W8c [successor] the brass copy wears the living rhizome\'s own clip and bitmap mask (the same two strings, a drawn bitmap, unchanged across the shots), and the brass is on the screen',
+  // SUCCESSOR (FIX, Jan 1: the rhizome is drawn anew: the page’s hole is a gradient, no longer a saved bitmap). The old line:
+  //> const premise8 = clockPinned && !!s1 && !!s1b && /^url\("blob:/.test(s1.maskImage || '') && !!s1.clip && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip && !!whole && whole.over > 500;
+  const premise8 = clockPinned && !!s1 && !!s1b && /^linear-gradient\(/.test(s1.maskImage || '') && !!s1.clip && s1.maskImage === s1b.maskImage && s1.clip === s1b.clip && !!whole && whole.over > 500;
+  // SUCCESSOR (FIX, Jan 1: the rhizome is drawn anew: the page’s hole is a gradient, no longer a saved bitmap). The old line:
+  //> ok('W8c [successor] the brass copy wears the living rhizome\'s own clip and bitmap mask (the same two strings, a drawn bitmap, unchanged across the shots), and the brass is on the screen',
+  ok('W8c [successor] the brass copy wears the living rhizome\'s own clip and bitmap mask (the same two strings, the page’s hole as a gradient now, unchanged across the shots), and the brass is on the screen',
     premise8 && s1.sameAsLive, JSON.stringify({ clockPinned, w8Pinned, s1: s1 && { sameAsLive: s1.sameAsLive, opacity: s1.opacity }, whole: whole && { over: whole.over } }));
-  ok('W8c-M2 [successor] (mutant, the clip and mask taken off the brass copy): the picture changes, so the hole is really on it and the shots can see it',
+  // SUCCESSOR (FIX, Jan 1: nothing is drawn under the page now, so taking the hole off changes no pixel; the mutant cuts half the copy away instead, which the shots must see). The old line:
+  //> ok('W8c-M2 [successor] (mutant, the clip and mask taken off the brass copy): the picture changes, so the hole is really on it and the shots can see it',
+  ok('W8c-M2 [successor] (mutant, half the brass copy cut away by its mask): the picture changes, so the shots can see what its mask cuts',
     premise8 && !!bite && bite.over > 20, JSON.stringify({ premise8, bite: bite && { over: bite.over, max: bite.max } }));
   const fin = await app.evalJs(READ);
   ok('W7 nothing stored: localStorage holds no key or value naming the swap', !/arbor2-(still|live)|swap/.test(fin.ls), fin.ls.length);
