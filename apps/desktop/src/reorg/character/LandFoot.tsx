@@ -1,7 +1,7 @@
 // A PLACE'S FOOT IS ITS OWN MAP (VISUAL-B; house-place-brief-dec24.md): the Map painter that is there (studio/map/MapLand), with a window onto it, never a second one. This place stands in the middle with the orange
 // line under its name; a press on another turns the screen to it; the mark at the corner opens the Map. A Place on no Map has no foot.
 // (Fable, Jan 1, 2027: where this machine can draw the new map, the window is onto that one: studio/atlas/PlaceWindow.tsx. What stands below it is for a machine that cannot, and for a star chart or a town.)
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { liveBoxes } from '../../store/boxTombstones';
 import { boardName } from '../../store/entryText';
 import { landReach, landRecord } from '../../store/boardLand';
@@ -32,7 +32,7 @@ export default function LandFoot({ boxes: raw, strokes, title, cardId, openLabel
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  const boxes = liveBoxes(raw), land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
+  const boxes = useMemo(() => liveBoxes(raw), [raw]), land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
   if (!land?.held) return null;
   const openMap = (
     <button type="button" className="wz-who-tool wz-who-openmap" data-who-openmap="" aria-label={openLabel} title={openLabel} onClick={onOpenMap}>
@@ -45,7 +45,7 @@ export default function LandFoot({ boxes: raw, strokes, title, cardId, openLabel
     const places = boxes.flatMap((b) => { const sign = placeSign(boxes, b); return sign && sign.kind !== 'words' ? [{ id: b.id, name: sign.name }] : []; });
     return (
       <div className="wz-who-land" ref={ref} data-who-land="" data-new="">
-        <div className="wz-who-landsheet board-canvas"><Suspense fallback={null}><PlaceWindow boxes={raw} strokes={strokes} look={atlas} night={!!darkSheetInk(ref.current)} card={cardId} name={boardName(title, '')} onTurn={onTurn} /></Suspense></div>
+        <div className="wz-who-landsheet board-canvas"><Suspense fallback={null}><PlaceWindow cards={boxes} strokes={strokes} look={atlas} night={!!darkSheetInk(ref.current)} card={cardId} name={boardName(title, '')} onTurn={onTurn} /></Suspense></div>
         {/* the map takes a press where it is pressed; these are the same doors for the keyboard and for a voice that reads */}
         {places.map(({ id, name }) => <button key={id} type="button" className="wz-sr-only" data-who-place={id} aria-current={id === cardId ? 'true' : undefined} onClick={() => { if (id !== cardId) onTurn(id); }}>{name}</button>)}
         {openMap}

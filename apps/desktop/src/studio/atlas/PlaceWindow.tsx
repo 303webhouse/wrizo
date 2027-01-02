@@ -2,7 +2,6 @@
 // near this place, in the look her map has. Her hand moves it and her wheel brings it nearer; a press on another place turns the page to that one, and the map goes there. Nothing of hers is changed here.
 import { useEffect, useMemo, useRef } from 'react';
 import { landRecord } from '../../store/boardLand';
-import { liveBoxes } from '../../store/boxTombstones';
 import type { Box, Stroke } from '../../types';
 import { readAtlas } from './board';
 import { DEFS } from './defs';
@@ -14,12 +13,12 @@ const NONE = { l: 0, r: 0, t: 0, b: 0 }, nothing = () => {};
 /** how much of the map lies across the window: about a plot's width on a wide screen, less in a narrow one, so that names stay apart */
 const across = (wide: number): number => Math.min(1.6, Math.max(0.62, wide / 900));
 
-export default function PlaceWindow(p: { boxes: Box[]; strokes: Stroke[]; look: AtlasLook; night: boolean; card: string; name: string; onTurn: (card: string) => void }) {
+export default function PlaceWindow(p: { /** her Board's live Cards */ cards: Box[]; strokes: Stroke[]; look: AtlasLook; night: boolean; card: string; name: string; onTurn: (card: string) => void }) {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), over = useRef<SVGSVGElement>(null), line = useRef<HTMLElement>(null), stage = useRef<AtlasStage | null>(null);
   const now = useRef(p); now.current = p;
-  const map = useMemo(() => readAtlas({ boxes: p.boxes, strokes: p.strokes }), [p.boxes, p.strokes]);
+  const map = useMemo(() => readAtlas({ boxes: p.cards, strokes: p.strokes }), [p.cards, p.strokes]);
   // what she types on this page is read anew with every letter: the land is worked out again only when it is another land
-  const record = landRecord(liveBoxes(p.boxes).find((b) => b.kind === 'board-meta')?.land);
+  const record = landRecord(p.cards.find((b) => b.kind === 'board-meta')?.land);
   const landKey = `${record?.held ?? ''}|${record?.fine?.d ?? ''}|${record?.cover ?? ''}|${(record?.more ?? []).map((m) => `${m.at.join(',')}:${m.d}`).join('|')}|${JSON.stringify(map?.lines ?? [])}`;
   const things = useMemo(() => (map?.things ?? []).filter((t) => t.is !== 'card'), [map]), thingsKey = JSON.stringify(things), given = useRef({ land: '', things: '' });
   const night = p.night && !onPaper(p.look);
@@ -31,7 +30,7 @@ export default function PlaceWindow(p: { boxes: Box[]; strokes: Stroke[]; look: 
       act: nothing, word: nothing, open: nothing,
       choose: (id, at) => {
         if (!id) { s.pick(now.current.card); return; }   // a press beside every place: this one stays marked
-        if (id !== now.current.card) { if (now.current.boxes.some((b) => b.id === id && b.cardKind)) now.current.onTurn(id); else s.pick(now.current.card); return; }
+        if (id !== now.current.card) { if (now.current.cards.some((b) => b.id === id && b.cardKind)) now.current.onTurn(id); else s.pick(now.current.card); return; }
         const l = line.current; if (!l || !at) return; const r = h.getBoundingClientRect(), wide = Math.min(at.width, 150);
         l.style.transform = `translate(${((at.left + at.right) / 2 - r.left - wide / 2).toFixed(1)}px, ${(at.bottom - r.top + 1).toFixed(1)}px)`; l.style.width = `${wide.toFixed(1)}px`;
       },
