@@ -21,8 +21,10 @@ export const ZOOM = 1.6;
 export const ZOOM_GUTTER = 96;
 // never less than this past anything already standing over the stage's edge (the fixed strip reaches into the stage at 1100) [pageScale §2]
 export const ZOOM_CLEAR = 8;
-// the middle of the visible page; the band's stops are drawn from this same anchor (--tw-anchor) [pageScale §3]
-export const ZOOM_ANCHOR = 0.39;                             // the writing line's hold, as a fraction of the page column's height (Cursor's --anchor). Nick, Dec 30, 10:48 pm: "it should probably start a line or two above center because most writers have an aversion to perfectly centered text" (it was 0.6, then from Oct 25 the middle)
+// FREE WRITE'S LINE, as fractions of the page column's height. A fresh page begins at ZOOM_START, a line or two above the middle (Nick, Dec 30, 10:48 pm: "most writers have an aversion to perfectly centered text"); her line goes down the screen as she fills lines, and is held at ZOOM_ANCHOR, where
+// the eight or so lines she can read stand in the middle of the screen (Nick, Jan 1, 1:32 pm: "maybe the page needs to be centered a bit more so that the line I'm writing isn't the middle of the screen once I have a certain amount of lines written"). The band's stops are drawn from the line she is on (--tw-anchor) [pageScale §3]
+export const ZOOM_START = 0.39;
+export const ZOOM_ANCHOR = 0.6;
 
 // #133 - the page on a small screen: at SMALL_W and narrower it takes SMALL_SHARE of the stage's width; from LARGE_W it is the letter fit; between, it eases [pageScale §5]
 export const SMALL_W = 1600;

@@ -6,7 +6,7 @@ import { decorateEditorFor, decorateMarkdownForCard, readEditorPlainText, reveal
 import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hiddenMarksEditing';
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
-import { applyEmDash, bareDash, findEmDashTrigger } from '../../store/emDash';
+import { dashTyped } from '../../store/emDash';
 import { curls, curlTyped, dashBefore } from '../../store/curly';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
@@ -174,13 +174,9 @@ export function BoardCardPopup({
     el.addEventListener('pointerup', neutralizePen, penOpts);
 
     let composing = false;
-    // FX5 S7 — the em-dash trigger flag + the applyEmDash reentrancy guard,
-    // the SAME pair ForwardOnlyEditor.tsx's own drafting branch uses (see
-    // that file's own comment for the full "why beforeinput, why the
-    // guard" reasoning — not repeated here).
+    // what she just typed, read at beforeinput and used once by the next input: a space (a list may begin), and one character (the long dash, the curly quotes)
     let justTypedSpace = false;
     let justTypedOne = false;   // one character of hers just typed: what a curly quote looks at
-    let applyingEmDash = false;
     // FX6 S1 — the real, walkable undo/redo stack (store/textUndo.ts's own
     // header comment carries the full mechanism-choice + coalescing-
     // granularity + em-dash-shim-fold reasoning, the SAME shape
@@ -207,7 +203,7 @@ export function BoardCardPopup({
     const marks = attachHiddenMarkEditing({
       el,
       plainNow,
-      busy: () => composing || applyingEmDash,
+      busy: () => composing,
       commit: (r, kind) => {
         undoStack.record({ text: r.text, caret: r.caret }, kind);
         commit(r.text);
@@ -216,7 +212,6 @@ export function BoardCardPopup({
     });
 
     const onInput = () => {
-      if (applyingEmDash) return;
       let kind = pendingKind;
       let { plain, caret } = readEditorPlainText(rawText(), getCaretOffset(el));
       if (!composing) {
@@ -227,32 +222,17 @@ export function BoardCardPopup({
       }
       commit(plain);
       if (composing) return; // FX6 S1 — composed text records as ONE atomic step, at compositionend below
-      const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
       const spaced = justTypedSpace;
       justTypedSpace = false;
-      if (trigger) {
-        applyingEmDash = true;
-        const { applied } = applyEmDash(el, trigger.start, trigger.end);
-        applyingEmDash = false;
-        if (applied) {
-          // FX6 S1 — the em-dash shim, folded into the real stack: see
-          // ForwardOnlyEditor.tsx's own onInput comment for the full
-          // "boundary then atomic, why two record() calls" reasoning — the
-          // SAME two-step shape, verbatim.
-          undoStack.record({ text: plain, caret }, 'boundary');
-          const after = bareDash(readEditorPlainText(rawText(), getCaretOffset(el)).plain, trigger.start);
-          commit(after.text);
-          // FX5 S7 — see ForwardOnlyEditor.tsx's own onInput comment: the
-          // post-execCommand DOM caret lands short of where the writer's
-          // own typing actually was (right after the em dash, before the
-          // untouched trailing space and anything typed past it) — the
-          // ORIGINAL caret shifted left by (hyphen count - 1) is always
-          // correct, computed directly rather than trusted from the DOM.
-          const afterCaret = caret - (trigger.end - trigger.start) + 1 - after.cut;
-          undoStack.record({ text: after.text, caret: afterCaret, own: true }, 'atomic');
-          redecorate(after.text, afterCaret);
-          return;
-        }
+      // THE LONG DASH (store/emDash.ts): the Page's own two steps, so one Ctrl+Z gives the hyphens back
+      const long = justTypedOne && caret ? dashTyped(plain, caret - 1) : null;
+      if (long) {
+        justTypedOne = false;
+        undoStack.record({ text: plain, caret }, 'boundary');
+        commit(long.text);
+        undoStack.record({ text: long.text, caret: long.caret, own: true }, 'atomic');
+        redecorate(long.text, long.caret);
+        return;
       }
       // A LIST IN A CARD KEEPS THE PAGE'S KEYS (Fable, Dec 26; store/listKeys.ts): "1." and a space starts one, and one Ctrl+Z gives her characters back
       const started = spaced && caret !== null ? startList(plain, caret) : null;
@@ -326,7 +306,7 @@ export function BoardCardPopup({
     };
     // Enter makes the next item, or ends the list on an empty one; Tab and Shift + Tab move an item a level. On any other line the key goes on to do what it did.
     const onListKey = (e: KeyboardEvent): boolean => {
-      if (e.isComposing || composing || applyingEmDash || e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (e.isComposing || composing || e.ctrlKey || e.metaKey || e.altKey) return false;
       const enter = e.key === 'Enter' && !e.shiftKey;
       if (!enter && e.key !== 'Tab') return false;
       const o = getSelectionOffsets(el);
@@ -410,7 +390,7 @@ export function BoardCardPopup({
     // and shift+arrow could not extend one. revealAtCaret declines on a
     // non-collapsed selection, so selecting text on a card works.
     const onSelectionReveal = () => {
-      if (composing || applyingEmDash) return;
+      if (composing) return;
       marks.selectionChange();
       revealAtCaret(el, getCaretOffset, setCaretOffset);
     };

@@ -231,7 +231,7 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, ask
         <span className="wz-cf-line">
           {go && row.id === 'seat' && !target.gone && 'b' in row.value && row.value.b
             ? <button type="button" className="wz-cf-link wz-cf-go" data-card-link="" title={target.name} onClick={() => go((row.value as { e: string }).e, (row.value as { b: string }).b)}>{target.name}</button>
-            : <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>}
+            : <span className="wz-cf-link" data-card-link="" data-said={isKept(row.value) || (picture && target.name === '—') ? '' : undefined} data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>}
           {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
         </span>
         <button type="button" className="wz-cf-icon" aria-label={t('cardFieldClear').replace('{name}', () => name)} title={t('cardFieldClear').replace('{name}', () => name)}

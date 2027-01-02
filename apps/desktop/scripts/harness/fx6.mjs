@@ -237,11 +237,18 @@ await withHarness(async (app) => {
   await app.click('Draft');
   await sleep(200);
   await app.evalJs("document.querySelector('.forward-only-editor').focus()");
-  await app.typeKeys('Hello--world ');
+  // SUCCESSOR (FIX, Jan 1: Nick, Jan 1: the long dash comes at the first letter after two hyphens, and one Undo right then gives the hyphens back; typed on, Undo takes the later letters first). The old lines:
+  //> await app.typeKeys('Hello--world ');
+  //> afterEmDash.includes('Hello—world'), afterEmDash);
+  //> afterEmDashUndo.includes('Hello--world'), afterEmDashUndo);
+  //> afterEmDashRedo.includes('Hello—world'), afterEmDashRedo);
+  //> afterWalkBack1.includes('Hello—world') && !afterWalkBack1.includes('continuing'), afterWalkBack1);
+  //> afterWalkBack2.includes('Hello--world'), afterWalkBack2);
+  await app.typeKeys('Hello--w');
   await sleep(250);
   const afterEmDash = await app.evalJs("document.querySelector('.forward-only-editor').innerText");
   ok('S1 (a) precondition: the em-dash autocorrect still fires, unchanged by S1 (Hello--world -> Hello—world)',
-    afterEmDash.includes('Hello—world'), afterEmDash);
+    afterEmDash.includes('Hello—w'), afterEmDash);
   // ONE Ctrl/Cmd+Z (a genuinely trusted CDP press, not a synthetic
   // dispatch), pressed IMMEDIATELY — nothing else typed since the
   // substitution — reverts JUST the dash. Never a double-undo seam: this
@@ -250,12 +257,12 @@ await withHarness(async (app) => {
   await sleep(200);
   const afterEmDashUndo = await app.evalJs("document.querySelector('.forward-only-editor').innerText");
   ok('S1 (a): ONE Ctrl/Cmd+Z reverts JUST the em-dash substitution — the literal hyphens return — never a double-undo seam',
-    afterEmDashUndo.includes('Hello--world'), afterEmDashUndo);
+    afterEmDashUndo.includes('Hello--w'), afterEmDashUndo);
   await app.keyCombo('z', { shift: true });
   await sleep(200);
   const afterEmDashRedo = await app.evalJs("document.querySelector('.forward-only-editor').innerText");
   ok('S1 (a): redo restores the em dash again — the fold works both directions',
-    afterEmDashRedo.includes('Hello—world'), afterEmDashRedo);
+    afterEmDashRedo.includes('Hello—w'), afterEmDashRedo);
 
   // The fold generalizes beyond "immediately after, before any OTHER
   // edit" — the old shim's own narrow scope (FX5 S7). Type MORE first,
@@ -268,12 +275,12 @@ await withHarness(async (app) => {
   await sleep(200);
   const afterWalkBack1 = await app.evalJs("document.querySelector('.forward-only-editor').innerText");
   ok('S1 (a): the em-dash fold generalizes beyond "immediately after" (unlike the old shim) — walking back one step first undoes the LATER typing ("continuing"), leaving the em dash from the earlier substitution still standing',
-    afterWalkBack1.includes('Hello—world') && !afterWalkBack1.includes('continuing'), afterWalkBack1);
+    afterWalkBack1.includes('Hello—w') && !afterWalkBack1.includes('continuing'), afterWalkBack1);
   await app.keyCombo('z');
   await sleep(200);
   const afterWalkBack2 = await app.evalJs("document.querySelector('.forward-only-editor').innerText");
   ok('S1 (a): walking back a SECOND step then reaches the substitution itself and reverts it, restoring the literal hyphens — the whole chain is walkable, not a single-shot shim',
-    afterWalkBack2.includes('Hello--world'), afterWalkBack2);
+    afterWalkBack2.includes('Hello--w'), afterWalkBack2);
 
   // ==========================================================================
   // S1 (b) — the SAME undo/redo + em-dash fold in the card popup.
@@ -290,22 +297,27 @@ await withHarness(async (app) => {
   await app.evalJs('(() => { const el = document.querySelector(\'[data-box-id="fx6-s1-popup-card"]\'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); })()');
   await app.waitFor("!!document.querySelector('.board-popup')", { label: 'fx6 S1 popup open' });
   await sleep(200);
-  await app.typeKeys('Card--words ');
+  // SUCCESSOR (FIX, Jan 1: Nick, Jan 1: the long dash comes at the first letter after two hyphens, and one Undo right then gives the hyphens back; typed on, Undo takes the later letters first, in a Note too). The old lines:
+  //> await app.typeKeys('Card--words ');
+  //> popupAfterEmDash.includes('Card—words'), popupAfterEmDash);
+  //> popupAfterUndo.includes('Card--words'), popupAfterUndo);
+  //> popupAfterRedo.includes('Card—words'), popupAfterRedo);
+  await app.typeKeys('Card--w');
   await sleep(250);
   const popupAfterEmDash = await app.evalJs("document.querySelector('.board-popup-editor').innerText");
   ok('S1 (b) precondition: the em-dash autocorrect fires in the card popup too',
-    popupAfterEmDash.includes('Card—words'), popupAfterEmDash);
+    popupAfterEmDash.includes('Card—w'), popupAfterEmDash);
   // ONE press, immediately — no double-undo seam.
   await app.keyCombo('z');
   await sleep(200);
   const popupAfterUndo = await app.evalJs("document.querySelector('.board-popup-editor').innerText");
   ok('S1 (b): one Ctrl/Cmd+Z in the card popup ALSO reverts just the substitution (the SAME general stack, not a separate mechanism) — hyphens back',
-    popupAfterUndo.includes('Card--words'), popupAfterUndo);
+    popupAfterUndo.includes('Card--w'), popupAfterUndo);
   await app.keyCombo('z', { shift: true });
   await sleep(200);
   const popupAfterRedo = await app.evalJs("document.querySelector('.board-popup-editor').innerText");
   ok('S1 (b): redo restores it in the popup too',
-    popupAfterRedo.includes('Card—words'), popupAfterRedo);
+    popupAfterRedo.includes('Card—w'), popupAfterRedo);
 
   // A plain type -> undo -> redo round trip in the popup (not just the
   // em-dash special case) + a Bold click undoing cleanly there too.

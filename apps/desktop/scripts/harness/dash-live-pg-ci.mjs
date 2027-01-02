@@ -204,7 +204,9 @@ async function main() {
     await startServer('plain_check');
     const who = await ask('POST', '/auth/register', { email: 'plain@check.invalid', password: PASS, adult: true, code: INVITE });
     ok('P7 a login that may not make roles: the wall fails with its code only, and the app still serves',
-      /dash wall failed: 42501/.test(log) && /server listening/.test(log) && who.status < 300 && !/permission denied/i.test(log), J({ register: who.status, log: log.slice(0, 400) }));
+      // SUCCESSOR (Fable, Jan 1: the live app is such a login, and its boot now says in a word what is missing: scripts/dash-foundations.mjs). The old line, verbatim:
+      //> /dash wall failed: 42501/.test(log) && /server listening/.test(log) && who.status < 300 && !/permission denied/i.test(log), J({ register: who.status, log: log.slice(0, 400) }));
+      /dash wall failed: FOUNDATIONS/.test(log) && /server listening/.test(log) && who.status < 300 && !/permission denied/i.test(log), J({ register: who.status, log: log.slice(0, 400) }));
   } finally {
     await db.end().catch(() => {});
   }

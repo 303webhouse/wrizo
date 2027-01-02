@@ -265,7 +265,9 @@ await withHarness(async (app) => {
   })();
   //> ok('TH10 Arbor writes "Page Settings" and "Section Settings", and the Sources list wears the window\'s small capitals', cased.fold === 'Page Settings' && cased.button === 'Section Settings' && cased.panel === 'Section Settings' && !!cased.head && !!cased.ways && cased.head[1] === 'small-caps' && cased.head[0] === cased.ways[0], cased);
   // SUCCESSOR (FIX, Dec 31; Nick took Arbor's capitals away): the Sources list's head is in title case now, in the same face as the window's other heads.
-  ok('TH10 [successor] Arbor writes "Page Settings" and "Section Settings", and the Sources list\'s head is lettered as the window\'s other heads are, with no small capitals', cased.fold === 'Page Settings' && cased.button === 'Section Settings' && cased.panel === 'Section Settings' && !!cased.head && !!cased.ways && cased.head[1] === 'normal' && cased.ways[1] === 'normal' && cased.head[0] === cased.ways[0], cased);
+  // SUCCESSOR (FIX, Jan 1: Arbor’s headings are in capitals (the two settings heads); the button under them keeps its Title Case). The old line:
+  //> ok('TH10 [successor] Arbor writes "Page Settings" and "Section Settings", and the Sources list\'s head is lettered as the window\'s other heads are, with no small capitals', cased.fold === 'Page Settings' && cased.button === 'Section Settings' && cased.panel === 'Section Settings' && !!cased.head && !!cased.ways && cased.head[1] === 'normal' && cased.ways[1] === 'normal' && cased.head[0] === cased.ways[0], cased);
+  ok('TH10 [successor] Arbor writes "Page Settings" and "Section Settings", and the Sources list\'s head is lettered as the window\'s other heads are, with no small capitals', cased.fold === 'PAGE SETTINGS' && cased.button === 'Section Settings' && cased.panel === 'SECTION SETTINGS' && !!cased.head && !!cased.ways && cased.head[1] === 'normal' && cased.ways[1] === 'normal' && cased.head[0] === cased.ways[0], cased);
 
   ok('TH0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-win-themes' });

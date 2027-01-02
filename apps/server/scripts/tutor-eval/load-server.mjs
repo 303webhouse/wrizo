@@ -20,7 +20,8 @@ export function loadServer({ files = ['env.ts', 'asyncHandler.ts', 'logSafe.ts',
   const tmp = path.join(SERVER, `.tutor-eval-scratch-${process.pid}-${n++}`);
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  for (const rel of files) {
+  // (the wall stands on its foundations: whoever brings the one in has the other with it)
+  for (const rel of files.includes('dashWall.ts') && !files.includes('dashFoundations.ts') ? [...files, 'dashFoundations.ts'] : files) {
     const p = path.join(SERVER_SRC, rel);
     if (!fs.existsSync(p)) continue; // a file the tree does not have yet: the check that needs it reports that, loudly
     let src = fs.readFileSync(p, 'utf8');

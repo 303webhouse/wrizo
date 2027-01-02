@@ -15,7 +15,7 @@ import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { caretStood, getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
-import { applyEmDash, bareDash, findEmDashTrigger } from '../store/emDash';
+import { dashTyped, hyphensBefore } from '../store/emDash';
 import { curls, curlTyped, dashBefore } from '../store/curly';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
@@ -397,22 +397,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     // whenever the selection isn't inside the host (nothing to restore).
     if (freeEdit) {
       let composingDraft = false;
-      // FX5 S7 — the em-dash autocorrect's own trigger flag: only genuinely
-      // set when the JUST-PROCESSED edit was a plain typed space (checked at
-      // beforeinput, before the DOM mutates), never on a delete/paste/IME
-      // commit that happens to leave the caret sitting after an old,
-      // already-settled "--word " sequence elsewhere in the text. Without
-      // this guard, onInput's own trigger check would fire on ANY edit that
-      // exposes a matching pattern at the caret — including one the writer
-      // didn't just type (e.g. deleting forward text that had been un-
-      // corrected earlier via Undo).
+      // what she just typed, read at beforeinput (before the DOM changes) and used once by the next input: never set by a delete, a paste or a composed word, so an old "--" that a later edit leaves before her caret is not hers to change now
       let justTypedSpace = false;
       let justTypedOne = false;   // one character of hers just typed (not pasted, not composed): what a curly quote looks at
-      // Reentrancy guard: applyEmDash's own execCommand fires a SECOND,
-      // synchronous native 'input' event on `el` (confirmed — Chromium
-      // dispatches input synchronously inside execCommand) — without this,
-      // onInput would recurse into itself mid-substitution.
-      let applyingEmDash = false;
       // FX6 S1 — the real, walkable undo/redo stack (store/textUndo.ts's
       // own header comment carries the full root-cause diagnosis — the
       // SAME per-keystroke innerHTML rewrite this file's own onInput does
@@ -451,7 +438,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       const marks = attachHiddenMarkEditing({
         el,
         plainNow,
-        busy: () => composingDraft || applyingEmDash,
+        busy: () => composingDraft,
         commit: (r, kind) => {
           undoStack.record({ text: r.text, caret: r.caret }, kind);
           onChangeRef.current(r.text);
@@ -468,7 +455,6 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         return text === plain ? null : { text, caret: caret + text.length - plain.length };
       };
       const onInput = () => {
-        if (applyingEmDash) return; // the substitution's own synthetic input event — already handled below
         let kind = pendingKind;
         let { plain, caret } = readNative(composingDraft);
         let repaired = false;
@@ -483,49 +469,17 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         mk?.afterInput();
         onForwardRef.current?.();
         if (composingDraft) return; // FX6 S1 — composed text records as ONE atomic step, at compositionend below
-        // FX5 S7 — the em dash (Word convention): "--word " -> "—word ",
-        // via a SEPARATE execCommand substitution (store/emDash.ts) so
-        // undo reverts it as its own step, distinct from the keystroke
-        // that triggered it.
-        const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
+        // THE LONG DASH (store/emDash.ts; Nick, Jan 1): what she typed closes as its OWN step first and the swap records on top, so one Ctrl+Z gives the hyphens back, and they stay (the curly quotes' own order, below)
         const spaced = justTypedSpace;
         justTypedSpace = false;
-        if (trigger) {
-          applyingEmDash = true;
-          const { applied } = applyEmDash(el, trigger.start, trigger.end);
-          applyingEmDash = false;
-          if (applied) {
-            // FX6 S1 — the em-dash shim, folded into the real stack: the
-            // word+space just typed closes as its OWN 'boundary' step
-            // first (`plain`/`caret` here are the PRE-substitution text —
-            // hyphens intact, trailing space included), then the
-            // substitution itself records as a SEPARATE 'atomic' step on
-            // top — always its own isolated group, so ONE Ctrl/Cmd+Z
-            // reverts JUST the dash (back to `plain`, hyphens + space
-            // intact), never a bigger chunk of the preceding typing, and
-            // never a double-undo seam (see store/textUndo.ts's own header
-            // comment for the full reasoning).
-            undoStack.record({ text: plain, caret }, 'boundary');
-            const after = bareDash(readNative().plain, trigger.start);
-            onChangeRef.current(after.text);
-            // FX5 S7 — found live, not assumed: execCommand('insertText',
-            // ...) collapses the selection to right after the INSERTED em
-            // dash — the untouched trailing space that triggered this (and
-            // anything typed after it, for a fast typist) still sits AFTER
-            // that point, unaffected by the substitution, so reading the
-            // DOM's own post-command caret here would silently leave the
-            // caret one-or-more characters short of where the writer's own
-            // typing actually was, and the very next keystroke would land
-            // mid-word instead of appending. The correct target is
-            // computable directly from the ORIGINAL (pre-substitution)
-            // caret: the hyphen run (trigger.end - trigger.start chars)
-            // collapsed to exactly one em-dash character, so the original
-            // caret simply shifts left by (hyphen count - 1).
-            const afterCaret = caret - (trigger.end - trigger.start) + 1 - after.cut;
-            undoStack.record({ text: after.text, caret: afterCaret, own: true }, 'atomic');
-            redecorate(after.text, afterCaret);
-            return;
-          }
+        const long = justTypedOne && caret ? dashTyped(plain, caret - 1) : null;
+        if (long) {
+          justTypedOne = false;
+          undoStack.record({ text: plain, caret }, 'boundary');
+          onChangeRef.current(long.text);
+          undoStack.record({ text: long.text, caret: long.caret, own: true }, 'atomic');
+          redecorate(long.text, long.caret);
+          return;
         }
         // N-1 (numbered lists): "1." or "1)" and the space just typed, at the start of a line, becomes the list's marker. The typed characters close as their OWN step first and the marker records on top, so ONE Undo gives her "1. " back
         // (the em dash's own order, above). Only here, in the Draft editor: Free Write is forward-only and never rewrites what she wrote, and a script is another editor.
@@ -640,7 +594,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // proven Enter-handling pattern elsewhere in this codebase.
       // N-1: Enter makes the next item (or ends the list on an empty one), Tab and Shift+Tab move the numbered lines a level. A key that is not on a numbered line is not this one's and goes on to do what it did.
       const onListKeyDraft = (e: KeyboardEvent): boolean => {
-        if (e.isComposing || composingDraft || applyingEmDash || e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (e.isComposing || composingDraft || e.ctrlKey || e.metaKey || e.altKey) return false;
         const enter = e.key === 'Enter' && !e.shiftKey;
         if (!enter && e.key !== 'Tab') return false;
         const o = getSelectionOffsets(el);
@@ -661,7 +615,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // HER WORDS NEVER GO UNDER THE NOTE TEXTS (Fable, Dec 25, 8:03; reorg/footnotes.ts): Enter on a note's line, or a letter on an empty line under the notes, opens her line above them
       const drawnNotes = el.getElementsByClassName('md-note');   // a live list: a page with no note line costs a key nothing
       const aboveNotes = (under: boolean): boolean => {
-        if (!drawnNotes.length || composingDraft || applyingEmDash) return false;
+        if (!drawnNotes.length || composingDraft) return false;
         const o = getSelectionOffsets(el);
         if (!o) return false;
         const text = plainNow(), r = lineAboveNotes(text, Math.min(o.start, o.end, text.length), under);
@@ -677,7 +631,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       let took: { after: string; back: string; caret: number } | null = null, declined = '';
       const drawnSig = (): string => { const s = inkStrokesRef.current?.() ?? [], p = s.length ? s[s.length - 1].points[0] : null; return p ? `${s.length}:${p.x}:${p.y}` : ''; };
       const drawingKey = (e: KeyboardEvent): boolean => {
-        if (e.isComposing || composingDraft || applyingEmDash) return false;
+        if (e.isComposing || composingDraft) return false;
         const bare = !e.ctrlKey && !e.metaKey && !e.altKey;
         if (took) {
           const undoKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z';
@@ -772,7 +726,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // marks it landed on): the controller owns it, and its own pointer listeners.
       let lastCaret: number | null = null;   // where her caret last stood on the page (the Figures tab's acts are made there)
       const onSelectionReveal = () => {
-        if (composingDraft || applyingEmDash) return;
+        if (composingDraft) return;
         marks.selectionChange();
         if (rowsFor(el)) { snapFigures(el); const e = rowsSelectionEnds(el); if (e) { lastCaret = e.focus; caretStood(el, e.anchor, e.focus); } }   // a figure is one closed block: the caret and the ends of a selection stay off its lines (store/figureDraw.ts)
         // the rows re-decorate only the row the caret left and the row it entered; today's whole-page reveal never runs over rows
@@ -781,7 +735,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       };
       // A FIGURE LEAVES AS ONE (Fable's brief, tip 1): Backspace right below it, Delete right above it, or either with it selected takes all its lines and one line break, as one step of Undo. A press on it takes it whole.
       const onFigureKeyDraft = (e: KeyboardEvent) => {
-        if ((e.key !== 'Backspace' && e.key !== 'Delete') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || composingDraft || applyingEmDash) return;
+        if ((e.key !== 'Backspace' && e.key !== 'Delete') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || composingDraft) return;
         const ends = rowsSelectionEnds(el);
         if (!ends) return;
         const r = figureKeyRemoval(plainNow(), ends.anchor, ends.focus, e.key);
@@ -795,7 +749,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       };
       // The Figures tab's door (store/figureEdit.ts): its acts change the words as one step, wherever her caret was last (the tab's own fields hold the focus while she types in them)
       const giveBackDoor = takeFigureDoor((make, kind) => {
-        if (composingDraft || applyingEmDash) return false;
+        if (composingDraft) return false;
         const ends = rowsSelectionEnds(el);
         if (ends) lastCaret = ends.focus;
         const now = plainNow();
@@ -918,7 +872,11 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       }
       if (it.startsWith('insert')) {
         const data = e.data ?? ((it === 'insertParagraph' || it === 'insertLineBreak') ? '\n' : '');
-        if (data) handleTyped(it === 'insertText' && data.length === 1 && curls() ? curlFree(data) : data);
+        if (!data) return;
+        // the long dash in Free Write too (Nick, Jan 1): the hyphens are still in the word she is on, since nothing has closed it
+        const one = it === 'insertText' && data.length === 1, cut = one && wordRef.current.endsWith('-') ? hyphensBefore(derivedText(contentRef.current) + wordRef.current, data) : 0;
+        if (cut) { wordRef.current = wordRef.current.slice(0, -cut); handleTyped(`—${data === '-' ? '' : data}`); return; }
+        handleTyped(one && curls() ? curlFree(data) : data);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {

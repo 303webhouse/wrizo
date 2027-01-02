@@ -80,7 +80,7 @@ export function InterviewOnCard({ boxes, card, apply, addWords, linkName, sittin
     <div className="wz-said wz-said-oncard wz-interview" data-interview="">
       {sitting.q !== null && (<>
         <div className="wz-interview-q" data-interview-question=""><span className="wz-studio-tag">{COPY.asked}</span><span className="wz-interview-words">{sitting.q}</span></div>
-        <textarea className="wz-interview-answer" data-interview-answer="" aria-label={COPY.answer} placeholder={COPY.answer} rows={3} value={sitting.answer} onChange={(e) => { const v = e.target.value; change((s) => ({ ...s, answer: v })); }} />
+        <textarea data-curls="" className="wz-interview-answer" data-interview-answer="" aria-label={COPY.answer} placeholder={COPY.answer} rows={3} value={sitting.answer} onChange={(e) => { const v = e.target.value; change((s) => ({ ...s, answer: v })); }} />
         <div className="wz-interview-foot">
           <label className="wz-interview-into"><span>{COPY.into}</span><select data-interview-into="" value={sitting.into} onChange={(e) => { const v = e.target.value; change((s) => ({ ...s, into: v })); }}>
             <option value={WORDS}>{COPY.words}</option>

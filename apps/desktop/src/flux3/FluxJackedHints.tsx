@@ -55,7 +55,7 @@ export function LeaveX() {
       }
     };
     // a still pointer lets them go; one resting on them, or the keyboard on them, keeps them
-    const rest = () => { if ([ref.current, ask.current].some((b) => b && (b.matches(':hover') || b.matches(':focus-visible')))) still = window.setTimeout(rest, X_STILL_MS); else set(false); };
+    const rest = () => { if ([ref.current, ask.current, document.querySelector('.wz-dictate-mic')].some((b) => b && (b.matches(':hover') || b.matches(':focus-visible')))) still = window.setTimeout(rest, X_STILL_MS); else set(false); };
     const onMove = () => { if (!showing) set(true); window.clearTimeout(still); still = window.setTimeout(rest, X_STILL_MS); };
     const onKey = (e: KeyboardEvent) => { if (showing && isTypingKey(e)) set(false); };
     const onDown = (e: PointerEvent) => { if (e.pointerType !== 'mouse') onMove(); };   // a touch has no move: a tap brings them

@@ -109,7 +109,9 @@ try { await withHarness(async (app) => {
     // a fresh open, so this case stands on its own: the line at the hold, then a small scroll
     await settle();
     await open(null);
-    await wheel(-90);
+    // SUCCESSOR (FIX, Jan 1: her line is held lower now (at 60% of the page column, was 39%), so 90 px takes it under the foot of the page, where typing brings it back, as O9 reads; 60 px is the small scroll that leaves it in view). The old line:
+    //> await wheel(-90);
+    await wheel(-60);
     const s0 = await read();
     await type('q'); await sleep(600); await settle();
     const s1 = await read();

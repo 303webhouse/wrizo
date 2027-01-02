@@ -2202,7 +2202,7 @@ function PageEditorView({ id }: { id: string }) {
           // covers both styles — the threshold stays pure either way.
           rhizome={gateActive || unborn ? undefined : <DeskInstrument unitCount={wordCount(text)} text={text} seedKey={entry.id} paperRef={surfaceRef} glitch />}
           footTool={mode === 'journal' && !gateActive && !unborn && !titleSheet && !layoutPick && !built && instrumentNow !== 'ink'
-            ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose'), getting: dt('dictateGetting'), failed: dt('dictateFailed') }} /> : undefined}
+            ? <DictateButton key={id} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose'), getting: dt('dictateGetting'), failed: dt('dictateFailed') }} /> : undefined}
           dissolved={receded}
         >
           <ModeStage publishing={publishing} pageEnds={layingOut}

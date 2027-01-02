@@ -137,7 +137,9 @@ try {
       const why = await ev("(() => { const out = []; for (let e = document.querySelector('.desk-frame-stage .mode-page'); e && e !== document.documentElement; e = e.parentElement) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); out.push(String(e.className).split(' ')[0].slice(0, 22) + ' ' + Math.round(r.top) + ' m' + c.marginTop + ' p' + c.paddingTop + (c.position === 'static' ? '' : ' ' + c.position.slice(0, 3))); } const bar = document.querySelector('.chrome-top.sprint-nav'); out.push('bar ' + Math.round(bar.getBoundingClientRect().top) + '-' + Math.round(bar.getBoundingClientRect().bottom) + ' ' + getComputedStyle(bar).position); return out; })()");
       console.log(`  M7 ${theme} ${w}x${h} gap ${g.page - g.bar} ${J(why)}`);
       // (her Page's top as it stood, on 802c020eb: machina 108, Arbor 107, Flux 108, Nomad 114)
-      ok(`[${theme} ${w} x ${h}] M7 28 px of the desk above the Page are hers`, g.page <= { machina: 80, plateau: 79, flux: 80, nomad: 86 }[theme] + 1, g);
+      // SUCCESSOR (FIX, Jan 1: Arbor’s top bar is 2 px taller with its new letters: the 28 px of desk are still hers, and the Page starts 2 px lower). The old line:
+      //> ok(`[${theme} ${w} x ${h}] M7 28 px of the desk above the Page are hers`, g.page <= { machina: 80, plateau: 79, flux: 80, nomad: 86 }[theme] + 1, g);
+      ok(`[${theme} ${w} x ${h}] M7 28 px of the desk above the Page are hers`, g.page <= { machina: 80, plateau: 81, flux: 80, nomad: 86 }[theme] + 1, g);
       await shot(`middle-${theme}-${w}x${h}-short`);
     }
 

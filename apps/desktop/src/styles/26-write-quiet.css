@@ -6,6 +6,8 @@
   visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
 :root[data-wz-write] :is(.desk-frame-sliver-anchor, .desk-frame-tutor-anchor, .desk-frame-tutor-panel-anchor){ display:none !important; }
 :root[data-wz-write]:not([data-flux3-x]) .wz-walk-chip{ visibility:hidden !important; }
+/* (FIX, Jan 1) The microphone comes and goes with them: at rest it takes no Tab either, unless it is listening or has something to say. */
+:root[data-wz-write]:not([data-flux3-x]) .wz-dictate:not([data-dictate-says]) .wz-dictate-mic{ visibility:hidden !important; }
 
 /* ARBOR AND MACHINA'S DRESS for Wire In's X, prompt button, prompt card and B I U bar (Flux wears its own, flux3/flux-wirein.css): the same places and sizes, each theme's colours */
 :root[data-wz-write][data-theme='plateau']{ --wq-ground:#F6EFDF; --wq-ink:#2B1D12; --wq-edge:#8A7455; --wq-choice:#56632E; --wq-radius:3px; }

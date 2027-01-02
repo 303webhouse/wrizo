@@ -5,7 +5,7 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-page{ --nomad-corner:color-mix(in srgb, var(--nomad-ink) 42%, transparent); border:0; box-shadow:none;
   background:linear-gradient(var(--nomad-corner), var(--nomad-corner)) left top / 14px 1px no-repeat, linear-gradient(var(--nomad-corner), var(--nomad-corner)) left top / 1px 14px no-repeat,
     linear-gradient(var(--nomad-corner), var(--nomad-corner)) right top / 14px 1px no-repeat, linear-gradient(var(--nomad-corner), var(--nomad-corner)) right top / 1px 14px no-repeat; }
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:none; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:0 2px 0 transparent; }   /* (a clear one: 13-desk-frame.css, bits of letters left behind) */
 /* by night the land stands in front of the Page's foot. It takes no pointer; the menus (55), the count and the rail are over it */
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .desk-frame-stage--prose::after{ content:''; position:fixed; inset:0; z-index:2; background:var(--nomad-land, none) center bottom calc(-1 * var(--nomad-land-low, 0px)) / var(--nomad-land-size, cover) no-repeat; filter:brightness(var(--nomad-land-lit, 1)); pointer-events:none; }
 /* her words run on to the window's foot and go down behind the land as they scroll: the Page is as long as the window (--wz-page-run, DeskFrame.tsx) and keeps no margin at its foot. In Free Write the engine's own band thins them, above and below */

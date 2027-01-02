@@ -73,7 +73,7 @@ export function MarkBox({ entryId, rectAt }: { entryId: string; /** where a mark
         </button>
         <button type="button" data-mark-box-close="" aria-label={t('marksClose')} title={t('marksClose')} onClick={() => askMarks(entryId, { op: 'unbox' })}>{'×'}</button>
       </div>
-      <textarea ref={area} className="wz-markbox-words" data-mark-words="" rows={3} maxLength={Math.max(NOTE_CAP, row.note?.length ?? 0)} value={row.note ?? ''} aria-label={t('marksBoxLabel')}
+      <textarea data-curls="" ref={area} className="wz-markbox-words" data-mark-words="" rows={3} maxLength={Math.max(NOTE_CAP, row.note?.length ?? 0)} value={row.note ?? ''} aria-label={t('marksBoxLabel')}
         onChange={(e) => markNote(entryId, row.id, e.target.value)} />
     </div>,
     document.body,

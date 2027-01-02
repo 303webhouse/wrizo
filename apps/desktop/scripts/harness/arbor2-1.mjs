@@ -136,6 +136,7 @@ const VINES_AT = (fill, op) => `(() => { const f = document.querySelector('.wz-r
   return v.length > 0 && v.every((p) => getComputedStyle(p).fill === ${JSON.stringify(fill)}) && (${op == null ? 'true' : `!!g && Math.abs(Number(getComputedStyle(g).opacity) - ${op}) <= 0.02`}); })()`;
 const settle = (app, expr, label, timeout = 4000) => app.waitFor(expr, { timeout, label }).catch(() => {});
 const VINE_DAY_OLD = 'rgb(79, 107, 44)', VINE_DAY = 'rgb(94, 74, 46)', VINE_NIGHT = 'rgb(107, 81, 57)';
+const FLUID_NIGHT = 'rgb(90, 65, 43)';   // SUCCESSOR (FIX, Jan 1: Nick, "a darker brown that's visible but not dominate": the night rhizome is #5A412B; styles/arbor-v2.css). The drawn rhizome's rows read this; VINE_NIGHT stays the vines' own.
 // r20 (after the latency box turn 2026-11-05T02:49:21Z-03:03:50Z): THE FLASH is a brass copy of the vines in its own layer - svg.arbor2-vines-flash,
 // the field's next sibling, present only while data-flash is 'true' | 'fading' (RhizomeField's flashCopy) - its OPACITY rising (arbor2-flash-up,
 // 1.2 s) and falling (arbor2-flash-down, 2.2 s); the field itself never changes. This reads the overlay: its state, its vines' fills, its opacity
@@ -415,14 +416,17 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // SUCCESSOR H2b: by night, growing, the field is VISIBLE with its vines barely there - drawn as vines, every one the night brown
   // rgb(107, 81, 57), the vines' group at .75 (the read waits out the room's own 2.2 s colour change from the pick above).
   //>   await settle(app, VINES_AT(VINE_NIGHT, 0.75), 'night vines settled');
-  await settle(app, FLUID_AT(VINE_NIGHT, 0.75), 'night rhizome settled');
+  //> await settle(app, FLUID_AT(VINE_NIGHT, 0.75), 'night rhizome settled');
+  await settle(app, FLUID_AT(FLUID_NIGHT, 0.75), 'night rhizome settled');
   const h2rest19 = await state19(app);
   const f2r = h2rest19.field;
   //>   ok('H2b night, growing: the field is visible, its vines barely there (every vine rgb(107, 81, 57), the vines\' group at .75)',
   //>     !!f2r && f2r.vis !== 'hidden' && f2r.vinesAttr === 'true' && f2r.vines > 0 && f2r.fills.join() === VINE_NIGHT && f2r.groupOp != null && Math.abs(f2r.groupOp - 0.75) <= 0.02, JSON.stringify(f2r));
   const b2 = await app.evalJs(FLUID('.arbor2-fluid'));
-  ok('H2b [successor] night, growing: the rhizome is visible and barely there - its ink the night brown rgb(107, 81, 57), its canvas at .75, and nothing drawn on it but that brown and the twig\'s',
-    !!f2r && f2r.vis !== 'hidden' && fluidIs(b2, VINE_NIGHT, 0.75), JSON.stringify(b2));
+  //> ok('H2b [successor] night, growing: the rhizome is visible and barely there - its ink the night brown rgb(107, 81, 57), its canvas at .75, and nothing drawn on it but that brown and the twig\'s',
+  ok('H2b [successor] night, growing: the rhizome is visible and barely there - its ink the night brown rgb(90, 65, 43), its canvas at .75, and nothing drawn on it but that brown and the twig\'s',
+    //> !!f2r && f2r.vis !== 'hidden' && fluidIs(b2, VINE_NIGHT, 0.75), JSON.stringify(b2));
+    !!f2r && f2r.vis !== 'hidden' && fluidIs(b2, FLUID_NIGHT, 0.75), JSON.stringify(b2));
   await snap(app, 'item1-night-hidden-rhizome-rest');
   await crossGoal();
   const h2flash = await state(app);
@@ -453,7 +457,8 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   //>       && !!ov1 && ov1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && f2f.vines > 0 && f2f.fills.join() === VINE_NIGHT, JSON.stringify({ overlay: ov0, finished: ov1 && { op: ov1.op, anims: ov1.anims }, field: f2f }));
   ok('H2e [successor] at the goal: the brass copy stands over the rhizome - all it draws rgb(255, 152, 0), at opacity 1 once its rise is finished - and the rhizome\'s own ink stays brown',
     !!br0 && br0.flash === 'true' && br0.after === 'arbor2-fluid' && br0.ink > 0 && br0.off === 0 && br0.anims.some(([n]) => n === 'arbor2-flash-up')
-      && !!br1 && br1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && !!live1 && live1.color === VINE_NIGHT, JSON.stringify({ brass: br0, finished: br1 && { op: br1.op }, field: f2f && { vis: f2f.vis, flash: f2f.flash }, rhizome: live1 && { color: live1.color } }));
+      //> && !!br1 && br1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && !!live1 && live1.color === VINE_NIGHT, JSON.stringify({ brass: br0, finished: br1 && { op: br1.op }, field: f2f && { vis: f2f.vis, flash: f2f.flash }, rhizome: live1 && { color: live1.color } }));
+      && !!br1 && br1.op === 1 && !!f2f && f2f.vis !== 'hidden' && f2f.flash === 'true' && !!live1 && live1.color === FLUID_NIGHT, JSON.stringify({ brass: br0, finished: br1 && { op: br1.op }, field: f2f && { vis: f2f.vis, flash: f2f.flash }, rhizome: live1 && { color: live1.color } }));
   // H5 (Fable, Oct 29: "keep it off the prose column"): at the flash, the field's paint clip has a hole covering the whole page rect
   const h5 = await app.evalJs(`(() => {
     const f = document.querySelector('.wz-rhizome-field'), p = document.querySelector('.mode-page');
@@ -502,14 +507,17 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // SUCCESSOR H2d: after the fade the field is still visible and every vine is back to the night brown rgb(107, 81, 57), the vines' group
   // at .75 again (the read waits out the fade's 2.2 s colour change).
   //>   await settle(app, VINES_AT(VINE_NIGHT, 0.75), 'night vines back');
-  await settle(app, FLUID_AT(VINE_NIGHT, 0.75), 'night rhizome back');
+  //> await settle(app, FLUID_AT(VINE_NIGHT, 0.75), 'night rhizome back');
+  await settle(app, FLUID_AT(FLUID_NIGHT, 0.75), 'night rhizome back');
   const h2after19 = await state19(app);
   const f2a = h2after19.field;
   //>   ok('H2d after the fade: the field stays visible, back to brown (every vine rgb(107, 81, 57), the vines\' group at .75)',
   //>     !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && f2a.vines > 0 && f2a.fills.join() === VINE_NIGHT && f2a.groupOp != null && Math.abs(f2a.groupOp - 0.75) <= 0.02, JSON.stringify(f2a));
   const d2 = await app.evalJs(FLUID('.arbor2-fluid')), left = await app.evalJs("!document.querySelector('.arbor2-fluid-flash')");
-  ok('H2d [successor] after the fade: the rhizome stays visible, its ink the night brown rgb(107, 81, 57), its canvas at .75, and the brass copy is gone',
-    !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && fluidIs(d2, VINE_NIGHT, 0.75) && left === true, JSON.stringify({ rhizome: d2, brassGone: left }));
+  //> ok('H2d [successor] after the fade: the rhizome stays visible, its ink the night brown rgb(107, 81, 57), its canvas at .75, and the brass copy is gone',
+  ok('H2d [successor] after the fade: the rhizome stays visible, its ink the night brown rgb(90, 65, 43), its canvas at .75, and the brass copy is gone',
+    //> !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && fluidIs(d2, VINE_NIGHT, 0.75) && left === true, JSON.stringify({ rhizome: d2, brassGone: left }));
+    !!f2a && f2a.vis !== 'hidden' && f2a.flash === 'false' && fluidIs(d2, FLUID_NIGHT, 0.75) && left === true, JSON.stringify({ rhizome: d2, brassGone: left }));
   const perSec = Math.max(0, ...log.map(([t]) => log.filter(([u]) => u >= t && u < t + 1000).length - 1));
   ok('H2 flash budget: the web changes state <= 3 times in any second (true -> fading -> false)', perSec <= 3 && log.map((x) => x[1]).join('>').includes('true>fading>false'), JSON.stringify(log));
 

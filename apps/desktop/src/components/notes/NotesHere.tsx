@@ -70,7 +70,7 @@ export function NotesHere({ pageId, onOpen, head, places, quiet }: { pageId: str
     <section className="wz-notes-here" data-notes-here="">
       {head && <div className="wz-graft-gh wz-notes-here-head"><span data-notes-here-head="">{head}</span></div>}
       {/* first a blank note she can type in at once (Fable, Dec 25, 3:11 am): Enter keeps it, and so does leaving it; a blank one keeps nothing */}
-      <textarea ref={field} className="wz-notes-here-blank" data-notes-here-blank="" rows={2} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
+      <textarea data-curls="" ref={field} className="wz-notes-here-blank" data-notes-here-blank="" rows={2} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')}
         onChange={(e) => setWords(e.target.value)} onBlur={keep} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); keep(); } }} />
       {here.length > 0 && (
         <ul className="wz-links-list wz-notes-here-list">

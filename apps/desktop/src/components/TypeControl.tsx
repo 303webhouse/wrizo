@@ -116,7 +116,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
   const defaultLabel = t('typeFaceDefault').replace('{face}', defaultName);
   const defaultRow = (current: boolean, onPick: () => void) => (
     <li key="__default" role="option" aria-selected={current} data-current={current ? 'true' : 'false'} data-default="true" data-sample={sample || undefined} className="wz-type-row" style={{ fontFamily: 'var(--font-prose)' }} title={defaultLabel} aria-label={defaultLabel} onClick={onPick}>
-      {defaultLabel}
+      <span className="wz-type-name">{defaultLabel}</span>
     </li>
   );
   const pickRow = (name: string) => {
@@ -148,7 +148,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
     return (
       <li key={`device:${name}`} role="option" aria-selected={isCurrent(name)} data-current={isCurrent(name) ? 'true' : 'false'} data-device="true" data-missing={missing ? 'true' : undefined} data-sample={sample || undefined}
         className="wz-type-row" style={{ fontFamily: faceStack(deviceFace(name)) }} onClick={() => onPick(name)}>
-        {name}{missing && <span className="wz-type-note">{t('typeFaceMissing')}</span>}
+        <span className="wz-type-name">{name}</span>{missing && <span className="wz-type-note">{t('typeFaceMissing')}</span>}
       </li>
     );
   });
@@ -279,7 +279,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
                 className="wz-type-row"
                 style={{ fontFamily: f.stack }}
                 onClick={() => pickRow(f.name)}
-              >{f.name}</li>
+              ><span className="wz-type-name">{f.name}</span></li>
             ))}
             {deviceRows((n) => n === brassKey, pickDevice)}
             {addRow()}
@@ -309,7 +309,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
               className="wz-type-row"
               style={{ fontFamily: f.stack }}
               onClick={() => { void ensureFaceLoaded(f.name); onPickFace(storedFaceFor(f)); setOpen(false); }}
-            >{f.name}</li>
+            ><span className="wz-type-name">{f.name}</span></li>
           ))}
           {deviceRows((n) => face?.source === 'device' && face.name === n, (n) => { onPickFace(deviceFace(n)); setOpen(false); })}
         </ul>

@@ -127,7 +127,9 @@ const media = [...css.matchAll(/@media[^{]*\{([\s\S]*?\})\s*\}/g)].flatMap((m) =
 const r4Scan = (text) => {
   const lo = []; let dp = 0, bf = '';
   for (const ch of text) {
-    if (ch === '{') { if (dp === 0) { const sel = bf.trim(); if (sel && !/^@(keyframes|font-face|media|container)/.test(sel)) for (const part of topSplit(sel)) { const x = part.trim(); if (x && !x.startsWith(':root[data-arbor2]') && !x.startsWith(':root[data-wz-writing') && !/^\.arbor2-|^html\[data-wz-writing/.test(x)) lo.push(x); } } dp++; bf = ''; }
+    // SUCCESSOR (Fable, Jan 1, 2027: the two edges of the hole in the rhizome are registered numbers, so that they glide; @property is no selector). The old line, verbatim:
+    //> if (ch === '{') { if (dp === 0) { const sel = bf.trim(); if (sel && !/^@(keyframes|font-face|media|container)/.test(sel)) for (const part of topSplit(sel)) { const x = part.trim(); if (x && !x.startsWith(':root[data-arbor2]') && !x.startsWith(':root[data-wz-writing') && !/^\.arbor2-|^html\[data-wz-writing/.test(x)) lo.push(x); } } dp++; bf = ''; }
+    if (ch === '{') { if (dp === 0) { const sel = bf.trim(); if (sel && !/^@(keyframes|font-face|media|container|property)/.test(sel)) for (const part of topSplit(sel)) { const x = part.trim(); if (x && !x.startsWith(':root[data-arbor2]') && !x.startsWith(':root[data-wz-writing') && !/^\.arbor2-|^html\[data-wz-writing/.test(x)) lo.push(x); } } dp++; bf = ''; }
     else if (ch === '}') { dp--; bf = ''; }
     else if (dp === 0) bf += ch;
   }
@@ -165,8 +167,13 @@ ok('R4b off the flag the size input stands bare in its row (the wrapper and its 
 //>   && ['400', '500'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
 //>   && ['latin-wght-normal', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-ext-wght-italic'].every((f) => css.includes(`url('@fontsource-variable/eb-garamond/files/eb-garamond-${f}.woff2')`)) && (css.match(/size-adjust:108%/g) || []).length === 4
 //>   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
-ok('R4b Arbor Sans is Alegreya Sans from this origin, drawn 6% larger, six blocks (400, 500, 700), and Alegreya Sans itself its four; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 14
-  && ['400', '500', '700'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
+// SUCCESSOR (Fable, Jan 1, 2027; Nick, 1:48 pm: "Let's go with Afacad Flux. I'm kind digging a bit more stylized sans serif for Arbor"). The old line, verbatim:
+//> ok('R4b Arbor Sans is Alegreya Sans from this origin, drawn 6% larger, six blocks (400, 500, 700), and Alegreya Sans itself its four; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 14
+//>   && ['400', '500', '700'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
+//>   && ['latin-wght-normal', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-ext-wght-italic'].every((f) => css.includes(`url('@fontsource-variable/eb-garamond/files/eb-garamond-${f}.woff2')`)) && (css.match(/size-adjust:108%/g) || []).length === 4
+//>   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
+ok('R4b Arbor Sans is Afacad Flux from this origin, drawn 16% larger, two blocks (every weight in one file, latin and latin-ext) with its licence beside it; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 6
+  && ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/afacad-flux-${r}-wght-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/afacad-flux-${r}-wght-normal.woff2`, import.meta.url))) && fs.existsSync(new URL('../../public/fonts/arbor2/OFL-afacad-flux.txt', import.meta.url)) && (css.match(/size-adjust:116%/g) || []).length === 2
   && ['latin-wght-normal', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-ext-wght-italic'].every((f) => css.includes(`url('@fontsource-variable/eb-garamond/files/eb-garamond-${f}.woff2')`)) && (css.match(/size-adjust:108%/g) || []).length === 4
   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
 const woff = fs.readFileSync(new URL('../../public/fonts/arbor2/alegreya-sans-latin-400-normal.woff2', import.meta.url));
