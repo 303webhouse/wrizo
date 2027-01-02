@@ -1,5 +1,5 @@
 // WORKSHOP'S RIGHT SIDE, WIRED (WEAVE; Fable, Dec 30, 10:56 pm and Jan 1, 2:19 am). Slices A and B against the builders' stand-in (circle/standin.ts), pressed as she would. In Machina, wide.
-//   W1  coming in: a writer Read does not know is asked what to call her, sees the charter, and is then at the bare table
+//   W1  coming in: a writer Read does not know is asked what to call her, sees the charter, and then has the window she had pressed for
 //   W2  she starts a circle that reads blind: the link stands there, and at its table her page says Yours
 //   W3  she joins by an invitation: she sees whose and how it reads before she joins
 //   W4  she sends a Page: the window names who will see it, and shuts when it has gone
@@ -28,8 +28,8 @@ await hand('CIRCLE-WIRE-JAN1', 11, async (k) => { const { app, ev, ok } = k; awa
   ok('W10 unknown to Read and pressed, she is asked her name', /call you/i.test(named ?? ''), named);
 
   await workshop('new', null, undefined, false); await k.press('[data-circle-start]', 700); await sleep(500); const first = await win(); await k.press('[data-circle-win=arrive] input', 200); await type('Wren'); await k.press('[data-circle-win=arrive] [type=submit]', 900);
-  const inside = await ev("[!!document.querySelector('[data-circle-win]'), !!document.querySelector('[data-circle-start]')]");
-  ok('W1 asked what to call her, with the charter; then the bare table', /call you/i.test(first ?? '') && /How We Read Here/i.test(first ?? '') && !inside[0] && inside[1], [first, inside]);
+  const inside = await ev("[document.querySelector('[data-circle-win]')?.getAttribute('data-circle-win') ?? null, !!document.querySelector('[data-circle-start]')]");
+  ok('W1 asked what to call her, with the charter; then what she had pressed for', /call you/i.test(first ?? '') && /How We Read Here/i.test(first ?? '') && inside[0] === 'start' && inside[1], [first, inside]);
 
   await workshop('none'); await k.press('[data-circle-start]', 600); await k.press('[data-circle-win=start] input', 200); await type('Blind Oars'); await k.press('.wz-circle-kinds button:nth-child(2)', 300); await k.press('[data-circle-win=start] [type=submit]', 900);
   const link = await ev("document.querySelector('.wz-circle-link')?.innerText ?? null"); await k.press('[data-circle-win=invite] .wz-circle-win-acts button[type=button]', 900);
