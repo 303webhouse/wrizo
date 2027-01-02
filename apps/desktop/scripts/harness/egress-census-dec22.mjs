@@ -112,7 +112,9 @@ const SETTINGS = {
   // (POLISH, Dec 24, the verse page: `lineNumbers`, a yes or no; no words of hers.)
   //> 'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineNumbers', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
   // (Fable, Dec 24, L117: the yes is asked of reorg/pageSetupScope.ts, lineNumbersOn, which reads that one key and hands on a yes or a no)
-  'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  //> 'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  // (Fable, Jan 2, 2027: `born`, a number: the size the app began the Page at, so that a size nobody picked is not taken for hers. No words of hers.)
+  'reorg/publishing.ts': ['born', 'face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
   'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'mobile/Companion.tsx': ['name'],                  // (MOBILE-B, Dec 24; Fable, the L118 join) the Page's own name, at the head of the pad she writes on
   'store/pageExport.ts': ['name', 'template'],

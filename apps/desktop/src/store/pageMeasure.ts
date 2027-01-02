@@ -20,6 +20,7 @@ import { keepLast, type LineUnit } from './pageBreaks';
 import { mlaName, pageSetupOf, type PageSetup } from './proseDoc';
 import { WORD_FACE, WORD_POINTS, WORD_SINGLE, headingPoints, marginsOf, paperOf, wordSingle } from './pageGeometry';
 import { rosterFace } from './fontRoster';
+import { fileSize } from './pageDefaults';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
 import { numberFigures } from './figureNumbers';
@@ -215,6 +216,7 @@ export class LetterPage {
     Object.assign(this.host.style, { position: 'relative', fontFamily: dress.family, fontSize: `${dress.sizePx * FINE}px`, lineHeight: String(dress.lineHeight), width: wide, minWidth: wide, maxWidth: wide,
       flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontKerning: 'none', fontVariantLigatures: 'none' });
     (dress.headsPx ?? []).forEach((px, k) => this.host.style.setProperty(`--wz-h${k + 1}`, `${px * FINE}px`));
+    this.host.style.setProperty('--wz-in', `${36 * PT_PX * FINE}px`);   // (15-boards-connected.css)
     document.body.appendChild(this.root);
   }
 
@@ -449,7 +451,7 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const parts: DocPart[] = entries.map((x) => ({
     // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
     id: x.id, text: heads(x) ? asTitleText(x.text ?? '') : withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
-    points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
+    points: fileSize(x.pageSettings) ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     ...(buildsItself(x) || buildsContents(x) ? { built: true } : {}),
     ...(menuTypeOf(x.id) === 'poem' ? { poem: true, ...(collection ? { ownPage: true } : {}) } : {}),
     ...(book !== null && (x.pageSettings?.level ?? 0) <= book ? { ownPage: true } : {}),

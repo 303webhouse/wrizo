@@ -5,6 +5,7 @@ import { readFigures, type Figure } from './figures';
 import { guideOf } from './citePrinter';
 import type { LineUnit } from './pageBreaks';
 import { PT_PX, dressKey, type Dress, type Laid } from './pageMeasure';
+import { letterRoom } from './pageGeometry';
 
 /** A figure's block by its lines (first and last, both inside it) and the height it takes on the page, in the copy's px. */
 export interface FigBlock { from: number; to: number; h: number }
@@ -37,7 +38,7 @@ function measure(f: Figure, out: OutFigure, dress: Dress): number {
     const n = Math.max(out.head.length, ...out.rows.map((r) => r.length), 0);
     if (n) {
       const room = (dress.widthPx / PT_PX) * 20, long = (s: string) => [...s].length;
-      const want = Array.from({ length: n }, (_, k) => Math.max(3, ...[out.head, ...out.rows].map((r) => long(r[k] ?? ''))) * 120 + 240);
+      const want = Array.from({ length: n }, (_, k) => Math.max(3, ...[out.head, ...out.rows].map((r) => long(r[k] ?? ''))) * letterRoom(dress.sizePx / PT_PX) + 240);
       const over = want.reduce((a, w) => a + w, 0);
       const cols = (over > room ? want.map((w) => Math.floor((w * room) / over)) : want).map((t) => (t / 20) * PT_PX * FINE);
       const table = el('table', `border-collapse:collapse;table-layout:fixed;width:${cols.reduce((a, w) => a + w, 0)}px;border-top:${PT_PX * FINE}px solid;border-bottom:${PT_PX * FINE}px solid`);

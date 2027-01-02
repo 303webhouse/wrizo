@@ -1,6 +1,6 @@
 import type { JournalEntry } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
-import { getUserPageDefaults, newPageSize as bornAt } from '../store/pageDefaults';
+import { bornSize, getUserPageDefaults } from '../store/pageDefaults';
 import { isArbor2 } from './flag';
 
 // A PAGE BORN BY A ROAD THAT DOES NOT PASS THROUGH bornPageSettings (her first Page of all, a folder of notes brought in, a Note made a Page): it carries its theme's size from birth, its other settings taken the way the app
@@ -13,6 +13,7 @@ export function newPageSize(e: JournalEntry, asked = false): JournalEntry {
   if (e.pageType === 'board') return e;
   if (e.pageSettings && typeof e.pageSettings.size === 'number') return e;
   if (asked && document.documentElement.getAttribute('data-theme') !== 'plateau') return e;
-  e.pageSettings = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK), size: asked ? OLD_ARBOR : bornAt() };
+  const hers = asked ? null : getUserPageDefaults();
+  e.pageSettings = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK), ...(asked ? { size: OLD_ARBOR } : hers?.size !== undefined ? { size: hers.size, born: hers.born ?? 0 } : bornSize()) };   // (the size she set with "Set as my default" wins here too)
   return e;
 }

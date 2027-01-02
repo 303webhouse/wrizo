@@ -17,6 +17,7 @@ import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { pageBodyPlain, exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { borrowedName, firstLine, poemLine } from '../store/entryText';
+import { fileSize } from '../store/pageDefaults';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { triggerDownload } from '../store/download';
@@ -263,6 +264,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const web = annot ? sourceHtml(asWritten, paper === 'mla' ? '1in' : '.5in') : asWritten;
     // her Title Page is no prose, but its lines have places (at the left, at the right, in the middle), and a web page keeps them too
     const sheeted = isTitlePage(e) ? markdownToHtml(files.src) : '';   // ('' for an empty one: it still counts as holding nothing)
+    const points = fileSize({ size: e.pageSettings?.size, born: e.pageSettings?.born });   // the size she picked; none: each file's own
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
@@ -305,7 +307,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       } } : {}),
       ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null, as?: readonly PubViewPart[]) => fields(indexAs(ids, plan, true, as)) } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : story ? { face: STORY_FACE_NAME[story], dress: true as const } : {}),
-      ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
+      ...(points ? { size: points } : {}),
       ...pageKeys(e),
     });
   });

@@ -202,6 +202,13 @@
 .wz-letter-measure .md-h4{ font-size:var(--wz-h4, 1.15em); }
 .wz-letter-measure .md-h5{ font-size:var(--wz-h5, 1.08em); }
 .wz-letter-measure .md-h6{ font-size:var(--wz-h6, 1.03em); }
+/* ... and a list, a quotation, an indented block and a tab as far in as the files do: half an inch each, whatever her size (--wz-in). On her page they stand in by her letters' size, a third as far, so a listed paragraph held more words a line there than in the file (Fable, Jan 2, 2027) */
+.wz-letter-measure .forward-only-editor, .wz-letter-measure .md-tab-in{ tab-size:var(--wz-in, 2em); }
+.wz-letter-measure .md-block{ padding-left:var(--wz-in, 2em); }
+.wz-letter-measure .md-quote{ padding:0 var(--wz-in, .9em); border-left:0; font-style:normal; }
+.wz-letter-measure .md-bullet, .wz-letter-measure .md-number{ padding-left:var(--wz-in, 1.4em); text-indent:calc(-1 * var(--wz-in, 1.4em)); }
+.wz-letter-measure .md-bullet::before, .wz-letter-measure .md-number::before{ width:var(--wz-in, 1.4em); min-width:0; padding-right:0; }
+.wz-letter-measure .md-line.md-in{ width:calc(100% - var(--lv, 0) * var(--wz-in, 2em) - 1px); }
 /* The floating +/- beside a selected heading: an overlay (position:fixed), so it moves nothing; placed by PageEditor where it covers no word. */
 .wz-heading-pop{ position:fixed; z-index:30; display:flex; gap:2px; padding:2px; background:var(--ink-900); border:1px solid var(--ink-border); border-radius:var(--radius-sm); }
 .wz-heading-pop-btn{ width:24px; height:20px; padding:0; font:600 13px/1 var(--font-ui); color:var(--text-mid); background:none; border:0; border-radius:var(--radius-sm); cursor:pointer; }

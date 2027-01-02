@@ -87,6 +87,8 @@ export interface PageSettings {
   // NOT added to PAGE_SETTINGS_FALLBACK, for the reason kind and styleGuide are not. `size` is the number of POINTS.
   face?: StoredFace;
   size?: number;
+  // the size the app began this Page at (store/pageDefaults.ts): while `size` is still that number she has picked none, and her files take Word's 12. Absent on every Page from before Jan 2, 2027, whose files keep its own size.
+  born?: number;
   // PAGE TEMPLATES (docs/plans/page-templates.md) - which lens draws this page's text: an Outline, a Bibliography or a Title Page.
   // Absent, never null, on every page that never chose (Blank takes no setting; a Screenplay is `pageType: 'script'`). The TEXT is the
   // truth and the template only a lens, so losing this key leaves a readable Draft page. NOT dress: like `kind` it is a fact about THIS

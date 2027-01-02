@@ -49,17 +49,20 @@ function dressOnly(v: PageSettings | null): PageSettings | null {
 
 // A PAGE BORN NOW starts at the size whose lines hold about as many letters as a page of Word's (Times New Roman at 12: about 97; a Google Doc in Arial at 11 the same), in its theme's own letters (Nick, Jan 1, 2027; it was 11 in every
 // theme, where a line of Arbor's Garamond held 123): 14 in Arbor (94), 13 in Flux (99), 12 in Machina (101), Nomad and Fugue (95). A page that already exists keeps its size (an absent one reads PAGE_SIZE_DEFAULT, 12), so nothing is
-// rewritten and no field is new; the writer's own default dress comes first, with its own size if it set one, else the app's floor (PAGE_SETTINGS_FALLBACK) [pageDefaults §3]
+// rewritten; `born` says that the size is where the app began it and no pick of hers (fileSize, below); the writer's own default dress comes first, with its own size if it set one, else the app's floor (PAGE_SETTINGS_FALLBACK) [pageDefaults §3]
 const BORN_SIZE: Readonly<Record<string, number>> = { plateau: 14, flux: 13, machina: 12, nomad: 12, volant: 12 };
 const NO_THEME = 11;   // (read where no theme stands: a check in Node)
-/** A size a Page is born at, now or before, never says that the writer picked it. */
-export const everBornAt = (n: number): boolean => n === NO_THEME || Object.values(BORN_SIZE).includes(n);
+/** What her files set this Page in: the size she picked. undefined where she has picked none, and a file then takes its own, Word's 12: 14 in Arbor's Garamond is the SCREEN's twelve (94 letters a line, as a file's Times at 12 has 97), and a
+ *  manuscript in 14 points is no one's wish (Fable, Jan 2, 2027). A Page from before that day has no `born`, and prints in its own size as it did. */
+export const fileSize = (s?: Pick<PageSettings, 'size' | 'born'> | null): number | undefined => (s?.size !== undefined && s.size === s.born ? undefined : s?.size);
 // the theme is read off the document (data-theme at the desk, data-dress on the phone), as the flag is read off the URL: this file imports no react and no theme store
 const themeHere = (): string => (typeof document === 'undefined' ? '' : document.documentElement.getAttribute('data-theme') ?? document.documentElement.getAttribute('data-dress') ?? '');
 export const newPageSize = (theme: string = themeHere()): number => BORN_SIZE[theme] ?? NO_THEME;
+/** The size a Page begins at here, and that it is where it began. */
+export const bornSize = (): Pick<PageSettings, 'size' | 'born'> => { const at = newPageSize(); return at === NO_THEME ? { size: at } : { size: at, born: at }; };
 export function bornPageSettings(): PageSettings {
   const d = defaults;
-  return { ...wholePageSettings(d), size: d?.size ?? newPageSize() };
+  return { ...wholePageSettings(d), ...(d?.size === undefined ? bornSize() : {}) };   // (a size she set with "Set as my default" comes with the rest of it, a pick or not as it was)
 }
 
 /** Synchronous read, for the birth path. Null when the writer has never
