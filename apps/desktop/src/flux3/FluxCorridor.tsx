@@ -23,6 +23,8 @@
 //     after the pace effect ran (flux-v3.css is a dynamic import) is never left running.
 //   - AT SPEED a lime frame shows (never a score), asked of the flash budget like every flash.
 //   - THE POP: a brass tint and one brass frame flying past, ~0.3 s, once per milestone (FluxCheckpointPop sends 'flux3-pop'); one change through the flash budget.
+//   - PAST THE SPEED OF LINES (Nick, Dec 21 and Jan 2; hyper/): from rate 5.2 to 7.4 the frames and rails give way to light drawn out along the way, and a milestone reached in it opens a nebula. It is drawn in a
+//     worker; this file only tells it the speed, on the tick that sets it, and the milestone. Slowing down it comes back the same way, so at rest the corridor stands as it did.
 //   - THE GLOW (Nick, Nov 9 3:43 pm): it BUILDS as she nears her goal. It reads the same progress as the Glitch bar's units (useGoalProgress over WORD_GOAL, as the bar, the burst edge and the pop
 //     do), is 0 at the start of a lap and none when no goal is set, and at the goal reaches the ruled recipe: --f3-goal-glow, #57D0F5 at 12% at the centre, 4% at 55%, none at the edge, never above
 //     14%. One static gradient; only its opacity follows progress (the after-a-goal hold, the 40% floor and the easing are in the constants GLOW_*).
@@ -37,6 +39,7 @@ import { tryFlash } from '../store/flashBudget';
 import { useWritingGoal } from '../store/writingGoal';
 import { useWritingSettings } from '../store/writingSettings';
 import { useGoalProgress, WORD_GOAL } from '../components/WritingIncentives';
+import type { Hyper } from './hyper/hyper';
 
 export const PACE = {
   tickMs: 250,       // the speed is set at most this often (4 Hz)
@@ -72,6 +75,7 @@ export const GLOW_SETTLE_MS = 3000;   // then eases down this long to the floor
 export const GLOW_FLOOR = 0.4;        // and from her first goal on never falls under 40% for this session (memory only: nothing is saved)
 export const GLOW_EASE_MS = 1200;     // a change in her count eases over this
 const STEP_S = 1.1;          // a frame's step from one slot to the next at playbackRate 1 (flux-v3.css flux3-cor-step: keep the two in step)
+const HYPER_ASK = 3;         // the rate at which the part past the speed of lines is fetched (hyper/hyper.ts): well before it is wanted
 const MAX_RATE = 8;          // the playbackRate of a held quickish pace (W1: was 5, at 12 keys a second)
 // the playback rate she is heading for: the top while her pace is held at holdKps or more (W1: earned by holding, the climb is climbPerSec's); under it the slope as ever (5 rate per 12 keys a second), minRate at least
 export const rateFor = (pace: number, held = false): number => (held ? MAX_RATE : Math.max(PACE.minRate, Math.min(pace, PACE.holdKps) * (PACE.climbFrom / PACE.kneeKps)));
@@ -181,20 +185,38 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     // column made DeskFrame measure the page's room as 0 (the page, clipped to 0, hid every line she typed; frames found it, Nov 9). Fixed: it takes the window, the ground and all, and moves nothing.
     el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;contain:strict;z-index:0;background:#020C10;';
     stage.prepend(el);
-    // her writing line: the glow and the quiet lane centre on it (read once and on a resize, never per key)
-    const place = () => { const r = stage.getBoundingClientRect(); el.style.setProperty('--cor-line-y', `${Math.round(r.top + r.height * 0.55)}px`); };
+    // her writing line: the glow and the quiet lane centre on it. The stage is measured once and on a resize, never per key; where her line stands in it the Typewriter has already written on the page's column (--tw-anchor, the line's
+    // top; since Jan 1 it goes down from a little above the middle), and that is only read, on the corridor's own tick (the box's event 'cor-line', below). A screenplay has no such column: 55%, as before.
+    let top = 0, high = 0, said = '', sized = '';
+    const line = () => {
+      const col = stage.querySelector<HTMLElement>('.mode-pagecol[data-zoom="true"]'), at = col?.style.getPropertyValue('--tw-anchor') ?? '', lh = col?.style.getPropertyValue('--tw-lh') ?? '';
+      const now = `${at}|${lh}|${top}|${high}`;
+      if (now === said) return;
+      said = now;
+      const a = parseFloat(at);
+      el.style.setProperty('--cor-line-y', `${Math.round(top + (a > 0 ? (high * a) / 100 + (parseFloat(lh) || 0) * 0.5 : high * 0.55))}px`);
+      if (!(a > 0) || sized === `${lh}|${high}`) return;
+      sized = `${lh}|${high}`;   // (how wide and how high her line is: asked when its height or the window's has changed, and then once)
+      el.style.setProperty('--cor-line-h', lh);
+      el.style.setProperty('--cor-line-w', `${Math.round(stage.querySelector('.forward-only-editor')?.getBoundingClientRect().width ?? 0)}px`);
+    };
+    const place = () => { const r = stage.getBoundingClientRect(); top = r.top; high = r.height; line(); };
     place();
+    el.addEventListener('cor-line', line);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
     ro?.observe(stage);
     window.addEventListener('resize', place);
     setBox(el);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', place); el.remove(); setBox(null); };
+    return () => { ro?.disconnect(); window.removeEventListener('resize', place); el.removeEventListener('cor-line', line); el.remove(); setBox(null); };
   }, [scrollRef]);
 
   useLayoutEffect(() => {
     if (!box) return;
     if (still) box.setAttribute('data-still', ''); else box.removeAttribute('data-still');
   }, [box, still]);
+
+  const sky = useRef<HTMLDivElement | null>(null);   // where the picture past the speed of lines goes
+  const hyper = useRef<Hyper | null>(null);
 
   // THE PACE: one timestamp per key; one tick every PACE.tickMs
   useEffect(() => {
@@ -213,6 +235,20 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     // the slow-down in hand: when it began, the frames' own time then, how far it goes (in that time), from what speed, and its two parts
     let plan: { at: number; from: number; dist: number; r0: number; hold: number; down: number; land: boolean } | null = null;
     let wasHeld = false;     // the slow-down in hand, or the run just begun, came out of a held climb
+    // past the speed of lines (hyper/): told the speed while there is anything of it to see, and the tunnel's own lines give way by as much
+    let asked = false, gone = false, told = 0, past: ((r: number) => number) | null = null;
+    const tellHyper = () => {
+      if (rate >= HYPER_ASK && !asked) {
+        asked = true;
+        void import('./hyper/hyper').then((m) => { if (gone || !sky.current) return; past = m.hyperAt; hyper.current = m.hyperIn(box, sky.current, () => { hyper.current = null; box.style.removeProperty('--wire'); }); }).catch(() => undefined);
+      }
+      if (!hyper.current || !past) return;
+      hyper.current.line();
+      if (rate === told || (told === 0 && past(rate) === 0)) return;
+      told = rate;
+      hyper.current.rate(rate);
+      box.style.setProperty('--wire', (1 - 0.96 * past(rate)).toFixed(3));
+    };
     const STEP = STEP_S * 1000;
     // the FRAMES' animations only (CSSAnimation). The glow's opacity TRANSITION lives in the same box: stopping every animation at rest froze it mid-ease (the harness read its target at 0.40 and its
     // opacity stuck at 0.95 for ten seconds)
@@ -268,6 +304,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       if (rate === 0) rest();   // already there
     };
     const tick = () => {
+      box.dispatchEvent(new Event('cor-line'));
       const now = performance.now();
       while (keys.length && now - keys[0] > PACE.windowMs) keys.shift();
       const average = keys.length / (PACE.windowMs / 1000);
@@ -313,18 +350,20 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       }
       const f = fast ? average >= PACE.limeKps * 0.75 : average >= PACE.limeKps;
       if (f !== fast && (!f || tryFlash('f3-corridor'))) { fast = f; if (f) box.setAttribute('data-fast', ''); else box.removeAttribute('data-fast'); }
+      tellHyper();
     };
     document.addEventListener('keydown', onKey, { capture: true, passive: true });
     // the corridor stands still until she types: its animations start PAUSED (css), and [data-run] runs them
     const iv = window.setInterval(tick, PACE.tickMs);
-    return () => { document.removeEventListener('keydown', onKey, { capture: true }); window.clearInterval(iv); window.clearTimeout(settle); box.removeAttribute('data-fast'); box.removeAttribute('data-run'); };
+    return () => { document.removeEventListener('keydown', onKey, { capture: true }); window.clearInterval(iv); window.clearTimeout(settle); box.removeAttribute('data-fast'); box.removeAttribute('data-run'); gone = true; hyper.current?.end(); hyper.current = null; box.style.removeProperty('--wire'); };
   }, [box, still]);
 
   // THE POP: brass for POP_MS, once per milestone (FluxCheckpointPop asked the flash budget before it sent this)
   useEffect(() => {
     if (!box || still) return undefined;
     let off = 0;
-    const onPop = () => {
+    const onPop = (e: Event) => {
+      hyper.current?.milestone((e as CustomEvent<{ goal?: boolean } | null>).detail?.goal === true);   // flying past the speed of lines, a milestone opens a nebula
       box.setAttribute('data-pop', '');
       window.clearTimeout(off);
       off = window.setTimeout(() => box.removeAttribute('data-pop'), POP_MS);
@@ -345,6 +384,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
   };
   return createPortal(
     quiet || !hologram ? null : <>
+      <div className="flux3-cor-wire">
       <svg className="flux3-cor-rails" viewBox={`0 0 ${VBW} ${VBH}`} preserveAspectRatio="none" aria-hidden="true">
         <path className="flux3-cor-fan" d={rails} />
         <path className="flux3-cor-ribs" d={ribs} />
@@ -352,6 +392,8 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       {frames.map((n) => <i key={n} className="flux3-cor-frame" data-slot={n} style={vars(n) as React.CSSProperties} />)}
       <i className="flux3-cor-frame" data-kind="lime" style={vars(0) as React.CSSProperties} />
       <i className="flux3-cor-frame" data-kind="brass" />
+      </div>
+      <div className="flux3-cor-sky" ref={sky} />
       <div className="flux3-cor-lane" />
       <i className="flux3-cor-glow" data-glow={glow.toFixed(3)} style={{ opacity: glow, ['--glow-ease' as string]: `${glowEase}ms` }} />
     </>,

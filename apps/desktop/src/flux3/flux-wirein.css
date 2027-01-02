@@ -93,6 +93,11 @@
 @keyframes flux3-cor-pass{ from{ transform:scale(.4); opacity:.9; } to{ transform:scale(1.4); opacity:0; } }
 :root[data-wirein][data-theme='flux'] .flux3-corridor[data-pop]{ --c-line:var(--c-brass); }
 /* the quiet lane: the FRAMES AND RAILS thin in a soft oval around her words (the ground's own colour, no box, no band), so their motion never crosses the line she is writing. It sits under the glow */
+/* past the speed of lines (hyper/): the tunnel's own lines give way (--wire, set with the speed, four times a second at most) to one small picture stretched over the window; out of sight, and nothing to draw, until then */
+:root[data-wirein][data-theme='flux'] .flux3-cor-wire{ position:absolute; inset:0; opacity:var(--wire, 1); transition:opacity .25s linear; }
+:root[data-wirein][data-theme='flux'] .flux3-cor-sky{ position:absolute; inset:0; }
+:root[data-wirein][data-theme='flux'] .flux3-hyper{ position:absolute; inset:0; width:100%; height:100%; display:block; visibility:hidden; }
+:root[data-wirein][data-theme='flux'] .flux3-corridor[data-hyper] .flux3-hyper{ visibility:visible; }
 :root[data-wirein][data-theme='flux'] .flux3-cor-lane{ position:absolute; inset:0;
   background:radial-gradient(ellipse 46% 15% at 50% var(--cor-line-y, 55%), var(--f3-term-ground) 0%, color-mix(in srgb, var(--f3-term-ground) 70%, transparent) 55%, transparent 100%); }
 /* the glow: the ONE token (--f3-goal-glow), centred on her writing line, ABOVE the lane. Its box is tall enough to reach the window's top and bottom whichever side of the middle her line stands (a shorter box left a hard edge at the top). Its opacity is her progress toward the goal (0 at the start of a lap, 1 at the goal): it builds */
@@ -113,6 +118,7 @@
    Fixed to the window, nothing moves the page */
 :root[data-wirein][data-theme='flux'] .flux3-pop{ position:fixed; left:0; right:0; top:87%; z-index:70; pointer-events:none; display:flex; justify-content:center; gap:.6em;
   font:700 14px/1 var(--f3-chrome-font, 'Chakra Petch', sans-serif); letter-spacing:.3em; animation:flux3-pop-in 2s ease-out 1 forwards; }
+:root[data-wirein][data-theme='flux']:has(.flux3-corridor[data-hyper]) .flux3-pop{ text-shadow:0 0 3px #020C10, 0 0 8px #020C10, 0 0 14px #020C10; }   /* over the light, its letters keep the dark they were drawn on */
 :root[data-wirein][data-theme='flux'] .flux3-pop > span{ display:inline-block; min-width:1ch; text-align:center; color:var(--f3-room-quiet, #7FA8A0); }
 :root[data-wirein][data-theme='flux'] .flux3-pop > span[data-on='true']{ color:var(--f3-lime); }
 :root[data-wirein][data-theme='flux'] .flux3-pop > span[data-new='true']{ color:#FF9800; animation:flux3-pop-letter .3s ease-out 1; }
