@@ -39,7 +39,9 @@ function serve() {
 }
 const LOOKS = [
   { id: 'machina', name: 'Machina', hers: 'Source Sans 3', size: '19px', app: 'IBM Plex Sans' },
-  { id: 'plateau', name: 'Arbor', hers: 'EB Garamond', size: '22px', app: 'EB Garamond' },
+  // SUCCESSOR (Fable, Jan 1, 2027: Nick's letters for Arbor's menus, Afacad Flux, are the phone's too; her own words stay in EB Garamond). The old line, verbatim:
+  //> { id: 'plateau', name: 'Arbor', hers: 'EB Garamond', size: '22px', app: 'EB Garamond' },
+  { id: 'plateau', name: 'Arbor', hers: 'EB Garamond', size: '22px', app: 'Arbor Sans' },
   { id: 'flux', name: 'Flux', hers: 'Crimson Pro', size: '21px', app: 'Chakra Petch' },
   { id: 'nomad', name: 'Nomad', hers: 'Figtree', size: '18px', app: 'Figtree' },
 ];

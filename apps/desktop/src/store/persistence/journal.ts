@@ -131,7 +131,7 @@ export interface JournalPageSeed {
   orderIndex?: number;
 }
 
-export function createJournalPage(seed?: JournalPageSeed): JournalEntry {
+export function createJournalPage(seed?: JournalPageSeed, asked = false): JournalEntry {   // (`asked`: the checks' own door, below)
   const now = new Date().toISOString();
   const createdAt = seed?.createdAt ?? now;
   const entry: JournalEntry = {
@@ -141,7 +141,7 @@ export function createJournalPage(seed?: JournalPageSeed): JournalEntry {
     source: 'page',
     // AB3 S4 — the Journal/Catch door: this page homes in the Journal.
     origin: 'journal',
-    // birth from defaults: a COPY taken at birth, so a later change to the defaults never re-dresses written pages; a page the app itself births (no seed) is born at 11 pt, a seeded call (the harness seam, a fixture) as it asks - the writer's defaults or nothing [persistence §7]
+    // birth from defaults: a COPY taken at birth, so a later change to the defaults never re-dresses written pages; a page the app itself births (no seed) is born at its theme's size, a seeded call (the harness seam, a fixture) as it asks - the writer's defaults or nothing [persistence §7]
     pageSettings: seed ? (getUserPageDefaults() ?? undefined) : bornPageSettings(),
     createdAt,
     updatedAt: createdAt,
@@ -183,7 +183,7 @@ export function createJournalPage(seed?: JournalPageSeed): JournalEntry {
   // the wall clock unconditionally, so whatever was assigned here never
   // survived the very next line. A fixture needing rows in a recency order
   // touches them through `wrizoTouchInOrder`, which makes the order real.
-  newPageSize(entry);   // ARBOR v2 MOCKUP r17: a page born under the flag starts at 11 pt (../../arbor2/newPageSize.ts)
+  newPageSize(entry, asked);   // a Page is born at its theme's size (../pageDefaults.ts)
   saveJournalEntry(entry);
   return entry;
 }
@@ -214,7 +214,7 @@ if (typeof window !== 'undefined') {
   // at `stored` in the seam block below.)
   (window as unknown as { wrizoCreateJournalPage?: unknown }).wrizoCreateJournalPage =
     durableSeam((seed?: JournalPageSeed) => {
-      const born = createJournalPage(seed);
+      const born = createJournalPage(seed, !!seed);
       return getJournalEntry(born.id) ?? born;
     });
 }
@@ -233,7 +233,7 @@ export function createBinderPage(binderId: string, pageType: NonNullable<Journal
     // AB3 S4 — a project door: this page homes in the project; the Journal
     // never sees it (no journal listing, no journal count).
     origin: 'project',
-    pageSettings: bornPageSettings(),   // TOOLS #14: born at 11 pt
+    pageSettings: bornPageSettings(),   // its theme's size (../pageDefaults.ts)
     createdAt: now,
     updatedAt: now,
   };

@@ -101,7 +101,9 @@ await withHarness(async (app) => {
     await sleep(400);
     const born = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => ({ id: e.id, size: e.pageSettings && e.pageSettings.size }))");
     const fresh = born.filter((e) => !had.includes(e.id));
-    ok(`L3 [${name}]: a new Page is born at 11 pt`, fresh.length === 1 && fresh[0].size === 11, { fresh });
+    // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor, 13 in Flux, 12 in Machina, Nomad and Fugue, a line as long as Word's; it was 11 in every theme). The old line, verbatim:
+    //> ok(`L3 [${name}]: a new Page is born at 11 pt`, fresh.length === 1 && fresh[0].size === 11, { fresh });
+    ok(`L3 [${name}]: a new Page is born at ${{ plateau: 14, flux: 13 }[theme] ?? 12} points`, fresh.length === 1 && fresh[0].size === ({ plateau: 14, flux: 13 }[theme] ?? 12), { fresh });
   }
 });
 

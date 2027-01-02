@@ -9,6 +9,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { shownPlanId } from '../../store/planShowing';
 import { wordCount } from '../../store/wordCount';
 import { firstPlainLine } from '../../store/entryText';
+import { fileSize } from '../../store/pageDefaults';
 import { getPref, prefsVersion, setPref, subscribePrefs } from '../prefsSaved';
 import { cleanName, colorHex, colorSlot, partsOfDoc, standIn, type Part } from '../parts';
 import { styleGuideOf, menuTypeOf } from '../docSettings';
@@ -69,7 +70,8 @@ function setupOf(page: JournalEntry): PresetSetup | undefined {
   if (s.headers) out.headers = { on: !!s.headers.on };   // on or off only: the header's TEXT is hers (Fable, Dec 9)
   if (s.footers) out.footers = { on: !!s.footers.on };
   if (s.face) out.face = s.face;
-  if (typeof s.size === 'number') out.size = s.size;
+  const size = fileSize(s);   // (a size she picked: one the app began the Page at is each theme's own again)
+  if (size !== undefined) out.size = size;
   return Object.keys(out).length ? out : undefined;
 }
 

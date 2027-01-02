@@ -438,7 +438,7 @@ export function dressForNext(docId: string): Partial<PageSettings> | null {
   if (!set || isAutoSet(set)) return null;
   const rows = partIdsOfDoc(docId).map((id) => peekJournalEntry(id)).filter((e) => !!e && e.pageType !== 'script' && !e.pageSettings?.template).reverse();
   if (!rows.length) return null;
-  const out: Record<string, unknown> = { size: rows[0]!.pageSettings?.size ?? PAGE_SIZE_DEFAULT };
+  const out: Record<string, unknown> = { size: rows[0]!.pageSettings?.size ?? PAGE_SIZE_DEFAULT, born: rows[0]!.pageSettings?.born ?? 0 };   // (a size she picked there is a pick here: 0 is no size)
   for (const k of ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers'] as const) out[k] = (rows.find((e) => !isOwn(e!.pageSettings, k)) ?? rows[0])!.pageSettings?.[k] ?? PAGE_SETTINGS_FALLBACK[k];
   if (rows[0]!.pageSettings?.face) out.face = rows[0]!.pageSettings.face;
   return JSON.parse(JSON.stringify(out)) as Partial<PageSettings>;

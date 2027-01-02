@@ -374,7 +374,9 @@ await withHarness(async (app) => {
     await toMode(app, key);
     const probe12 = await wordProbe();
     ok(`C4/C5 (${label}) [word-probe successor, 12 pt]: the same probe at 12 pt - a double-click at the measured position of a word SELECTS THAT WORD`,
-      !!probe12.word && probe12.sel === probe12.word && !!probeAt.px && !!probe12.px && probe12.px > probeAt.px, JSON.stringify({ at11: probeAt, at12: probe12 }));
+      // SUCCESSOR (FIX, Jan 2: L139B, a new Page is born at 14 in Arbor, not 11, so 12 pt now draws smaller than the Page as born). The old line:
+//>       !!probe12.word && probe12.sel === probe12.word && !!probeAt.px && !!probe12.px && probe12.px > probeAt.px, JSON.stringify({ at11: probeAt, at12: probe12 }));
+      !!probe12.word && probe12.sel === probe12.word && !!probeAt.px && !!probe12.px && Math.abs(probeAt.px / probe12.px - 14 / 12) < 0.02, JSON.stringify({ at11: probeAt, at12: probe12 }));
   }
 
   // ==========================================================================

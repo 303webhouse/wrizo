@@ -85,7 +85,7 @@
 .wz-who-kin-initial{ font-family:var(--font-mono); font-weight:700; font-size:54px; color:#B9AF94; }
 :root[data-theme='machina'] .wz-who-kin small{ display:block; font-size:15px; color:var(--who-quiet); }
 /* the right: what names them, and their years */
-.wz-who-right{ display:grid; grid-template-rows:minmax(0,max-content) max-content; align-content:start; gap:38px; min-width:0; min-height:0; padding-right:6px; }
+.wz-who-right{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,max-content) max-content; align-content:start; gap:38px; min-width:0; min-height:0; padding-right:6px; }
 .wz-who-said{ display:flex; flex-direction:column; min-height:0; }
 .wz-who-lines{ flex:1 1 auto; min-height:0; overflow-y:auto; }
 :root[data-theme='machina'] .wz-who .wz-said-grouphead{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin:16px 0 8px; padding:0; border:0; background:none; color:var(--who-quiet); font-family:var(--font-mono); font-weight:600; font-size:16px; line-height:1.2; cursor:pointer; }
@@ -280,6 +280,7 @@
   :root[data-theme] .wz-split-who .wz-who.beside .wz-who-family .wz-who-chart{ --kw:76px; --kh:76px; --kg:36px; margin-top:12px; }
   .wz-split-who .wz-who.beside .wz-who-family{ margin-top:18px; }
   .wz-split-who .wz-who.beside .wz-who-offer{ font-size:16px; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-split-who .wz-who.beside[data-who-kind='place']:has(> .wz-who-cast > .wz-who-land[data-new]){ grid-template-rows:auto minmax(0,1fr) minmax(200px, 34%); }   /* the new map is a map here too, not a strip */
 }
 @container who-column (max-width:999.98px){
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-split-who .wz-who.beside{ display:grid; grid-template-columns:clamp(150px, 27%, 206px) minmax(0,1fr); grid-template-rows:repeat(8, max-content); align-content:start; gap:0 18px; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:92px; padding:0 2px 0 0; }
@@ -298,6 +299,8 @@
   .wz-split-who .wz-who.beside .wz-who-stand:not(.on, :hover, :focus-visible) .wz-who-castname{ visibility:hidden; }
   :root[data-theme] .wz-split-who .wz-who.beside .wz-who-family .wz-who-chart{ --kw:64px; --kh:64px; --kg:36px; margin-top:4px; }
   .wz-split-who .wz-who.beside .wz-who-offer{ margin-top:8px; font-size:14.5px; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-split-who .wz-who.beside[data-who-kind='place']:has(> .wz-who-cast > .wz-who-land[data-new]){ grid-template-rows:repeat(7, max-content) minmax(230px, 1fr); align-content:stretch; scroll-padding-bottom:0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-split-who .wz-who.beside[data-who-kind='place'] > .wz-who-cast:has(> .wz-who-land[data-new]){ position:relative; height:auto; max-height:440px; }
   :root[data-theme='machina'] .wz-split-who .wz-who.beside .wz-cf-facts > .wz-cf-row{ grid-template-columns:96px minmax(0,1fr); }
   :root[data-theme='machina'] .wz-split-who .wz-who.beside .wz-cf-row > dt{ letter-spacing:.04em; }
   .wz-split-who .wz-who.beside .wz-who-tools{ gap:4px; }
@@ -326,6 +329,10 @@
 .wz-who-landsheet{ position:absolute; left:0; color:var(--ink-on-paper); }
 .wz-who-landsheet button.wz-place{ cursor:pointer; }
 .wz-who-landsheet button.wz-place[data-me] .wz-place-name{ box-shadow:0 3px 0 var(--orange, #FF9900); }
+/* the new map at a Place's foot (studio/atlas/PlaceWindow.tsx): it fills its window, and the place whose page this is has the line under its name, no glow */
+.wz-who-land[data-new] > .wz-who-landsheet{ inset:0; width:100%; height:100%; } .wz-who-land[data-new] .wz-atlas .sel{ filter:none; } .wz-who-land[data-new] .wz-atlas .sel .atlas-foot{ stroke:none; }
+.wz-who-land[data-new] > .wz-who-openmap{ background:var(--paper, #FFFFFF); color:var(--ink-on-paper, #1F2326); }
+.wz-who-lies{ position:absolute; left:0; top:0; height:3px; background:var(--orange, #FF9900); pointer-events:none; } .wz-atlas:not([data-stands]) > .wz-who-lies{ visibility:hidden; }
 .wz-who .wz-who-openmap{ right:14px; top:14px; z-index:3; }
 /* for a dress that runs the foot to the window's edges and a Place's picture under it (NOMAD asked, Dec 24, 5:33 pm): each is a margin, so a dress gives a negative number */
 .wz-who[data-who-kind]:not(.beside) > .wz-who-cast{ margin-left:var(--who-foot-left, 0px); margin-right:var(--who-foot-right, 0px); margin-bottom:var(--who-foot-bottom, 0px); }

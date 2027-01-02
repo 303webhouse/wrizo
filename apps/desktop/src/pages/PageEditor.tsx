@@ -1892,7 +1892,7 @@ function PageEditorView({ id }: { id: string }) {
     size: entry.pageSettings?.size ?? PAGE_SIZE_DEFAULT,   // a page with no size of its own reads 12 real points (a page born now carries its 11); cards keep 11 [PageEditor §27]
     // `undefined` is "Default": the stored face is cleared (no stored face = the theme's default), after the same whole-page span clear a face pick does [PageEditor §28]
     onPickFace: (face: StoredFace | undefined) => { clearFontSpansOnPage(); if (face) patchPageSettings({ face }); else clearPageFace(); },
-    onSize: (size: number) => { clearSizeSpansOnPage(); patchPageSettings({ size }); },   // the whole page's size: its spans' sizes go [PageEditor §29]
+    onSize: (size: number) => { clearSizeSpansOnPage(); patchPageSettings({ size, born: 0 }); },   // the whole page's size: its spans' sizes go [PageEditor §29]
     scope: scoped ? { has: fontSel.has, face: fontSel.face, wholeLabel: dt('typeScopeWholeDocument'), onPickSelection: applyFontAt, size: fontSel.size, onSizeSelection: applySizeAt, holdSelection: holdSizeSelection, releaseSelection: () => { heldSelRef.current = null; } } : undefined,
   });
 

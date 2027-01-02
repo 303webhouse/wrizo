@@ -33,7 +33,7 @@ export const boardName = (e: JournalEntry | null | undefined, untitled: string):
 // a Board paired with a Page is listed and marked `plan` (Fable, Nov 30 6:12 pm); untitled, it goes by its Page's name
 const boardLine = (e: JournalEntry, untitled: string): Line => {
   const pageId = getPairedPageId(e.id);
-  const name = !e.text.trim() && pageId ? titleOfText(getJournalEntry(pageId)?.text) || boardName(e, untitled) : boardName(e, untitled);
+  const name = !e.text.trim() && pageId ? boardName(getJournalEntry(pageId), '') || boardName(e, untitled) : boardName(e, untitled);
   return { id: e.id, name, updatedAt: e.updatedAt, ...(pageId ? { plan: true as const } : {}) };
 };
 

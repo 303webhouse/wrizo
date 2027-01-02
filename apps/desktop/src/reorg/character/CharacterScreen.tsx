@@ -306,7 +306,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         <div className="wz-who-house" data-who-house-line="">{me ? house && (houses && houseLink
           ? <button type="button" className="wz-who-housego" data-who-housego="" onClick={() => turn(houseLink.b, houseLink.e)}>{house.crest && <Crest file={house.crest} />}{house.name}</button>
           : <>{house.crest && <Crest file={house.crest} />}{house.name}</>)
-          : kind === 'house' ? <span data-said="">{t('peopleKindHouse')}</span> : seat ? <>{seat.crest && <Crest file={seat.crest} />}{t('whoSeatOf').replace('{name}', () => seat.name)}</> : <span data-said="">{t('placeKind')}</span>}</div>
+          : kind === 'house' ? !beside && <span data-said="">{t('peopleKindHouse')}</span> : seat ? <>{seat.crest && <Crest file={seat.crest} />}{t('whoSeatOf').replace('{name}', () => seat.name)}</> : !beside && <span data-said="">{t('placeKind')}</span>}{/* (beside her Page the column's own head says House or Place) */}</div>
         <textarea data-curls="" ref={nameRef} className="wz-who-name" rows={1} aria-label={t('cardKindName')} value={text.name} placeholder={t('cardFieldPlain')} onChange={(e) => type({ ...text, name: e.target.value.replace(/\n/g, ' ') })} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} onPaste={wall} onDrop={wall} data-who-name="" />
         <textarea data-curls="" className="wz-who-bio" aria-label={t(kind === 'place' ? 'whoPlaceAbout' : 'whoAbout')} value={text.words} placeholder={t(kind === 'place' ? 'whoPlaceAbout' : 'whoAbout')} rows={2} onChange={(e) => type({ ...text, words: e.target.value })} onPaste={wall} onDrop={wall} data-who-bio="" />
         <CardFacts key={cardId} face boardId={boardId} boxes={boxes} card={card} apply={apply} asks={asks} go={kind === 'house' && screenOn('place', theme) ? (b, c) => turn(c, b) : undefined}
@@ -330,16 +330,16 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
 
       <section className="wz-who-right" data-who-words="">
         <div className="wz-who-said" data-who-said="">
-          <h2>{t('whereSaid')} <small>{lineCount}</small></h2>
+          <h2>{t('whereSaid')}{lineCount > 0 && <> <small>{lineCount}</small></>}</h2>
           <div className="wz-who-lines">
             {read && lineCount > 0 ? <Groups scope={read.scope} lines={read.lines} here={null} cur={null} shut={shutGroups} onShut={setShutGroups} onLine={goLine} />
-              : read !== null || !place ? <p className="wz-who-quiet">{t('whoNoLines')}</p> : null}
+              : read !== null || !place ? <p className="wz-who-quiet">{t(me ? 'whoNoLines' : 'whoNoLinesIt')}</p> : null}
             {read?.offer && <button type="button" className="wz-who-offer" data-who-offer="" onClick={() => take(read.offer!.word)}>{(read.offer.n === 1 ? t('storyNamesOfferOne') : t('storyNamesOffer')).replace('{word}', () => read.offer!.word).replace('{n}', String(read.offer.n))}</button>}
             {taken?.card === cardId && <p className="wz-who-taken" data-who-taken="">{t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => me.name)} <button type="button" onClick={() => { taken.undo(); setTaken(null); setAgain((n) => n + 1); }}>{t('storyNamesUndo')}</button></p>}
           </div>
         </div>
         {me ? (<div className="wz-who-years" data-who-years="">
-          <h2>{t('guideProjBoardTimeline')} <small>{years.length}</small>{years.some((y) => me.born && y.when && ageAt(me.born, y.when) !== null) && <em>{t('worldBuiltIn')}</em>}</h2>
+          <h2>{t('guideProjBoardTimeline')}{years.length > 0 && <> <small>{years.length}</small></>}{years.some((y) => me.born && y.when && ageAt(me.born, y.when) !== null) && <em>{t('worldBuiltIn')}</em>}</h2>
           {!years.length && <p className="wz-who-quiet">{t('whoNoEvents')}</p>}
           {years.map((y) => {
             const age = me.born && y.when ? ageAt(me.born, y.when) : null;
@@ -352,8 +352,8 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
           })}
         </div>) : (
         <div className="wz-who-years" data-who-years="">
-          <h2>{t('guideProjBoardTimeline')} <small>{theirs?.length ?? 0}</small>{theirs?.some((y) => y.who.length) && <em>{t('worldBuiltIn')}</em>}</h2>
-          {theirs && !theirs.length && <p className="wz-who-quiet">{t('whoNoEvents')}</p>}
+          <h2>{t('guideProjBoardTimeline')}{!!theirs?.length && <> <small>{theirs.length}</small></>}{theirs?.some((y) => y.who.length) && <em>{t('worldBuiltIn')}</em>}</h2>
+          {theirs && !theirs.length && <p className="wz-who-quiet">{t(kind === 'place' ? 'whoNoEventsPlace' : 'whoNoEventsHouse')}</p>}
           {theirs?.map((y) => {
             const eventBoard = place.boards.find((b) => liveBoxes(b.boxes ?? []).some((x) => x.id === y.event.card));
             return (
@@ -367,7 +367,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
 
       <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
-          : kind === 'place' ? <LandFoot boxes={boxes} title={place.board.text ?? ''} cardId={cardId} openLabel={t('boardKindMap')} onTurn={(c) => turn(c)} onOpenMap={() => { const to = getJournalEntry(boardId); if (to) leave(to); }} />
+          : kind === 'place' ? <LandFoot boxes={boxes} strokes={place.board.strokes ?? []} title={place.board.text ?? ''} cardId={cardId} openLabel={t('boardKindMap')} onTurn={(c) => turn(c)} onOpenMap={() => { const to = getJournalEntry(boardId); if (to) leave(to); }} />
           : kind === 'house' ? <CastLine of={boardId} cast={members.map((m) => m.row)} on="" w={foot.w} h={foot.h} big={big} names={beside ? stage.names[at] : big ? 66 : 44} name={beside ? stage.name[at] : big ? 18 : 13} quiet={!!beside} largest={0.74} spread={big ? 240 : 120} under={beside ? undefined : born}
             onTurn={(c) => { const m = members.find((x) => x.row.card === c); turn(c, m?.boardId ?? boardId); }} />
           : <CastLine of={boardId} cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} quiet={!!beside} onTurn={turn} />}

@@ -225,3 +225,6 @@
 +   locked?: true;         // she locked it: it is not moved, sized, written in or thrown away until she unlocks it (store/noteLock.ts)
 +   // This note was dealt into its preset's shape (decks/shapes.ts), not into a row: it keeps its place and the height it got there, and the rows' fit leaves it alone. Written once, by the deal; absent on every other note.
 +   shaped?: true;
+# WHAT A PAGE BEGAN AT (Fable, Jan 2, 2027; L139B): new Pages begin at 14, 13 or 12 points by their look (Nick, Jan 2, 12:02 am), and while she has picked no size her files take Word's 12. One number, absent on every Page from before.
++   // the size the app began this Page at (store/pageDefaults.ts): while `size` is still that number she has picked none, and her files take Word's 12. Absent on every Page from before Jan 2, 2027, whose files keep its own size.
++   born?: number;

@@ -53,7 +53,7 @@ function setUp(id: string, setup: PresetSetup): void {
   if (!e || e.pageType === 'script') return;
   const base: PageSettings = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) };
   const { headers, footers, ...rest } = setup;
-  const next = { ...base, ...JSON.parse(JSON.stringify(rest)) } as PageSettings;
+  const next = { ...base, ...JSON.parse(JSON.stringify(rest)), ...(setup.size !== undefined ? { born: 0 } : {}) } as PageSettings;   // (the preset's size is a pick of hers)
   if (headers) next.headers = { on: headers.on, text: '' };
   if (footers) next.footers = { on: footers.on, text: '' };
   saveJournalEntry({ ...e, pageSettings: next });

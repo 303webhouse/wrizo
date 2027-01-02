@@ -3,6 +3,7 @@
 import { getJournalEntry } from '../store/persistence';
 import { unnamedDoc } from '../store/docName';
 import { isBreakLine, type SceneAs } from '../store/markRuns';
+import { fileSize } from '../store/pageDefaults';
 import type { DocPart } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, headingPoints, paperOf, paperTwips } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
@@ -88,7 +89,7 @@ const opensAsProse = (p: PubViewPart): boolean => !(p.story || p.dress || p.plai
 // TO READ ALOUD (Fable, Dec 27, 4:05): 16 point, double-spaced, room between paragraphs, no paragraph broken over two sheets where one holds it (store/proseDoc.ts), the sheet's number large at the top right.
 // Her own size and spacing still win: her pick in the window first, else a size or a spacing her Page was not born with. One size for the whole file, as the writers set one.
 export const ALOUD_POINTS = 16, ALOUD_SPACING = 2;
-const hersSize = (n?: number): n is number => n !== undefined && n !== 11;   // (a new Page is born at 11 points, Nick's word of Nov 2: arbor2/newPageSize.ts)
+const hersSize = (n?: number): n is number => n !== undefined && n !== 11;   // (11 was what every Page began at until 2027; what one begins at since is no size of a file's at all: store/pageDefaults.ts fileSize)
 const aloudSize = (f: DocFormat, sizes: readonly (number | undefined)[]): number => f.points ?? sizes.find(hersSize) ?? ALOUD_POINTS;
 const aloudSetup = (f: DocFormat, was: Partial<PageSetup> | undefined): Partial<PageSetup> => ({ ...was, lineSpacing: f.setup?.lineSpacing ?? (was?.lineSpacing !== undefined && was.lineSpacing !== PAGE_DEFAULT.lineSpacing ? was.lineSpacing : ALOUD_SPACING), pageNumbers: f.setup?.pageNumbers ?? { on: true, placement: 'top-right' }, loud: true });   // (page numbers she picked in the window stand as she picked them)
 
@@ -137,7 +138,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
 /** The same picks on the count's parts, so the pages said in the window are the file's. */
 export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | undefined, depth: number, /** a lone Page: its name is its title */ lone = false): DocPart[] {
   if (!f || !(f.aloud || isFormatted(f))) return [...parts];
-  const loud = f.aloud ? aloudSize(f, parts.filter((p) => !isScript(p.id)).map((p) => getJournalEntry(p.id)?.pageSettings?.size)) : 0;
+  const loud = f.aloud ? aloudSize(f, parts.filter((p) => !isScript(p.id)).map((p) => fileSize(getJournalEntry(p.id)?.pageSettings))) : 0;
   return parts.map((p): DocPart => {
     const own = isScript(p.id), out: DocPart = { ...p };
     if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });

@@ -15,6 +15,8 @@ export const WORD_EDGE_TWIPS = 720;
 /** The file's own defaults (its docDefaults): the face and size of words she never dressed, and the gap after a paragraph. */
 export const WORD_FACE = 'Times New Roman';
 export const WORD_POINTS = 12;
+/** A letter's room in a table's column, in twips: 120 at 12 points, and more with a larger size (at 16 a heading of two words broke over two lines of a column made to its length; Fable, Jan 2, 2027). */
+export const letterRoom = (points: number): number => Math.round(10 * Math.max(WORD_POINTS, points));
 export const PARA_GAP_PT = 12;
 const HEAD_POINTS = 10;      // her header or footer line, as the file sets it
 const NUMBER_POINTS = 12;    // the page number's own line

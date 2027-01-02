@@ -4905,8 +4905,12 @@ export const CANONICAL_CHROME = {
   whoFull: "Open Full Size",
   whoAbout: "Who are they?",
   whoPlaceAbout: "What is it like?",   // under a Place's name (Fable, Dec 26); a person and a House keep the line above
-  whoNoLines: "No line names them yet.",
-  whoNoEvents: "No event names them yet.",
+  // an empty place says what goes there, without a zero or a "yet" (Fable, Jan 2)
+  whoNoLines: "Lines that name them show here.",
+  whoNoLinesIt: "Lines that name it show here.",
+  whoNoEvents: "Events they take part in show here.",
+  whoNoEventsPlace: "Events that happen in it show here.",
+  whoNoEventsHouse: "Events its people take part in show here.",
   whoParent: "Parent",
   whoPartner: "Partner",
   whoChild: "Child",

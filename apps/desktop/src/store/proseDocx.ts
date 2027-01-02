@@ -1,5 +1,5 @@
 import { zipStore } from './zipStore';
-import { WORD_CAP, WORD_EDGE_TWIPS, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, marginsOf, paperTwips, wordSingle, wordsTwips } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
+import { WORD_CAP, WORD_EDGE_TWIPS, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, letterRoom, marginsOf, paperTwips, wordSingle, wordsTwips } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan, PaperGuide } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
 import { placeInk } from './inkMarks';
@@ -168,7 +168,7 @@ function inked(xml: string, b: Block, line: number, room: number, images: Uint8A
 }
 
 // ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
-export function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[], change?: 'ins' | 'del', /** a printed book's text block, its height in twips */ high = 0, /** it stands after a table or a note under one, and keeps a paragraph's room above */ apart = false): string {
+export function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[], change?: 'ins' | 'del', /** a printed book's text block, its height in twips */ high = 0, /** it stands after a table or a note under one, and keeps a paragraph's room above */ apart = false, /** the words' size */ points = WORD_POINTS): string {
   // a figure added or taken out: every paragraph's mark, every stretch, every picture and every row says so
   const mark = (): string => (change ? `<w:rPr>${markOf(change)}</w:rPr>` : '');
   const shown = (xml: string): string => (change ? tracked(change, xml) : xml);
@@ -201,7 +201,7 @@ export function figureXml(f: NonNullable<Block['figure']>, line: number, room: n
   }
   if (!n) return above + below;
   const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text.replace(XE_CHARS, '')].length, 0);
-  const want = Array.from({ length: n }, (_, k) => Math.max(3, ...[f.head, ...f.rows].map((r) => long(r[k]))) * 120 + 240);
+  const want = Array.from({ length: n }, (_, k) => Math.max(3, ...[f.head, ...f.rows].map((r) => long(r[k]))) * letterRoom(points) + 240);
   const over = want.reduce((a, w) => a + w, 0);
   const cols = over > room ? want.map((w) => Math.floor((w * room) / over)) : want;
   const edge = (side: string) => `<w:${side} w:val="single" w:sz="8" w:space="0" w:color="auto"/>`;
@@ -457,7 +457,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     }
     // a figure's own paragraphs are no lines of a poem
     const hush = (x: string): string => (numberedLines ? x.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?(?:<w:pageBreakBefore\/>)?)/g, '<w:pPr>$1<w:suppressLineNumbers/>').replace(/<w:p>(?!<w:pPr>)/g, '<w:p><w:pPr><w:suppressLineNumbers/></w:pPr>') : x);
-    const xml = hush(figureXml(b.figure, line, room, images, b.change, high, apart)), next = doc.blocks[i + 1];
+    const xml = hush(figureXml(b.figure, line, room, images, b.change, high, apart, doc.size ?? doc.normal)), next = doc.blocks[i + 1];
     // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
     // (a page that stands alone carries the break itself: one more paragraph under it would be a page of its own)
     if (sect && b.figure.sheet) return xml.replace('</w:pPr>', () => `${sect}</w:pPr>`);
