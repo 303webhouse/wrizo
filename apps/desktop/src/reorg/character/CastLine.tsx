@@ -1,9 +1,10 @@
 // THE CAST, ALONG THE FOOT (VISUAL-B; the Character screen): everybody on this People Board in her order, on one ground line at one scale (two builds' heights keep their ratio), names under them; the one she is on has
 // the orange line under their feet. As the Wrizors set it (round two, Dec 24): everyone stands by the middle of their body, as large as the tallest of them allows, and as near each other as their bodies and their
-// names allow. A picture stands as a sheet at a grown person's height; nobody yet, a plain shape. More than fit: it scrolls sideways and keeps the one she is on in sight.
+// names allow. A picture stands as a sheet at a grown person's height, and fills it whatever its own shape is (Fable, Jan 1: a wide one left an empty band over itself); nobody yet, a plain shape. More than fit: it scrolls sideways and keeps the one she is on in sight.
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
 import { faceOf, isKept } from '../../store/keptPerson';
+import { isDrawn } from '../../store/ownPicture';
 import { useFaceUrl } from '../../studio/faces/useFaceUrl';
 import { useCastHand } from '../../store/castHand';
 import type { PersonRow } from '../../store/worldRoom';
@@ -27,7 +28,7 @@ const Stand = memo(function Stand({ of, row, under, x, width, mid, engine, on, n
       <rect x={x - 10} y={GROUND - 640} width={width + 20} height={640 + names / s} fill="transparent" />
       {faceSrc ? <image href={faceSrc} data-face="" x={mid - FACE.w / 2} y={GROUND - FACE.h} width={FACE.w} height={FACE.h} preserveAspectRatio="xMidYMax meet" />
         : drawing && room ? <g transform={`translate(${mid - MID} 0)`} dangerouslySetInnerHTML={drawing} />
-        : row.picture ? <><rect x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} className="wz-who-sheet" />{url && <image href={url} x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} preserveAspectRatio="xMidYMax meet" />}</>
+        : row.picture ? <><rect x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} className="wz-who-sheet" />{url && <image href={url} x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} preserveAspectRatio={isDrawn(row.picture) ? 'xMidYMax meet' : 'xMidYMin slice'} />}</>
           : engine && <g className="wz-who-nobody wz-who-letter" transform={`translate(${mid - MID} 0)`} dangerouslySetInnerHTML={nobodyDrawing(engine, `cast-nobody-${row.card.replace(/[^a-zA-Z0-9]/g, '')}`)} />}
       {on && <rect x={mid - 110} y={GROUND + 3 / s} width={220} height={4 / s} className="wz-who-onbar" />}
       <text x={mid} y={GROUND + (under ? (big ? 29 : 19) : big ? 27 : 18) / s} textAnchor="middle" className={`wz-who-castname${on ? ' on' : ''}`} style={{ fontSize: name / s }}>{row.name}</text>
