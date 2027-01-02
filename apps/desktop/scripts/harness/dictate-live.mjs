@@ -79,12 +79,18 @@ await withHarness(async (app) => {
   await open({ stage: 'drafting' });
   const inDraft = await button();
   await open();
-  const inFree = await button(), mic = await rect('[data-dictate-button]');
-  // the foot row is where the app's own count stands; the microphone is in it, and nothing lies over it
-  const foot = await rect('.desk-frame-instrument');
+  // SUCCESSOR (FIX, Jan 1: Nick, 1:32 pm: the microphone is a third round button at the bottom right, beside Writing Prompt and the X, and comes and goes with them). The old lines:
+  //> const inFree = await button(), mic = await rect('[data-dictate-button]');
+  //> const foot = await rect('.desk-frame-instrument');
+  //> const onTop = await ev("(() => { const b = document.querySelector('[data-dictate-button]'); if (!b) return false; const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()");
+  //> await shot('free-write-1366');
+  //> ok('DC2 a microphone in Free Write\'s foot row beside the count, under nothing, and none in Draft', inFree && !inDraft && !!mic && !!foot && onTop && Math.abs((mic.t + mic.h / 2) - (foot.t + foot.h / 2)) < 24, { inFree, inDraft, onTop, mic, foot });
+  const inFree = await button(), faint = await ev("(() => { const b = document.querySelector('[data-dictate-button]'); return !!b && getComputedStyle(b).opacity === '0'; })()");
+  await ev("document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' })); null"); await sleep(500);
+  const mic = await rect('[data-dictate-button]'), view = await ev('[innerWidth, innerHeight]');
   const onTop = await ev("(() => { const b = document.querySelector('[data-dictate-button]'); if (!b) return false; const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()");
   await shot('free-write-1366');
-  ok('DC2 a microphone in Free Write\'s foot row beside the count, under nothing, and none in Draft', inFree && !inDraft && !!mic && !!foot && onTop && Math.abs((mic.t + mic.h / 2) - (foot.t + foot.h / 2)) < 24, { inFree, inDraft, onTop, mic, foot });
+  ok('DC2 a round microphone at the bottom right, third from the corner, there once the pointer moves, under nothing; none in Draft', inFree && !inDraft && faint && !!mic && mic.w === 48 && mic.h === 48 && Math.abs(view[0] - (mic.l + mic.w) - 132) <= 2 && Math.abs(view[1] - (mic.t + mic.h) - 20) <= 2 && onTop, { inFree, inDraft, faint, onTop, mic, view });
 
   await ev(`window.__ed = document.querySelector(${J(ED)}); null`);
   const before = await rect('.mode-page');

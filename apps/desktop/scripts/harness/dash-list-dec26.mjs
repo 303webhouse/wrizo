@@ -22,9 +22,13 @@ try {
   ok('D1 a dash, a star, a dot and then a space, at the start of a line; nothing else', J(yes) === J(['-_ ', '- ', '- ', '\t-_ ', 'Words\n-_ ']) && no.every((x) => x === null), { yes, no });
   ok("D2 under a line of a list it takes that list's own sign", J([at('- one\n\\- '), at('-% done\n\\* '), at('#. one\n\\- ')]) === J(['- one\n- ', '-% done\n-% ', '#. one\n-_ ']), [at('- one\n\\- '), at('-% done\n\\* '), at('#. one\n\\- ')]);
   dashTakenBack('\\- ', 3); const rested = at('\\- '); dashesAgain(); if (rested !== null || at('\\- ') === null) ok('D2b after an Undo her dashes rest', false, rested);
-  const { bareDash } = await vite.ssrLoadModule('/src/store/emDash.ts');
-  const bare = [bareDash('a\n\\\u2014so', 3), bareDash('a\n\\\\\u2014so', 4), bareDash('was \u2014so', 4), bareDash('\u2014so', 0)];
-  ok('D8 the sign before a long dash goes where it was put for her hyphen; a backslash of her own stays', J(bare) === J([{ text: 'a\n\u2014so', cut: 1 }, { text: 'a\n\\\\\u2014so', cut: 0 }, { text: 'was \u2014so', cut: 0 }, { text: '\u2014so', cut: 0 }]), bare);
+  // SUCCESSOR (FIX, Jan 1: Nick’s long dash: store/emDash.ts has no bareDash, the typed rule itself takes the unseen sign away). The old lines:
+  //> const { bareDash } = await vite.ssrLoadModule('/src/store/emDash.ts');
+  //> const bare = [bareDash('a\n\\\u2014so', 3), bareDash('a\n\\\\\u2014so', 4), bareDash('was \u2014so', 4), bareDash('\u2014so', 0)];
+  //> ok('D8 the sign before a long dash goes where it was put for her hyphen; a backslash of her own stays', J(bare) === J([{ text: 'a\n\u2014so', cut: 1 }, { text: 'a\n\\\\\u2014so', cut: 0 }, { text: 'was \u2014so', cut: 0 }, { text: '\u2014so', cut: 0 }]), bare);
+  const { dashTyped } = await vite.ssrLoadModule('/src/store/emDash.ts');
+  const bare = [dashTyped('a\n\\--s', 5), dashTyped('a\n\\\\--s', 6), dashTyped('was --s', 6), dashTyped('--s', 2)].map((x) => x?.text ?? null);
+  ok('D8 the sign before a long dash goes where it was put for her hyphen; a backslash of her own stays', J(bare) === J(['a\n\u2014s', 'a\n\\\\\u2014s', 'was \u2014s', '\u2014s']), bare);
 } finally { await vite.close(); }
 const { withHarness } = await import('../runtime-verify.mjs');
 try {

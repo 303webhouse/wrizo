@@ -72,7 +72,9 @@ await withHarness(async (app) => {
     let s0 = { gliding: false, top: 0 };
     // two lines of it: the engine's catch-up steps are capped at 2 lines (train-12i), so the view climbs a little slower, and one line was sometimes spent before scrollTop passed 100
     const sentence = `${String.fromCharCode(10)}And the writer goes on, line after line, with the history riding up into the page.`;
-    const text = sentence + sentence;
+    // SUCCESSOR (FIX, Jan 1: the page rises under her only once her line is down at 60%, so more is typed before a glide can be in flight). The old line:
+    //> const text = sentence + sentence;
+    const text = sentence.repeat(12);
     for (const ch of text) {
       await app.typeKeys(ch);
       s0 = await app.evalJs(inflight);

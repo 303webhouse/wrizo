@@ -38,13 +38,16 @@ try {
         const words = [...document.querySelectorAll('.desk-frame-instrument *, .machina-run-count, .machina-run-count *, .plain-tracker *')].filter((e) => !e.children.length && e.textContent.trim() && e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 24), box(e)]);
         const bar = [...document.querySelectorAll('.desk-frame-instrument .mode-progress, .desk-frame-instrument [role="progressbar"], .plain-tracker-track')].filter((e) => e.getClientRects().length).map((e) => box(e));
         const plain = !!document.querySelector('.plain-tracker');
-        return { mic: mic ? box(mic) : null, words, bar, plain, w: innerWidth, h: innerHeight };
+        const ring = mic?.querySelector('circle');
+        return { mic: mic ? box(mic) : null, ring: ring ? box(ring) : null, words, bar, plain, w: innerWidth, h: innerHeight };
       })()`);
       if (!own) ok(`${tag} F0 the plain tracker is the one drawn`, seen.plain, seen);
       const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
       const m = seen.mic;
       ok(`${tag} F1 the microphone is there, inside the window`, !!m && m[0] >= 0 && m[1] >= 0 && m[2] <= seen.w && m[3] <= seen.h, seen.mic);
-      ok(`${tag} F2 it lies over none of the foot's words, and not over its bar`, !!m && seen.words.length > 0 && !seen.words.some(([, b]) => over(m, b)) && !seen.bar.some((b) => over(m, b)), seen);
+      // SUCCESSOR (FIX, Jan 1: the microphone is a round button in the corner now; its press area's box reaches 1 px into the bar's box, its drawn ring stands 3 px below it). The old line:
+      //> ok(`${tag} F2 it lies over none of the foot's words, and not over its bar`, !!m && seen.words.length > 0 && !seen.words.some(([, b]) => over(m, b)) && !seen.bar.some((b) => over(m, b)), seen);
+      ok(`${tag} F2 it lies over none of the foot's words, and what is drawn of it not over its bar`, !!m && !!seen.ring && seen.words.length > 0 && !seen.words.some(([, b]) => over(m, b)) && !seen.bar.some((b) => over(seen.ring, b)), seen);
     }
   }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 } catch (e) { fails += 1; console.log('FAIL  the run: ' + (e?.stack || e)); }

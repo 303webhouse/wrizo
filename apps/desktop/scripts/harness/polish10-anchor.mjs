@@ -18,6 +18,7 @@ const J = (v) => JSON.stringify(v);
 const THEMES = [{ id: 'plateau', name: 'Arbor' }, { id: 'flux', name: 'Flux' }];
 const SIZES = [[1366, 768], [1920, 1080]];
 const HOLD = 0.39;   // Nick, Dec 30: a line or two above the middle (store/pageScale.ts, ZOOM_ANCHOR)
+const HELD = 0.6;   // SUCCESSOR (FIX, Jan 1: Nick, 1:32 pm: her line starts at HOLD, goes down line by line and is held here; store/pageScale.ts ZOOM_ANCHOR)
 
 // the column, the first line and the caret's line (screen px), the line height (painted), and the mask's alpha at a column-relative y
 const PROBE = `(() => {
@@ -43,7 +44,9 @@ const PROBE = `(() => {
     alphaAtCaret: caretMid == null ? null : Math.round(alphaAt(caretMid - box.top) * 1000) / 1000, fullFrom: fullFrom == null ? null : fullFrom / box.height, caretRel: caretTop == null ? null : (caretTop - box.top) / box.height, anchor: cs.getPropertyValue('--tw-anchor').trim() };
 })()`;
 // Wire In (Nov 12): in Flux the paper Typewriter is retired - a TEXT page runs none (not zoomed, no band anchor), whatever its stored per-page value says
-const noTw = (g) => !!g && g.zoom !== 'true' && !g.anchor;
+// SUCCESSOR (FIX, Jan 1: --tw-anchor is a registered property now, and reads its starting 39% where nothing wrote it; anything else means the engine, or a rule, set it). The old line:
+//> const noTw = (g) => !!g && g.zoom !== 'true' && !g.anchor;
+const noTw = (g) => !!g && g.zoom !== 'true' && (!g.anchor || g.anchor === '39%');
 const openPage = async (app, id) => {
   await app.evalJs("location.hash = '#/'"); await sleep(300);
   await app.evalJs(`location.hash = '#/page/${id}'`);
@@ -110,8 +113,11 @@ await withHarness(async (app) => {
         // SUPERSEDED (as A1: the writing line's own place moved with its first) | successor
         //> ok(`${tag} A2 (successor, Arbor): writing on, the writing line is held at the middle (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want 50% within one line)`,
         //> !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - 0.5) <= g2.lh / g2.colH + 0.005, J(g2));
-        ok(`${tag} A2 (successor, Arbor): writing on, the writing line is held where the first one stood (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want ${HOLD * 100}% within one line)`,
-          !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - HOLD) <= g2.lh / g2.colH + 0.005, J(g2));
+        // SUCCESSOR (FIX, Jan 1: her line goes down from where the first one stood and is held at 60%). The old lines:
+        //> ok(`${tag} A2 (successor, Arbor): writing on, the writing line is held where the first one stood (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want ${HOLD * 100}% within one line)`,
+        //> !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - HOLD) <= g2.lh / g2.colH + 0.005, J(g2));
+        ok(`${tag} A2 (successor, Arbor): writing on, the writing line has gone down from where the first one stood and is held (its top at ${g2 && g2.caret != null ? (g2.caret * 100).toFixed(1) : '?'}%, want ${HELD * 100}% within one line)`,
+          !!g2 && g2.settle.settled && g2.caret != null && Math.abs(g2.caret - HELD) <= g2.lh / g2.colH + 0.005, J(g2));
       } else {
         ok(`${tag} A2F (successor, Flux): writing on, a Flux TEXT page still runs NO Typewriter - not zoomed (data-zoom ${g2 && g2.zoom}), no band anchor ('${g2 && g2.anchor}'), the scroller settled`,
           noTw(g2) && g2.settle.settled, J(g2));
