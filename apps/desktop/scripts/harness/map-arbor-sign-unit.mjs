@@ -48,7 +48,9 @@ const world = (spoil) => {
   const card = { id: 'v', kind: 'text', x: 0.3, y: 0.3, w: 0.1, h: 0.05, z: 1, text: 'Varn', cardKind: 'studio-place', fields: { size: 'city' } };
   const signs = run('store/placeSigns.ts', (p) => {
     if (p.endsWith('cardKinds')) return { kindsOn: () => [{ id: 'studio-place', name: 'Place', fields: [{ id: 'size', name: 'Size' }] }] };
-    if (p.endsWith('boardLand')) return { landRecord: (l) => l ?? null };
+    // SUCCESSOR (FIX, Jan 2: the signs’ plan asks the land how far it reaches now; the reach is the app’s own, and the stand-in’s loose record reader stays). The old line:
+    //> if (p.endsWith('boardLand')) return { landRecord: (l) => l ?? null };
+    if (p.endsWith('boardLand')) return { ...run('store/boardLand.ts', (q) => { throw new Error(`the land imports ${q}`); }), landRecord: (l) => l ?? null };
     if (p.endsWith('boxTombstones')) return { liveBoxes: (b) => b };
     if (p.endsWith('entryText')) return { plainLines: (t) => t.split('\n') };
     if (p.endsWith('cardTags')) return { tagsIn: () => [] };
