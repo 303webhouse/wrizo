@@ -1,0 +1,28 @@
+default 1: success lines 36/36 | CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+default 10: failure lines 35/35 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL reorg-b-parts.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-B-PARTS VERIFY: FAIL - 1/18 failed
+default 3: failure lines 36/36 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+default 12: failure lines 35/35 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL arbor2-4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-4 VERIFY: FAIL - 12/42 failed
+     FAIL reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: FAIL - 6/34 failed
+default 4: failure lines 36/36 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL arbor2-r5-unit.mjs :: ARBOR2-R5-UNIT: FAIL - 1/46
+     FAIL one-words-nov30.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; ONE-WORDS-NOV30 VERIFY: FAIL - 3/37 failed 
+default 2: failure lines 36/36 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+     FAIL size-plans-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; SIZE-PLANS-DEC22 VERIFY: FAIL - 4/27 failed (27 of 27 ran)
+default 11: failure lines 35/35 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL fix-middle-sizes-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FIX-MIDDLE-SIZES-DEC26 VERIFY: FAIL (193/195)
+     FAIL nomad-evening-dec27.mjs :: NOMAD-EVENING-DEC27 VERIFY: FAIL - 63 of 66, 66 expected
+     FAIL world-room.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; WORLD-ROOM VERIFY: FAIL - 1/25 failed
+default 5: success lines 33/33 | CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+default 8: success lines 36/36 | CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+default 7: failure lines 36/36 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL plans-arbor-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; PLANS-ARBOR-LIVE VERIFY: FAIL - 2/17 failed
+default 9: failure lines 35/35 | NOT CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (27 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+     FAIL reorg-flux-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; REORG-FLUX-RAIL-LIVE VERIFY: FAIL - 1/29 failed
+default 6: success lines 36/36 | CLEAN — tree=a3dc838be bundle=index-DzbceHqK.js/2868283b
+RED 14 default:reorg-b-parts.mjs default:arbor2-1.mjs default:arbor2-4.mjs default:reorg-front-menu.mjs default:arbor2-r5-unit.mjs default:one-words-nov30.mjs default:reorg-backmenu.mjs default:size-plans-dec22.mjs default:fix-middle-sizes-dec26.mjs default:nomad-evening-dec27.mjs default:world-room.mjs default:plans-arbor-live.mjs default:reorg-arbor-top-live.mjs default:reorg-flux-rail-live.mjs
+UNFINISHED 0 

@@ -1,0 +1,4 @@
+train-l139b-1 9ba0420625043af6cb1aa8e2b0a057f8792afea5
+cleared 17b570ed1fe1f35da64ec57e6e5eab1d13c6dfe5 (Fable, Jan 2, 7:44 am); way back train-l139-1 a3dc838be
+guards 07:45: L139 head is ancestor; merges clean with origin/main 4925dc66f; no apps/server, packages, lockfile, workflow, railway.json, public or vite change from a3dc838be; no table or browser-storage removal; train differs from cleared only in docs/open-threads.md
+browserless 53312614147 on the train: success 07:48; no hold in the orders at 07:49; head 9ba042062
