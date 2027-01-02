@@ -122,7 +122,9 @@ await withHarness(async (app) => {
   const e = await tab();
   // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
   //> ok('SS1 the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && e.head === 'This Page has no Structure yet.' && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['Type the First Row', 'From a Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
-  ok('SS1 [successor] the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && !e.head && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['From a Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('SS1 [successor] the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && !e.head && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['From a Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
+  ok('SS1 [successor] the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && !e.head && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['From Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
   await threeAct();
   const t = await tab();
   await frame('structure-machina-2560');
@@ -181,7 +183,9 @@ await withHarness(async (app) => {
   const make = await ev("(() => { const b = [...document.querySelectorAll('[role=\"dialog\"] button')].find((x) => x.textContent.trim() === 'Make Structure'); if (!b) return false; b.setAttribute('data-test-make', ''); return true; })()");
   if (make) await press('[data-test-make]', 1500);
   const made = await tab();
-  ok('SS7 "From My Acts" speaks of acts and makes a row for each', !!dialog && /A Structure From My Acts/i.test(dialog) && /YOUR 2 ACTS/i.test(dialog) && !/section|\bplan\b/i.test(dialog) && make && !!made && made.rows.map((r) => r.name).join(',') === 'Act One,Act Two', { dialog: dialog && dialog.slice(0, 300), rows: made?.rows.map((r) => [r.name, r.scenes]) });
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('SS7 "From My Acts" speaks of acts and makes a row for each', !!dialog && /A Structure From My Acts/i.test(dialog) && /YOUR 2 ACTS/i.test(dialog) && !/section|\bplan\b/i.test(dialog) && make && !!made && made.rows.map((r) => r.name).join(',') === 'Act One,Act Two', { dialog: dialog && dialog.slice(0, 300), rows: made?.rows.map((r) => [r.name, r.scenes]) });
+  ok('SS7 "From My Acts" speaks of acts and makes a row for each', !!dialog && /Structure From My Acts/i.test(dialog) && /YOUR 2 ACTS/i.test(dialog) && !/section|\bplan\b/i.test(dialog) && make && !!made && made.rows.map((r) => r.name).join(',') === 'Act One,Act Two', { dialog: dialog && dialog.slice(0, 300), rows: made?.rows.map((r) => [r.name, r.scenes]) });
 
   await open({ prose: true });
   await planTab();

@@ -212,13 +212,17 @@ await withHarness(async (app) => {
   //> ok('B2: Story shows the window\'s own Story presets as cards, in its order, each with its map; Use Preset; choosing wrote nothing',
   ok('B2: Give It a Shape shows the window\'s own presets of that part as cards, in its order, each with its map; Use Preset; choosing wrote nothing',
     //> !!b2 && windowStory.length >= 3 && b2.head === 'Story' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
-    !!b2 && windowStory.length >= 3 && b2.head === 'Give It a Shape' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> !!b2 && windowStory.length >= 3 && b2.head === 'Give It a Shape' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
+    !!b2 && windowStory.length >= 3 && b2.head === 'Give It Shape' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
     && J(await app.evalJs(ALL)) === before, J({ windowStory, b2 }));
 
   let b3 = { why: 'no door' };
   // SUCCESSOR (FIX, Jan 1: L137 stands My Presets by the window's eight parts). The old line:
   //> if (windowStory.length && b2 && b2.head === 'Story') {
-  if (windowStory.length && b2 && b2.head === 'Give It a Shape') {
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> if (windowStory.length && b2 && b2.head === 'Give It a Shape') {
+  if (windowStory.length && b2 && b2.head === 'Give It Shape') {
     const [deckId, deckName] = windowStory.find(([id]) => b2.cards.length && id === 'three-act') || windowStory[0];
     const picked = await cardNamed(app, deckName);
     const used = await press(app, '[data-mine-use]', 2000);

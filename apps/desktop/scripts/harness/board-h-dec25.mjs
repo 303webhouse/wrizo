@@ -154,7 +154,9 @@ await withHarness(async (app) => {
   await press('[data-board-edge="draw"]', 'Draw'); const pen = await ev("document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed')");
   await press('[data-board-edge="draw"]', 'Draw again'); await esc();
   await open('bh-plain');
-  await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('[data-place-page]')"); const rows = await ev("[...document.querySelectorAll('[data-place-page] .board-dest-row')].map((b) => b.textContent.trim())"); await esc();
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('[data-place-page]')"); const rows = await ev("[...document.querySelectorAll('[data-place-page] .board-dest-row')].map((b) => b.textContent.trim())"); await esc();
+  await press('[data-board-edge="page"]', 'Page'); const picker = await ev("!!document.querySelector('[data-place-page]')"); const rows = await ev("[...document.querySelectorAll('[data-place-page] .board-dest-row')].map((b) => b.textContent.trim())"); await esc();
   const shutByEsc = !(await ev("!!document.querySelector('[data-place-page]')"));
   await open('bh-plain'); await press('[data-board-edge="line"]', 'Line, then Esc'); const armed = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')"); await esc();
   const down = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')");
@@ -230,8 +232,12 @@ await withHarness(async (app) => {
   ok('H13 in Flux a view chosen in the row leaves the Stack', stacked && !left, { stacked, left });
   await ev("window.wrizoTheme.set('machina'); null"); await sleep(1200);
   await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/bh-page'; null"); await sleep(1500);
-  await ev("window.wrizoOpenMenuAt('ink'); null"); await soft("!!document.querySelector('.wz-ink-door')", 'Draw on a Board'); await sleep(500);
-  await press('.wz-ink-door', 'Draw on a Board'); await sleep(2000);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await ev("window.wrizoOpenMenuAt('ink'); null"); await soft("!!document.querySelector('.wz-ink-door')", 'Draw on a Board'); await sleep(500);
+  await ev("window.wrizoOpenMenuAt('ink'); null"); await soft("!!document.querySelector('.wz-ink-door')", 'Draw on Board'); await sleep(500);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await press('.wz-ink-door', 'Draw on a Board'); await sleep(2000);
+  await press('.wz-ink-door', 'Draw on Board'); await sleep(2000);
   const drawn = await ev("({ hash: location.hash, popup: !!document.querySelector('.board-popup-backdrop'), pen: document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed') ?? null })");
   ok('H14 sent from a Page to draw, the Board comes with the pen and no Card over it', drawn.hash !== '#/page/bh-page' && !drawn.popup && drawn.pen === 'true', drawn);
   const beside = [];

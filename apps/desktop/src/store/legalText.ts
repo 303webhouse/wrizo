@@ -38,7 +38,10 @@ export const PRIVACY: LegalDoc = {
         // PARKED (TRUST's line, Dec 22, 12:35 pm, rides with Marks tip 1 on Fable's word of Dec 23), the old line verbatim:
         //   'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         // SUCCESSOR (her highlights and the words she puts on them are on the Page's own row, in no export of a Page, in Download Everything whole):
-        'Your writing, and what goes with it: your drafts, boards and plans, your highlights and the words you put on them, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
+        // PARKED (Fable, Jan 1; Nick's yes to the four lines, 11:43 am: recordings are named), the old line verbatim:
+        //   'Your writing, and what goes with it: your drafts, boards and plans, your highlights and the words you put on them, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
+        // SUCCESSOR:
+        'Your writing, and what goes with it: your drafts, boards and plans, your highlights and the words you put on them, your drawings and handwriting, the pictures you add and the recordings you make, and your settings. This is what makes it your account.',
         // TRACK CHANGES (Nick's yes, Dec 24, 1:54 pm): the copy it keeps (store/track.ts), gone when it is turned off
         "While Track Changes is on for a page, we also keep that page's words as they stood before.",
         // PARKED (Fable, Dec 24, L118; Nick's yes of 5:12 pm: which lines she grouped), the old line verbatim:
@@ -50,8 +53,16 @@ export const PRIVACY: LegalDoc = {
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
         // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
         'A running total of the words you have written, and which themes you have opened.',
+        // THE MOMENT FEEDBACK WAS LAST OPEN (users.prefs feedbackSeen: that moment for each page and nothing else; Nick's yes to keeping it, Dec 30, 10:51 am, and to these words, Jan 1, 11:43 am)
+        'When you last had Feedback open on each page, so we can show you an answer you have not seen.',
+        // TRUST, SENTENCE 13 (Nick asked for both, Dec 15, 2:03 and 2:10 pm; his yes to these words, Jan 1, 11:43 am): users.last_signed_in_on (signedInDay.ts) and the owner's one look-up (accountLookup.ts, dashWall.ts support_desk.look_up)
+        'We keep the day you last signed in. If you write to us for help, the owner can look up your account by your email address. They see five things: the day it was made, the day you last signed in, and whether it is open or deleted. They also see whether you share the Alpha record and whether you are left out of the totals. They see nothing you wrote, and we record each time they look.',
         // HER GOALS AND HER PROFILE (Nick's yes to keeping them, Dec 30, 5:30 pm, and to these words, Dec 31, 12:31 pm; profile/goals.ts, look.ts): profile-record-unit-dec30 N1 fails when either keeps something new
         'Your goals and your profile page. For a goal: the words or days you set, when you set it, its date, its Project, and the day you reached it. For the page: the line about you, your two letters, its color, picture and order, the Pages you put on it, and what you let others see.',
+        // TRUST, THE COUNTING GOES ON (Dec 30): sentence 5 of Part B (Nick's yes, Dec 12, 11:29 pm), then sentences 1 and 2 of Dec 13 (his yes, Dec 15, 2:29 pm), word for word. dash-live-unit.mjs holds them to the switches
+        'We count totals from what your account already holds, such as how many writers wrote this week: never your words, and never a number about fewer than five writers.',
+        "Each day we keep two totals for the whole app, with no account on either: how many times the AI was asked, and how many of those a daily limit stopped. Once a day we also keep how much space writers' files take up together. They are numbers only: never what anyone asked, what it answered or what was written.",
+        'Before you have an account, each time a visitor reaches a first step, such as writing a hundred words or picking a theme, we add one to a daily total. We keep nothing about the visitor: no account, no cookie, and no address with the count. (Like any website, our host can see the network address a request comes from.)',
         'Notes the Tutor keeps for you, but only when you say yes.',
         // TRUST S7d (Nick's yes, Dec 15, 2:03 pm: sentence 7): support_copies, legal-pages-unit L12 and L19
         'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.',
@@ -65,7 +76,9 @@ export const PRIVACY: LegalDoc = {
         // TRUST piece D (Nick's yes, Dec 6; Fable, 2:52 am: "as you wrote it at 12:10 am"): legal-pages-unit L18 holds these two sentences to the code that keeps them
         'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.',
         'A picture or file that cannot be sent yet waits there too, and goes when it can.',
-        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
+        // PARKED (Dec 30; Part B's sentence 6, Nick's yes of Dec 12), the old line verbatim:
+        //   `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
+        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except those totals and the Alpha record described below, and no tools from other companies on our screens.`,
       ],
     },
     {
@@ -91,12 +104,12 @@ export const PRIVACY: LegalDoc = {
         //   "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to Anthropic, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
         // FILE IT (Nick's yes, Dec 24, 1:54 pm, his words): it takes the Studio paragraph's place when its door opens (store/fileItDoor.ts). The paragraph of today stands until then.
         FILE_IT_ON
-          ? "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
-          : "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
+          ? "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Notes on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Notes you add."
+          : "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Notes on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Notes you add.",
         // THE THREE THAT ONLY ASK (Nick's yes, Dec 24, 1:54 pm, his words letter for letter): shown only while their door is open (store/questionsDoor.ts)
-        ...(QUESTIONS_ON ? ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions. Who's Missing? also sends the Pages you tick. Interview also sends the answers you have typed in that sitting. This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it."] : []),
+        ...(QUESTIONS_ON ? ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Notes you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions. Who's Missing? also sends the Pages you tick. Interview also sends the answers you have typed in that sitting. This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it."] : []),
         // THE CONTINUITY CHECK (Nick's "Yes to both", Dec 23, 7:24 pm; the brief's words, part 2). It goes live only in the change that opens the door (server continuity.ts CONTINUITY_ON).
-        'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Cards from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Cards go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the pairs you clear with Both Right, which stay with your Project so they do not come back.',
+        'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Notes from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Notes go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the pairs you clear with Both Right, which stay with your Project so they do not come back.',
         // FROM MY NOTES (Nick's yes, Dec 24, 1:54 pm, his words): shown only while its door is in the picker (reorg/backMenu/notesDoor.ts)
         ...(NOTES_DOOR_ON ? ['From My Notes. When you press Ask, the notes in that window go to DeepSeek, a company in China, which reads them and answers with AI. Nothing else goes with them. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the preset you save.'] : []),
         `With these go our own instructions to the Tutor, which change a little with your theme. DeepSeek's terms for apps built on it do not say whether it trains its models on what we send, or how long it keeps it. Its privacy policy does not cover what apps like Wrizo send. Its terms are under Chinese law. If you use none of these, nothing is sent to DeepSeek.`,
@@ -109,6 +122,8 @@ export const PRIVACY: LegalDoc = {
         'Nobody else. We do not sell your information, and we do not show ads.',
         // PROMISE (needs Nick's yes): the owner does not read writing
         'The person who runs Wrizo can open the database. We do not read your writing. We look at your account only to fix a problem you have asked us about, or where the law makes us.',
+        // TRUST S7b (sentence 5 of Dec 13; Nick's yes, Dec 15, 2:29 pm): dash.opened, written before any number is shown
+        'Each time the owner opens the dashboard of totals, we record who, when and which screen. That record is only ever added to.',
         // TRUST S7c (Nick's yes, Dec 15, 2:03 pm: sentence 6): staff_actions, legal-pages-unit L12 and L19. Nobody runs a staff script before this is live
         'When someone at Wrizo does something on your account, such as restoring your account or setting a password at your request, we record the date, what was done and why. You can see that list in Settings.',
       ],
@@ -126,7 +141,8 @@ export const PRIVACY: LegalDoc = {
     },
     {
       heading: 'Who Wrizo is for',
-      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`],
+      // the second line is sentence 0 of Dec 13 (Nick's yes, Dec 15, 2:29 pm)
+      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`, 'For now, Wrizo is for writers in the United States only.'],
     },
     {
       heading: 'If this changes',

@@ -111,7 +111,9 @@ const uiOk = (c) => (c.match(/\{addRow\(\)\}/g) || []).length === 1 && /\{addRow
   && /const missing = !fontIsAvailable\(name\);/.test(c) && /data-missing=\{missing \? 'true' : undefined\}/.test(c) && /\{missing && <span className="wz-type-note">\{t\('typeFaceMissing'\)\}<\/span>\}/.test(c)   // the quiet note
   && /face\?\.source === 'device' && !installed\.some/.test(c)   // a face from another device still shows as a row, so it can be seen and re-picked
   && /onClick=\{\(\) => setAdding\(true\)\}/.test(c) && /scope\.onPickSelection\(name === currentName \? null : fontSlug\(name\)\)/.test(c) && /onPickFace\(deviceFace\(name\)\)/.test(c)
-  && /typeAddFont: 'Add a font…'/.test(lex) && /typeFaceMissing: 'not on this device - showing the default'/.test(lex);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> && /typeAddFont: 'Add a font…'/.test(lex) && /typeFaceMissing: 'not on this device - showing the default'/.test(lex);
+  && /typeAddFont: 'Add font…'/.test(lex) && /typeFaceMissing: 'not on this device - showing the default'/.test(lex);
 ok('U: the device list follows the roster in BOTH lists; "Add a font..." is in the SCOPED list only (Free Write / Revise never get it - Nick\'s Q2); a face not installed here shows the quiet note and a face from another device still appears as a row', uiOk(ctl), '');
 
 const STORE = 'local' + 'Storage';   // (the mutant below rewrites the module's own write; spelled apart so the seed-guard's raw-write scan reads this file as what it is - a harness, not a seeder)

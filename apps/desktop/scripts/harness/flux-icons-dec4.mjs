@@ -189,8 +189,12 @@ await withHarness(async (app) => {
   };
   const rows = await shelf('flux', 'dark');
   await shot('shelf-row-dark');
-  ok('SHELF [successor] [Flux] a Shelf row\'s ⋯ holds Add to a Project… and Trash', rows.includes('Add to a Project…') && rows.includes('Trash'), rows);
-  await pick(app, '/^Add to a Project…$/'); await sleep(500);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('SHELF [successor] [Flux] a Shelf row\'s ⋯ holds Add to a Project… and Trash', rows.includes('Add to a Project…') && rows.includes('Trash'), rows);
+  ok('SHELF [successor] [Flux] a Shelf row\'s ⋯ holds Add to a Project… and Trash', rows.includes('Add to Project…') && rows.includes('Trash'), rows);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> await pick(app, '/^Add to a Project…$/'); await sleep(500);
+  await pick(app, '/^Add to Project…$/'); await sleep(500);
   // SUPERSEDED (Fable, Dec 26: the one window that adds, moves and copies, reorg/PageActDialog.tsx, in place of the old Add to sheet), verbatim:
   //> const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
   //> ok('SHELF [successor] [Flux] Add to a Project… opens the Add to sheet', sheet === true, { sheet });
@@ -199,10 +203,14 @@ await withHarness(async (app) => {
   await press('Escape', 'Escape', 27);
   const light = await shelf('flux', 'light');
   await shot('shelf-row-light');
-  ok('SHELF [successor] [Flux, light page] the same two lines', light.includes('Add to a Project…') && light.includes('Trash'), light);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('SHELF [successor] [Flux, light page] the same two lines', light.includes('Add to a Project…') && light.includes('Trash'), light);
+  ok('SHELF [successor] [Flux, light page] the same two lines', light.includes('Add to Project…') && light.includes('Trash'), light);
   await shutMenu(app);
   const machina = await shelf('machina');
-  ok('OTHERS [successor] [Machina] the same list on its Shelf rows', machina.includes('Add to a Project…') && machina.includes('Trash'), machina);
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ok('OTHERS [successor] [Machina] the same list on its Shelf rows', machina.includes('Add to a Project…') && machina.includes('Trash'), machina);
+  ok('OTHERS [successor] [Machina] the same list on its Shelf rows', machina.includes('Add to Project…') && machina.includes('Trash'), machina);
   await shutMenu(app);
 });
 

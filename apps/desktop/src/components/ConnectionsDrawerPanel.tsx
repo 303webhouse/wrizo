@@ -93,7 +93,7 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
   const boxes = snap ? snap.boxes : undefined;
   const subjectTitle = (() => {
     if (!subject) return '';
-    if (subject.boxId) { const b = (boxes ?? []).find((x) => x.id === subject.boxId); return b ? (b.kind === 'ink' ? 'A sketch' : titleOf(b.text)) : ''; }
+    if (subject.boxId) { const b = (boxes ?? []).find((x) => x.id === subject.boxId); return b ? (b.kind === 'ink' ? 'Sketch' : titleOf(b.text)) : ''; }
     return titleOf(getJournalEntry(subject.entryId)?.text);
   })();
   const g = subject ? graftsOf(subject, boxes) : null;

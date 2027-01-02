@@ -11,8 +11,8 @@ import type { Box } from '../types';
 export interface CameFrom { entryId: string; title: string; boxId?: string }
 
 // `boxes` are the open board's live boxes; `beforePick` births a brand-new page before the graft; `mode` filters the picker (all, pages, steps) [GraftPicker §2]
-export type PickerMode = 'all' | 'pages' | 'steps';
-export function GraftPicker({ subject, boxes, anchor, cameFrom, onClose, beforePick, mode = 'all', title, onPicked }: { subject: GraftSubject; boxes?: readonly Box[]; anchor: HTMLElement | null; cameFrom: CameFrom | null; onClose: () => void; beforePick?: () => void; mode?: PickerMode; title?: string; onPicked?: () => void }) {
+export type PickerMode = 'all' | 'pages' | 'steps' | 'boards';
+export function GraftPicker({ subject, boxes, anchor, cameFrom, onClose, beforePick, mode = 'all', title, onPicked, stands, onBoard }: { subject: GraftSubject; boxes?: readonly Box[]; anchor: HTMLElement | null; cameFrom: CameFrom | null; onClose: () => void; beforePick?: () => void; mode?: PickerMode; title?: string; onPicked?: () => void; /** "Add to: Board": whether the note stands there already (or can't), and her press on one where it does not */ stands?: (boardId: string) => boolean; onBoard?: (boardId: string) => void }) {
   const { t } = useDeskLexicon();
   const [query, setQuery] = useState('');
   const [, setTick] = useState(0);
@@ -46,6 +46,7 @@ export function GraftPicker({ subject, boxes, anchor, cameFrom, onClose, beforeP
 
   const res = mode === 'steps' ? { Cards: searchSteps(query, subject.entryId), Pages: [] as GraftRow[], Boards: [] as GraftRow[] } : searchGraftables(query, subject, boxes, mode === 'pages' ? 'pages' : undefined);
   const pick = (r: { entryId: string; boxId?: string }) => {
+    if (onBoard) { onBoard(r.entryId); return; }
     beforePick?.();
     const target = { entryId: r.entryId, ...(r.boxId ? { boxId: r.boxId } : {}) };
     const made = mode === 'steps' ? placeThis(subject.entryId, target) : graftTo(subject, target, boxes);
@@ -55,11 +56,13 @@ export function GraftPicker({ subject, boxes, anchor, cameFrom, onClose, beforeP
   };
   const cameTarget = cameFrom ? { entryId: cameFrom.entryId, ...(cameFrom.boxId ? { boxId: cameFrom.boxId } : {}) } : null;
   const cameChecked = cameTarget ? isGrafted(subject, cameTarget, boxes) : false;
-  const groups: Array<[GraftRow['group'], GraftRow[], string]> = mode === 'steps'
+  const groups: Array<[GraftRow['group'], GraftRow[], string]> = mode === 'boards'
+    ? [['Boards', res.Boards.filter((r) => r.entryId !== subject.entryId).map((r) => ({ ...r, checked: !!stands?.(r.entryId) })), '']]
+    : mode === 'steps'
     ? [['Cards', res.Cards, '']]
     : [['Cards', res.Cards, t('graftGroupCards')], ['Pages', res.Pages, t('graftGroupPages')], ['Boards', res.Boards, t('graftGroupBoards')]];
   const heading = title ?? t('graftAdd');
-  const searchWord = mode === 'pages' ? t('graftPlaceSearchPages') : mode === 'steps' ? t('graftPlaceSearchSteps') : t('graftSearch');
+  const searchWord = mode === 'pages' ? t('graftPlaceSearchPages') : mode === 'steps' ? t('graftPlaceSearchSteps') : mode === 'boards' ? t('reorgAddSearchBoards') : t('graftSearch');
 
   // the portalled picker carries wz-tutor-zone, so a keystroke in its search is the drawer's, not "the writer resumed writing" [GraftPicker §3]
   return createPortal(

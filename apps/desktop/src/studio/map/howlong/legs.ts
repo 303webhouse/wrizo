@@ -7,6 +7,7 @@ import type { Box, Stroke } from '../../../types';
 import { read } from '../../land/land';
 import { scaleOf } from '../ruler';
 import { sceneOf } from '../worlds/scene';
+import { widerOf } from './wider';
 import { BOARD_DAYS, countryOf, daysOf, FORD_DAYS, MARCH, starWay, together, townWay, unitOf, wayOn, type Country, type Pt } from './way';
 
 /** one leg to be timed: its two ends as shares of the Map's width, as her road has them */
@@ -28,7 +29,7 @@ export function legDays(boxes: readonly Box[], strokes: readonly Stroke[], down:
     if (!live() || next >= legs.length) return;
     const { key, a, b } = legs[next++], from = units(a), to = units(b);
     const way = scene?.kind === 'stars' ? starWay(from, to) : scene?.kind === 'town' ? townWay(scene, from, to)
-      : wayOn(country ??= countryOf(land, record?.cover, { roads: lines('road'), rivers: lines('river') }, land ? 1000 : down), from, to, mode, { ford: FORD_DAYS * day, sea: march / sail, boarding: (BOARD_DAYS / 2) * day, away: BOARD_DAYS * day, places });
+      : wayOn(country ??= countryOf(land, record?.cover, { roads: lines('road'), rivers: lines('river') }, land ? 1000 : down, widerOf(record)), from, to, mode, { ford: FORD_DAYS * day, sea: march / sail, boarding: (BOARD_DAYS / 2) * day, away: BOARD_DAYS * day, places });
     if (way) on(key, together(daysOf([way], per, march, sail)));
     setTimeout(step, 0);
   };

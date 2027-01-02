@@ -22,10 +22,14 @@ export const hasPresetSquare = (app) => app.evalJs("!!document.querySelector('[d
 export const openBoardPresets = async (app, press) => {
   if (await hasPresetSquare(app)) { await press('[data-board-edge="preset"]', 900); return true; }
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
-  const found = await app.evalJs("(() => { document.querySelectorAll('[data-bd-door]').forEach((e) => e.removeAttribute('data-bd-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-bd-door', ''); return !!b; })()");
+  // SUCCESSOR (FIX, Jan 1: L138 takes "a" out of buttons: "From Preset"). The old line:
+  //> const found = await app.evalJs("(() => { document.querySelectorAll('[data-bd-door]').forEach((e) => e.removeAttribute('data-bd-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-bd-door', ''); return !!b; })()");
+  const found = await app.evalJs("(() => { document.querySelectorAll('[data-bd-door]').forEach((e) => e.removeAttribute('data-bd-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From (a )?(Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-bd-door', ''); return !!b; })()");
   if (found) await press('[data-bd-door]', 900);
   return !!found;
 };
 
 // PRESETS-B (Dec 25; piece H): the way in for a deal that only passes through (clicks, no pointer): the Board's preset square; where none is drawn, the Tools' From a Preset, as before. A script for the page.
-export const CLICK_PRESETS = "(async () => { const s = document.querySelector('[data-board-edge=\"preset\"]'); if (s) { s.click(); return true; } if (document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') { document.querySelector('.wz-sliver-grip')?.click(); await new Promise((r) => setTimeout(r, 500)); } const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); b?.click(); return !!b; })()";
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//> export const CLICK_PRESETS = "(async () => { const s = document.querySelector('[data-board-edge=\"preset\"]'); if (s) { s.click(); return true; } if (document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') { document.querySelector('.wz-sliver-grip')?.click(); await new Promise((r) => setTimeout(r, 500)); } const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); b?.click(); return !!b; })()";
+export const CLICK_PRESETS = "(async () => { const s = document.querySelector('[data-board-edge=\"preset\"]'); if (s) { s.click(); return true; } if (document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') { document.querySelector('.wz-sliver-grip')?.click(); await new Promise((r) => setTimeout(r, 500)); } const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From Preset/i.test(x.textContent || '')); b?.click(); return !!b; })()";

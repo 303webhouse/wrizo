@@ -27,7 +27,7 @@ import '../styles/84-page-sheets.css';
 function itemTitle(e: JournalEntry): string {
   const hasInk = (e.strokes?.length ?? 0) > 0;
   const head = headOf(e);
-  if (!head) return hasInk ? 'A sketch' : 'Untitled';
+  if (!head) return hasInk ? 'Sketch' : 'Untitled';
   return head.slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 
@@ -65,7 +65,7 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onN
   // Esc shuts it, and the first row takes the keyboard
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    root.current?.querySelector<HTMLElement>('.wz-win-row, .wz-win-cancel')?.focus();   // the first row as they stand, as in a menu (with no Page to give, New Page)
+    (root.current?.querySelector<HTMLElement>('.wz-win-row') ?? root.current?.querySelector<HTMLElement>('.wz-win-cancel'))?.focus();   // the first row as they stand, as in a menu (with no Page to give, New Page)
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;   // Tab goes round in the window, as in the others: it went on over the Board it covers (the walk with no mouse, Dec 25)

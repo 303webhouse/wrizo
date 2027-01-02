@@ -2,6 +2,9 @@
 // how far and how long, on foot, on a horse, by cart or by ship. A third press goes on from the second. A drag still measures, as the Ruler does. The way is found over her ground (way.ts); where none goes by land,
 // it goes to the shore, a ship takes it over, and the line says both ("9 days: 4 on foot, 5 by ship."). Where there is no way at all it says so, and no number. Nothing is kept:
 // the places pressed, the mark chosen and a day's march she types go when the Ruler is put away or she leaves the Map. The one thing it can save is her scale, made as the Ruler makes it, when the map has none.
+import { landRecord } from '../../../store/boardLand';
+import { liveBoxes } from '../../../store/boxTombstones';
+import { widerOf } from './wider';
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { InkTip } from '../../../components/ink/InkTip';
@@ -122,7 +125,8 @@ export default function HowLong({ canvas, at: placeUnder, boxes, strokes, width,
   // her ground as a way sees it: read once she has pressed a place, and again only when the ground or a line of hers changes
   const wanted = stops.length > 0 && !scene;
   const down = land ? 1000 : Math.ceil(height / (width || 1) * 1600);
-  const country = useMemo(() => (wanted ? countryOf(land, cover, lines, down) : null), [wanted, land, cover, lines, down]);
+  const record = landRecord(liveBoxes(boxes as Box[]).find((b) => b.kind === 'board-meta')?.land), plots = JSON.stringify(record?.more ?? '');   // (land she has added at the map's sides)
+  const country = useMemo(() => (wanted ? countryOf(land, cover, lines, down, widerOf(record)) : null), [wanted, land, cover, lines, down, plots]);   // eslint-disable-line react-hooks/exhaustive-deps
   const legs = useMemo((): (Way | null)[] => points.slice(1).map((b, i) => (scene?.kind === 'stars' ? starWay(points[i], b) : scene?.kind === 'town' ? townWay(scene, points[i], b) : country ? wayOn(country, points[i], b, mode, { ford, sea, boarding, away, places: hers }) : null)),
     [where, mode, ford, sea, boarding, away, ports, country, scene]);   // eslint-disable-line react-hooks/exhaustive-deps
   const way = legs.length && legs.every(Boolean) ? (legs as Way[]) : null;

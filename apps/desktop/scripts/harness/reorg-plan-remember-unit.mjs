@@ -35,6 +35,8 @@ function load(src) {
   // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
   // const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/pageDefaults': api, './flag': { REORG: false } };
   const mods = { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/pageDefaults': api, './flag': { REORG: false } };
+  // ADDED (FIX, Jan 1: docSettings.ts reads specialOf from ./docKinds, which imports types alone): the real module stands in for itself.
+  mods['./docKinds'] = (() => { const m = { exports: {} }; new Function('require', 'exports', 'module', ts.transpileModule(fs.readFileSync(new URL('../../src/reorg/docKinds.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText)(() => ({}), m.exports, m); return m.exports; })();
   const module = { exports: {} };
   new Function('require', 'exports', 'module', 'window', out)((p) => { if (!(p in mods)) throw new Error('unstubbed import ' + p); return mods[p]; }, module.exports, module, undefined);
   S.projects.push({ id: 'doc1', title: 'The Doc', type: 'creative', storyPlanId: null, createdAt: 'x', updatedAt: 'x' });

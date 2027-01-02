@@ -21,7 +21,9 @@ const W = {
   // line: 'The Plan is what you mean to write. Sections are what you have written.',
   // SUPERSEDED (Dec 9, Fable at 6:00 pm: a full sentence takes "a Plan"): line: 'Plan is what you mean to write. Sections are what you have written.',
   line: 'A Plan is what you mean to write. Sections are what you have written.',
-  doors: ['Type the First Row', 'From a Preset', 'From My Sections'],
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> doors: ['Type the First Row', 'From a Preset', 'From My Sections'],
+  doors: ['Type the First Row', 'From Preset', 'From My Sections'],
   hint: 'Type a row, Enter for the next',
   // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
   // oldHint: 'Add to the plan',
@@ -29,7 +31,9 @@ const W = {
   oldEmpty: "Nothing is in this page’s plan.",
   // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
   //> oldEmpty: "Nothing is in this page's plan.",
-  title: 'A Plan From My Sections',
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> title: 'A Plan From My Sections',
+  title: 'Plan From My Sections',
   note: 'Each row opens its Section. Rows with words are ticked already. Add the rows still to come after.',
   foot: 'For writing first and planning after. Sections are not changed.',
   none: 'This Page has no Sections yet.',

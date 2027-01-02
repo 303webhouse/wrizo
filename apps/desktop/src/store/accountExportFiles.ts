@@ -52,7 +52,7 @@ const whenSaved = (at: string): string => new Date(at).toLocaleString('en-US', {
 // under each Page's name, oldest first
 function savedCopiesMd(copies: DownloadCopy[]): string {
   const pages = [...new Set(copies.map((c) => c.page))];
-  const out = ['# Saved Copies', '', 'The copies you saved with Save a Copy. Everything.md holds your Pages as they are now.'];
+  const out = ['# Saved Copies', '', 'The copies you saved with Save Copy. Everything.md holds your Pages as they are now.'];
   for (const page of pages) {
     out.push('', `## ${page}`);
     for (const c of copies.filter((x) => x.page === page).sort((a, b) => a.at.localeCompare(b.at))) {
@@ -83,7 +83,7 @@ export function buildExportFiles({ everythingMd, server, tracked = [], copies = 
     lines.push('', 'You were not signed in when this was made, so this holds only what is on this device.', 'Sign in and download again to get a complete copy, including your account and settings.');
   }
   if (tracked.length) lines.push('', 'Track Changes copies.md', '  For each Page with Track Changes on: its words as they stood when you turned it on, or last accepted.');
-  if (copies.length) lines.push('', 'Saved Copies.md', '  The copies you saved with Save a Copy, under each Page’s name.');
+  if (copies.length) lines.push('', 'Saved Copies.md', '  The copies you saved with Save Copy, under each Page’s name.');
   lines.push('');
   const files: ZipFile[] = [
     { name: 'README.txt', data: enc.encode(lines.join('\n')) },

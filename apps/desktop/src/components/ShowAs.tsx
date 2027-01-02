@@ -44,7 +44,7 @@ export function ViewIcon({ view }: { view: BoardView }) {
 }
 
 export function ShowAs({ kind, deck, narrow, table, chart, web, time, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; /** it holds events: her Timeline is a view of its own */ time?: boolean; current: BoardView; onPick: (view: BoardView) => void;
-  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode; /** the word the Board's own canvas takes where it holds a land */ open?: 'map'; /** it holds a family: its chart stands in the row */ family?: boolean } }) {
+  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode; /** the word the Board's own canvas takes where it holds a land */ open?: 'map' | 'inside'; /** it holds a family: its chart stands in the row */ family?: boolean } }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -78,7 +78,7 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, time, current, o
       // THE VIEW SHE IS IN SAYS ITS NAME (Nick, Dec 31: an Outline stood under the word "More"): one chosen from More stands in the row, beside it, for as long as it is shown
       front = views.includes(current) && !daily.includes(current) ? [...daily, current] : daily, rest = views.filter((v) => !front.includes(v));
     // one set of words in every look (Fable, Dec 25, 4:00 am): a look's own name for a view is not used here
-    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : 'boardViewCards') : v === 'time' ? 'boardViewTimeline' : v === 'chart' ? 'boardViewFamily'
+    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : words.open === 'inside' ? 'boardViewRooms' : 'boardViewCards') : v === 'time' ? 'boardViewTimeline' : v === 'chart' ? 'boardViewFamily'
       : v === 'storyboard' ? 'boardViewStoryboard' : v === 'outline' ? 'boardViewOutline' : v === 'walk' ? 'boardViewWalk' : v === 'table' ? 'boardViewTable' : v === 'web' ? 'boardViewWeb' : WORD[v]);
     // in More each view has its mark and says what it is for (Nick, Dec 31: its list was bare words)
     const one = (v: BoardView, line?: string) => (

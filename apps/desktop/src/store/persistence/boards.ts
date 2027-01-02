@@ -95,7 +95,31 @@ export function saveBoardBoxes(id: string, boxes: Box[], restored?: readonly str
   const now = new Date().toISOString();
   const next = carryHiddenOnSave(latest.boxes, boxes, now, new Set(restored ?? []));
   saveJournalEntry({ ...latest, boxes: getSystemKind(latest) === 'notes' ? dated(next, latest.boxes, now) : next });
+  if (next.some((b) => b.same)) carrySame(id, latest.boxes, next, now);
 }
+
+// ONE NOTE ON SEVERAL BOARDS (Nick, Jan 1, 2027; store/sameNote.ts has the rest of it): what is IN it is one. Where its words, its name, its drawing or its picture are changed on one Board, every other box that is the same note takes them.
+// Where it stands and how it looks (place, size, color, shape, row) is each Board's own.
+const IN_IT = ['text', 'textMarks', 'head', 'strokes', 'file', 'talk'] as const;
+function carrySame(id: string, was: readonly Box[] | undefined, next: readonly Box[], now: string): void {
+  for (const b of next) {
+    const old = b.same && !isHiddenSelf(b) ? was?.find((x) => x.id === b.id) : undefined;
+    if (!old || IN_IT.every((k) => old[k] === b[k] || JSON.stringify(old[k]) === JSON.stringify(b[k]))) continue;
+    for (const e of cache.journalEntries) if (e.id !== id && e.boxes?.some((x) => x.same === b.same && !isHiddenSelf(x))) saveJournalEntry({ ...e, boxes: e.boxes.map((x) => {
+      if (x.same !== b.same || isHiddenSelf(x)) return x;
+      const out = { ...x, updatedAt: now } as unknown as Record<string, unknown>;
+      for (const k of IN_IT) if (b[k] === undefined) delete out[k]; else out[k] = b[k];
+      return out as unknown as Box;
+    }) });
+  }
+}
+/** The other boxes that are this same note: standing, or thrown away at that very moment. */
+function sameElsewhere(boardId: string, b: Box, gone?: string): { board: JournalEntry; box: Box }[] {
+  if (!b.same) return [];
+  return cache.journalEntries.flatMap((e) => (e.id === boardId || e.deletedAt ? [] : (e.boxes ?? []).filter((x) => x.same === b.same && (gone ? isTombstoned(x) && x.deletedAt === gone : !isHiddenSelf(x))).map((box) => ({ board: e, box }))));
+}
+/** Where else this note stands. */
+export const standsElsewhere = (boardId: string, b: Box): { board: JournalEntry; box: Box }[] => sameElsewhere(boardId, b);
 
 // A Card she makes on the Notes Board itself is a note too, so it is dated as it is first saved; a later save keeps that time.
 function dated(next: Box[], stored: Box[] | undefined, now: string): Box[] {
@@ -105,18 +129,21 @@ function dated(next: Box[], stored: Box[] | undefined, now: string): Box[] {
 
 // A card is deleted: STAMP IT IN PLACE (deletedAt + updatedAt), keep it in `boxes`. Connections and board-meta are never tombstoned - a connection is hidden by its endpoint and returns with it.
 // Returns the ids actually tombstoned. A system board's cards are derived, so nothing is stashed there.
-export function stashDeletedBoxes(boardId: string, ids: readonly string[]): string[] {
+/** `here`: from this Board alone (a move); else a note that stands on other Boards too goes from them all, at the same moment, and comes back to them all. */
+export function stashDeletedBoxes(boardId: string, ids: readonly string[], here = false): string[] {
   const board = getJournalEntry(boardId);
   if (!board || board.pageType !== 'board' || (getSystemKind(board) ?? 'notes') !== 'notes') return [];   // a note is deleted like any Card; the other system Boards' Cards are derived
   const now = new Date().toISOString();
   const want = new Set(ids);
-  const done: string[] = [];
+  const done: string[] = [], also: { board: JournalEntry; box: Box }[] = [];
   const next = (board.boxes ?? []).map(b => {
     if (!want.has(b.id) || b.kind === 'connection' || b.kind === 'board-meta' || isHiddenSelf(b)) return b;
     done.push(b.id);
+    if (!here) also.push(...sameElsewhere(boardId, b));
     return tombstone(b, now);
   });
   if (done.length) saveJournalEntry({ ...board, boxes: next });
+  for (const a of also) saveJournalEntry({ ...a.board, boxes: (getJournalEntry(a.board.id)?.boxes ?? []).map((x) => (x.id === a.box.id ? tombstone(x, now) : x)) });
   return done;
 }
 
@@ -129,7 +156,14 @@ export function restoreDeletedBox(boardId: string, boxId: string): boolean {
   if (!b || !isTombstoned(b)) return false;
   const now = new Date().toISOString();
   saveJournalEntry({ ...board, boxes: boxes.map(x => (x.id === boxId ? restoreBox(x, now) : x)) });
+  restoreSame(boardId, b);
   return true;
+}
+
+/** A note that was thrown away from several Boards at once comes back to them all. */
+export function restoreSame(boardId: string, b: Box): void {
+  const now = new Date().toISOString();
+  for (const a of b.deletedAt ? sameElsewhere(boardId, b, b.deletedAt) : []) saveJournalEntry({ ...a.board, boxes: (getJournalEntry(a.board.id)?.boxes ?? []).map((x) => (x.id === a.box.id ? restoreBox(x, now) : x)) });
 }
 
 // Permanent delete from Trash: the box is replaced by an id-only marker, so a stale save can never bring the card back.
@@ -141,6 +175,7 @@ export function purgeDeletedBox(boardId: string, boxId: string): boolean {
   if (!b || !isTombstoned(b)) return false;
   const now = new Date().toISOString();
   saveJournalEntry({ ...board, boxes: boxes.map(x => (x.id === boxId ? purgeMarker(x, now) : x)) });
+  for (const a of sameElsewhere(boardId, b, b.deletedAt)) saveJournalEntry({ ...a.board, boxes: (getJournalEntry(a.board.id)?.boxes ?? []).map((x) => (x.id === a.box.id ? purgeMarker(x, now) : x)) });
   return true;
 }
 

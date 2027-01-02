@@ -7,7 +7,7 @@
 // coder, written fresh). An open sea costs almost nothing, a hand-drawn land about 10 KB, a random one about 30.
 import { W, H, SEA, type Land } from '../land/land';
 import { WOODS, MARSH, NO_STREAM, emptyCover, type Cover } from '../land/cover';
-import { GW, GH } from './measure';
+import { GW, GH, MOST, ONE, sheetOf, type Sheet } from './measure';
 
 const N = GW * GH, PREFIX = 'f1:';
 
@@ -85,4 +85,43 @@ export function toHeld(d: Float32Array, was?: Pick<Land, 'side'>): { land: Land;
     cover[k] = h <= 0 ? 0 : wood / n > 0.4 ? WOODS : wet / n > 0.4 ? MARSH : NO_STREAM;   // no stream of the app's own: her rivers are lines
   }
   return { land: { shape: 'drawn', side: was?.side ?? 'west', z }, cover };
+}
+
+// ---- a sheet of several plots ----
+/** one plot of a larger land, by its own column and row */
+export function plotOf(d: Float32Array, S: Sheet, i: number, j: number): Float32Array {
+  if (S.cols === 1 && S.rows === 1) return d;
+  const out = new Float32Array(N * 4), x0 = (i - S.i0) * GW, y0 = (j - S.j0) * GH;
+  for (let r = 0; r < GH; r += 1) { const at = ((y0 + r) * S.gw + x0) * 4; out.set(d.subarray(at, at + GW * 4), r * GW * 4); }
+  return out;
+}
+/** and one put into it */
+export function putPlot(d: Float32Array, S: Sheet, i: number, j: number, plot: Float32Array): void {
+  const x0 = (i - S.i0) * GW, y0 = (j - S.j0) * GH;
+  for (let r = 0; r < GH; r += 1) d.set(plot.subarray(r * GW * 4, (r + 1) * GW * 4), ((y0 + r) * S.gw + x0) * 4);
+}
+/** THE LAND SHE ADDED, as a Board keeps it beside her first plot (`held` and `fine` are that one's for good): each other plot by its column and row, packed as `fine` is */
+export interface MorePlot { at: readonly [number, number]; d: string }
+export function holdMore(d: Float32Array, S: Sheet): MorePlot[] {
+  const out: MorePlot[] = [];
+  for (let j = S.j0; j < S.j0 + S.rows; j += 1) for (let i = S.i0; i < S.i0 + S.cols; i += 1) if (i || j) out.push({ at: [i, j], d: holdFine(plotOf(d, S, i, j)) });
+  return out;
+}
+const plotsIn = (more: unknown): MorePlot[] => (Array.isArray(more) ? more : []).filter((m): m is MorePlot => !!m && Array.isArray(m.at) && m.at.length === 2 && m.at.every((v: unknown) => Number.isInteger(v) && Math.abs(v as number) < MOST) && typeof m.d === 'string');
+/** the sheet that her plots make: the smallest whole one that holds them all, the first at 0, 0 */
+export function sheetOfMore(more: unknown): Sheet {
+  const L = plotsIn(more); if (!L.length) return ONE;
+  const I = [0, ...L.map((m) => m.at[0])], J = [0, ...L.map((m) => m.at[1])], i0 = Math.min(...I), j0 = Math.min(...J), S = sheetOf(i0, j0, Math.max(...I) - i0 + 1, Math.max(...J) - j0 + 1);
+  return S.cols > MOST || S.rows > MOST ? ONE : S;
+}
+/** a plot unpacked once: her others stand still while she works on one */
+const unpacked = new Map<string, Float32Array | null>();
+function plotFrom(text: string): Float32Array | null { let p = unpacked.get(text); if (p === undefined) { p = readFine(text); if (unpacked.size > 11) unpacked.delete(unpacked.keys().next().value!); unpacked.set(text, p); } return p; }
+/** her whole land, her first plot and the others. What cannot be read is open sea */
+export function joined(first: Float32Array, more: unknown): { d: Float32Array; sheet: Sheet } {
+  const S = sheetOfMore(more); if (S === ONE) return { d: first, sheet: ONE };
+  const d = new Float32Array(S.gw * S.gh * 4); for (let k = 0; k < d.length; k += 4) d[k] = -0.32;
+  putPlot(d, S, 0, 0, first);
+  for (const m of plotsIn(more)) { const p = plotFrom(m.d); if (p) putPlot(d, S, m.at[0], m.at[1], p); }
+  return { d, sheet: S };
 }

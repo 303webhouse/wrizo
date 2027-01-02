@@ -76,6 +76,9 @@ importers:
       '@fontsource/source-serif-4':
         specifier: ^5.3.2
         version: 5.3.2
+      '@fontsource/spartan':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/tinos':
         specifier: ^5.3.0
         version: 5.3.0
@@ -477,6 +480,9 @@ packages:
 
   '@fontsource/source-serif-4@5.3.2':
     resolution: {integrity: sha512-HA1ODuOAOy/gNDqPIqzFA9R6d0zmqtpHVBnhZzDBfvWVodYSy57CD0V5hHdduZ+67YV6w10tZqJ2ngrUAwuWKQ==}
+
+  '@fontsource/spartan@6.0.1':
+    resolution: {integrity: sha512-cnEI/6CZn4zu1vAsc4dh3Mwxs2AkvPUukvOhUIN9OovroeqDVMC4+sxZY8zh/4Ovp8T/x4GNsHk/yjdqrrCi6Q==}
 
   '@fontsource/tinos@5.3.0':
     resolution: {integrity: sha512-VVDyyZdbcsLKxo/W7rClAvacD/7DsGc7J5xzzp51Tndib8kDkEe/0bqbb3Xb3iH6+IUjt07aRsvtQ9MGeGGi4w==}
@@ -2107,6 +2113,8 @@ snapshots:
   '@fontsource/source-sans-3@5.3.2': {}
 
   '@fontsource/source-serif-4@5.3.2': {}
+
+  '@fontsource/spartan@6.0.1': {}
 
   '@fontsource/tinos@5.3.0': {}
 

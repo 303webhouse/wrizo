@@ -364,6 +364,7 @@
 .wz-ctx-icon{ flex:none; color:var(--text-mid); }
 .wz-ctx-word{ flex:1; min-width:0; }
 .wz-ctx-hint{ color:var(--text-low); font-size:13px; }
+.wz-ctx-more{ margin-right:-4px; color:var(--text-mid); font-size:18px; line-height:1; } .wz-ctx .wz-ctx-item[aria-expanded='true']{ background:var(--ink-800); } .wz-ctx.wz-ctx-side{ min-width:180px; } .wz-ctx .wz-ctx-item[aria-checked='true'] .wz-ctx-word{ color:var(--accent-text, var(--accent-rest)); }
 .wz-ctx .wz-ctx-picks--word{ gap:12px; min-height:36px; padding:0 16px; color:var(--text-hi); font-family:var(--font-contentLabel); font-size:15px; }
 .wz-ctx .wz-ctx-picks--word .wz-ctx-pick{ min-width:16px; width:16px; height:16px; border-radius:50%; }
 /* every look shows the three highlights in their colors (Arbor's swatch dress left them empty rings; Fable, Dec 25) */

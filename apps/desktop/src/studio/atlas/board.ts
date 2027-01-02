@@ -1,7 +1,8 @@
 // A BOARD TO THE NEW MAP AND BACK (MAPS; Fable, Dec 30, 2026; map/README.md, part 1). Pure: her Board's boxes and strokes in; the land, the lines and the things the stage stands on it out; and each act of hers as
 // boxes and strokes in, boxes and strokes out, with its own Undo. Nothing new is kept about her: a place is her Place Card and its sign is its Size line; a river, a road or a border is her pen's marked line; a name
 // is a name along a line; her handwriting is her pen's stroke; a text box is a plain Card of hers, or a Card with her drawing in it. Only the land is kept finer (`fine`, beside `held`).
-// The Board's places are shares of its sheet's WIDTH from the top left; the map's are studio/atlas/measure.ts's. What lies off the land (under the sheet's foot, or past a side) is not on the map and is not touched.
+// The Board's places are shares of its FIRST PLOT's WIDTH from that plot's top left (land she adds to the west or the north lies under nought, to the east past one); the map's are studio/atlas/measure.ts's. What lies off the
+// land (under the sheet's foot, or past a side) is not on the map and is not touched.
 import type { Box, BoardLand, Stroke, StrokePoint } from '../../types';
 import { liveBoxes } from '../../store/boxTombstones';
 import { landRecord, landSum, fineLand } from '../../store/boardLand';
@@ -12,29 +13,29 @@ import { firstPlainLine, plainLines } from '../../store/entryText';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { hold, read, type Land } from '../land/land';
 import { grow, emptyCover, holdCover, readCover } from '../land/cover';
-import { holdFine, readFine, fromHeld, toHeld } from './held';
-import { A, toAtlas, toBoard, GW, GH } from './measure';
+import { holdFine, readFine, fromHeld, toHeld, holdMore, joined, plotOf, sheetOfMore } from './held';
+import { A, toAtlas, toBoard, placeAt, ONE, type Sheet } from './measure';
 import { SITE, SITES } from './signs';
 import { curve, type Act, type AtlasThing, type NewThing } from './stage';
 import type { AtlasLine, Pt } from './roll';
 
 export interface MapData { boxes: Box[]; strokes: Stroke[] }
 export interface Ctx { now: string; newId: () => string; say: (key: DeskTermId) => string; /** how a map that had no land yet is being seen, kept with its first land */ view?: '3d' }
-export interface ReadMap { /** null: no land yet */ land: Float32Array | null; lines: AtlasLine[]; things: AtlasThing[] }
+export interface ReadMap { /** null: no land yet */ land: Float32Array | null; /** how many plots it has, and where */ sheet: Sheet; lines: AtlasLine[]; things: AtlasThing[] }
 export interface Edit { id: string; name?: string; text?: string; sign?: string; big?: number; built?: string; turn?: number; roll?: number }
 export type BoardAct = Act & { edit?: Edit; /** what lies off the land is brought onto it, along its lower edge */ bring?: boolean };
 /** `boxes`, `strokes`: the Board after the act. `undo`: the Board, as it is by then, with this act taken back and nothing else */
 export interface Done extends MapData { undo: (later: MapData, now: string) => MapData }
 
-/** the sheet's foot, in the Board's measure */
-const FOOT = 1 / A;
+/** the sheet's edges, in the Board's measure */
+const edgesOf = (S: Sheet): { x0: number; x1: number; y0: number; y1: number } => ({ x0: S.x0 / A, x1: (S.x0 + S.w) / A, y0: (1 - S.y0 - S.h) / A, y1: (1 - S.y0) / A });
 /** a name's letters as she draws them, and a text box's ordinary size */
 const NAME_SIZE = 34 / 1600, CARD_PT = 11, PEN = 1.4, RUBBER = 22, SHEET_PX = 1600, BOX_PX = 1000;
 const J = (v: unknown): string => JSON.stringify(v);
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const round = (v: number): number => Math.round(v * 1000) / 1000;
 const hash = (s: string): string => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h.toString(36); };
-const onLand = (x: number, y: number): boolean => x >= 0 && x <= 1 && y >= 0 && y <= FOOT;
+const onLand = (S: Sheet, x: number, y: number): boolean => { const e = edgesOf(S); return x >= e.x0 && x <= e.x1 && y >= e.y0 && y <= e.y1; };
 const at = (p: { x: number; y: number }): Pt => toAtlas(p.x, p.y);
 const sheet = ([x, y]: Pt): StrokePoint => { const [a, b] = toBoard(x, y); return { x: a, y: b }; };
 
@@ -120,12 +121,12 @@ function inkStrokes(d: string, width: number): Stroke[] {
 
 // ---- reading ----
 type Held = { thing: AtlasThing; box?: string; strokes?: number[] };
-function readThings(data: MapData, pinName: (entryId: string) => string, sea: (x: number, y: number) => boolean): { held: Held[]; lines: AtlasLine[]; lineOf: Map<string, number> } {
+function readThings(data: MapData, pinName: (entryId: string) => string, sea: (x: number, y: number) => boolean, S: Sheet): { held: Held[]; lines: AtlasLine[]; lineOf: Map<string, number> } {
   const boxes = liveBoxes(data.boxes), out: Held[] = [];
   for (const b of boxes) {
     if (b.kind === 'board-meta' || b.kind === 'connection' || (b.kind === 'page-pin' && b.onCanvas === false)) continue;
     const place = isPlace(boxes, b), cx = place ? b.x : b.x + b.w / 2, cy = place ? b.y : b.y + b.h / 2;
-    if (!onLand(cx, cy)) continue;
+    if (!onLand(S, cx, cy)) continue;
     const [x, y] = toAtlas(cx, cy), base = { id: b.id, x, y };
     if (place) {
       const field = sizeField(boxes, b.cardKind!), v = field ? b.fields?.[field.id] : undefined;
@@ -139,7 +140,7 @@ function readThings(data: MapData, pinName: (entryId: string) => string, sea: (x
   const keyOf = (s: Stroke): string => { const h = hash(J(s)), n = seen.get(h) ?? 0; seen.set(h, n + 1); return `s:${h}${n ? `.${n}` : ''}`; };
   shown(data.strokes).forEach((runs, i) => {
     const s = data.strokes[i], key = keyOf(s);
-    if (s.eraser || !s.points.some((p) => onLand(p.x, p.y))) return;
+    if (s.eraser || !s.points.some((p) => onLand(S, p.x, p.y))) return;
     if (s.letter) {
       const where = s.along ? nameAt(s.points) : { x: toAtlas((s.letter.a.x + s.letter.b.x) / 2, 0)[0], y: toAtlas(0, (s.letter.a.y + s.letter.b.y) / 2)[1], turn: 0, bend: 0 };
       out.push({ strokes: [i], thing: { id: key, is: 'name', text: s.letter.text, sea: sea(where.x, where.y), big: round(s.letter.size / NAME_SIZE), ...where } });
@@ -160,15 +161,17 @@ function readThings(data: MapData, pinName: (entryId: string) => string, sea: (x
 }
 
 /** the land a record stands for: the finer one while it fits, else drawn out from `held` as every older copy knows it */
-function landOf(record: BoardLand | null): { d: Float32Array | null; old: Land | null } | null {
-  if (!record?.held) return { d: null, old: null };
+function landOf(record: BoardLand | null): { d: Float32Array | null; old: Land | null; sheet: Sheet } | null {
+  if (!record?.held) return { d: null, old: null, sheet: ONE };
   const old = read(record.held);
   if (!old || old.scene) return null;   // a star chart, a town, or a land of a later kind: today's way
   const fine = fineLand(record), d = fine ? readFine(fine) : null;
-  return { d: d ?? fromHeld(old, record.cover === undefined ? (old.shape === 'drawn' ? emptyCover() : grow(old)) : readCover(record.cover)), old };
+  return { ...joined(d ?? fromHeld(old, record.cover === undefined ? (old.shape === 'drawn' ? emptyCover() : grow(old)) : readCover(record.cover)), record.more), old };
 }
 const recordOn = (boxes: readonly Box[]): BoardLand | null => landRecord(liveBoxes(boxes).find((b) => b.kind === 'board-meta')?.land);
-const seaOn = (d: Float32Array | null) => (x: number, y: number): boolean => !d || d[(clamp(Math.floor(y * GH), 0, GH - 1) * GW + clamp(Math.floor((x / A) * GW), 0, GW - 1)) * 4] < 0;
+const seaOn = (d: Float32Array | null, S: Sheet) => (x: number, y: number): boolean => !d || d[placeAt(S, x, y) * 4] < 0;
+/** how large the map on this Board is */
+export const sheetOn = (boxes: readonly Box[]): Sheet => { const r = recordOn(boxes); return r?.held ? sheetOfMore(r.more) : ONE; };
 
 /** where a box stands: a place by its foot, any other by its middle */
 /** Her places, as the World's own list shows them (reorg/world/WorldRoom.tsx): each with the sign it wears on the map, by name. */
@@ -182,17 +185,17 @@ export function placesOn(all: readonly Box[]): { card: string; name: string; sig
 const standsAt = (boxes: readonly Box[], b: Box): [number, number] => (isPlace(boxes, b) ? [b.x, b.y] : [b.x + b.w / 2, b.y + b.h / 2]);
 /** HER CARDS THAT LIE OFF THE LAND: under the sheet's foot or past a side, where today's map had them in sight and this one draws nothing. The legend names them, and each opens from there (Fable, Dec 31) */
 export function offLand(all: readonly Box[], pinName: (entryId: string) => string = () => ''): { id: string; name: string }[] {
-  const boxes = liveBoxes(all);
-  return boxes.filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection' && !(b.kind === 'page-pin' && b.onCanvas === false) && !onLand(...standsAt(boxes, b))).map((b) => ({ id: b.id, name: b.kind === 'page-pin' ? pinName(b.entryId ?? '') : isPlace(boxes, b) ? placeName(b.text ?? '') : firstPlainLine(b.text ?? '') }));
+  const boxes = liveBoxes(all), S = sheetOn(all);
+  return boxes.filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection' && !(b.kind === 'page-pin' && b.onCanvas === false) && !onLand(S, ...standsAt(boxes, b))).map((b) => ({ id: b.id, name: b.kind === 'page-pin' ? pinName(b.entryId ?? '') : isPlace(boxes, b) ? placeName(b.text ?? '') : firstPlainLine(b.text ?? '') }));
 }
 
 /** WHERE A NEW THING GOES (Fable, Dec 31): the free place on the land nearest to `near`, the middle of what she has in view, for a Card this wide and high. The Board's own way is a free place on today's canvas, out of sight
  *  under the map, and it could lie below the land's edge. Where nothing is free it is `near` itself, kept on the land. All in the Board's measure. */
 export function freeOnLand(all: readonly Box[], w: number, h: number, near: { x: number; y: number }): { x: number; y: number } {
-  const boxes = liveBoxes(all), foot = 1 / A, gap = 0.012;
+  const boxes = liveBoxes(all), e = edgesOf(sheetOn(all)), gap = 0.012;
   const taken = boxes.filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection' && !(b.kind === 'page-pin' && b.onCanvas === false))
     .map((b) => (isPlace(boxes, b) ? { x0: b.x - 0.05, x1: b.x + 0.05, y0: b.y - 0.06, y1: b.y + 0.035 } : { x0: b.x, x1: b.x + b.w, y0: b.y, y1: b.y + b.h }));   // a place stands on its foot, with its name under it
-  const at = (i: number, j: number) => ({ x: clamp(near.x - w / 2 + i * 0.03, gap, 1 - w - gap), y: clamp(near.y - h / 2 + j * 0.03, gap, foot - h - gap) });
+  const at = (i: number, j: number) => ({ x: clamp(near.x - w / 2 + i * 0.03, e.x0 + gap, e.x1 - w - gap), y: clamp(near.y - h / 2 + j * 0.03, e.y0 + gap, e.y1 - h - gap) });
   for (let ring = 0; ring < 34; ring += 1) for (let j = -ring; j <= ring; j += 1) for (let i = -ring; i <= ring; i += Math.abs(j) === ring ? 1 : Math.max(1, 2 * ring)) {
     const p = at(i, j);
     if (!taken.some((b) => p.x < b.x1 + gap && p.x + w + gap > b.x0 && p.y < b.y1 + gap && p.y + h + gap > b.y0)) return p;
@@ -204,8 +207,8 @@ export function freeOnLand(all: readonly Box[], w: number, h: number, near: { x:
 export function readAtlas(data: MapData, pinName: (entryId: string) => string = () => ''): ReadMap | null {
   const land = landOf(recordOn(data.boxes));
   if (!land) return null;
-  const { held, lines } = readThings(data, pinName, seaOn(land.d));
-  return { land: land.d, lines, things: held.map((h) => h.thing) };
+  const { held, lines } = readThings(data, pinName, seaOn(land.d, land.sheet), land.sheet);
+  return { land: land.d, sheet: land.sheet, lines, things: held.map((h) => h.thing) };
 }
 
 // ---- acts ----
@@ -215,7 +218,7 @@ const after = (now: string, than?: string): string => (than && now <= than ? new
 export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
   const was = recordOn(data.boxes), land = landOf(was);
   if (!land) return null;
-  const { held, lines, lineOf } = readThings(data, () => '', seaOn(land.d));
+  const { held, lines, lineOf } = readThings(data, () => '', seaOn(land.d, land.sheet), land.sheet), S = act.sheet ?? land.sheet;
   let boxes = data.boxes.slice();
   const drop = new Set<number>(), add: Stroke[] = [], changed = new Map<string, Box>(), made = new Set<string>();
   const zTop = () => boxes.reduce((m, b) => Math.max(m, b.z), 0) + 1;
@@ -230,9 +233,10 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
   const push = (b: Box) => { boxes = [...boxes, b]; made.add(b.id); };
 
   if (act.land) {
-    const older = toHeld(act.land, land.old ?? undefined), text = hold(older.land), cover = holdCover(older.cover), d = holdFine(act.land);
-    if (!was || was.held !== text || was.cover !== cover || was.fine?.d !== d) {
-      const record: BoardLand = { held: text, ...(was?.look ? { look: was.look } : {}), ...(was?.view ? { view: was.view } : !was && ctx.view ? { view: ctx.view } : {}), cover, fine: { d, of: landSum(text, cover) }, at: after(ctx.now, was?.at) };
+    // (the older, coarser land is worked out from the finer one as it is kept, not as it was drawn: so the same land is always the same two texts, and an act that changes nothing there changes neither)
+    const first = plotOf(act.land, S, 0, 0), d = holdFine(first), older = toHeld(readFine(d) ?? first, land.old ?? undefined), text = hold(older.land), cover = holdCover(older.cover), more = holdMore(act.land, S);
+    if (!was || was.held !== text || was.cover !== cover || was.fine?.d !== d || J(was.more ?? []) !== J(more)) {
+      const record: BoardLand = { held: text, ...(was?.look ? { look: was.look } : {}), ...(was?.view ? { view: was.view } : !was && ctx.view ? { view: ctx.view } : {}), cover, fine: { d, of: landSum(text, cover) }, ...(more.length ? { more } : {}), at: after(ctx.now, was?.at) };
       const meta = liveBoxes(boxes).find((b) => b.kind === 'board-meta');
       if (meta) change(meta.id, () => ({ land: record })); else push({ id: ctx.newId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: ctx.now, land: record });
     }
@@ -250,7 +254,7 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
   }
 
   for (const t of act.add ?? []) {
-    const [x, y] = toBoard(clamp(t.x, 0, A), clamp(t.y, 0, 1));
+    const [x, y] = toBoard(clamp(t.x, S.x0, S.x0 + S.w), clamp(t.y, S.y0, S.y0 + S.h));
     if (t.is === 'place') {
       boxes = withPlaces(boxes, ctx.say, ctx.now);
       const kind = placeKindId(boxes), field = sizeField(boxes, kind);
@@ -282,7 +286,7 @@ export function actOn(data: MapData, act: BoardAct, ctx: Ctx): Done | null {
   }
 
   if (act.bring) offLand(boxes).forEach(({ id }, i) => {
-    const x = 0.16 + (i % 4) * 0.226, y = FOOT - 0.07 - (Math.floor(i / 4) % 5) * 0.1, live = liveBoxes(boxes);
+    const e = edgesOf(S), x = e.x0 + 0.16 + (i % 4) * 0.226, y = e.y1 - 0.07 - (Math.floor(i / 4) % 5) * 0.1, live = liveBoxes(boxes);
     change(id, (b) => (isPlace(live, b) ? { x, y } : { x: x - b.w / 2, y: y - b.h / 2 }));
   });
 

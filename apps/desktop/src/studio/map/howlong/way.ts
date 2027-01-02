@@ -25,13 +25,17 @@ export interface Weights { ford: number; sea: number; boarding: number; away: nu
 export const WEIGHTS: Weights = { ford: 80, sea: 0.2, boarding: 80, away: 160, places: [] };
 
 // ---- the ground as a way sees it: a grid twice as fine as the land's
-const NW = 192, CELL = 1600 / (NW - 1);
+/** how many squares across: a map of one plot has 192. A larger one has more (Wider), and each thing asked of a ground sets this to that ground's own before it looks (one ask at a time, so none sees another's) */
+let NW = 192;
+const PLOT = 192, CELL = 1600 / (PLOT - 1);
 /** how many squares down a sheet `down` map units tall takes (a land's sheet is 1000) */
 const squaresDown = (down: number): number => Math.max(2, Math.min(512, Math.round(down / CELL) + 1));
 const SEA = 1, WOOD = 2, BOG = 4, STEEP = 8, ROAD = 16, RIVER = 32;
 const STEPS: readonly (readonly [number, number])[] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
-export interface Country { flags: Uint8Array; ford: Uint8Array; on: Float32Array; nh: number }
+export interface Country { flags: Uint8Array; ford: Uint8Array; on: Float32Array; nh: number; /** its squares across, and where its top left lies, for a map with land added at its sides */ nw: number; ox: number; oy: number }
+/** A MAP OF SEVERAL PLOTS (studio/atlas/more.ts): where its top left lies from the first plot's, how large it is, and what stands at a point of it, all in map units from the first plot's top left */
+export interface Wider { ox: number; oy: number; w: number; h: number; heightAt: (x: number, y: number) => number; coverAt: (x: number, y: number) => number }
 export interface Hers { roads: readonly (readonly Pt[])[]; rivers: readonly (readonly Pt[])[] }
 
 /** every square within `reach` of her line, with the nearest point of the line to it */
@@ -67,18 +71,20 @@ function across(line: readonly Pt[], ford: Uint8Array, NH: number): void {
 }
 
 /** `land` null: a Map with no land of its own, all open ground. `kept`: her woods and marshes as the land record holds them (absent: the land's own, none on a land she drew). `down`: the sheet's height */
-export function countryOf(land: Land | null, kept: string | undefined, hers: Hers, down = 1000): Country {
-  const NH = squaresDown(down), flags = new Uint8Array(NW * NH), ford = new Uint8Array(NW * NH), on = new Float32Array(NW * NH * 2), nearest = new Float32Array(NW * NH).fill(1e9);
+export function countryOf(land: Land | null, kept: string | undefined, lines_: Hers, down = 1000, wider?: Wider): Country {
+  const ox = wider?.ox ?? 0, oy = wider?.oy ?? 0, from = (L: Hers['roads']) => (ox || oy ? L.map((l) => l.map((p) => ({ x: p.x - ox, y: p.y - oy }))) : L), hers: Hers = { roads: from(lines_.roads), rivers: from(lines_.rivers) };
+  NW = wider ? Math.round(wider.w / CELL) + 1 : PLOT;
+  const NH = squaresDown(wider?.h ?? down), flags = new Uint8Array(NW * NH), ford = new Uint8Array(NW * NH), on = new Float32Array(NW * NH * 2), nearest = new Float32Array(NW * NH).fill(1e9);
   for (let j = 0; j < NH; j += 1) for (let i = 0; i < NW; i += 1) { on[2 * (j * NW + i)] = i * CELL; on[2 * (j * NW + i) + 1] = j * CELL; }
-  const drawn = !land || land.shape === 'drawn', cover = !land ? null : kept === undefined ? (drawn ? null : grow(land)) : readCover(kept), lines = land ? linesOf(land, { streams: !drawn }) : null;
+  const drawn = !land || land.shape === 'drawn', cover = !land ? null : kept === undefined ? (drawn ? null : grow(land)) : readCover(kept), lines = land && !wider ? linesOf(land, { streams: !drawn }) : null;
   if (land) {
-    const high = (x: number, y: number): number => heightAt(land, x / 1600, y / 1000), dry = (x: number, y: number): number => Math.max(0, high(x, y));
+    const high = (x: number, y: number): number => (wider ? wider.heightAt(x + ox, y + oy) : heightAt(land, x / 1600, y / 1000)), dry = (x: number, y: number): number => Math.max(0, high(x, y));
     for (let j = 0; j < NH; j += 1) for (let i = 0; i < NW; i += 1) {
       const x = i * CELL, y = j * CELL, k = j * NW + i, h = high(x, y);
       if (h < 0) { flags[k] = SEA; continue; }
       // hills and mountains: the highest ground, or a slope that is steep over a land square each way (the sea's depth is no slope: a low shore is not steep)
       if (h > 0.6 || Math.hypot(dry(x + 16.8, y) - dry(x - 16.8, y), dry(x, y + 16.8) - dry(x, y - 16.8)) / 2 > 0.11) flags[k] |= STEEP;
-      const c = cover ? cover[Math.min(H - 1, Math.round((y / 1000) * (H - 1))) * W + Math.round((x / 1600) * (W - 1))] : 0;
+      const c = wider ? wider.coverAt(x + ox, y + oy) : cover ? cover[Math.min(H - 1, Math.round((y / 1000) * (H - 1))) * W + Math.round((x / 1600) * (W - 1))] : 0;
       if (c === WOODS) flags[k] |= WOOD; else if (c === MARSH) flags[k] |= BOG;
     }
   }
@@ -100,7 +106,7 @@ export function countryOf(land: Land | null, kept: string | undefined, hers: Her
   }
   nearest.fill(1e9);
   for (const road of hers.roads) beside(road, CELL * 0.85, NH, (k, x, y, far) => { if (flags[k] & SEA) return; flags[k] |= ROAD; if (far < nearest[k]) { nearest[k] = far; on[2 * k] = x; on[2 * k + 1] = y; } });
-  return { flags, ford, on, nh: NH };
+  return { flags, ford, on, nh: NH, nw: NW, ox, oy };
 }
 
 /** the share of her day's march that a square takes in a day, or 0 */
@@ -326,8 +332,11 @@ function overWater(c: Country, from: Pt, to: Pt, mode: Exclude<Mode, 'ship'>, w:
 
 /** the quickest way from one place to another; where foot, horse or cart find none by land, over the water; null where there is no way at all */
 export function wayOn(c: Country, from: Pt, to: Pt, mode: Mode, weights: Partial<Weights> = {}): Way | null {
-  const w = { ...WEIGHTS, ...weights };
-  return alone(c, from, to, mode, w.ford) ?? (mode === 'ship' ? null : overWater(c, from, to, mode, w));
+  NW = c.nw;
+  const w = { ...WEIGHTS, ...weights }, by = (p: Pt, k: number): Pt => ({ x: p.x + k * c.ox, y: p.y + k * c.oy });
+  if (!c.ox && !c.oy) return alone(c, from, to, mode, w.ford) ?? (mode === 'ship' ? null : overWater(c, from, to, mode, w));
+  const a = by(from, -1), b = by(to, -1), got = alone(c, a, b, mode, w.ford) ?? (mode === 'ship' ? null : overWater(c, a, b, mode, { ...w, places: w.places.map((p) => by(p, -1)) }));
+  return got && { ...got, points: got.points.map((p) => by(p, 1)), parts: got.parts.map((q) => ({ ...q, points: q.points.map((p) => by(p, 1)) })) };
 }
 
 /** a town's way goes by its streets and the roads that leave it, and nowhere else */

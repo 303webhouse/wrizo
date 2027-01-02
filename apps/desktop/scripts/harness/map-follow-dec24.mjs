@@ -3,9 +3,9 @@
 //   F1  no mark before a person is chosen, and none for one with a single stop
 //   F2  Maren chosen: one mark on the Map's head, named for her to the eye and to a screen reader
 //   F3  pressed: two ways, three stops numbered in the Timeline's order; her opened Card is put away
-//   F4  the event with no place on the Map is counted at the foot of the Timeline, and the line pressed shows it
+//   F4  the event with no place on the Map is counted, and the line pressed shows it: under the Map while another list stands, at the Timeline's foot when that is open
 //   F5  a stop's words on hover: its When and the event's first line
-//   F6  Play: the line stands on the first stop, goes on, its event is lit in the Timeline; Space stops it
+//   F6  Play brings the Timeline forward: the line stands on the first stop, goes on, its event is lit in the Timeline; Space stops it
 //   F7  a second name pressed: two roads in two colours, their names at their first stops, two rings where they meet
 //   F8  a picture saved while the road stands carries it; one saved after Escape does not
 //   F9  Escape takes it all away; the store is the same before and after, byte for byte
@@ -129,7 +129,10 @@ await withHarness(async (app) => {
   await ev("document.querySelector('[data-follow-off-press]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(200);
   await press('[data-follow-off-press]', 400);
   const offs = await ev("[...document.querySelectorAll('[data-follow-off] li')].map((e) => e.textContent)");
-  ok('F4 one event not on this map, counted at the foot of the Timeline, and shown when pressed', one.off === '1 not on this map' && offs.length === 1 && /Maren writes her letters/.test(offs[0]) && (await ev("!!document.querySelector('[data-world-rows=\"timeline\"] [data-follow-off]')")), J({ off: one.off, offs }));
+  // SUCCESSOR (Fable, Jan 1: L137's three tabs; one list stands at a time). The old line wanted the count at the Timeline's foot while the People list stood beside it:
+  //> ok('F4 one event not on this map, counted at the foot of the Timeline, and shown when pressed', … (await ev("!!document.querySelector('[data-world-rows=\"timeline\"] [data-follow-off]')")), …);
+  const atFoot = async () => ev("[!!document.querySelector('[data-world-rows=\"timeline\"] [data-follow-off]'), !!document.querySelector('[data-follow-line] [data-follow-off]')]"), underMap = await atFoot(); await press('[data-world-other="timeline"]', 500); const inList = await atFoot(); await press('[data-world-other="people"]', 500);
+  ok('F4 one event not on this map is counted, and shown when pressed: under the Map while the People list stands, at the Timeline\u2019s foot when that is open', one.off === '1 not on this map' && offs.length === 1 && /Maren writes her letters/.test(offs[0]) && J(underMap) === '[false,true]' && J(inList) === '[true,false]', J({ off: one.off, offs, underMap, inList }));
   await press('[data-follow-off-press]', 300);
 
   // F5: a stop's words
@@ -152,7 +155,8 @@ await withHarness(async (app) => {
     J({ first: [first.line, first.lit, first.legs.length], second: [second.line, second.lit, second.legs.length], stopped: stopped.line, later: later.line, pressed }));
   await key(' ', 'Space', 32); await sleep(3200);
 
-  // F7: two roads
+  // F7: two roads (Fable, Jan 1: Play brought the Timeline forward; her people are one press away)
+  await press('[data-world-other="people"]', 500);
   await press(who('tam'), 900);
   await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 4", 8000);
   const two = await road(), rows = await ev("['maren','tam'].map((id) => document.querySelector(`[data-world-card=\"${id}\"]`)?.closest('.wz-world-row[data-followed]')?.style.getPropertyValue('--wz-follow-row') ?? null)");
@@ -222,11 +226,13 @@ await withHarness(async (app) => {
     await ev(`localStorage.setItem('wrizo-theme', '${theme}'); null`); await world();
     await press(who('maren'), 900); await press('[data-follow-door]', 1500);
     await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 2", 8000);
+    // SUCCESSOR (Fable, Jan 1: one list stands at a time). The old lines read both rows after Play:
+    //> seen[theme] = await ev(READABLE); marks[theme] = await ev(MARKED(await app.screenshot()));
+    await app.mouseMove(5, 5); await sleep(400); const people = await ev("(() => { const row = document.querySelector('.wz-world-row[data-followed]'); return !!row && [row, row.querySelector('.wz-world-portrait')].some((e) => !!e && getComputedStyle(e).boxShadow !== 'none'); })()"); marks[theme] = await ev(MARKED(await app.screenshot()));
     await press('[data-follow-play]', 300); await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length === 1", 6000); await key(' ', 'Space', 32); await app.mouseMove(5, 5); await sleep(500);   // stopped at the second stop: at the first no way is drawn yet (Fable, Dec 24)
-    seen[theme] = await ev(READABLE);
-    marks[theme] = await ev(MARKED(await app.screenshot()));
+    seen[theme] = { ...(await ev(READABLE)), row: people };
     await shot(`theme-${theme}-2560`);
-    if (theme === 'machina') { await press(who('tam'), 1500); await app.mouseMove(5, 5); await sleep(600); await shot('two-roads-machina-2560'); }
+    if (theme === 'machina') { await press('[data-world-other="people"]', 500); await press(who('tam'), 1500); await app.mouseMove(5, 5); await sleep(600); await shot('two-roads-machina-2560'); }
   }
   const poor = Object.entries(seen).filter(([, v]) => !v || v.stroke === 'none' || v.ground === 'clear' || !(v.contrast >= 4.5) || !v.row || !v.lit);
   ok('F13 in every theme the road has an ink of its own, its line can be read, and the followed and lit rows show', Object.keys(seen).length === 4 && poor.length === 0, J(seen));

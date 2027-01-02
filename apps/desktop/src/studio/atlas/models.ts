@@ -1,28 +1,28 @@
 // WHAT STANDS ON THE LAND, DRAWN (Fable, Dec 30, 2026). The parts of kit.ts, all of one shape in one call to the graphics chip. Each stands on the ground of the picture itself, wherever that is: the chip looks up how high the
 // land is under it, and leaves out what would stand in the sea. Three goes over the land: what lies on the ground, the shadows, the buildings. Seen from straight above (a map in 2D) they lean up the page, as in an old
 // picture map, so that a town still shows its fronts. Every line is written for Wrizo; no package.
-import { A } from './measure';
 import { STRIDE, UNIT, type Packed, type Parts } from './kit';
 import { HEXES } from './papers';
 
 const COMMON = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D shape,light,lines; uniform float up,hexed; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.);
+uniform sampler2D shape,light,lines; uniform float up,hexed; uniform vec2 K,org;
+#define AT(p) (((p)-org)/K)
 ${HEXES}
-float ground(vec2 p){ vec2 u=p/K, q=min(u,1.-u)*K; return (hexed>.5?tileH(shape,p):max(textureLod(shape,u,0.).r,0.))*up*smoothstep(.026,.060,min(q.x,q.y)); }
+float ground(vec2 p){ vec2 u=AT(p), q=min(u,1.-u)*K; return (hexed>.5?tileH(shape,p):max(textureLod(shape,u,0.).r,0.))*up*smoothstep(.026,.060,min(q.x,q.y)); }
 // dry ground, and no river over it
-float dry(vec2 p){ vec2 u=p/K; return step(.005,textureLod(shape,u,0.).r)*step(textureLod(lines,u,1.).r,.15); }
+float dry(vec2 p){ vec2 u=AT(p); return step(.005,textureLod(shape,u,0.).r)*step(textureLod(lines,u,1.).r,.15); }
 // where the land ends on the way from the middle of a place outwards, and which way the water lies from there. z>8: there is no shore that way, or no room before it
-float far(vec2 p){ return textureLod(light,p/K,0.).b; }
-vec4 moor(vec2 mid,vec2 at){ vec2 way=at-mid; float was=.34, had=-1.; for(int i=0;i<20;i++){ float r=.34+float(i)*.045, h=textureLod(shape,(mid+way*r)/K,0.).r; if(h<0.&&had>0.){ vec2 q=mid+way*mix(was,r,had/(had-h)), e=vec2(.005,0.), d=-vec2(far(q+e)-far(q-e),far(q+e.yx)-far(q-e.yx)); if(length(d)<1e-5) return vec4(9.); d=normalize(d); if(textureLod(shape,(q+d*${(UNIT * 7).toFixed(5)})/K,0.).r>-.004) return vec4(9.); return vec4(q,d); } was=r; had=h; } return vec4(9.); }`;
+float far(vec2 p){ return textureLod(light,AT(p),0.).b; }
+vec4 moor(vec2 mid,vec2 at){ vec2 way=at-mid; float was=.34, had=-1.; for(int i=0;i<20;i++){ float r=.34+float(i)*.045, h=textureLod(shape,AT(mid+way*r),0.).r; if(h<0.&&had>0.){ vec2 q=mid+way*mix(was,r,had/(had-h)), e=vec2(.005,0.), d=-vec2(far(q+e)-far(q-e),far(q+e.yx)-far(q-e.yx)); if(length(d)<1e-5) return vec4(9.); d=normalize(d); if(textureLod(shape,AT(q+d*${(UNIT * 7).toFixed(5)}),0.).r>-.004) return vec4(9.); return vec4(q,d); } was=r; had=h; } return vec4(9.); }`;
 const VERT = `${COMMON}
 layout(location=0) in vec3 at; layout(location=1) in vec3 nf; layout(location=2) in vec2 fuv; layout(location=3) in vec4 ia; layout(location=4) in vec4 ib; layout(location=5) in vec4 pc; layout(location=6) in vec4 pe; layout(location=7) in float pr; layout(location=8) in vec3 pm; uniform float swell;
 uniform mat4 mvp; uniform float stand,lean,fall; uniform vec2 north; uniform vec3 sun; uniform float time,alive;
 out vec3 n; out vec2 fu,fs,gp; out vec3 colour; out float high; flat out float mark,rnd,shut; out float lit;
 float prof(float t,float b,float top){ if(b<.5) return mix(1.,top,t); if(b<1.5) return mix(top,1.,sqrt(max(0.,1.-t*t))); if(b<2.5) return mix(top,1.,pow(max(0.,1.-t),2.1)); return max(top*t,(1.+.62*sin(3.14159*min(1.,t*1.55)))*pow(max(0.,1.-t),.95)); }
 void main(){ float on=floor((pr+2.)/4.), S=1.+(swell-1.)*pm.z, U=${UNIT}*S; vec4 pa=vec4(pm.xy+(ia.xy-pm.xy)*S,ia.zw*S), pb=ib*S; rnd=pr-4.*on; mark=pe.a; colour=pow(pe.rgb,vec3(2.2)); mat2 T=mat2(1.);
-  bool moored=on>2.5; if(moored){ vec4 k=moor(pm.xy,pa.xy); if(k.z>8.){ gl_Position=vec4(3.,3.,3.,1.); return; } vec2 w=normalize(pa.xy-pm.xy); float cs=dot(w,k.zw), sn=w.x*k.w-w.y*k.z; T=mat2(cs,sn,-sn,cs); pa=vec4(k.xy,T*pa.zw); if(textureLod(shape,(pa.xy+pa.zw)/K,0.).r>.03){ gl_Position=vec4(3.,3.,3.,1.); return; } }
-  vec2 u=pa.xy/K, q=min(u,1.-u)*K; float h=textureLod(shape,u,0.).r; shut=0.; gp=u;
+  bool moored=on>2.5; if(moored){ vec4 k=moor(pm.xy,pa.xy); if(k.z>8.){ gl_Position=vec4(3.,3.,3.,1.); return; } vec2 w=normalize(pa.xy-pm.xy); float cs=dot(w,k.zw), sn=w.x*k.w-w.y*k.z; T=mat2(cs,sn,-sn,cs); pa=vec4(k.xy,T*pa.zw); if(textureLod(shape,AT(pa.xy+pa.zw),0.).r>.03){ gl_Position=vec4(3.,3.,3.,1.); return; } }
+  vec2 u=AT(pa.xy), q=min(u,1.-u)*K; float h=textureLod(shape,u,0.).r; shut=0.; gp=u;
   // a house keeps its feet dry: it is not asked only what lies under its middle
   if(on<.5&&dry(pa.xy+vec2(0.,U*.95))*dry(pa.xy+vec2(U*.82,-U*.48))*dry(pa.xy-vec2(U*.82,U*.48))<.5){ gl_Position=vec4(3.,3.,3.,1.); return; }
   if(min(q.x,q.y)<.034||(on<.5&&h<.004)||(on>.5&&on<1.5&&h>-.003)||(on<.5&&textureLod(lines,u,1.).r>.24)||(fall>.5&&mark>9.5&&mark<11.5)){ gl_Position=vec4(3.,3.,3.,1.); return; }
@@ -31,16 +31,16 @@ void main(){ float on=floor((pr+2.)/4.), S=1.+(swell-1.)*pm.z, U=${UNIT}*S; vec4
   if(mark>10.5&&mark<11.5){ float a=fract(rnd*.5+.5+time*.05*alive); l.z+=a*U*3.2; l.xy*=.35+a*1.3; l.xy+=vec2(.7,-.25)*a*a*U*2.6; }
   float c=cos(pc.x), s=sin(pc.x); mat2 R=T*mat2(c,s,-s,c); vec2 p=pa.xy+pa.zw+R*l.xy; vec3 m=nf.z>.5?vec3(0.,0.,1.):vec3(nf.xy,-(abs(nf.x)*dr.x*pb.y+abs(nf.y)*dr.y*pb.z)*.5/(abs(pb.a)<1e-6?1e-6:pb.a)); n=normalize(vec3(R*m.xy,m.z));
   high=l.z/U; fu=fuv; fs=vec2(nf.z>.5?pb.y:(nf.z<-.5?3.14159*pb.y:(abs(nf.x)>.5?pb.z:pb.y)),nf.z>.5?pb.z:pb.a)/U; lit=textureLod(light,u,0.).r; float g=moored||(on>.5&&on<1.5)?0.:ground(pa.xy);
-  if(fall>.5){ p-=sun.xy/max(sun.z,.18)*max(l.z,0.); gl_Position=mvp*vec4(p.x-A*.5,p.y-.5,mix(g,min(ground(p),g+U*.9),moored?0.:step(.5,abs(on-1.)))+U*.03,1.); return; }
-  float z=l.z; gl_Position=mvp*vec4(p-vec2(A*.5,.5)+north*z*lean,g+z*stand,1.); gl_Position.z-=(z+U)*(1.-stand)*.35*gl_Position.w; }`;
+  if(fall>.5){ p-=sun.xy/max(sun.z,.18)*max(l.z,0.); gl_Position=mvp*vec4(p-org-K*.5,mix(g,min(ground(p),g+U*.9),moored?0.:step(.5,abs(on-1.)))+U*.03,1.); return; }
+  float z=l.z; gl_Position=mvp*vec4(p-org-K*.5+north*z*lean,g+z*stand,1.); gl_Position.z-=(z+U)*(1.-stand)*.35*gl_Position.w; }`;
 const FLOOR = `${COMMON}
 layout(location=0) in vec3 at; layout(location=3) in vec4 ia; layout(location=4) in vec4 ib; layout(location=5) in vec4 pc; layout(location=6) in vec4 pe; layout(location=7) in float pr; layout(location=8) in vec3 pm; uniform float swell; uniform mat4 mvp; uniform float zs;
 out vec3 n; out vec2 fu,fs,gp; out vec3 colour; out float high; flat out float mark,rnd,shut; out float lit;
-void main(){ float on=floor((pr+2.)/4.), S=1.+(swell-1.)*pm.z, U=${UNIT}*S; vec4 pa=vec4(pm.xy+(ia.xy-pm.xy)*S,ia.zw*S), pb=ib*S; rnd=pr-4.*on; mark=pe.a; colour=pow(pe.rgb,vec3(2.2)); high=9.; float c=cos(pc.x), s=sin(pc.x); vec2 p=pa.xy+pa.zw+mat2(c,s,-s,c)*(at.xy*pb.yz), u=p/K, w=pa.xy/K, q=min(w,1.-w)*K; float h=textureLod(shape,w,0.).r; shut=pc.y; gp=u;
+void main(){ float on=floor((pr+2.)/4.), S=1.+(swell-1.)*pm.z, U=${UNIT}*S; vec4 pa=vec4(pm.xy+(ia.xy-pm.xy)*S,ia.zw*S), pb=ib*S; rnd=pr-4.*on; mark=pe.a; colour=pow(pe.rgb,vec3(2.2)); high=9.; float c=cos(pc.x), s=sin(pc.x); vec2 p=pa.xy+pa.zw+mat2(c,s,-s,c)*(at.xy*pb.yz), u=AT(p), w=AT(pa.xy), q=min(w,1.-w)*K; float h=textureLod(shape,w,0.).r; shut=pc.y; gp=u;
   // a field lies on dry ground, all of it
   if(mark>11.5&&mark<12.5){ mat2 R=mat2(c,s,-s,c); vec2 o=pa.xy+pa.zw, a=R*(pb.yz*.5), b=R*(pb.yz*vec2(.5,-.5)); if(dry(o)*dry(o+a)*dry(o-a)*dry(o+b)*dry(o-b)<.5){ gl_Position=vec4(3.,3.,3.,1.); return; } }
-  if(min(q.x,q.y)<.034||(on<.5&&h<.004)||(on>.5&&on<1.5&&h>-.003)){ gl_Position=vec4(3.,3.,3.,1.); return; } fu=at.xy+.5; fs=pb.yz/U; lit=textureLod(light,u,0.).r; float e=.004; n=normalize(vec3(-vec2(textureLod(shape,(p+vec2(e,0.))/K,1.).r-textureLod(shape,(p-vec2(e,0.))/K,1.).r,textureLod(shape,(p+vec2(0.,e))/K,1.).r-textureLod(shape,(p-vec2(0.,e))/K,1.).r)/(2.*e)*zs,1.));
-  gl_Position=mvp*vec4(p-vec2(A*.5,.5),ground(p)+U*.02,1.); }`;
+  if(min(q.x,q.y)<.034||(on<.5&&h<.004)||(on>.5&&on<1.5&&h>-.003)){ gl_Position=vec4(3.,3.,3.,1.); return; } fu=at.xy+.5; fs=pb.yz/U; lit=textureLod(light,u,0.).r; float e=.004; n=normalize(vec3(-vec2(textureLod(shape,AT(p+vec2(e,0.)),1.).r-textureLod(shape,AT(p-vec2(e,0.)),1.).r,textureLod(shape,AT(p+vec2(0.,e)),1.).r-textureLod(shape,AT(p-vec2(0.,e)),1.).r)/(2.*e)*zs,1.));
+  gl_Position=mvp*vec4(p-org-K*.5,ground(p)+U*.02,1.); }`;
 const FRAG = (style: number, floor: boolean): string => `${COMMON}
 in vec3 n; in vec2 fu,fs,gp; in vec3 colour; in float high; flat in float mark,rnd,shut; in float lit; out vec4 o; uniform vec3 sun; uniform float night,fall,time,alive; const float style=${style}.; const bool FLOOR=${floor};
 uvec2 pcg(uvec2 v){ v=v*1664525u+1013904223u; v.x+=v.y*1664525u; v.y+=v.x*1664525u; v^=v>>16u; v.x+=v.y*1664525u; v.y+=v.x*1664525u; v^=v>>16u; return v; }

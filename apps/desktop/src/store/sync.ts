@@ -158,7 +158,7 @@ function titleFor(item: PushItem): string {
   const r = item.rec as unknown as Record<string, unknown>;
   if (item.coll === 'journalEntries') {
     const hasInk = Array.isArray(r.strokes) && r.strokes.length > 0;
-    return boardName(typeof r.text === 'string' ? r.text : '', hasInk ? 'A sketch' : 'Untitled');
+    return boardName(typeof r.text === 'string' ? r.text : '', hasInk ? 'Sketch' : 'Untitled');
   }
   if (item.coll === 'projects' && typeof r.title === 'string' && r.title.trim()) return r.title.trim();
   if (item.coll === 'drawers' && typeof r.name === 'string' && r.name.trim()) return r.name.trim();

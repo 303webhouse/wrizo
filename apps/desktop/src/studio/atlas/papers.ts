@@ -1,6 +1,5 @@
 // THE THREE MAPS ON PAPER, IN THE NEW ENGINE (MAPS; Fable, Dec 31): Ink and Wash (pen on her paper, a wash in the shade), Sea Chart (depths in rings, soundings and a rose, the land plain) and Hex (one tone to a
 // hexagon, each standing at its own height). Drawn again from today's map/looks, for the graphics chip. Their paper is light by day and by night. Written for Wrizo; no package.
-import { A } from './measure';
 
 /** which hexagon a point is in, and how high it stands. The hexagons are today's (map/looks/hex.ts): 54 of the sheet's own units from side to side, points up, odd rows half a hex along, from the sheet's top left */
 export const HEXES = `
@@ -9,7 +8,7 @@ vec2 hexMid(vec2 p){ vec2 s=vec2(p.x,1.-p.y)*1000., best=vec2(0.); float bd=1e12
   for(int k=-1;k<=1;k++){ float r=near+float(k), off=mod(r,2.)*HW*.5, c=floor((s.x-off)/HW+.5); vec2 m=vec2(c*HW+off,r*HR); float l=dot(s-m,s-m); if(l<bd){ bd=l; best=m; } }
   return vec2(best.x/1000.,1.-best.y/1000.); }
 float level(float h){ return h<=0.?0.:floor(clamp(h,0.,1.)/.07)*.07+.012; }
-float tileH(sampler2D s,vec2 p){ return level(textureLod(s,clamp(hexMid(p),vec2(.001),vec2(${A.toFixed(4)}-.001,.999))/vec2(${A.toFixed(4)},1.),5.).r); }`;
+float tileH(sampler2D s,vec2 p){ return level(textureLod(s,(clamp(hexMid(p),org+.001,org+K-.001)-org)/K,5.).r); }`;   // K and org: the sheet (engine.ts)
 
 /** the three, as engine.ts's own looks are: a colour for each point. `rose` is where the chart's rose stands (x, y, its radius; 0 none) */
 export const INKWASH = `
@@ -48,7 +47,7 @@ vec3 seachart(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ float d=L.b, g=fbm(p
   c=mix(c,ink,shore(h,1.8)*.96); c*=1.+gn(p*vec2(360.,300.))*.030+gn(p*7.)*.020; return c; }`;
 
 export const HEXLAND = `
-vec3 hexland(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ vec2 mid=clamp(hexMid(p),vec2(.001),K-.001), q=vec2(p.x-mid.x,mid.y-p.y)*1000.; vec4 T=textureLod(shape,mid/K,5.); float md=texture(light,mid/K).b, hm=T.r; bool solid=up>.004;
+vec3 hexland(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ vec2 mid=clamp(hexMid(p),org+.001,org+K-.001), q=vec2(p.x-mid.x,mid.y-p.y)*1000., mu=(mid-org)/K, in_=p-org; vec4 T=textureLod(shape,mu,5.); float md=texture(light,mu).b, hm=T.r; bool solid=up>.004;
   float inner=27.-max(abs(q.x),max(abs(q.x*.5+q.y*.8660254),abs(q.x*.5-q.y*.8660254))), px=pix*1000.;
   int kind= md<=0.?(md<-.060?0:1) : T.a>.30?7 : T.g>.34?6 : hm>.44?5 : hm>.24?4 : hm>.11?3 : 2;
   vec3 flat_[8]=vec3[8](hex(0xA8C9CE),hex(0xC4DCDC),hex(0xEEE5C8),hex(0xDECA9C),hex(0xCDB186),hex(0xB99A6E),hex(0xBCC49A),hex(0xCFD6B8));
@@ -62,7 +61,7 @@ vec3 hexland(vec2 p,float h,vec4 L,vec3 n,vec4 S,vec4 ln){ vec2 mid=clamp(hexMid
   c=mix(c,hex(0x5C5138),(1.-smoothstep(px*.5,px*1.7,inner))*.62);
   c=mix(c,hex(0x7FB0BB),smoothstep(.35,.60,ln.r)*step(0.,h)); c=mix(c,hex(0x3A4A48),smoothstep(.08,.35,ln.r)*(1.-smoothstep(.35,.6,ln.r))*.8*step(0.,h)); c=mix(c,hex(0x8A3B2C),smoothstep(.45,.75,ln.b)*.9*step(0.,h));
   c=mix(c,ink,shore(h,2.0)*.92);
-  if(solid){ float top=level(T.r)*up*smoothstep(.026,.060,min(min(p.x,K.x-p.x),min(p.y,1.-p.y))); float off=abs(wp.z-top);
+  if(solid){ float top=level(T.r)*up*smoothstep(.026,.060,min(min(in_.x,K.x-in_.x),min(in_.y,K.y-in_.y))); float off=abs(wp.z-top);
     if(off>.0016){ vec3 side_=kind==5?hex(0xC9BB9E):kind==0?hex(0x3E6470):kind==1?hex(0x54808C):wood_[kind]*.55; vec3 m=normalize(cross(dFdx(wp),dFdy(wp))); c=side_*(.62+.55*abs(dot(m.xy,normalize(sun.xy)))); }
     else c*=(.86+.24*sun.z)*mix(.72,1.,L.r);
     c*=1.+gn(vec2(p.x*60.,p.y*700.))*.070; }

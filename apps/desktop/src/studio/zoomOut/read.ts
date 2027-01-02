@@ -39,7 +39,7 @@ function boardTile(e: JournalEntry, untitled: string): BoardTile {
     id: e.id, name: boardName(e.text, untitled), land: land ? { held: land.held, ...(land.look ? { look: land.look } : {}), ...(land.view ? { view: land.view } : {}) } : null,
     blocks: cards.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, colour: colourOf(b.color), ...shapeOfCard(b.kind === 'text' ? b.text ?? '' : '') })),
     ties: boxes.flatMap((b): [number, number][] => { const from = b.kind === 'connection' && b.connA ? at.get(b.connA) : undefined, to = b.kind === 'connection' && b.connB ? at.get(b.connB) : undefined; return from === undefined || to === undefined ? [] : [[from, to]]; }),
-    places: land ? kindedCards({ id: e.id, name: '', boxes }).filter((c) => c.kind === 'place').map((c) => ({ x: c.card.x, y: c.card.y })) : [],
+    places: land ? kindedCards({ id: e.id, name: '', boxes }).filter((c) => c.kind === 'place' && c.card.x >= 0 && c.card.x <= 1 && c.card.y >= 0 && c.card.y <= 0.625).map((c) => ({ x: c.card.x, y: c.card.y })) : [],   // (the small land is her first plot's)
   };
 }
 

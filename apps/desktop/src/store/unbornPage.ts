@@ -42,7 +42,7 @@ export interface UnbornDescriptor {
   // moment), and it is written with the first word; a tile pressed by mistake leaves nothing behind.
   menu: 'story' | 'poem' | 'paper' | 'work' | null;
   // and its Board kinds the same way: an unborn Map, Storyboard or World wears its kind, and a press by mistake leaves no empty Board
-  named: 'map' | 'storyboard' | 'world' | null;
+  named: 'map' | 'inside' | 'storyboard' | 'world' | null;
   // BIG PROJECTS step 2 - a PRESET on the Boards tab opens a new board with this deck's wizard already on its first question (components/BoardEditor.tsx reads it while the board is unborn). A deck id from decks/library; unknown
   // ids are harmless (the wizard finds no such deck and opens at the library). Rides the address like the rest of the descriptor, so nothing is stored.
   deck: string | null;
@@ -106,7 +106,7 @@ export function readDescriptor(search: string): UnbornDescriptor {
     structure: rawStructure === 'screenplay' ? 'screenplay' : rawStructure === 'prose' ? 'prose' : null,
     template: rawTemplate === 'outline' || rawTemplate === 'title' || rawTemplate === 'bibliography' || isStoryKind(rawTemplate) ? rawTemplate : null,
     menu: ((m) => (m === 'story' || m === 'poem' || m === 'paper' || m === 'work' ? m : null))(q.get('menu')),
-    named: ((n) => (n === 'map' || n === 'storyboard' || n === 'world' ? n : null))(q.get('named')),
+    named: ((n) => (n === 'map' || n === 'inside' || n === 'storyboard' || n === 'world' ? n : null))(q.get('named')),
     deck: rawDeck && rawDeck.trim() ? rawDeck.trim() : null,
     deckAnswers: cleanDeckAnswers(q.get('da')),
     graft: q.get('gb')?.trim() && q.get('gc')?.trim() ? { boardId: q.get('gb')!.trim(), boxId: q.get('gc')!.trim() } : null,

@@ -108,7 +108,7 @@
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]){ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; padding:0; margin:0; background:none !important; border:0; border-radius:0; box-shadow:none; color:var(--text-hi); font-size:15px; cursor:pointer; }
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]):is(:hover, [aria-expanded='true']):not(:disabled){ background:color-mix(in srgb, var(--text-hi) 9%, transparent) !important; }
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]):disabled{ color:var(--off-mark); cursor:default; }
-:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-presets{ position:static; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-presets{ position:static; margin-top:0; }
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list{ position:absolute; z-index:20; left:14px; right:14px; top:calc(100% - 4px); max-height:60vh; overflow-y:auto; margin:0; padding:6px 0; background:var(--desk-ground); border:0; box-shadow:0 10px 30px rgba(0,0,0,.35); font-family:var(--font-contentLabel); }
 .wz-plan-from{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px; margin-top:8px; padding:0 4px; background:none; border:0; border-top:1px solid var(--ink-border); border-radius:0; font:inherit; font-size:15px; color:var(--text-hi); cursor:pointer; }
 .wz-plan-empty .wz-back-plan-add{ width:100%; }

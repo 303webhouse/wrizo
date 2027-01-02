@@ -158,7 +158,9 @@ await withHarness(async (app) => {
     // SUPERSEDED (Fable, Dec 27, 12:59 am: the app says Page). As it stood:
     //> && plan.where === 'In Harbor Books' && plan.page === `A new Doc: ${NAME}` && J(plan.sections) === J(WANT)
     && plan.where === 'In Harbor Books' && plan.page === `A new Page: ${NAME}` && J(plan.sections) === J(WANT)
-    && J(plan.lines.map((l) => l[0])) === J(['plan', 'world', 'notes', 'pages', 'research']) && plan.lines.every((l) => !l[2]) && /5 rows/.test(plan.lines[0][1]) && /1 Person, 1 Place/.test(plan.lines[1][1]) && /2 Cards/.test(plan.lines[2][1]) && /1 Page/.test(plan.lines[3][1]) && /1 picture/.test(plan.lines[4][1])
+    // SUCCESSOR (FIX, Jan 1: what she calls a card is a Note). The old line:
+    //> && J(plan.lines.map((l) => l[0])) === J(['plan', 'world', 'notes', 'pages', 'research']) && plan.lines.every((l) => !l[2]) && /5 rows/.test(plan.lines[0][1]) && /1 Person, 1 Place/.test(plan.lines[1][1]) && /2 Cards/.test(plan.lines[2][1]) && /1 Page/.test(plan.lines[3][1]) && /1 picture/.test(plan.lines[4][1])
+    && J(plan.lines.map((l) => l[0])) === J(['plan', 'world', 'notes', 'pages', 'research']) && plan.lines.every((l) => !l[2]) && /5 rows/.test(plan.lines[0][1]) && /1 Person, 1 Place/.test(plan.lines[1][1]) && /2 Notes/.test(plan.lines[2][1]) && /1 Page/.test(plan.lines[3][1]) && /1 picture/.test(plan.lines[4][1])
     && plan.comments === '2 comments, 2 footnotes' && plan.says === 'Undo takes all of it back.' && plan.go === 'Make It' && !plan.off && !plan.signin
     && liveOf(unchanged).length === liveOf(before).length && unchanged.projects.length === before.projects.length, { plan });
 

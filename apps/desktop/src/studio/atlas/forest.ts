@@ -1,7 +1,7 @@
 // A WOOD, FROM CLOSE BY (Fable, Dec 30, 2026). From the whole map a wood is small domes painted on the land (engine.ts, `trees`). Come close and those read as pebbles, so near by each of them is a tree: it grows out of the
 // place where its dome was, on the ground that is there, with a crown taller than wide and dark at the foot. The graphics chip works all of it out from the number of the tree: nothing is kept, nothing is sent, and the same
 // tree stands in the same place every time. Only what is in view is asked for. Every line is written for Wrizo; no package.
-import { A } from './measure';
+import type { Sheet } from './measure';
 import { NOISE } from './noise';
 
 /** the woods of each look: how many trees across the map's height, how thick, and the noise that thins them, as engine.ts paints them */
@@ -10,20 +10,20 @@ export const WOODS = ([[285, 1.05, 14, 4], [228, 0.95, 8, 4], [228, 0.9, 8, 3], 
 const MOST = 64000;
 
 const VERT = (style: number): string => `#version 300 es
-precision highp float; precision highp int; precision highp sampler2D; layout(location=0) in vec3 at; uniform sampler2D shape,light,lines; uniform mat4 mvp; uniform float up,zs,seed,grown,across; uniform vec2 ts,first; const float A=${A.toFixed(4)}; const vec2 K=vec2(A,1.); const int LOOK=${style};
+precision highp float; precision highp int; precision highp sampler2D; layout(location=0) in vec3 at; uniform sampler2D shape,light,lines; uniform mat4 mvp; uniform float up,zs,seed,grown,across; uniform vec2 ts,first,K,org; const int LOOK=${style};
 ${WOODS[style].defs}
 ${NOISE}
 out vec3 n; out float t,who,lit; flat out int kind;
 float H(vec2 u){ return max(textureLod(shape,u,0.).r,0.); }
 // how wide the crown is, from its foot to its top: a round one, a pointed one, a tall thin one
 float prof(float t,int k){ if(k==1) return pow(max(0.,1.-t),.86)*(1.+.16*sin(t*18.)); return pow(max(0.,sin(3.14159*pow(clamp(t*.965+.035,0.,1.),k==0?.74:.62))),k==0?.58:.66); }
-void main(){ int id=gl_InstanceID, nx=int(across); ivec2 cell=ivec2(first)+ivec2(id%nx,id/nx); vec2 a=h2(cell), b=h2(cell+ivec2(311,-97)), p=(vec2(cell)+.5+(b-.5)*.9)/WOOD_F, u=p/K, q=min(u,1.-u)*K; vec4 S=textureLod(shape,u,0.); vec2 way=textureLod(lines,u,1.).rg, e=1./ts;
+void main(){ int id=gl_InstanceID, nx=int(across); ivec2 cell=ivec2(first)+ivec2(id%nx,id/nx); vec2 a=h2(cell), b=h2(cell+ivec2(311,-97)), p=(vec2(cell)+.5+(b-.5)*.9)/WOOD_F, u=(p-org)/K, q=min(u,1.-u)*K; vec4 S=textureLod(shape,u,0.); vec2 way=textureLod(lines,u,1.).rg, e=1./ts;
   vec2 s=vec2(H(u+vec2(e.x,0.))-H(u-vec2(e.x,0.)),H(u+vec2(0.,e.y))-H(u-vec2(0.,e.y)))/(2.*e*K)*zs; float nz=1./sqrt(1.+dot(s,s)), cover=smoothstep(.12,.75,S.g+fbm(p*WOOD_G,WOOD_N)*.35)*(1.-smoothstep(.15,.34,1.-nz));
   n=vec3(0.); t=0.; who=0.; lit=1.; kind=0; if(S.r<.004||S.g<.05||a.x>cover*WOOD_D||min(q.x,q.y)<.036||way.r>.16||way.g>.2){ gl_Position=vec4(3.,3.,3.,1.); return; }
   float c=b.x; kind=LOOK==0?(c<.60?0:c<.90?1:2):LOOK==1?(c<.46?0:2):1; who=fract(b.y*7.3+a.y); t=at.z;
   float R=(.42+.30*a.y)/WOOD_F*(kind==1?1.02:kind==2?.62:1.), tall=R*(kind==0?1.75:kind==1?2.9:3.7), swing=1.+.13*sin(at.x*3.1+who*40.)*cos(at.y*2.7+who*23.), r=prof(t,kind)*swing, slope=(prof(min(t+.04,1.),kind)-prof(max(t-.04,0.),kind))/(min(t+.04,1.)-max(t-.04,0.))*R/tall;
   n=at.z>.999?vec3(0.,0.,1.):normalize(vec3(at.xy,-slope)); lit=textureLod(light,u,0.).r;
-  float g=max(S.r,0.)*up*smoothstep(.026,.060,min(q.x,q.y)); vec2 f=p+at.xy*r*R*grown; gl_Position=mvp*vec4(f.x-A*.5,f.y-.5,g+(t*tall-.10*tall)*grown,1.); }`;
+  float g=max(S.r,0.)*up*smoothstep(.026,.060,min(q.x,q.y)); vec2 f=p+at.xy*r*R*grown; gl_Position=mvp*vec4(f-org-K*.5,g+(t*tall-.10*tall)*grown,1.); }`;
 const FRAG = (style: number): string => `#version 300 es
 precision highp float; precision highp int; in vec3 n; in float t,who,lit; flat in int kind; out vec4 o; uniform vec3 sun; uniform float night; const int LOOK=${style};
 vec3 hex(int c){ return pow(vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.,vec3(2.2)); }
@@ -37,7 +37,7 @@ void main(){ vec3 N=normalize(n), c; float lam=max(dot(N,sun),0.), wrap=max(dot(
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
 type Give = Record<string, WebGLTexture | number | readonly number[] | Float32Array>;
-interface Hand { gl: WebGL2RenderingContext; begin(k: string, v: string, f: string): void; made(k: string): boolean; use(k: string, map: Give): void }
+interface Hand { gl: WebGL2RenderingContext; sheet: Sheet; begin(k: string, v: string, f: string): void; made(k: string): boolean; use(k: string, map: Give): void }
 export class Forest {
   /** how many trees were asked for the last time */ last = 0;
   private near: { vao: WebGLVertexArrayObject; count: number }; private far: { vao: WebGLVertexArrayObject; count: number }; private asked = new Set<number>();
@@ -53,9 +53,9 @@ export class Forest {
   ready(style: number): boolean { const k = `wood${style}`; if (!this.asked.has(style)) { this.asked.add(style); this.hand.begin(k, VERT(style), FRAG(style)); } return this.hand.made(k); }
   /** the part of the map in view, on the ground and as high as the land goes: [x0, y0, x1, y1] */
   private view(m: Float32Array, high: number): [number, number, number, number] {
-    const xs: number[] = [], ys: number[] = [];
-    for (const nx of [-1, 1]) for (const ny of [-1, 1]) for (const z of [0, high]) { const a = m[0] - nx * m[3], b = m[4] - nx * m[7], c = nx * (m[11] * z + m[15]) - m[8] * z - m[12], d = m[1] - ny * m[3], e = m[5] - ny * m[7], f = ny * (m[11] * z + m[15]) - m[9] * z - m[13], q = a * e - b * d || 1e-9; xs.push((c * e - b * f) / q + A / 2); ys.push((a * f - c * d) / q + 0.5); }
-    return [Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys)), Math.min(A, Math.max(...xs)), Math.min(1, Math.max(...ys))];
+    const xs: number[] = [], ys: number[] = [], S = this.hand.sheet;
+    for (const nx of [-1, 1]) for (const ny of [-1, 1]) for (const z of [0, high]) { const a = m[0] - nx * m[3], b = m[4] - nx * m[7], c = nx * (m[11] * z + m[15]) - m[8] * z - m[12], d = m[1] - ny * m[3], e = m[5] - ny * m[7], f = ny * (m[11] * z + m[15]) - m[9] * z - m[13], q = a * e - b * d || 1e-9; xs.push((c * e - b * f) / q + S.x0 + S.w / 2); ys.push((a * f - c * d) / q + S.y0 + S.h / 2); }
+    return [Math.max(S.x0, Math.min(...xs)), Math.max(S.y0, Math.min(...ys)), Math.min(S.x0 + S.w, Math.max(...xs)), Math.min(S.y0 + S.h, Math.max(...ys))];
   }
   draw(style: number, m: Float32Array, give: Give, high: number, coarse: boolean): void {
     const { gl } = this.hand, { f } = WOODS[style], crown = coarse ? this.far : this.near; let [x0, y0, x1, y1] = this.view(m, high); if (x1 <= x0 || y1 <= y0) return;

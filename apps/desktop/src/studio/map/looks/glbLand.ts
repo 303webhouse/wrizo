@@ -13,6 +13,8 @@ const SEA_AT = -0.2;
 export interface Place { name: string; /** map units */ x: number; y: number }
 export interface LandFile {
   name: string;
+  /** how large the sheet is, in map units: one plot, or all that she has laid beside it (studio/atlas/more.ts) */
+  wide?: number; high?: number;
   /** points across and down the grid, the edges included */
   nx: number; ny: number;
   /** how high the ground stands at each point, in map units, row by row from the top left */
@@ -33,7 +35,7 @@ const clip = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > h
 
 /** the ground's height at a point of the sheet, in map units: 0 out at sea */
 function heightAt(f: LandFile, x: number, y: number): number {
-  const gx = clip((x / WIDE) * (f.nx - 1), 0, f.nx - 1), gy = clip((y / HIGH) * (f.ny - 1), 0, f.ny - 1);
+  const gx = clip((x / (f.wide ?? WIDE)) * (f.nx - 1), 0, f.nx - 1), gy = clip((y / (f.high ?? HIGH)) * (f.ny - 1), 0, f.ny - 1);
   const i = Math.min(f.nx - 2, Math.floor(gx)), j = Math.min(f.ny - 2, Math.floor(gy)), a = gx - i, b = gy - j;
   const at = (p: number, q: number) => (f.sea[q * f.nx + p] ? 0 : f.height[q * f.nx + p]);
   return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
@@ -46,10 +48,10 @@ function ground(f: LandFile): Sheet {
   const { nx, ny } = f, n = nx * ny, positions = new Float32Array(n * 3), normals = new Float32Array(n * 3), uvs = new Float32Array(n * 2);
   const up = new Float32Array(n);
   for (let i = 0; i < n; i += 1) up[i] = (f.sea[i] ? -Math.min(10, 2 + 0.15 * f.out[i]) : f.height[i] * TALL);
-  const dx = WIDE / (nx - 1), dy = HIGH / (ny - 1);
+  const wide = f.wide ?? WIDE, high = f.high ?? HIGH, dx = wide / (nx - 1), dy = high / (ny - 1);
   for (let j = 0; j < ny; j += 1) for (let i = 0; i < nx; i += 1) {
     const p = j * nx + i;
-    positions.set([(i * dx - WIDE / 2) * UNIT, up[p] * UNIT, (j * dy - HIGH / 2) * UNIT], p * 3);
+    positions.set([(i * dx - wide / 2) * UNIT, up[p] * UNIT, (j * dy - high / 2) * UNIT], p * 3);
     uvs.set([i / (nx - 1), j / (ny - 1)], p * 2);
     const w = up[j * nx + Math.max(0, i - 1)], e = up[j * nx + Math.min(nx - 1, i + 1)], no = up[Math.max(0, j - 1) * nx + i], so = up[Math.min(ny - 1, j + 1) * nx + i];
     const sx = (e - w) / (dx * (i === 0 || i === nx - 1 ? 1 : 2)), sz = (so - no) / (dy * (j === 0 || j === ny - 1 ? 1 : 2)), len = Math.sqrt(sx * sx + 1 + sz * sz);
@@ -66,8 +68,8 @@ function ground(f: LandFile): Sheet {
 }
 
 /** the sea, one flat surface over the whole sheet, the same picture on it */
-function water(): Sheet {
-  const x = (WIDE / 2) * UNIT, z = (HIGH / 2) * UNIT, y = SEA_AT * UNIT;
+function water(f: LandFile): Sheet {
+  const x = ((f.wide ?? WIDE) / 2) * UNIT, z = ((f.high ?? HIGH) / 2) * UNIT, y = SEA_AT * UNIT;
   return {
     positions: new Float32Array([-x, y, -z, x, y, -z, -x, y, z, x, y, z]),
     normals: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
@@ -105,13 +107,13 @@ export function landGlb(f: LandFile): Uint8Array<ArrayBuffer> {
   };
   const meshes: object[] = [{ name: 'Land', primitives: [surface(ground(f), 0)] }];
   const sea = f.sea.some((v) => v === 1);
-  if (sea) meshes.push({ name: 'Sea', primitives: [surface(water(), 1)] });
+  if (sea) meshes.push({ name: 'Sea', primitives: [surface(water(f), 1)] });
   const painted = (name: string, rough: number) => ({ name, pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: rough } });
   const materials = [painted('Land', 1), ...(sea ? [painted('Sea', 0.35)] : [])];
   const images = [{ bufferView: put(f.picture), mimeType: 'image/jpeg' }];
 
   const empties = f.places.filter((p) => plainName(p.name, '')).map((p) => ({
-    name: plainName(p.name), translation: [(clip(p.x, 0, WIDE) - WIDE / 2) * UNIT, heightAt(f, p.x, p.y) * TALL * UNIT, (clip(p.y, 0, HIGH) - HIGH / 2) * UNIT],
+    name: plainName(p.name), translation: [(clip(p.x, 0, f.wide ?? WIDE) - (f.wide ?? WIDE) / 2) * UNIT, heightAt(f, p.x, p.y) * TALL * UNIT, (clip(p.y, 0, f.high ?? HIGH) - (f.high ?? HIGH) / 2) * UNIT],
   }));
   const surfaces = meshes.map((m, i) => ({ name: (m as { name: string }).name, mesh: i }));
   const nodes: object[] = [{ name: plainName(f.name), children: [...surfaces, ...empties].map((_, i) => i + 1) }, ...surfaces, ...empties];

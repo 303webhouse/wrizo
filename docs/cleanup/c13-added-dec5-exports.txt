@@ -17,3 +17,6 @@ unpairedFrom
 trashWholeProject
 projectGoneWith
 restoreWholeProject
+# ONE NOTE ON SEVERAL BOARDS (Jan 1, 2027; L138)
+restoreSame
+standsElsewhere

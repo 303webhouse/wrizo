@@ -59,7 +59,7 @@ function describeEnd(entryId: string, boxId: string | undefined): { kind: 'card'
     if (!b || b.deletedAt || b.purgedAt) return null;
     if (b.kind === 'text') return { kind: 'card', label: labelOf(b.text), trashed };
     if (b.kind === 'page-pin' && b.entryId) { const t = cache.journalEntries.find(x => x.id === b.entryId); return t ? { kind: t.pageType === 'board' ? 'board' : 'page', label: labelOf(t.text), trashed: trashed || !!t.deletedAt } : null; }
-    return { kind: 'card', label: 'A sketch', trashed };
+    return { kind: 'card', label: 'Sketch', trashed };
   }
   return { kind: e.pageType === 'board' ? 'board' : 'page', label: labelOf(e.text), trashed };
 }
@@ -75,7 +75,7 @@ export function getLinkPeersOfCard(boardId: string, boxId: string, boxes?: reado
     const otherId = c.connA === boxId ? c.connB : c.connA;
     const other = live.find(b => b.id === otherId);
     if (!other) continue;
-    let kind: LinkPeer['kind'] = 'card'; let label = 'A sketch'; let trashed = false;
+    let kind: LinkPeer['kind'] = 'card'; let label = 'Sketch'; let trashed = false;
     if (other.kind === 'text') label = labelOf(other.text);
     else if (other.kind === 'page-pin' && other.entryId) { const t = cache.journalEntries.find(x => x.id === other.entryId); if (!t) continue; kind = t.pageType === 'board' ? 'board' : 'page'; label = labelOf(t.text); trashed = !!t.deletedAt; }
     out.push({ key: `card:${c.id}`, via: 'card', connId: c.id, cardBoxId: other.id, kind, label, trashed });

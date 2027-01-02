@@ -173,7 +173,9 @@ const MUTANTS = [
   ['the screen reader hears nobody', { tray: mut('tray', '{say(p)}</span>)}', '</span>)}') }, /^V4\b/],
   ['Keep is drawn with no host Keep', { tray: mut('tray', "{keep && (kept &&", "{(kept &&") }, /^V5\b|^V0\b|^V1\b/],
   ['Keep is open before anybody is pressed', { tray: mut('tray', 'data-ppl-keep="" disabled={!me}', 'data-ppl-keep=""') }, /^V5\b/],
-  ['Keep says Keep as a New Person over a Person\'s Card', { tray: mut('tray', "keep.here ? t('diceSilKeep') : t('diceSilKeepNew')", "t('diceSilKeepNew')") }, /^V5\b/],
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ['Keep says Keep as a New Person over a Person\'s Card', { tray: mut('tray', "keep.here ? t('diceSilKeep') : t('diceSilKeepNew')", "t('diceSilKeepNew')") }, /^V5\b/],
+  ['Keep says Keep as New Person over a Person\'s Card', { tray: mut('tray', "keep.here ? t('diceSilKeep') : t('diceSilKeepNew')", "t('diceSilKeepNew')") }, /^V5\b/],
   ['Keep says Keep with no Person open', { tray: mut('tray', "keep.here ? t('diceSilKeep') : t('diceSilKeepNew')", "t('diceSilKeep')") }, /^V5\b/],
   ['Keep stands after Roll Again', { tray: mut('tray', "<span>{t('diceAgain')}</span></button>", "<span>{t('diceAgain')}</span></button>{keep && <button type=\"button\" data-ppl-keep=\"\">{t('diceSilKeep')}</button>}") }, /^V5\b/],
   ['Kept has no Undo', { tray: mut('tray', "<button type=\"button\" data-ppl-undo=\"\"", "<button type=\"button\" data-ppl-x=\"\"") }, /^V5\b/],

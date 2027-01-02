@@ -30,6 +30,7 @@ function heightOf(text: string, dress: Dress): number {
   d.style.cssText = `position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;width:${dress.widthPx * FINE}px;font-size:${dress.sizePx * FINE}px;line-height:${dress.lineHeight};font-kerning:none;font-variant-ligatures:none`;
   d.style.fontFamily = dress.family;
   if (dress.indentPx) d.style.textIndent = `${dress.indentPx * FINE}px`;
+  d.className = 'wz-letter-measure';   // (her words, in every theme)
   d.setAttribute('aria-hidden', 'true');
   d.textContent = `00 ${text}`;   // the note's number and the space after it
   document.body.appendChild(d);

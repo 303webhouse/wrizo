@@ -89,7 +89,9 @@ await withHarness(async (app) => {
       return { text: p && p.textContent.trim(), cls: p && p.className, doors, same: !!p && !!a && p.className === a.className, inGroup: !!(p && grp && grp.contains(p)), rp: r(p), rg: r(grp), ra: r(a), rb: r(bring), off: !!(p && p.disabled) };`) ?? {};
     // PARKED (Fable, Dec 24, L117: Three Colors' die is the third door beside New Swatch). As it stood:
     //>ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine still has its two doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 2 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
-    ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine has its three doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 3 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine has its three doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 3 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
+    ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine has its three doors', d1.text === 'From Picture…' && d1.same && d1.inGroup && d1.doors === 3 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
     const before = await pageRect();
     await run(app, "document.querySelector('[data-mine-picture]')?.focus(); return null;");
     const opened = await choose('png');
@@ -165,18 +167,26 @@ await withHarness(async (app) => {
         const items = [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((e) => e.textContent.trim()); return items;`);
       const withPicture = (await menuOf('pc')) ?? [];
       // OLD (parked; the words changed, Fable Dec 22): ok('D9a: a Photo Card\'s right-click offers "Make a swatch from this picture"', withPicture.includes('Make a swatch from this picture'), withPicture);
-      ok('D9a: a Photo Card\'s right-click offers "Make a Swatch…"', withPicture.includes('Make a Swatch…') && !withPicture.includes('Make a swatch from this picture'), withPicture);
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> ok('D9a: a Photo Card\'s right-click offers "Make a Swatch…"', withPicture.includes('Make a Swatch…') && !withPicture.includes('Make a swatch from this picture'), withPicture);
+      ok('D9a: a Photo Card\'s right-click offers "Make a Swatch…"', withPicture.includes('Make Swatch…') && !withPicture.includes('Make a swatch from this picture'), withPicture);
       await run(app, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return null;");
       const without = (await menuOf('tc')) ?? [];
       // OLD (parked; the words changed, Fable Dec 22): ok('D9b: a card with no picture does not', !without.includes('Make a swatch from this picture'), without);
-      ok('D9b: a card with no picture does not', !without.includes('Make a Swatch…'), without);
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> ok('D9b: a card with no picture does not', !without.includes('Make a Swatch…'), without);
+      ok('D9b: a card with no picture does not', !without.includes('Make Swatch…'), without);
       await run(app, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return null;");
       await menuOf('pc');
-      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…')?.click(); await window.__vi.sleep(1500);");
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…')?.click(); await window.__vi.sleep(1500);");
+      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make Swatch…')?.click(); await window.__vi.sleep(1500);");
       const n0 = await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;");
       const w9 = await win();
       // OLD (parked; the words changed, Fable Dec 22): ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']), w9);
-      ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours, titled "Swatch from a Picture"', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']) && w9.title === 'Swatch from a Picture', w9);
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours, titled "Swatch from a Picture"', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']) && w9.title === 'Swatch from a Picture', w9);
+      ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours, titled "Swatch from a Picture"', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']) && w9.title === 'Swatch from Picture', w9);
       await run(app, "document.querySelector('[data-picture-suggest=\"#2D7FD3\"]')?.click(); await window.__vi.sleep(500);");
       const s9 = (await stored()) ?? { shelf: [] };
       ok('D9d: a press keeps the colour in the Board\'s home (the Shelf: this Board is in no Project), and the Board has no new card', liveHexes(s9.shelf).includes('#2D7FD3') && (await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;")) === n0, s9.shelf);
@@ -184,14 +194,18 @@ await withHarness(async (app) => {
       // D10: a Photo Card whose picture cannot be had (its file has no address) opens the window in its failed state, with its one line
       // the card is found and its menu asked for at its middle, up to three times (a right-click made just as a window closed can be taken by the close)
       let bcItems = [], bcInfo = null;
-      for (let a = 0; a < 3 && !bcItems.includes('Make a Swatch…'); a += 1) {
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> for (let a = 0; a < 3 && !bcItems.includes('Make a Swatch…'); a += 1) {
+      for (let a = 0; a < 3 && !bcItems.includes('Make Swatch…'); a += 1) {
         await run(app, 'await window.__vi.sleep(700); return null;');
         bcInfo = await run(app, `const el = document.querySelector('.board-canvas .board-box[data-box-id="bc"]'); if (!el) return { found: false, boxes: [...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.getAttribute('data-box-id')) }; const b = el.getBoundingClientRect();
           el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, button: 2 })); await window.__vi.sleep(600);
           return { found: true, rect: [b.left, b.top, b.width, b.height].map(Math.round), menus: document.querySelectorAll('[role="menu"]').length, items: [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((e) => e.textContent.trim()) };`);
         bcItems = bcInfo?.items ?? [];
       }
-      const bcClicked = await run(app, "const it = [...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…'); if (!it) return false; it.click(); await window.__vi.sleep(1200); return true;");
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> const bcClicked = await run(app, "const it = [...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…'); if (!it) return false; it.click(); await window.__vi.sleep(1200); return true;");
+      const bcClicked = await run(app, "const it = [...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make Swatch…'); if (!it) return false; it.click(); await window.__vi.sleep(1200); return true;");
       const d10 = await run(app, "const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const f = w.querySelector('[data-picture-failed]'); const c = w.querySelector('[data-picture-canvas]'); return { line: f ? f.textContent : null, canvasHidden: !!c && (c.hidden || getComputedStyle(c).display === 'none'), suggestions: w.querySelectorAll('[data-picture-suggest]').length };");
       ok('D10: a Photo Card whose picture cannot be had opens the window in its failed state: its one line, no picture, no colours', !!d10 && /could not be read/.test(d10.line ?? '') && d10.canvasHidden === true && d10.suggestions === 0, { d10, bcInfo, bcClicked });
       await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");

@@ -240,7 +240,9 @@ async function scenario(app) {
   }
   const telosLex = await app.evalJs("window.wrizoDeskLexicon.t('boardTelos')");
   // ARCHIVED PARK (#13 step 14): archive/bm1.mjs.parked.md record 3
-  bm1Retired.telosLex = telosLex === undefined || telosLex === null ? '(gone)' : telosLex;
+  // SUCCESSOR (FIX, Jan 1: in L138 a word that is gone reads as empty, never as undefined). The old line:
+  //> bm1Retired.telosLex = telosLex === undefined || telosLex === null ? '(gone)' : telosLex;
+  bm1Retired.telosLex = telosLex === undefined || telosLex === null || telosLex === '' ? '(gone)' : telosLex;
 
   // ============ S3/S8 — the doors travel under GENUINE trusted pointer ======
   // PLAN → on a prose page: first click births the plan board and flips.

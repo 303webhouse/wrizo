@@ -17,7 +17,9 @@ function load(path, stubs = {}) {
   return m.exports;
 }
 
-const SENT = 'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Cards from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Cards go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on.';
+// SUCCESSOR (Nick, Jan 1, 2027: the notice says Notes, as the app does). The old line, verbatim:
+//> const SENT = 'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Cards from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Cards go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on.';
+const SENT = 'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Notes from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Notes go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on.';
 const KEPT = 'Nothing is kept from it but the pairs you clear with Both Right, which stay with your Project so they do not come back.';
 const legal = rd('src/store/legalText.ts'), facts = rd('src/store/legalFacts.ts');
 const at = legal.indexOf(SENT.slice(0, 60)), none = legal.indexOf('Settings has a No AI switch');

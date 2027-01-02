@@ -216,7 +216,7 @@ export function reconcileSystemBoard(boardId: string, opening = false): Box[] | 
   const qualifying = qualifyingPagesFor(kind, boardId);
   const qualifyingIds = new Set(qualifying.map(p => p.id));
   // BOARD CONTEXT MENU: the Trash board also holds a card for every TOMBSTONED CARD on a live board (trashedFrom = where it came from). They are keyed by board:box, not by page.
-  const trashedNow = kind === 'trash' ? getTrashedCards() : [];
+  const said = new Set<string>(), trashedNow = (kind === 'trash' ? getTrashedCards() : []).filter(({ box: b }) => { const k = b.same && `${b.same} ${b.deletedAt}`; if (!k) return true; if (said.has(k)) return false; said.add(k); return true; });   // a note that went from several Boards at once is one thing in the Trash
   const trashedKeys = new Set(trashedNow.map(t => `${t.boardId}:${t.box.id}`));
   const existingCardPins = boxes.filter(b => b.kind === 'page-pin' && !!b.trashedFrom);
   const existingCardKeys = new Set(existingCardPins.map(b => `${b.trashedFrom!.boardId}:${b.trashedFrom!.boxId}`));

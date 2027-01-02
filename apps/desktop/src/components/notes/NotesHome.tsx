@@ -104,7 +104,7 @@ function Framed({ entry, name, views, children }: { entry: JournalEntry; name: s
   return (
     <div className="desk-frame-host wz-tagview-host wz-noteshome-host">
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
-        <TopRail kind="notes" entry={entry} boardName={<span className="crumb-here">{name}</span>} views={views} />
+        <TopRail kind="notes" entry={entry} boardName={<span className="crumb-here" data-said="">{name}</span>} views={views} />
       </div>
       <div style={{ height: 16 }} />
       <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers} tutor={roomSearch}>

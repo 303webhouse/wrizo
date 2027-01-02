@@ -35,7 +35,9 @@ await withHarness(async (app) => {
   await boot(app, 'drafting'); await openDrawer(app);
   await app.evalJs("document.querySelector('.wz-sliver .wz-type-face').click()"); await sleep(250);
   const draft = await app.evalJs("({ add: !!document.querySelector('.wz-sliver .wz-type-add'), addText: (document.querySelector('.wz-sliver .wz-type-add') || {}).textContent || null })");
-  ok('A1 [Draft]: "Add a font..." is the last row of the scoped list', draft.add && /Add a font/.test(draft.addText || ''), JSON.stringify(draft));
+  // SUCCESSOR (FIX, Jan 1: L138 takes "a" out of names, buttons and lists). The old line:
+  //> ok('A1 [Draft]: "Add a font..." is the last row of the scoped list', draft.add && /Add a font/.test(draft.addText || ''), JSON.stringify(draft));
+  ok('A1 [Draft]: "Add font..." is the last row of the scoped list', draft.add && /^Add font/.test(draft.addText || ''), JSON.stringify(draft));
   await app.evalJs("document.querySelector('.wz-sliver .wz-type-add').click()"); await sleep(200);
   await app.evalJs("(() => { const i = document.querySelector('.wz-sliver .wz-type-addinput'); i.focus(); })()");
   await app.cdp('Input.insertText', { text: 'Arial' }); await sleep(100);
@@ -56,7 +58,9 @@ await withHarness(async (app) => {
   await boot(app, 'journal'); await openDrawer(app);
   await app.evalJs("document.querySelector('.wz-type-face')?.click()"); await sleep(250);
   const fw = await app.evalJs("({ add: !!document.querySelector('.wz-type-add'), listed: [...document.querySelectorAll('.wz-type-row')].length })");
-  ok('A1 [Free Write]: the face list has NO "Add a font..." row (Nick\'s Q2) - the roster and Default only', !fw.add && fw.listed >= 12, JSON.stringify(fw));
+  // SUCCESSOR (FIX, Jan 1: L138 takes "a" out of names, buttons and lists). The old line:
+  //> ok('A1 [Free Write]: the face list has NO "Add a font..." row (Nick\'s Q2) - the roster and Default only', !fw.add && fw.listed >= 12, JSON.stringify(fw));
+  ok('A1 [Free Write]: the face list has NO "Add font..." row (Nick\'s Q2) - the roster and Default only', !fw.add && fw.listed >= 12, JSON.stringify(fw));
   return checks;
 });
 

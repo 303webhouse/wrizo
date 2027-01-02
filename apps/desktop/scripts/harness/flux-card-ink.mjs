@@ -132,7 +132,9 @@ await withHarness(async (app) => {
     // The wizard's sheet is the same un-themed cream (--card-stock), so every text on it is measured, in every tone, against 4.5:1:
     // the library (a deck title, a room heading, the eyebrow, the close X, Cancel) and a deck's question step (the question, an option).
     // Opened from the board's own "From a deck…" tool (b3's door 2); a missing control is a failed check, never a crash.
-    const wOpen = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find(x => x.textContent.trim() === 'From a deck…'); if (!b) return false; b.click(); return true; })()");
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const wOpen = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find(x => x.textContent.trim() === 'From a deck…'); if (!b) return false; b.click(); return true; })()");
+    const wOpen = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find(x => x.textContent.trim() === 'From deck…'); if (!b) return false; b.click(); return true; })()");
     // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
     //> const wUp = wOpen && await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'deck wizard', timeout: 4000 }).then(() => true, () => false);
     const wUp = wOpen && await app.waitFor("!!document.querySelector('[data-new-window][data-view=board]')", { label: "New's Every Preset", timeout: 4000 }).then(() => true, () => false);

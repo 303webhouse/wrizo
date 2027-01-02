@@ -63,7 +63,9 @@ try {
     const moved = await seen('[data-page-act-dialog]');
     // SUPERSEDED (Fable, Dec 31: a Page in a Project can be taken out of it, so "Not in a Project" stands among the rows). As it stood, verbatim:
     //> ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 2 && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[1].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
-    ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 3 && move.rows[1].word === 'Not in a Project' && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[2].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 3 && move.rows[1].word === 'Not in a Project' && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[2].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
+    ok('W2 the Projects are rows with no outline, New Project last, the arrows walk them, Cancel at the foot', move && move.rows.length === 3 && move.rows[1].word === 'No Project' && move.rows.every((r) => r.edge === '0px') && /^\+ /.test(move.rows[2].word) && move.rows[0].keys && moved.rows[1].keys && words(move).join() === 'Cancel', { move, after: moved?.rows });
     await click(q('[data-page-act-pick]:not([data-page-act-pick="new"])'), 600);
     const sure = await seen('[data-page-act-dialog]');
     ok('W3 once a place is picked the keys are on the filled press', sure && words(sure).join() === 'Cancel,Move' && sure.foot[1].keys && sure.foot[1].fill === sure.letter, sure);
@@ -80,7 +82,9 @@ try {
     const empty = await seen('[data-refs] .wz-refs');
     await ev("document.querySelector('[data-refs-paste]')?.focus(); null"); await app.type('Varro, Ilse. The Tern Light. 1921.'); await sleep(400);
     const filled = await seen('[data-refs] .wz-refs');
-    ok('W5 Import References: no press until there is something, then "Import References" right of Cancel; "Choose a File" is ours', empty && words(empty).join() === 'Cancel' && words(filled).join() === 'Cancel,Import References' && (await ev("document.querySelector('[data-refs] .wz-win-pick')?.textContent === 'Choose a File'")), { empty: words(empty), filled: words(filled) });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('W5 Import References: no press until there is something, then "Import References" right of Cancel; "Choose a File" is ours', empty && words(empty).join() === 'Cancel' && words(filled).join() === 'Cancel,Import References' && (await ev("document.querySelector('[data-refs] .wz-win-pick')?.textContent === 'Choose a File'")), { empty: words(empty), filled: words(filled) });
+    ok('W5 Import References: no press until there is something, then "Import References" right of Cancel; "Choose a File" is ours', empty && words(empty).join() === 'Cancel' && words(filled).join() === 'Cancel,Import References' && (await ev("document.querySelector('[data-refs] .wz-win-pick')?.textContent === 'Choose File'")), { empty: words(empty), filled: words(filled) });
     await shut();
 
     await open(`/page/${ids.one}`);
@@ -96,9 +100,15 @@ try {
 
     await open('/page/sw-board');
     await ev("(() => { const b = document.querySelector('.wz-board-canvas, [data-board-canvas], .board-canvas') || document.body; const r = b.getBoundingClientRect(); b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.right - 200, clientY: r.bottom - 200, button: 2 })); return null; })()"); await sleep(600);
-    await click(item('/^A Page$/'), 900);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> await click(item('/^A Page$/'), 900);
+    await click(item('/^Page$/'), 900);
     const add = await seen('[data-place-page] .wz-win');
-    ok('W7 Add a Page: its head, Cancel and no x, each row by its name with its Project, New Page last', add && add.head === 'Add a Page' && words(add).join() === 'Cancel' && add.x === 0 && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /^\+ /.test(add.rows[add.rows.length - 1].word) && add.rows.every((r) => r.edge === '0px'), add);
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('W7 Add a Page: its head, Cancel and no x, each row by its name with its Project, New Page last', add && add.head === 'Add a Page' && words(add).join() === 'Cancel' && add.x === 0 && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /^\+ /.test(add.rows[add.rows.length - 1].word) && add.rows.every((r) => r.edge === '0px'), add);
+    // SUCCESSOR (FIX, Jan 1: her Pages are chosen as sheets, with a drawn × at the head (Fable, Jan 1, 11:39: "old design", L137)). The old line:
+    //> ok('W7 Add a Page: its head, Cancel and no x, each row by its name with its Project, New Page last', add && add.head === 'Add Page' && words(add).join() === 'Cancel' && add.x === 0 && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /^\+ /.test(add.rows[add.rows.length - 1].word) && add.rows.every((r) => r.edge === '0px'), add);
+    ok('W7 Add a Page: its head, one drawn × and no Cancel, each sheet by its name with its Project, New Page first', add && add.head === 'Add Page' && words(add).length === 0 && add.x === 0 && await ev("!!document.querySelector('[data-place-page] [data-place-cancel] svg')") && add.rows.length >= 3 && add.rows.some((r) => r.at === 'The Tide Table') && /New Page$/.test(add.rows[0].word) && add.rows.every((r) => r.edge === '0px'), add);
     await shut();
 
     await open('/trash', { trashed: true });

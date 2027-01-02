@@ -96,12 +96,16 @@ function words(code) {
 // TRUST, Dec 24 (Nick's yes, 1:54 pm): with File It's door open the paragraph names File It where it named Find Places
 // PARKED (it used STUDIO_SENT before it was declared), verbatim: if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 // [successor] sentence 12 as Nick read it (Dec 15, 2:03 pm), in the parts that say what goes, to whom, when, and what is kept
-const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Cards on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Cards you add.'];
+// SUCCESSOR (Nick, Jan 1, 2027: the notice says Notes, as the app does). The old line, verbatim:
+//> const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Cards on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Cards you add.'];
+const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Notes on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Notes you add.'];
 // TUTOR-B, Dec 24: moved under the list it edits (on TRUST's notice tip it stood above it, and threw once File It's door was open):
 if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 
 const ASKER_POSTS = ['/api/tutor/who-missing', '/api/tutor/reader-asks', '/api/tutor/interview'];
-const ASKERS_SENT = ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions.", "Who's Missing? also sends the Pages you tick.", 'Interview also sends the answers you have typed in that sitting.', 'This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.'];
+// SUCCESSOR (Nick, Jan 1, 2027: the notice says Notes, as the app does). The old line, verbatim:
+//> const ASKERS_SENT = ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions.", "Who's Missing? also sends the Pages you tick.", 'Interview also sends the answers you have typed in that sitting.', 'This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.'];
+const ASKERS_SENT = ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Notes you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions.", "Who's Missing? also sends the Pages you tick.", 'Interview also sends the answers you have typed in that sitting.', 'This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.'];
 
 function suite(code, privacy, terms) {
   const R = {};

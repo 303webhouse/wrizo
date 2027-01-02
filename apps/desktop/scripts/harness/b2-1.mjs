@@ -45,6 +45,7 @@
 // tenant.
 import { readFileSync } from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 
 const storyCircle = JSON.parse(readFileSync(new URL('../../../../packages/modules-writing/data/frameworks/story_circle.json', import.meta.url)));
 
@@ -174,7 +175,9 @@ await withHarness(async (app) => {
     };
   })()`);
   // ARCHIVED PARK (#13 step 14): archive/b2-1.mjs.parked.md record 1
-  const s11 = (k, v) => lex[k] === v || lex[k] === undefined;
+  // SUCCESSOR (FIX, Jan 1: words that only code nobody reaches says are no longer sent, so they read as nothing (scripts/later-words.mjs, L138); a wrong word is still red). The old line:
+  //> const s11 = (k, v) => lex[k] === v || lex[k] === undefined;
+  const s11 = (k, v) => lex[k] === v || !lex[k];
   // ---- PARKED - SUPERSEDED by #13 step 12a (Nick's dormant answers, Oct 29): the old project screens go, and with them the last readers of
   // drawerHomeTitleLabel, backToDrawer and the three domainLabel* terms, which 12a deletes from the lexicon. The step 11 successor, kept
   // VERBATIM below and no longer run; its 12a successor and mutant follow (the same reading: a term's word while it exists, none once gone).

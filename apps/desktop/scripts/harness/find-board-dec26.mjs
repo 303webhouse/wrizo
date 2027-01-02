@@ -47,7 +47,9 @@ try {
     };
     const now = () => ev("({ view: document.querySelector('.board-page-editor, [data-board-mode]')?.getAttribute('data-board-mode') ?? null, pressed: [...document.querySelectorAll('.wz-view-words .show-as-btn[aria-pressed=true]')].map((b) => b.textContent.trim()), panel: document.querySelector('.wz-tutor-panel h2, .wz-tutor-panel [data-menu-title]')?.textContent.trim() ?? null })");
     const stored = () => ev("(() => { window.wrizoFlushNow(); return JSON.stringify(window.wrizoStoredBoxes('bd')); })()");
-    const EDGE = [['card', 'Card'], ['line', 'Line'], ['draw', 'Draw'], ['picture', 'Picture'], ['page', 'A Page'], ['preset', 'Preset']];
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> const EDGE = [['card', 'Card'], ['line', 'Line'], ['draw', 'Draw'], ['picture', 'Picture'], ['page', 'A Page'], ['preset', 'Preset']];
+    const EDGE = [['card', 'Card'], ['line', 'Line'], ['draw', 'Draw'], ['picture', 'Picture'], ['page', 'Page'], ['preset', 'Preset']];
 
     for (const theme of THEMES) {
       await boot(theme); await open('bd'); const before = await stored(), got = {};

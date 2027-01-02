@@ -112,7 +112,8 @@ const WORDS = {
   actionHeaderFooter: 'Frame', railTemplates: 'Presets', templateOutline: 'Spine', templateBibliography: 'Sources', templateTitlePage: 'Cover', kindNormal: 'Plain', kindScreenplay: 'Script', kindResearch: 'Intel',
   footMenuTypewriter: 'Terminal Mode', twPageScroll: 'Screen Scroll', footMenuProgress: 'Meter', sliverInstrumentsUnit: 'Scale', goalLabel: 'Quota', footProgress: 'Load', footMenuPreferences: 'Config',
   fadeDepthLabel: 'Dissolve', fadeDepthPartial: 'Soft', fadeDepthFull: 'Void', timerLabel: 'Clock', boardModeOpen: 'Live', boardModeStoryboard: 'Sequence', boardModeOutline: 'Spine', boardAddCard: 'Add node',
-  boardPortedBadge: 'From a doc', boardThreadUntitled: 'Unnamed', pageFaceAddTag: 'Add a flag', deskMenuGlyph: 'Terminal menu',
+//>   boardPortedBadge: 'From a doc', boardThreadUntitled: 'Unnamed', pageFaceAddTag: 'Add a flag', deskMenuGlyph: 'Terminal menu',
+  boardPortedBadge: 'From doc', boardThreadUntitled: 'Unnamed', pageFaceAddTag: 'Add flag', deskMenuGlyph: 'Terminal menu',   // no "a" in any menu (Nick, Jan 1, 2027)
   graftAdd: 'Input…', graftGroupCards: 'Nodes', graftGroupBoards: 'Circuits', graftGroupPages: 'Docs', graftSharedTags: 'Shared flags', graftPlanBoard: 'Circuit', graftRemovedLine: 'Input to {title} removed.', graftKnobTip: 'Drag to connect',
 };
 // #13 step 11 (Fable, Nov 5) deletes these table keys from the lexicon: retired UI that no source reads (LX1b / LX5b hold either way)
@@ -187,7 +188,9 @@ const KEEP = {
   // IMPORT A DRAFT OPENS A FILE (EXPORT, Dec 24; Fable's import-file-brief-dec24.md): the window stands in Flux too, and it says Page and Section in every theme, the one set of words (oneWords.ts, Nick, Nov 30); "Web Page" in the list of kinds is the web's
   ...Object.fromEntries('importFileTypes importFileOnePage importFileMakeOne importFileMake'.split(' ').map((id) => [id, 'Import a Draft, a file: Page and Section, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
   ...Object.fromEntries('importScriptTitlePage importScriptPageOne importScriptPages importScriptLocked importScriptBreakOne importScriptBreaks importScriptTitleStays'.split(' ').map((id) => [id, "Import a Draft, a screenplay file: the sheets of a script and its Title Page, in the one set of words in every theme"])),
-  ...Object.fromEntries('importScrivPages importScrivPdfOne importScrivPdfs importScrivPageOne importScrivPageMany'.split(' ').map((id) => [id, 'Open a Scrivener Project: Page, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> ...Object.fromEntries('importScrivPages importScrivPdfOne importScrivPdfs importScrivPageOne importScrivPageMany'.split(' ').map((id) => [id, 'Open a Scrivener Project: Page, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
+  ...Object.fromEntries('importScrivPages importScrivPdfOne importScrivPdfs importScrivPageOne importScrivPageMany'.split(' ').map((id) => [id, 'Open Scrivener Project: Page, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
   // THE IMPORT WINDOW (EXPORT, Dec 27; Fable, 12:16 and 12:59 am): Import is one window in every theme and says Page, the one set of words (oneWords.ts, Nick, Nov 30)
   importPageOnItsOwn: 'the Import window: Page, in the one set of words in every theme', importFileNewDoc: 'the Import window: "A new Page", in the one set of words in every theme',
   // THE NEW MENUS (POLISH, Dec 25; pieces D, F, G, J, L, O): they say Page, Board and Section in every theme, the one set of words (Nick, Nov 30; Fable, Dec 25, 2:44: "no, one set of words"; the build brief, rule 8)

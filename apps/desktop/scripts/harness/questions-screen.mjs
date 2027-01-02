@@ -106,7 +106,9 @@ async function run(app) {
   await press('[data-studio-who]');
   const travels = await text('[data-studio-travels]');
   await press('[data-studio-go]');
-  ok('QC1 a People Board offers Who\'s Missing?, and nothing is sent before she agrees to the new words', offered.who && !offered.reader && /Person Cards/.test(travels) && (await asks()).length === 0 && (await has('[data-tutor-agree]')), { offered, travels });
+  // SUCCESSOR (FIX, Jan 1: what she calls a card is a Note). The old line:
+  //> ok('QC1 a People Board offers Who\'s Missing?, and nothing is sent before she agrees to the new words', offered.who && !offered.reader && /Person Cards/.test(travels) && (await asks()).length === 0 && (await has('[data-tutor-agree]')), { offered, travels });
+  ok('QC1 a People Board offers Who\'s Missing?, and nothing is sent before she agrees to the new words', offered.who && !offered.reader && /Person Notes/.test(travels) && (await asks()).length === 0 && (await has('[data-tutor-agree]')), { offered, travels });
   await press('[data-tutor-agree-yes]');
   await press('[data-studio-page="q-page"]');
   const before = J(await boxes('q-people'));

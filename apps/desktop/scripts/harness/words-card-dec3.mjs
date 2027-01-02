@@ -11,6 +11,7 @@
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/words-card-dec3.mjs
 import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_ALL_WORDS = '1';   // this file reads labels through the lexicon's seam: the words of the parts that wait are fetched with the page (Fable, Jan 1, 2027; scripts/later-words.mjs)
 
 const checks = [];
 // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
@@ -42,7 +43,9 @@ await withHarness(async (app) => {
     ok(`C2 [${name}]: no word says "port"`, read.count > 1000 && read.port.length === 0, read.port);
     // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
     //> ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on a Card…' && read.copy === 'Copy to a Board…', { place: read.place, copy: read.copy });
-    ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on a Note…' && read.copy === 'Copy to a Board…', { place: read.place, copy: read.copy });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on a Note…' && read.copy === 'Copy to a Board…', { place: read.place, copy: read.copy });
+    ok(`C3 [${name}]: the two doors say what they do`, read.place === 'Place on Note…' && read.copy === 'Copy to Board…', { place: read.place, copy: read.copy });
     const cased = await app.evalJs(`(() => ({ worn: document.documentElement.getAttribute('data-theme'), said: Object.fromEntries(${JSON.stringify(Object.keys(CASED))}.map((k) => [k, String(window.wrizoDeskLexicon.t(k, '${theme}') ?? '')])) }))()`);
     const off = Object.entries(CASED).filter(([k, v]) => cased.said[k] !== v).map(([k]) => [k, cased.said[k]]);
     ok(`C5 [${name}]: the labels that name a card are in Title Case`, cased.worn === theme && off.length === 0, { worn: cased.worn, off });

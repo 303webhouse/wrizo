@@ -95,7 +95,9 @@ try {
     ok('L3 Pages: this Project first with its Pages by name, kind, words and when; the Sections she is in folded inside; the other Project folded with its count; "Not in a Project"',
       !!pages && pages.head === 'The Salt Road' && !!boat && /^Story, 99 words, /.test(boat[1]) && pages.rows.some((r) => r[0] === 'Counting the Dead at Sea' && /, 63 words, /.test(r[1]))
       && JSON.stringify(deep) === JSON.stringify([['Low Water', '69 words'], ['The Second Count', '30 words'], ['The Wall', 'Not begun']])
-      && pages.folds.some((f) => f[0] === 'The Tide Table' && f[1] === '2 Pages' && f[2] === 'false') && pages.folds.some((f) => f[0] === 'Not in a Project' && f[1] === '1 Page on the Shelf'), pages);
+      // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+      //> && pages.folds.some((f) => f[0] === 'The Tide Table' && f[1] === '2 Pages' && f[2] === 'false') && pages.folds.some((f) => f[0] === 'Not in a Project' && f[1] === '1 Page on the Shelf'), pages);
+      && pages.folds.some((f) => f[0] === 'The Tide Table' && f[1] === '2 Pages' && f[2] === 'false') && pages.folds.some((f) => f[0] === 'No Project' && f[1] === '1 Page on the Shelf'), pages);
 
     const MENU = "[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())";
     await click('[data-onelist] [data-this-project] > li[data-current]:not([data-deep]) > [data-row-more]', 500);

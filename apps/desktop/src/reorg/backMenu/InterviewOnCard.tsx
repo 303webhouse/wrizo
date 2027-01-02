@@ -22,7 +22,7 @@ const COPY = {
   words: "The Card’s Words",
   add: 'Add',
   drop: 'Drop',
-  travels: "This Card, with its fields, and your answers in this sitting go to DeepSeek, a company in China, when you press Interview. Nothing is kept.",
+  travels: "This Note, with its fields, and your answers in this sitting go to DeepSeek, a company in China, when you press Interview. Nothing is kept.",
   none: 'No question this time.',
   busy: 'Reading...',
   tryLater: 'The AI could not answer. Nothing was changed. Try again in a moment.',

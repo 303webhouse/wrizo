@@ -7,6 +7,7 @@ export const KIND_PRESETS: Readonly<Record<NamedKind, { firstDoor?: BoardDoor; l
   plan: { firstDoor: 'story' },
   world: { firstDoor: 'story', leadRoom: 'speculative' },
   map: { firstDoor: 'visual' },
+  inside: {},
   storyboard: { firstDoor: 'visual' },
   sources: {},
   blank: {},

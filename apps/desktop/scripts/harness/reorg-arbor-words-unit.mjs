@@ -60,7 +60,9 @@ const EXACT = {
   reorgDefaults: 'Page defaults · every page',
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
-  reorgFile: 'Put {name} in a drawer…',
+  // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+  //> reorgFile: 'Put {name} in a drawer…',
+  reorgFile: 'Put {name} in drawer…',
   reorgTopPlaceNoDoc: 'Canvas · no page yet',
   reorgTopPlaceOne: 'Canvas · {name}',
   reorgTopPlaceMany: 'Canvas · {n} pages',

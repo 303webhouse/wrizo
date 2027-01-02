@@ -48,6 +48,7 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // hers to that store (store/files.ts). It reads no Page text, no page settings and no entry, and sends nothing anywhere else.)
 // (INK, Dec 26, Faces: studio/faces/faceBitmap.ts draws a face she kept into an image for the screen, and its object URL is that img. It reads no Page, no settings and no entry, and sends nothing.)
 const BLIND = [
+  'owner/OwnerDoor.tsx',   // (TRUST, Dec; Fable at the join, Dec 31: the owner's dashboard. It asks this app's own server for the totals, and posts the code or the address the owner typed. It reads no Page, no settings and no entry.)
   'studio/faces/faceBitmap.ts',
   'reorg/keptCover.ts',
   'store/pdfFaces.ts',

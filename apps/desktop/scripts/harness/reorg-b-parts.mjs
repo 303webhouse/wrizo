@@ -98,8 +98,10 @@ async function stage(app, key) {
 const L = "document.querySelector('.wz-sliver [data-reorg-parts]')";
 // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
 //> const KIND = `(() => { const l = ${L}; if (!l) return null; const k = l.querySelector('[data-doc-kind]'); const h = l.querySelector('.reorg-parts-head');
+// SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+//>   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
 const KIND = `(() => { const l = ${L}; if (!l) return null; const k = document.querySelector('.wz-sliver [data-doc-menu-item="special"]'); const h = l.querySelector('.reorg-parts-head');
-  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> return { kind: k ? ${txt('k')} : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!l.querySelector('[data-doc-menu]'), head: ${txt('h')},
   return { kind: k ? k.getAttribute('aria-label') : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!document.querySelector('[data-doc-menu]'), head: ${txt('h')},
     kindAbove: !!k && !!h && !!(k.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) }; })()`;

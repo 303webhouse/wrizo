@@ -142,7 +142,9 @@ try {
     await app.key('Tab');
     await sleep(500);
     const barFocus = await tip();
-    ok('W6 the icons in a tag\'s view show their names, on hover and on focus', named(barHover, 'Copy') && named(barFocus, 'Place on a Page'), { barHover, barFocus });
+    // SUCCESSOR (Fable, Jan 1, 2027: no "a" in the app's menus; Nick, 12:05 am). The old line, verbatim:
+    //> ok('W6 the icons in a tag\'s view show their names, on hover and on focus', named(barHover, 'Copy') && named(barFocus, 'Place on a Page'), { barHover, barFocus });
+    ok('W6 the icons in a tag\'s view show their names, on hover and on focus', named(barHover, 'Copy') && named(barFocus, 'Place on Page'), { barHover, barFocus });
 
     await app.mouseMove(2, 2);
     const removeName = await ev("document.querySelector('[data-view-act=\"remove\"]')?.getAttribute('aria-label') ?? null");
