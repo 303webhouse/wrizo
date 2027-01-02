@@ -1,0 +1,11 @@
+L138, pre-deploy (CHAT 1, Jan 1)
+cleared 22d7525e0 (origin/fix/l138-checks); train-l138-1 f0f645f13 (it adds main's ledger only); way back train-l137-1 aac4475b0
+guards: L137's cleared commit 38a69cbb2 is an ancestor (only L137's ledger commit is not); merges clean with main; no workflow or railway.json change
+server files this time: index.ts, migrate.ts, dashWall.ts, dashJob.ts, dashDoor.ts, dashOpened.ts, signedInDay.ts, accountLookup.ts and two more
+database: one new nullable column (users.last_signed_in_on); the dashboard's own schemas and roles built at boot; no row deleted
+new setting names (neither needed to boot): OWNER_ACCOUNT_ID, OWNER_CODE_SECRET. new package: @fontsource/spartan 6.0.1
+privacy notice day 2027-01-01 = today
+hosted: browserless 53217234906 success; 358 harness files 53217237710 (12 shards, none unfinished); 13 more server and page files 53217271867, all green
+reds: ten; world-room E9 (a timing) passed its rerun 53222366135
+nine red twice on L138 and with the same failing checks on the live code a07ec5be7 (53222379169): one-words-nov30; reorg-b-parts K5; reorg-backmenu G1/SP2; reorg-flux-rail-live R7; reorg-front-menu (3); arbor2-1 P1 (4); guided-w3-part2 (3); nomad-evening-dec27 E0; reorg-arbor-top-live T12
+bundle: hosted index-DjJa8bIm.js/2858574b. This PC built index-C-KuQPMi.js/2929551b: scripts/later-words.mjs does nothing on Windows paths, so the PC build does not split the words; the live site is compared with the hosted build's names

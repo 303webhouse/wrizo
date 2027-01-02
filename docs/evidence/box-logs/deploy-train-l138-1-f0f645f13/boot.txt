@@ -1,0 +1,7 @@
+Starting Container
+[migrate] added column users.last_signed_in_on
+[migrate] done: 1 added
+dash wall failed: 42501
+Writer Studio server listening on :8080
+[migrate] settings cleared on Docs deleted for good: 0
+dash job failed: 22023

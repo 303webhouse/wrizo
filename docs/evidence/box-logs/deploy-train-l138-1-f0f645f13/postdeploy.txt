@@ -1,0 +1,18 @@
+ok   POST /api/tutor/chat -> 401 (expected 401)
+ok   POST /api/tutor/sprint-prompt -> 401 (expected 401)
+ok   GET /api/card-held/x -> 401 (expected 401)
+ok   GET /api/account/export -> 401 (expected 401)
+ok   POST /api/account/delete -> 401 (expected 401)
+ok   GET /m/ -> 200 (expected 200)
+ok   GET /healthz -> 200 (expected 200)
+BAD  GET /api/owner -> 401 (expected 404)
+BAD  GET /api/owner/state -> 401 (expected 404)
+BAD  POST /api/owner/code -> 401 (expected 404)
+JS and CSS files GitHub's build listed: 304 fetched, 0 wrong or missing
+other built files vs this PC's dist-web: 499 compared, 0 differ
+/ names 2 files, 0 not in GitHub's list
+/m/ names 2 files, 0 not in GitHub's list
+live bundle: index-DjJa8bIm
+GET /api/owner -> 401
+GET /api/no-such-route-zz -> 401
+note: the three BAD lines above are this check's wrong expectation, not a fault: signed out, any unknown /api path answers 401, as the two lines above show. Signed in, the owner route answers 404.
