@@ -227,15 +227,19 @@ await withHarness(async (app) => {
   // E8: the dice at the Map's foot: a rolled name lands in the Map's own Board, and its Undo takes it back
   const mapCards = () => q("window.wrizoFlushNow(); window.wrizoStoredBoxes('board-map').filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => b.text)");
   const cardsBefore = await mapCards();
-  await click('[data-dice-mark]'); await waitSoft("!!document.querySelector('.wz-dice-tray:not([hidden])')", 'the tray'); await sleep(600);
-  await click('[data-dice-samples]'); await app.type('Varn Orrin Hesper Ilse'); await sleep(400);
-  await click('[data-dice-go]'); await sleep(900);
-  await q("document.querySelector('.wz-dice-tray .wz-dice-name')?.click(); null"); await sleep(900);
+  // SUCCESSOR (Fable, Jan 1, 2027; Nick, Dec 31, of the dice: "I also don't really even understand what it is, how it's supposed to work, or why it's laid out like a strip menu the way it is": the die opens a window that says what it is, studio/dice/RollWindow.tsx). The old lines, verbatim:
+  //> await click('[data-dice-mark]'); await waitSoft("!!document.querySelector('.wz-dice-tray:not([hidden])')", 'the tray'); await sleep(600);
+  //> await click('[data-dice-samples]'); await app.type('Varn Orrin Hesper Ilse'); await sleep(400);
+  //> await click('[data-dice-go]'); await sleep(900);
+  //> await q("document.querySelector('.wz-dice-tray .wz-dice-name')?.click(); null"); await sleep(900);
+  await click('[data-world-other="places"]'); await sleep(500); await click('[data-dice-mark]'); await waitSoft("!!document.querySelector('[data-roll-window] [data-roll-card]')", 'Roll for Ideas'); await sleep(600);
+  await click('[data-roll-make="place"]'); await sleep(900);
   const cardsAfter = await mapCards();
   // SUCCESSOR (FIX, Jan 1: L137 moves the die from the Map's foot to the head of the list beside it). The old line:
   //> ok('E8: the dice stand at the Map\'s foot, and a name pressed there is a new Card on the Map', big.dice && cardsAfter.length === cardsBefore.length + 1, J({ dice: big.dice, before: cardsBefore.length, after: cardsAfter }));
   const dieAt = await q("[...document.querySelectorAll('[data-dice-mark]')].map((e) => [e.closest('[data-world-panel]')?.getAttribute('data-world-panel'), !!e.closest('.wz-world-head')])");
-  ok('E8: the dice stand in the head of the list beside the Map, and a name pressed there is a new Card on the Map', dieAt.length === 1 && dieAt[0][0] !== 'map' && dieAt[0][1] && cardsAfter.length === cardsBefore.length + 1, J({ dieAt, before: cardsBefore.length, after: cardsAfter }));
+  //> ok('E8: the dice stand in the head of the list beside the Map, and a name pressed there is a new Card on the Map', dieAt.length === 1 && dieAt[0][0] !== 'map' && dieAt[0][1] && cardsAfter.length === cardsBefore.length + 1, J({ dieAt, before: cardsBefore.length, after: cardsAfter }));
+  ok('E8: the dice stand in the head of the list beside the Map, and New Place there is a new Note on the Map', dieAt.length === 1 && dieAt[0][0] !== 'map' && dieAt[0][1] && cardsAfter.length === cardsBefore.length + 1, J({ dieAt, before: cardsBefore.length, after: cardsAfter }));
   // ---- the brief's speed (section 5, 7): 60 people, 60 events and 40 places, the processor four times slower ----
   await seed('machina');
   await q(`(() => { const d = window.wrizoCreateDrawer('Crowd'); const set = window.wrizoCreateProject('Crowd', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);

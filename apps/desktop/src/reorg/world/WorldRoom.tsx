@@ -35,7 +35,8 @@ import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
 import { DieMark } from '../../studio/dice/dieMarks';
-import { worldDiceHost } from './worldDice';
+import { makeRolled, worldDiceHost } from './worldDice';
+import { later } from '../../components/later';
 import { useFacesKeeper } from '../../studio/faces/askFaces';
 import { LeftOpenRow } from '../LeftOpenRow';
 import { KeptFigure } from '../KeptFigure';
@@ -60,6 +61,7 @@ import { useRoomSearch } from '../search/RoomSearch';
 // a person's road across the Map (MAPS; studio/map/follow/), loaded once she has chosen a person
 import '../../styles/82-world-room.css';
 const WorldFollow = lazy(() => import('../../studio/map/follow/WorldFollow'));
+const RollWindow = later(9, () => import('../../studio/dice/RollWindow').then((m) => m.RollWindow), (p) => p.onShut());   // Roll for Ideas opens on a press
 
 type Side = WorldSlot;
 /** what may stand at the Map's right: one at a time, three tabs (Nick, Dec 31: "Let's have People, Places, and Timelines be three tabs that a User switches between instead of having them on top of each other"). Places is the Map's own Board, read as a list */
@@ -373,8 +375,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   const place = { kind: 'drawer' as const, id: drawerId };
   // what the opened Card is, for its panel's head
   const kindName = !open || !openBox ? '' : open.draft ? t(open.slot === 'timeline' ? 'eventKind' : 'peopleKindPerson') : kindsOn(openBoxes).find((k) => k.id === openBox.cardKind)?.name ?? t(NAMES[open.slot]);
-  // the die stands by the + of People and Places (Jan 1): at the map's foot it lay on the legend's own button, and there nobody knew what it was for
-  const [roll, setRoll] = useState(0), [rolling, setRolling] = useState(false);
+  // the die stands by the + of People and Places (Jan 1): at the map's foot it lay on the legend's own button, and there nobody knew what it was for. It opens a window that says what it is (studio/dice/RollWindow.tsx)
+  const [rollAt, setRollAt] = useState<'person' | 'place' | null>(null);
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
   const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
@@ -411,8 +413,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           <span className="wz-world-spring" />
           {panel === 'timeline' && on === 'timeline' && agedRow && <button type="button" className="wz-world-builtin" data-world-ages-off="" title={t('boardPopupClose')} onClick={() => setAged(null)}>{t('worldBuiltIn')} <span aria-hidden="true">×</span></button>}
           {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
-          {/* where one list stands at a time the map's own head has it too, and a press in a list goes to the map first: what she rolls for is laid out at its foot */}
-          {STUDIO_GATE && on !== 'timeline' && (panel !== 'map' || tier === 'narrow') && <button type="button" className="wz-world-add wz-world-die" data-dice-mark="" aria-expanded={rolling} aria-label={t('worldRoll')} title={t('worldRoll')} onClick={() => { if (tier === 'narrow' && on !== 'map') pick('map'); setRoll((n) => n + 1); }}><DieMark /></button>}
+          {STUDIO_GATE && on !== 'timeline' && (panel !== 'map' || tier === 'narrow') && <button type="button" className="wz-world-add wz-world-die" data-dice-mark="" aria-haspopup="dialog" aria-label={t('worldRoll')} title={t('worldRoll')} onClick={() => setRollAt(on === 'people' ? 'person' : 'place')}><DieMark /></button>}
           {split}
         </header>
         {menu === slot && panel !== 'places' && (
@@ -515,7 +516,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} plain={roadStands} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet; a land is something on it (it is held in the Board's settings, not as a stroke or a Card) */}
             {!land?.held && !(map && atlasOn()) && (!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
-            {STUDIO_GATE && <DiceDoor key={drawerId} mark={false} ask={roll} onOpen={setRolling} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
+            {/* the tray itself comes only when a person's Note asks for its Silhouettes */}
+            {STUDIO_GATE && <DiceDoor key={drawerId} mark={false} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
           </div>
         </section>
       );
@@ -540,6 +542,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
       ]}
       {width > 0 && chose.current && <Suspense fallback={null}><WorldFollow onStands={setRoadStands} room={table} boards={boards} people={peopleBoard?.id ?? null} map={mapBoard?.id ?? null} timeline={timelineBoard?.id ?? null}
         chosen={aged} asked={asked} onStart={() => shutRef.current()} onPlay={tier === 'mid' ? () => setSide('timeline') : undefined} /></Suspense>}
+      {rollAt && <RollWindow t={t} world={drawerId} at={rollAt} names={people.map((p) => p.name).filter(Boolean)} onShut={() => setRollAt(null)} onMake={(of) => { flushRef.current(); setRollAt(null); const got = makeRolled({ drawerId, board: (of.set === 'person' ? peopleBoard?.id : mapBoard?.id) ?? null, ...of, t }); if (got) press(of.set === 'person' ? 'people' : 'map', got.board, got.card); }} />}
       {open && openBox && seat && (
         <BoardCardPopup key={`${open.card}:${stamp}`} scoped={inSplit} beside={seat}
           initialText={openBox.text ?? ''}
@@ -547,7 +550,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}
           // a new event's words had no mark at all: she typed what happened into its When (the walk, Dec 24)
           prompt={promptToShow({ ...openBox, text: '' }) ?? (open.slot === 'timeline' ? t('worldWhatHappened') : open.draft ? t('cardTableName') : t(open.slot === 'people' ? 'worldWhoTheyAre' : 'worldWhatItIsLike'))}
-          whole={!openBox.deckStep}
+          whole={!openBox.deckStep && !(openBox.prompt && openBox.cardKind === 'person')}   // (a person from Roll for Ideas: what was rolled stays in grey under the name until she writes there)
           where={open.board ? boardName(getJournalEntry(open.board)?.text ?? '', '') : undefined}
           {...(open.trial || open.board ? {
             face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={setFact} boardId={open.board ?? ''} unwritten={!!open.draft} /> : undefined,

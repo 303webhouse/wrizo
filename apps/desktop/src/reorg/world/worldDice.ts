@@ -3,7 +3,9 @@
 // the open Card's empty field of that name. Nothing of hers is written over, each Undo takes back its own press only, and nothing is saved by rolling.
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { generateId } from '../../store/persistence';
-import { kindsOn, rowsOfCard, withCardValue } from '../../store/cardKinds';
+import { fieldsOfKind, kindsOn, rowsOfCard, withCardValue } from '../../store/cardKinds';
+import { withPlaces } from '../../store/peopleKinds';
+import { placeKindId } from '../../store/studioFind';
 import { withCardText } from '../../store/textMarks';
 import { lowestEdge } from '../../store/cardShape';
 import { NEW_CARD_H } from '../../components/board/geometry';
@@ -15,6 +17,28 @@ import { boardBoxes, makeBoard, personDraft, writeBoard } from './worldData';
 import type { Box } from '../../types';
 
 const NAMED_W = 0.2;   // the width a name's Card has on a Board (components/board/useDiceHost.ts)
+
+const PLACE_ROWS: readonly (readonly [string, DeskTermId])[] = [['size', 'placeFieldSize'], ['condition', 'placeFieldCondition'], ['terrain', 'placeFieldTerrain'], ['weather', 'placeFieldWeather']];
+/** NEW PERSON and NEW PLACE, from Roll for Ideas (studio/dice/RollWindow.tsx): a Note on this World's People Board or on its Map, under the name that was rolled. A place has its size, its age, its land and its weather in its own fields. What a person does, is like and wants stays hers to say
+ *  (Fable, Dec 22, 8:18 pm): it stands in the note as its grey question until she writes, and is never her words. Gives the Board and the Note, or null where no Board could be made. */
+export function makeRolled({ drawerId, board: at, set, name, words, t }: { drawerId: string; board: string | null; set: 'person' | 'place'; name: string; words: Readonly<Record<string, string>>; t: (term: DeskTermId) => string }): { board: string; card: string } | null {
+  const board = at ?? makeBoard(drawerId, set === 'person' ? 'people' : 'map', t), now = new Date().toISOString();
+  if (!board) return null;
+  if (set === 'person') {
+    const said = t('rollPersonIs').replace('{role}', words.role ?? '').replace('{manner}', words.manner ?? '').replace('{want}', words.want ?? ''), made: Box = { ...personDraft(boardBoxes(board)), text: `${name}\n`, prompt: said.charAt(0).toUpperCase() + said.slice(1) };
+    writeBoard(board, (was) => [...was, made]);
+    return { board, card: made.id };
+  }
+  const card = generateId();
+  writeBoard(board, (was) => {
+    const on = withPlaces(was, t, now), kind = placeKindId(on), cards = on.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta');
+    const spot = freeSpot({ x: 0, y: 0, w: 1, h: 0.6 }, cards.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), NAMED_W, NEW_CARD_H) ?? { x: 0.05, y: cards.reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + 0.05 };
+    let out: Box[] = [...on, { id: card, kind: 'text', x: spot.x, y: spot.y, w: NAMED_W, h: NEW_CARD_H, z: on.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: name, cardKind: kind, updatedAt: now }];
+    for (const [id, term] of PLACE_ROWS) { const rows = fieldsOfKind(out, kind), f = rows.find((x) => x.id === id) ?? rows.find((x) => x.name.trim().toLowerCase() === t(term).toLowerCase()); if (f && words[id]) out = withCardValue(out, card, f.id, words[id]); }
+    return out;
+  });
+  return { board, card };
+}
 
 export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote, show }: {
   drawerId: string;

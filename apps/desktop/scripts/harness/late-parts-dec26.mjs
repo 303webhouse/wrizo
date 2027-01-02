@@ -28,7 +28,7 @@ const PARTS = { 'New': 'data-new-tile', 'Import on a Board': 'data-import-here',
   // (Fable, Dec 31: and Settings)
   'Settings': 'data-account-fold',
   // (Fable, Jan 1: and New Project's gallery, and a Project's room)
-  'the New Project gallery': 'data-project-empty', 'a Project\u2019s room': 'data-room-card-name' };
+  'the New Project gallery': 'data-project-empty', 'a Project\u2019s room': 'data-room-card-name', 'Roll for Ideas': 'data-roll-sounds' };
 
 try {
   const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');

@@ -894,7 +894,7 @@
 /* ---- from 62-where-said.css ---- */
 :root[data-fugue] .wz-said-tile{ border-radius: 50%; }
 /* ---- from 63-world.css ---- */
-:root[data-fugue]:not(#_):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ top: 4px; }
+:root[data-fugue]:not(#_):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']:not([data-named])::after{ top: 4px; }
 /* ---- from 66-index.css ---- */
 :root[data-fugue] .wz-index{ --sz-menu-row-words: round(nearest, calc(12px + 3.5px * var(--wz-t, 0)), .5px); --sz-menu-label: round(nearest, calc(11px + 2px * var(--wz-t, 0)), .5px); }
 /* ---- from 67-character.css ---- */
