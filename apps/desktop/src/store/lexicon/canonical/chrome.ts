@@ -4841,6 +4841,7 @@ export const CANONICAL_CHROME = {
   circWent: "Already sent: {what}. Sending again is safe.",
   circNoPost: "None of your circles takes a Page from you.",
   circYours: "Yours",
+  circShow: "Show My Circles",
   circOpenRead: "Open in Read",
   circSentStays: "What you sent stays with them.",
   circLook: "Look",

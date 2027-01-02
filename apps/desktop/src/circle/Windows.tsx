@@ -26,11 +26,11 @@ function Window({ name, title, children, act, onAct, onClose, off, shut, say, na
   );
 }
 
-export function Arrive({ asks, onClose }: { asks: Asks; onClose: () => void }) {
+export function Arrive({ asks, onClose, onGiveUp }: { asks: Asks; onClose: () => void; onGiveUp: () => void }) {
   const { t } = useDeskLexicon(), said = useSaid(), [name, setName] = useState(''), [charter, setCharter] = useState<Charter | null>(null), [not, setNot] = useState<string | null>(null);
   useEffect(() => { asks.charter().then(setCharter, (e) => setNot(said(e))); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Window name="arrive" title={t('circArrive')} act={t('circComeIn')} say={not} onClose={onClose} off={[...name.trim()].length < 2 || !charter} onAct={async () => { await asks.comeIn(name.trim()); onClose(); }}>
+    <Window name="arrive" title={t('circArrive')} act={t('circComeIn')} say={not} onClose={() => { onGiveUp(); onClose(); }} off={[...name.trim()].length < 2 || !charter} onAct={async () => { await asks.comeIn(name.trim()); onClose(); }}>
       <label className="wz-circle-field"><input autoFocus value={name} maxLength={40} aria-label={t('circArrive')} onChange={(e) => setName(e.target.value)} /><small>{t('circArriveHelp')}</small></label>
       <div className="wz-circle-charter"><h3>{charter?.title ?? t('circCharter')}</h3>
         {charter?.lede && <p>{charter.lede}</p>}

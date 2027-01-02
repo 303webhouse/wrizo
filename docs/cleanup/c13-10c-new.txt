@@ -5702,3 +5702,4 @@ circNoticeViolence=Violence
 circNoticeSexual=Sexual content
 circNoticeHarm=Self-harm
 circNoticeOther=The writer set a notice
+circShow=Show My Circles

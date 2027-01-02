@@ -1,7 +1,7 @@
 // WHERE THE RIGHT SIDE GETS WHAT IT SHOWS (WEAVE, Jan 1; Fable's forty lines). Her browser asks Wrizo's server, one path for each of Read's doors (TRUST's list, apps/server/src/readDoors.ts), and Wrizo asks Read. Until the server's half
 // stands, the same paths are answered by standin.ts, behind the builders' key (gate.ts). NOTHING OF IT IS KEPT: the answers live in memory while the side is open, and nothing asks again by itself.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { circleLive } from './gate';
+import { circleLive, readOrigin } from './gate';
 import { readExport, revisionOf, type ExportOf } from './readExport';
 import { standIn } from './standin';
 import type { Charter, Circle, Comment, Glimpse, Sheet, Workshop } from './shapes';
@@ -31,22 +31,22 @@ const dayOf = (at: string): string => { const d = new Date(at); return `${d.getF
 const NAMES = { blind: 'blind', named: 'named', readers_choose: 'choose' } as const;
 
 /** Read's table piece as a page on the table. A blind circle sends no handle: such a page has a seat of its own and nobody's name. */
-export function sheetOf(p: any, i: number): Sheet {   // eslint-disable-line @typescript-eslint/no-explicit-any
+export function sheetOf(p: any, i: number, origin = ''): Sheet {   // eslint-disable-line @typescript-eslint/no-explicit-any
   const mine = p.byline?.kind === 'you';
   return {
     id: p.id, by: mine ? 'you' : p.handle ?? `seat-${i}`, title: p.title, first: p.firstLines ?? '',
     ...(p.verse ? { verse: true } : {}), ...(!mine && p.unread ? { asks: true } : {}), ...(p.done ? { done: true } : {}),
     ...(p.from?.length ? { from: p.from as string[] } : {}), ...(p.wordToReaders ? { word: p.wordToReaders } : {}),
-    ...(p.readersNotice ? { notice: p.readersNotice } : {}), ...(p.kind && p.kind !== 'page' ? { kind: p.kind } : {}), ...(p.url ? { url: p.url } : {}), ...(p.text ? { text: p.text } : {}),
+    ...(p.readersNotice ? { notice: p.readersNotice } : {}), ...(p.pieceKind && p.pieceKind !== 'page' ? { kind: p.pieceKind, ...(p.readPath && origin ? { url: `${origin}${p.readPath}` } : {}) } : {}), ...(p.text ? { text: p.text } : {}),
   };
 }
 
 /** The circle, from Read's circle screen and its table. A class is not shown here. */
-export function circleOf(g: any, table: any): Circle {   // eslint-disable-line @typescript-eslint/no-explicit-any
+export function circleOf(g: any, table: any, origin = ''): Circle {   // eslint-disable-line @typescript-eslint/no-explicit-any
   const people = (g.members as any[]).map((m) => ({ id: m.you ? 'you' : (m.handle as string), name: m.name as string, ...(m.you ? { you: true } : {}), ...(m.state ? { state: m.state } : {}) }));   // eslint-disable-line @typescript-eslint/no-explicit-any
   return {
     id: g.id, name: g.name, names: NAMES[g.law.reviewMode as keyof typeof NAMES] ?? 'named', closes: g.round?.closesOn ?? null, leads: (g.can as string[]).includes('admit'), people,
-    sheets: table ? (table.pieces as any[]).map(sheetOf) : [], ...(g.lines ? { lines: g.lines } : {}),   // eslint-disable-line @typescript-eslint/no-explicit-any
+    sheets: table ? (table.pieces as any[]).map((p, i) => sheetOf(p, i, origin)) : [], ...(g.lines ? { lines: g.lines } : {}),   // eslint-disable-line @typescript-eslint/no-explicit-any
   };
 }
 
@@ -83,7 +83,7 @@ export async function loadShop(ask: Ask, here: Here, shown: number): Promise<Wor
     .filter((g) => g && g.preset !== 'class');
   const at = Math.min(shown, Math.max(0, guilds.length - 1));
   const table = guilds[at] ? await want(ask, 'GET', `/guilds/${guilds[at].id}/table`) : null;
-  const circles = guilds.map((g, i) => circleOf(g, i === at ? table : null));
+  const circles = guilds.map((g, i) => circleOf(g, i === at ? table : null, readOrigin()));
   const feed = await ask('GET', `/notes-feed?writePieceId=${encodeURIComponent(here.pageId)}`);   // 404: she never sent it
   if (feed.status !== 200 && feed.status !== 404) throw refusal(feed);
   const sent = feed.status === 200 ? sentOf(feed.body, here, await revisionOf(here.text)) : null;
@@ -134,19 +134,21 @@ export function asksFor(ask: Ask, after: () => void): Asks {
   };
 }
 
-/** Under a second nothing shows; then the bare table with her Page; at eight seconds, or when Read cannot be reached, the calm line and Try Again. */
-export type Phase = 'asking' | 'waiting' | 'slow' | 'busy' | 'in';
-export function useWorkshop(here: Here, shown: number): { shop: Workshop | null; phase: Phase; asks: Asks; again: () => void } {
+/** Nothing at all is asked until `on`: a writer who only looks is not known to Read (Fable, Jan 1). Then: under a second nothing shows; then the bare table with her Page; at eight seconds, or when Read cannot be reached, the calm line and Try Again. */
+export type Phase = 'idle' | 'asking' | 'waiting' | 'slow' | 'busy' | 'in';
+export function useWorkshop(here: Here, shown: number, on: boolean): { shop: Workshop | null; phase: Phase; asks: Asks; again: () => void } {
   const road = useRef<Ask | null>(null); if (!road.current) road.current = circleLive() ? live : standIn(here);
-  const [shop, setShop] = useState<Workshop | null>(null), [phase, setPhase] = useState<Phase>('asking'), [turn, setTurn] = useState(0);
+  const [shop, setShop] = useState<Workshop | null>(null), [phase, setPhase] = useState<Phase>(on ? 'asking' : 'idle'), [turn, setTurn] = useState(0);
   const now = useRef(here); now.current = here;
   const again = useCallback(() => setTurn((n) => n + 1), []);
   useEffect(() => {
+    if (!on) return;
+    setPhase((p) => (p === 'idle' ? 'asking' : p));
     let gone = false; const first = setTimeout(() => setPhase((p) => (p === 'asking' ? 'waiting' : p)), 1000), long = setTimeout(() => setPhase((p) => (p === 'in' ? p : 'slow')), 8000);
     const stop = (): void => { clearTimeout(first); clearTimeout(long); };
     loadShop(road.current!, now.current, shown).then((s) => { if (gone) return; stop(); setShop(s); setPhase('in'); }, (e) => { if (gone) return; stop(); setPhase(e instanceof Refused && e.why === 'busy' ? 'busy' : 'slow'); });
     return () => { gone = true; stop(); };
-  }, [turn, shown, here.pageId, here.sectionId]);   // what she types asks nothing: only a change of place or circle, her own press, or Try Again
+  }, [on, turn, shown, here.pageId, here.sectionId]);   // what she types asks nothing: only a change of place or circle, her own press, or Try Again
   const asks = useRef<Asks | null>(null); if (!asks.current) asks.current = asksFor(road.current, again);
   return { shop, phase, asks: asks.current, again };
 }

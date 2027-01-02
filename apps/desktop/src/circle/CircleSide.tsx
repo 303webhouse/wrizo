@@ -3,10 +3,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { docOfPage } from '../reorg/pageActs';
 import { entryName } from '../reorg/pins';
+import { getCurrentUser } from '../store/currentUser';
 import { docCalled } from '../store/docName';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { wordCount } from '../store/wordCount';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { knownCircle, rememberCircle } from './memory';
 import { useWorkshop, type Here } from './source';
 import type { ExportOf } from './readExport';
 import type { Circle, Sheet, Workshop } from './shapes';
@@ -35,7 +37,9 @@ export function CircleSide({ entryId, title, text, onClose }: { entryId: string;
   const { t } = useDeskLexicon();
   const first = useMemo(() => text.trim().replace(/\n+/g, '\n').slice(0, 260), [text]), name = title || entryName(getJournalEntry(entryId), t('reorgUntitled'));
   const here: Here = { pageId: docOfPage(entryId)?.set?.id ?? entryId, sectionId: entryId, text };
-  const [at, setAt] = useState(0), { shop: came, phase, asks, again } = useWorkshop(here, at), shop = came ?? NOBODY;
+  // she is asked about only when she means it (Fable, Jan 1): a press, or this browser remembering her circle. `wanted` is what that press was for.
+  const writer = getCurrentUser()?.id ?? 'here', [on, setOn] = useState(() => knownCircle(writer)), wanted = useRef<'show' | 'start' | 'join' | null>(null);
+  const [at, setAt] = useState(0), { shop: came, phase, asks, again } = useWorkshop(here, at, on), shop = came ?? NOBODY;
   const [chosen, setPlace] = useState<Place | null>(null), place: Place = chosen ?? (shop.sent ? 'page' : 'circle');
   const [open, setOpen] = useState<Window>(null), [reads, setReads] = useState<string | null>(null), [other, setOther] = useState<Sheet | null>(null);
   const circle: Circle | undefined = shop.circles[at] ?? shop.circles[0], places: { key: Place; name: string }[] = [{ key: 'page', name: t('circThisPage') }, { key: 'circle', name: t('circCircle') }, ...(circle && shop.room ? [{ key: 'people' as const, name: t('circPeople') }] : [])];
@@ -47,9 +51,22 @@ export function CircleSide({ entryId, title, text, onClose }: { entryId: string;
   const size = useSize(box);
   // the app's own mark in the corner stands aside while the side is up: this side's foot is there
   useEffect(() => { document.documentElement.setAttribute('data-circle-up', ''); return () => document.documentElement.removeAttribute('data-circle-up'); }, []);
-  const start = (): void => show(shop.pen ? 'start' : 'arrive'), join = (): void => show(shop.pen ? 'join' : 'arrive');
+  const mean = (w: 'show' | 'start' | 'join') => (): void => {
+    wanted.current = w;
+    if (!came) { setOn(true); return; }
+    if (!came.pen) show('arrive'); else if (w !== 'show') { wanted.current = null; show(w); }
+  };
+  const start = mean('start'), join = mean('join'), mine = mean('show');
+  useEffect(() => {
+    if (!came) return;
+    rememberCircle(writer, came.circles.length > 0);
+    const w = wanted.current; if (!w) return;
+    if (!came.pen) show('arrive'); else { wanted.current = null; if (w !== 'show') show(w); }
+  }, [came]);   // eslint-disable-line react-hooks/exhaustive-deps
   const read = (id: string): void => { const s = circle?.sheets.find((x) => x.id === id); if (s?.kind) { setOther(s); show('elsewhere'); } else setReads(id); };
   const body = (): ReactNode => {
+    // before she has pressed anything: the two doors and one quiet line, and the same on every tab
+    if (!on) return <Table circle={undefined} others={null} title={name} first={first} short={size.h < 700} onSend={mine} onMine={mine} onRead={read} onStart={start} onInvite={mine} onJoin={join} onShow={mine} onLeave={mine} />;
     if (!came) {
       if (phase === 'asking') return null;
       if (phase !== 'waiting') return <div className="wz-circle-out-of-reach" data-circle-out=""><p>{t(phase === 'busy' ? 'circBusy' : 'circSlow')}</p><button type="button" className="wz-circle-do" onClick={again}>{t('circAgain')}</button></div>;
@@ -77,7 +94,7 @@ export function CircleSide({ entryId, title, text, onClose }: { entryId: string;
           {open === 'invite' && circle && <Invite asks={asks} circle={circle} onClose={() => show(null)} />}
           {open === 'join' && <Join asks={asks} onClose={() => show(null)} />}
           {open === 'leave' && circle && <Leave asks={asks} circle={circle} title={name} byPiece={!!shop.byPiece} onClose={() => show(null)} />}
-          {open === 'arrive' && <Arrive asks={asks} onClose={() => show(null)} />}
+          {open === 'arrive' && <Arrive asks={asks} onGiveUp={() => { wanted.current = null; }} onClose={() => show(null)} />}
           {open === 'elsewhere' && other && <Elsewhere sheet={other} onClose={() => show(null)} />}
         </div>
       )}

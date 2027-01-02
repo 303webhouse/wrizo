@@ -1,5 +1,7 @@
 // signed out here, a per-device flag: set on explicit sign-out, cleared on sign-in; while set, writing routes go back to sign-in; it lives outside the collections resetLocalData clears; every access is wrapped [signedOutHere §1]
 
+import { forgetCircle } from '../circle/memory';
+
 export const SIGNED_OUT_KEY = 'wz.signedOutHere';   // exported so a window can hear another window set it (App.tsx, #81)
 const KEY = SIGNED_OUT_KEY;
 
@@ -39,6 +41,7 @@ export function saveThroughLock(save: () => void): void {
 }
 
 export function markSignedOutHere(): void {
+  forgetCircle();   // that she is in a circle goes with her (circle/memory.ts)
   try {
     localStorage.setItem(KEY, '1');
   } catch {

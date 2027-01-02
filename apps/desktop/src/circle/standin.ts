@@ -11,6 +11,7 @@ const ok = (body: unknown, status = 200) => ({ status, body });
 export function standIn(here: Here): Ask {
   const shop = exampleWorkshop('', ''), state = { pen: shop.pen as string | null, circles: [...shop.circles], left: new Set<string>() };
   return async (method, path, body) => {
+    ((globalThis as { wrizoCircleAsked?: string[] }).wrizoCircleAsked ??= []).push(`${method} ${path.split('?')[0]}`);   // what was asked, for the checks
     const fault = circleFault(), b = (body ?? {}) as Record<string, string>;
     if (fault === 'slow') await new Promise((r) => setTimeout(r, 9500));
     if (fault === 'down') return ok({ error: 'read_unreachable' }, 503);
@@ -30,7 +31,7 @@ export function standIn(here: Here): Ask {
     if (is('GET', '/guilds/:id/table')) {
       if (!c) return ok({ error: 'Not found' }, 404);
       return ok({ pieces: c.sheets.map((s) => ({ id: s.id, title: s.title, byline: s.by === 'you' ? { kind: 'you' } : c.names === 'blind' ? { kind: 'scriptor' } : { kind: 'writer' }, ...(s.by !== 'you' && c.names !== 'blind' ? { handle: s.by } : {}),
-        firstLines: s.first, verse: !!s.verse, unread: !!s.asks, done: !!s.done, from: s.from, wordToReaders: s.word, readersNotice: s.notice, kind: s.kind, url: s.url, text: s.text })) });
+        firstLines: s.first, verse: !!s.verse, unread: !!s.asks, done: !!s.done, from: s.from, wordToReaders: s.word, readersNotice: s.notice, pieceKind: s.kind, readPath: s.kind ? `/#/piece/${s.id}?room=${c.id}` : undefined, text: s.text })) });
     }
     if (is('GET', '/notes-feed')) {
       if (!shop.sent) return ok({ error: 'Not found' }, 404);

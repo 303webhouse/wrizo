@@ -19,8 +19,8 @@ export function useLook(): { theme: string; night: boolean } {
   const [theme, night] = v.split('|'); return { theme: theme!, night: night === 'true' };
 }
 
-export interface TableProps { circle: Circle | undefined; /** its answer has not come: nothing to press yet */ quiet?: boolean; others: { names: string[]; pick: (i: number) => void } | null; title: string; first: string; short: boolean; onSend: () => void; onMine: () => void; onRead: (id: string) => void; onStart: () => void; onInvite: () => void; onJoin: () => void; onLeave: () => void }
-export function Table({ circle, quiet, others, title, first, short, onSend, onMine, onRead, onStart, onInvite, onJoin, onLeave }: TableProps) {
+export interface TableProps { circle: Circle | undefined; /** its answer has not come: nothing to press yet */ quiet?: boolean; others: { names: string[]; pick: (i: number) => void } | null; title: string; first: string; short: boolean; onSend: () => void; onMine: () => void; onRead: (id: string) => void; onStart: () => void; onInvite: () => void; onJoin: () => void; /** before anything was asked of Read */ onShow?: () => void; onLeave: () => void }
+export function Table({ circle, quiet, others, title, first, short, onSend, onMine, onRead, onStart, onInvite, onJoin, onShow, onLeave }: TableProps) {
   const { t } = useDeskLexicon(), { theme, night } = useLook();
   const box = useRef<HTMLDivElement | null>(null), { w, h } = useSize(box), [more, setMore] = useState(false);
   const nobody: Person[] = useMemo(() => [{ id: 'you', name: '', you: true }, { id: 'a', name: '' }, { id: 'b', name: '' }, { id: 'c', name: '' }], []);
@@ -58,7 +58,7 @@ export function Table({ circle, quiet, others, title, first, short, onSend, onMi
       <div className="wz-table-top" ref={box}>
         {w > 0 && <Art {...art} />}
         <div className="wz-table-mid" style={{ left: art.w / 2, top: art.h / 2, '--ring': `${Math.round(ringOf(art.w, art.h))}px` } as CSSProperties}>
-          {circle ? (circle.closes ? <><span>{t('circCloses')}</span><b title={`${t('circCloses')} ${weekdayLong(circle.closes)}`}>{weekdayLong(circle.closes)}</b></> : <span>{t('circNoRounds')}</span>) : quiet ? null : <><button type="button" className="wz-circle-do is-lit" data-circle-start="" onClick={onStart}>{t('circStart')}</button><button type="button" className="wz-circle-quiet" data-circle-join="" onClick={onJoin}>{t('circHaveInvite')}</button></>}
+          {circle ? (circle.closes ? <><span>{t('circCloses')}</span><b title={`${t('circCloses')} ${weekdayLong(circle.closes)}`}>{weekdayLong(circle.closes)}</b></> : <span>{t('circNoRounds')}</span>) : quiet ? null : <><button type="button" className="wz-circle-do is-lit" data-circle-start="" onClick={onStart}>{t('circStart')}</button><button type="button" className="wz-circle-quiet" data-circle-join="" onClick={onJoin}>{t('circHaveInvite')}</button>{onShow && <button type="button" className="wz-circle-quiet" data-circle-show="" onClick={onShow}>{t('circShow')}</button>}</>}
         </div>
         {people.map((p, i) => {
           const at = places[i]!, s = sheetOf(p), style = { left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, height: at.h, '--tilt': `${at.tilt}deg`, '--lines': at.h > 122 ? 3 : 2, '--from': `${Math.round((Math.atan2(at.y - art.h / 2, at.x - art.w / 2) * 180) / Math.PI + 90)}deg` } as CSSProperties;
