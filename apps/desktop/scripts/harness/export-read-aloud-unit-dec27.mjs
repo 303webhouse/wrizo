@@ -112,10 +112,15 @@ try {
     { stage, inside });
 
   const sizesOf = (w) => [...new Set(hers(w).filter((p) => p.text !== TOAST[1]).flatMap((p) => p.sizes))];
-  const own14 = make(TOAST.join('\n\n'), { size: 14 }), none = make(TOAST.join('\n\n'));
-  ok('AL4  her own size wins (her pick, her Page\'s own); a new Page\'s 11 is not hers',
-    sizesOf(word(S.formatted(toast.pub(), { aloud: true, points: 13 }))).join() === '26' && sizesOf(word(S.formatted(own14.pub(), { aloud: true }))).join() === '28' && sizesOf(word(S.formatted(none.pub(), { aloud: true }))).join() === '32',
-    { pick: sizesOf(word(S.formatted(toast.pub(), { aloud: true, points: 13 }))), page: sizesOf(word(S.formatted(own14.pub(), { aloud: true }))), none: sizesOf(word(S.formatted(none.pub(), { aloud: true }))) });
+  // SUCCESSOR (FIX, Jan 2: L139B, a Page is now born at 14, 13 or 12 by its look, so those sizes are no pick of hers; a size no look is born at still is). The old lines:
+//>   const own14 = make(TOAST.join('\n\n'), { size: 14 }), none = make(TOAST.join('\n\n'));
+//>   ok('AL4  her own size wins (her pick, her Page\'s own); a new Page\'s 11 is not hers',
+//>     sizesOf(word(S.formatted(toast.pub(), { aloud: true, points: 13 }))).join() === '26' && sizesOf(word(S.formatted(own14.pub(), { aloud: true }))).join() === '28' && sizesOf(word(S.formatted(none.pub(), { aloud: true }))).join() === '32',
+//>     { pick: sizesOf(word(S.formatted(toast.pub(), { aloud: true, points: 13 }))), page: sizesOf(word(S.formatted(own14.pub(), { aloud: true }))), none: sizesOf(word(S.formatted(none.pub(), { aloud: true }))) });
+  const own18 = make(TOAST.join('\n\n'), { size: 18 }), born14 = make(TOAST.join('\n\n'), { size: 14 }), none = make(TOAST.join('\n\n'));
+  ok('AL4  her own size wins (her pick, her Page\'s own); a size a Page is born at (11, 14) is not hers',
+    sizesOf(word(S.formatted(toast.pub(), { aloud: true, points: 13 }))).join() === '26' && sizesOf(word(S.formatted(own18.pub(), { aloud: true }))).join() === '36' && sizesOf(word(S.formatted(born14.pub(), { aloud: true }))).join() === '32' && sizesOf(word(S.formatted(none.pub(), { aloud: true }))).join() === '32',
+    { pick: sizesOf(word(S.formatted(toast.pub(), { aloud: true, points: 13 }))), page: sizesOf(word(S.formatted(own18.pub(), { aloud: true }))), born: sizesOf(word(S.formatted(born14.pub(), { aloud: true }))), none: sizesOf(word(S.formatted(none.pub(), { aloud: true }))) });
   const own15 = make(TOAST.join('\n\n'), { size: 11, lineSpacing: 1.5 });
   const w15 = word(S.formatted(own15.pub(), { aloud: true })), wPick = word(S.formatted(toast.pub(), { aloud: true, setup: { lineSpacing: 1.15 } })), wIn = word(S.formatted(toast.pub(), { aloud: true, paras: 'indent' }));
   ok('AL5  her own spacing wins, and her own Paragraphs',
