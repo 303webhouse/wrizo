@@ -158,7 +158,9 @@ try { await withHarness(async (app) => {
     await ev("document.getElementById('foot-mutant')?.remove()");
     // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): as it stood, verbatim:
     // ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a node ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
-    ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a card ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
+    // SUCCESSOR (FIX, Jan 2: L139C, what stands on a Board is a Note, Nick Dec 31). The old line:
+    //> ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a card ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
+    ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a note ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 

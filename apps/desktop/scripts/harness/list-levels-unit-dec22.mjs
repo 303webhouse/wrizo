@@ -93,7 +93,9 @@ for (const [what, mutate, want] of MUTANTS) {
   results.push({ name: `MUTANT turns ${want.source.slice(1)} red: ${what}`, pass: hit, detail: hit ? '' : `red=${red.length}` });
 }
 // the stylesheet's own mutants: the rule taken out, and the rule with the wrong width
-for (const [what, bad] of [['the width rule is gone', css.replace(/\.md-line\.md-in\s*\{[^}]*\}/, '')], ['the width ignores the level', css.replace('var(--lv, 0) * 2em', '0em')], ['the tab step is gone', css.replace(/\.md-tab-in\s*\{[^}]*\}\n?/, '')], ['the neighbour look is back', css.replace('.md-tab-in{ tab-size:2em; }', '.md-mark:has(+ .md-line.md-in){ tab-size:2em; }')]]) {
+// SUCCESSOR (FIX, Jan 2: L139B gave the count's hidden copy its own rules for both names, above the page's; the two mutants took those out and turned nothing red. They take the page's own rule, at the head of a line). The old line:
+//> for (const [what, bad] of [['the width rule is gone', css.replace(/\.md-line\.md-in\s*\{[^}]*\}/, '')], ['the width ignores the level', css.replace('var(--lv, 0) * 2em', '0em')], ['the tab step is gone', css.replace(/\.md-tab-in\s*\{[^}]*\}\n?/, '')], ['the neighbour look is back', css.replace('.md-tab-in{ tab-size:2em; }', '.md-mark:has(+ .md-line.md-in){ tab-size:2em; }')]]) {
+for (const [what, bad] of [['the width rule is gone', css.replace(/^\.md-line\.md-in\s*\{[^}]*\}/m, '')], ['the width ignores the level', css.replace('var(--lv, 0) * 2em', '0em')], ['the tab step is gone', css.replace(/^\.md-tab-in\s*\{[^}]*\}\n?/m, '')], ['the neighbour look is back', css.replace('.md-tab-in{ tab-size:2em; }', '.md-mark:has(+ .md-line.md-in){ tab-size:2em; }')]]) {
   const red = checks(T0, bad).filter(([, pass]) => !pass).map(([name]) => name);
   results.push({ name: `MUTANT turns V4 red (the sheet): ${what}`, pass: red.some((x) => /^V4/.test(x)) && bad !== css, detail: `red=${red.length}` });
 }
