@@ -63,7 +63,9 @@ await withHarness(async (app) => {
   const open = async (id, board = 'hp-cast') => { await go(`#/who/${board}/${id}`); await soft(`!!${who(id)}`, `the screen for ${id}`); await sleep(1100); };
   const boot = async (theme, w, h) => {
     await app.emulateDpr(1, w, h); await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '9'); localStorage.setItem('wrizo-theme', ${J(theme)}); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    // SUCCESSOR (FIX, Jan 2: L139B's new map stands at a Place's foot where the machine can draw it (place-window-jan1 holds that one). This file reads the older map, so it asks for it by name). The old line:
+//>     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '9'); localStorage.setItem('wrizo-theme', ${J(theme)}); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-atlas', '0'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '9'); localStorage.setItem('wrizo-theme', ${J(theme)}); history.replaceState(null, '', '/?reorg=1#/'); null`);
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoFiles && !document.querySelector('.wz-splash')", 'the seams', 30000);
     await ev("const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); null");
