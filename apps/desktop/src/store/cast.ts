@@ -5,6 +5,7 @@ import { isPictureField } from './peoplePickers';
 import { kindedCards, type BibleBoard } from './storyBible';
 import { findNames, nameLists } from './storyNames';
 import { peopleRows } from './worldRoom';
+import { pictureOfSlot } from './ownPicture';
 
 // WHO IS ON HER PAGE, AND WHAT SHE LET IN (TRUST; Fable, Dec 24: her world on her Page, tips 2 and 3, Characters). By itself a Section shows only what the Page already says: each Person of the chosen
 // Board whose name the Page's words say, written as the Page writes it, in the order they first appear. Anything more of her Card is there because she pressed it in, and it is held as it stood then:
@@ -104,8 +105,7 @@ interface CardRead { card: string; words: string; picture?: string; house?: { na
 function placesOf(board: BibleBoard, boards: readonly BibleBoard[]): CardRead[] {
   const all = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
   return kindedCards(board).filter((c) => c.kind === 'place').map(({ card }) => {
-    const link = Object.entries(card.fields ?? {}).find(([field]) => isPictureField(field))?.[1] as { e?: string; b?: string } | undefined;
-    const picture = link?.e && link.b ? all.get(link.e)?.find((x) => x.id === link.b)?.file : undefined;
+    const picture = pictureOfSlot(Object.entries(card.fields ?? {}).find(([field]) => isPictureField(field))?.[1], (e, b) => all.get(e)?.find((x) => x.id === b));
     return { card: card.id, words: plainLines(card.text ?? '').slice(1).join(' ').trim(), ...(picture ? { picture } : {}) };
   });
 }

@@ -17,6 +17,7 @@ import { readNotes } from './footnotes';
 import { listOf, projectOfEntry, type RailDoc } from './railData';
 import { flushOpenScript } from './search/openScript';
 import { docCalled } from '../store/docName';
+import { pictureOfSlot } from '../store/ownPicture';
 
 // WHERE DID I SAY THAT?, WHAT IS READ (MOBILE-B; Fable, Dec 23, start-builders-dec23.md section 5, tip 3). Her Project as Search's "This Project" has it (./railData.ts `listOf`): every Page in her order, each Page's
 // Sections in her order, and every Board of every Page. The Trash and her notes are never listed there. Read when she opens the list or a name, never on a key. Nothing is written.
@@ -59,7 +60,7 @@ export function saidPicture(boards: readonly BibleBoard[], boardId: string, card
   const boxes = liveBoxes(boards.find((b) => b.id === boardId)?.boxes);
   const card = boxes.find((b) => b.id === cardId);
   const value = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value : undefined;
-  return value && typeof value === 'object' && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
+  return pictureOfSlot(value, (e, b) => (e === boardId ? boxes.find((x) => x.id === b) : undefined));
 }
 
 /** her Card's Portrait as it is saved, for a person kept from the Silhouettes tray (reorg/KeptFigure.tsx draws one; anything else is not) */

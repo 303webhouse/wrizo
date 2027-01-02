@@ -18,11 +18,12 @@
 /* the degree border: a thin line, a band of dark and light steps (always whole ones, the corners always dark), a heavier line */
 :root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ content:''; position:absolute; z-index:0; inset:18px; box-sizing:border-box; border:1.4px solid var(--who-line); pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ content:''; position:absolute; z-index:0; inset:23px; box-sizing:border-box; border:2px solid var(--who-line); pointer-events:none; }
-/* the floor: the ground line, engraved lines under it, a soft shadow at the feet */
+/* the floor: the ground line, a few engraved lines under it, a soft shadow at the feet; the doors stand under it, inside the border (character/pictureDoors.tsx) */
+:root[data-arbor2][data-theme='plateau'] .wz-who{ --who-doors:33px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-big .wz-who-floor{ fill:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-big .wz-who-ground{ stroke:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-big{ z-index:1; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-stage{ position:absolute; z-index:0; left:52px; right:52px; bottom:30px; height:82px; pointer-events:none;
+:root[data-arbor2][data-theme='plateau'] .wz-who-stage{ position:absolute; z-index:0; left:52px; right:52px; bottom:72px; height:40px; pointer-events:none;
   background:radial-gradient(50% 50% at 50% 50%, rgba(74,50,22,.42), transparent) 52% 0 / 62% 24px no-repeat, linear-gradient(#3A2917, #3A2917) 0 8px / 100% 1.8px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 656 74' preserveAspectRatio='none'%3E%3Cg stroke='%236B4F2C' fill='none'%3E%3Cpath d='M8 4H640' stroke-width='1.5' opacity='.6'/%3E%3Cpath d='M22 7.500H618' stroke-width='1.450' opacity='.57'/%3E%3Cpath d='M30 11.500H634' stroke-width='1.400' opacity='.54'/%3E%3Cpath d='M14 16H606' stroke-width='1.350' opacity='.51'/%3E%3Cpath d='M44 21H622' stroke-width='1.300' opacity='.48'/%3E%3Cpath d='M36 27H598' stroke-width='1.250' opacity='.45'/%3E%3Cpath d='M58 33.500H612' stroke-width='1.200' opacity='.41'/%3E%3Cpath d='M48 41H588' stroke-width='1.150' opacity='.37'/%3E%3Cpath d='M66 49.500H600' stroke-width='1.100' opacity='.33'/%3E%3Cpath d='M60 59H574' stroke-width='1.050' opacity='.29'/%3E%3Cpath d='M82 69H586' stroke-width='1' opacity='.25'/%3E%3C/g%3E%3C/svg%3E") 0 8px / 100% 74px no-repeat; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-initial{ font-family:var(--font-prose); font-style:italic; font-weight:600; fill:#CDB582; }
@@ -134,9 +135,10 @@
 /* ---- a laptop and its like ---- */
 @media (max-width:1599px){
   :root[data-arbor2][data-theme='plateau'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 380px; grid-template-rows:minmax(0,1fr) 140px; gap:0 20px; padding:0 14px 22px calc(var(--strip-width) + 14px); height:calc(100vh - 119px); min-height:420px; }   /* the room's foot is Arbor's own; the signature stands under the shelf */
+  :root[data-arbor2][data-theme='plateau'] .wz-who{ --who-doors:18px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ inset:9px; border-width:1px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ inset:13px; border-width:1.4px; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who-stage{ left:22px; right:22px; bottom:17px; height:40px; background-size:62% 13px, 100% 1.3px, 100% 34px; background-position:52% 0, 0 5px, 0 5px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who-stage{ left:22px; right:22px; bottom:49px; height:20px; background-size:62% 13px, 100% 1.3px, 100% 34px; background-position:52% 0, 0 5px, 0 5px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-shape{ font-size:16px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-tool{ width:30px; height:30px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-back{ left:26px; top:26px; } :root[data-arbor2][data-theme='plateau'] .wz-who-tools{ right:26px; top:26px; } :root[data-arbor2][data-theme='plateau'] .wz-who-pick{ right:26px; top:62px; font-size:14px; }
@@ -164,11 +166,11 @@
 }
 
 /* ---- in one column beside her Page (VISUAL-B's column, 67-character.css): the laptop's sizes at any width; the Cast stands over the foot, so what has the keys is never under it ---- */
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside{ --wz-sb-thumb:var(--who-quiet); --wz-sb-track:transparent; }
+:root[data-arbor2][data-theme='plateau'] .wz-who.beside{ --who-doors:17px; --wz-sb-thumb:var(--who-quiet); --wz-sb-track:transparent; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig{ background-size:600px 600px, cover, 100% 100%, 100% 100%, 100% 100%; }   /* the plate lies on its side here: the stains keep their shape */
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig::before{ inset:8px; border-width:1px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig::after{ inset:12px; border-width:1.4px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-stage{ left:22px; right:22px; bottom:17px; height:40px; background-size:62% 13px, 100% 1.3px, 100% 34px; background-position:52% 0, 0 5px, 0 5px; }
+:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-stage{ left:22px; right:22px; bottom:49px; height:20px; background-size:62% 13px, 100% 1.3px, 100% 34px; background-position:52% 0, 0 5px, 0 5px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-shape{ font-size:16px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-tool{ width:30px; height:30px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-back{ left:26px; top:26px; }

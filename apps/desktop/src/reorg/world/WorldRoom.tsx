@@ -215,7 +215,6 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     return () => { document.removeEventListener('keydown', away); document.removeEventListener('pointerdown', away); };
   }, [menu]);
   const standing = (slot: Side): WorldBoard | undefined => byId(picked[slot]) ?? byId(room[slot].board);
-  const [roadStands, setRoadStands] = useState(false);   // MAPS: a person's road is drawn on today's map
   const peopleBoard = standing('people'), mapBoard = standing('map'), timelineBoard = standing('timeline');
   // she has just come in: the theme's own arrival, once (studio/world/arriving.ts). Where it uncovers the land it waits for the land's picture; Machina's lays three sheets on the table, so it plays at once
   const land = mapBoard ? landRecord(liveBoxes(getJournalEntry(mapBoard.id)?.boxes).find((b) => b.kind === 'board-meta')?.land) : null;
@@ -513,7 +512,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
         <section key="map" className="wz-world-panel wz-world-map" data-world-panel="map" aria-label={t('boardKindMap')}>
           {head('map', names, 'map', pick)}
           <div className="wz-world-canvas" data-world-body="">
-            {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} plain={roadStands} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
+            {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet; a land is something on it (it is held in the Board's settings, not as a stroke or a Card) */}
             {!land?.held && !(map && atlasOn()) && (!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
             {/* the tray itself comes only when a person's Note asks for its Silhouettes */}
@@ -540,7 +539,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           : tier === 'mid' ? <div key="p" className="wz-world-cell">{panel(side, LISTS, (s) => setSide(s as Listed))}</div>
             : <div key="p" className="wz-world-cell" hidden={shown === 'map'}>{panel(shown === 'map' ? side : shown, ['map', ...LISTS], pickNarrow)}</div>,
       ]}
-      {width > 0 && chose.current && <Suspense fallback={null}><WorldFollow onStands={setRoadStands} room={table} boards={boards} people={peopleBoard?.id ?? null} map={mapBoard?.id ?? null} timeline={timelineBoard?.id ?? null}
+      {width > 0 && chose.current && <Suspense fallback={null}><WorldFollow room={table} boards={boards} people={peopleBoard?.id ?? null} map={mapBoard?.id ?? null} timeline={timelineBoard?.id ?? null}
         chosen={aged} asked={asked} onStart={() => shutRef.current()} onPlay={tier === 'mid' ? () => setSide('timeline') : undefined} /></Suspense>}
       {rollAt && <RollWindow t={t} world={drawerId} at={rollAt} names={people.map((p) => p.name).filter(Boolean)} onShut={() => setRollAt(null)} onMake={(of) => { flushRef.current(); setRollAt(null); const got = makeRolled({ drawerId, board: (of.set === 'person' ? peopleBoard?.id : mapBoard?.id) ?? null, ...of, t }); if (got) press(of.set === 'person' ? 'people' : 'map', got.board, got.card); }} />}
       {open && openBox && seat && (

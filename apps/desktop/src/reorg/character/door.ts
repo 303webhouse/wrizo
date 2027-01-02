@@ -10,10 +10,11 @@ const KINDS_DRESSED: readonly string[] = ['machina', 'nomad', 'plateau', 'flux',
 export const screenOn = (kind: 'person' | 'house' | 'place', theme: string): boolean => (kind === 'person' ? characterOn(theme) : KINDS_DRESSED.includes(theme) && plansOn(theme));
 /** How a theme stands her, a big window first and a laptop second: the floor under her feet, the air kept over her, the room beside her; the strip the Cast's names are on, and their size. `stage`: the sheet draws its own floor. */
 export interface Stage { foot: readonly [number, number]; air: readonly [number, number]; side: readonly [number, number]; names: readonly [number, number]; name: readonly [number, number]; stage?: true }
-const PLAIN: Stage = { foot: [52, 22], air: [118, 70], side: [120, 36], names: [34, 24], name: [14, 11.5] };
+// (the floor is deep enough, since Jan 1, 2027, for the doors that stand in it: Upload, Draw, Silhouettes, Faces)
+const PLAIN: Stage = { foot: [52, 42], air: [118, 70], side: [120, 36], names: [34, 24], name: [14, 11.5] };
 const STAGES: Record<string, Stage> = {
-  plateau: { foot: [104, 52], air: [74, 44], side: [90, 34], names: [40, 26], name: [18, 12.5], stage: true },
-  flux: { foot: [118, 46], air: [62, 44], side: [90, 34], names: [40, 26], name: [17, 12.5], stage: true },
+  plateau: { foot: [104, 64], air: [74, 44], side: [90, 34], names: [40, 26], name: [18, 12.5], stage: true },
+  flux: { foot: [118, 64], air: [62, 44], side: [90, 34], names: [40, 26], name: [17, 12.5], stage: true },
 };
 export const stageOf = (theme: string): Stage => STAGES[theme] ?? PLAIN;
 export const characterPath = (boardId: string, cardId: string): string => `/who/${boardId}/${cardId}`;

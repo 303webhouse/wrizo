@@ -21,6 +21,8 @@ import { characterPath, fromCharacter, goingIn, screenOn } from './character/doo
 import { openSplit, splitPageNow } from './split/splitStore';
 import type { Box, CardFieldDef } from '../types';
 import { namesAPerson } from '../store/keptNew';
+import { isOwnPicture, pictureOfSlot } from '../store/ownPicture';
+import { DrawMark, UploadMark, usePictureHands, type PictureHands } from './character/pictureDoors';
 
 // KINDS AND FIELDS ON AN OPENED CARD (PRESETS-B; mockup G22a; behind ?plans=1, Machina). CardFacts: the Card's kind and its values, above its words. CardKindPanel: "Fields for <kind>", where they are added,
 // renamed, moved and removed once for every Card of that kind on this Board. The data is store/cardKinds.ts; every write goes through `apply`, which is the Board's own setBoxes.
@@ -152,27 +154,33 @@ function Thumb({ file, label }: { file: string; label: string }) {
   return url ? <img className="wz-cf-thumb" src={url} alt={label} draggable={false} /> : <span className="wz-cf-thumb" role="img" aria-label={label} />;
 }
 
-/** Portrait and Crest: the pictures on this Board, as squares, since a photo often has no words. */
+/** UPLOAD AND DRAW, and under them the pictures that lie on this Board already, as squares, since a photo often has no words (Nick, Jan 1, 2027; reorg/character/pictureDoors.tsx) */
+function PictureChoices({ hands, pictures, pick, done }: { hands: PictureHands; pictures: Box[]; pick: (p: Box) => void; done: () => void }) {
+  const { t } = useDeskLexicon();
+  return (<>
+    <span className="wz-cf-hands">
+      <button type="button" className="wz-cf-hand" data-card-upload="" onClick={() => { hands.upload(); done(); }}><UploadMark />{t('pictureUpload')}</button>
+      <button type="button" className="wz-cf-hand" data-card-draw="" onClick={() => { hands.draw(); done(); }}><DrawMark />{t('pictureDraw')}</button>
+    </span>
+    {pictures.length > 0 && <span className="wz-cf-here">{t('pictureHere')}</span>}
+    {pictures.length > 0 && <span className="wz-cf-pictures" data-card-pictures="" role="group" aria-label={t('pictureHere')}>
+      {pictures.map((p, i) => { const label = boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`); return <button key={p.id} type="button" className="wz-cf-picture" data-picture={p.id} aria-label={label} title={label} onClick={() => { pick(p); done(); }}><Thumb file={p.file as string} label={label} /></button>; })}
+    </span>}
+  </>);
+}
+
+/** Portrait and Crest, in a line of its own. */
 function PicturePick({ row, boxes, card, apply, boardId, name, ask }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string; ask: string | null }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
-  const pictures = picturesOn(boxes, card.id);
-  if (!pictures.length) return <span className="wz-cf-none" data-card-none="" data-card-asked={ask ? '' : undefined}>{ask ?? t('cardFieldNoPictures')}</span>;
+  const pictures = picturesOn(boxes, card.id), hands = usePictureHands({ boardId, boxes, card, kind: faceKind(boxes, card) ?? 'person', apply, name: boardName(card.text, '') });
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   return (
     <span className="wz-cf-picturing" onKeyDown={shut}>
       <button type="button" className="wz-cf-value wz-cf-open" data-card-picture-pick="" aria-expanded={open} aria-label={name} data-card-asked={ask ? '' : undefined} onClick={() => setOpen((v) => !v)}>{ask ?? t('cardFieldPick')}</button>
-      {open && (
-        <span className="wz-cf-pictures" data-card-pictures="" role="group" aria-label={name}>
-          {pictures.map((p, i) => {
-            const label = boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`);
-            return (
-              <button key={p.id} type="button" className="wz-cf-picture" data-picture={p.id} aria-label={label} title={label}
-                onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, { e: boardId, b: p.id })); setOpen(false); }}><Thumb file={p.file as string} label={label} /></button>
-            );
-          })}
-        </span>
-      )}
+      {open && <PictureChoices hands={hands} pictures={pictures} pick={(p) => apply((prev) => withCardValue(prev, card.id, row.id, { e: boardId, b: p.id }))} done={() => setOpen(false)} />}
+      {hands.says && <span className="wz-cf-none" role="status">{hands.says}</span>}
+      {hands.host}
     </span>
   );
 }
@@ -217,8 +225,8 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, ask
   }
   if (row.value && typeof row.value === 'object') {
     // a kept person (store/keptPerson.ts) is no link: its row says "Kept" and never the dash of a Board that is not there; the Card's own drawing of her is PRESETS-B's
-    const target = isKept(row.value) ? { name: t('diceSilKept'), gone: false } : linkTarget(boxes, row.value, boardId);
-    const picture = isPictureField(row.id) && row.value.e === boardId ? boxes.find((x) => x.id === (row.value as { b?: string }).b)?.file : undefined;
+    const own = isPictureField(row.id) && isOwnPicture(row.value), target = own ? { name: '—', gone: false } : isKept(row.value) ? { name: t('diceSilKept'), gone: false } : linkTarget(boxes, row.value, boardId);
+    const picture = isPictureField(row.id) ? pictureOfSlot(row.value, (e, b) => (e === boardId ? boxes.find((x) => x.id === b) : undefined)) : undefined;
     const mark = face ? markOf(row, boxes) : null;
     // a House beside a name is its crest, small; a Page says how long it is
     const crest = mark === 'house' && row.value.e === boardId ? crestOf(boxes, (row.value as { b?: string }).b) : undefined;
@@ -227,7 +235,7 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, ask
       <span className="wz-cf-linked">
         {mark && (crest ? <span data-cf-mark="house"><Thumb file={crest} label="" /></span> : <CardMark mark={mark} />)}
         {picture && !target.gone && <Thumb file={picture} label={target.name} />}
-        {isKept(row.value) && <span className="wz-cf-kept"><KeptFigure value={row.value} of={boardId} head /></span>}
+        {isKept(row.value) && !own && <span className="wz-cf-kept"><KeptFigure value={row.value} of={boardId} head /></span>}
         <span className="wz-cf-line">
           {go && row.id === 'seat' && !target.gone && 'b' in row.value && row.value.b
             ? <button type="button" className="wz-cf-link wz-cf-go" data-card-link="" title={target.name} onClick={() => go((row.value as { e: string }).e, (row.value as { b: string }).b)}>{target.name}</button>
@@ -271,8 +279,7 @@ function markOf(row: CardFieldRow, boxes: Box[]): Mark {
 }
 const crestOf = (boxes: Box[], houseId: string | undefined): string | undefined => {
   const house = boxes.find((x) => x.id === houseId);
-  const crest = house?.fields?.crest;
-  return crest && typeof crest === 'object' ? boxes.find((x) => x.id === crest.b)?.file : undefined;
+  return pictureOfSlot(house?.fields?.crest, (_, b) => boxes.find((x) => x.id === b));
 };
 
 const MARK_PATH: Record<Mark, string> = {
@@ -294,12 +301,13 @@ export function CardFace({ boxes, card, apply, boardId, unwritten }: { boxes: Bo
   const [open, setOpen] = useState(false);
   const row = rowsOfCard(boxes, card).find((r) => isPictureField(r.id));
   const value = row && row.value && typeof row.value === 'object' ? row.value : null;
-  const file = value && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
+  const file = pictureOfSlot(value, (e, b) => (e === boardId ? boxes.find((x) => x.id === b) : undefined));
   const url = useFileUrl(file);
   const name = row?.name ?? t('cardFieldPicture');
   const initial = (boardName(card.text, '').trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase();
   const asked = useAskedPortrait(card.id);   // What Did You Leave Open?: the empty portrait asks its own question
   const kind = faceKind(boxes, card) ?? undefined;
+  const hands = usePictureHands({ boardId, boxes, card, kind: kind ?? 'person', apply, name: boardName(card.text, '') });
   const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
   // the way to her whole screen (reorg/character/): a small mark at the portrait's corner, where the theme is dressed for it
   const theme = useTheme(), navigate = useNavigate(), { pathname } = useLocation();
@@ -320,20 +328,14 @@ export function CardFace({ boxes, card, apply, boardId, unwritten }: { boxes: Bo
       {full}
       {open && (
         <div className="wz-cf-face-pick" role="group" aria-label={name}>
-          {!pictures.length && <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPictures')}</span>}
-          <span className="wz-cf-pictures" data-card-pictures="">
-            {pictures.map((p, i) => {
-              const label = boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`);
-              return (
-                <button key={p.id} type="button" className="wz-cf-picture" data-picture={p.id} aria-label={label} title={label}
-                  onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, { e: boardId, b: p.id })); setOpen(false); }}><Thumb file={p.file as string} label={label} /></button>
-              );
-            })}
-          </span>
+          <PictureChoices hands={hands} pictures={pictures} pick={(p) => apply((prev) => withCardValue(prev, card.id, row.id, { e: boardId, b: p.id }))} done={() => setOpen(false)} />
           {!SILHOUETTES_DOOR && keptOf(value) && <button type="button" className="wz-cf-add" data-face-silhouettes="" onClick={() => { askSilhouettes(); setOpen(false); }}>{t('diceSil')}</button>}
-          {value && <button type="button" className="wz-cf-add" data-face-clear="" onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, null)); setOpen(false); }}>{t('cardFieldClear').replace('{name}', () => name)}</button>}
+          {value && <button type="button" className="wz-cf-add" data-face-clear="" onClick={() => { hands.clear(); setOpen(false); }}>{t('cardFieldClear').replace('{name}', () => name)}</button>}
+          {hands.undo && <button type="button" className="wz-cf-add" data-face-undo="" onClick={() => { hands.undo?.(); setOpen(false); }}>{t('diceUndo')}</button>}
         </div>
       )}
+      {hands.says && <span className="wz-cf-face-pick wz-cf-none" role="status">{hands.says}</span>}
+      {hands.host}
     </div>
   );
 }

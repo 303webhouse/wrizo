@@ -1,6 +1,7 @@
 // THE NEW MAP AS A PICTURE (MAPS; Fable, Dec 30: "Save as Picture" goes on working over it). A second copy of the map is drawn off the screen, ten inches by six and a quarter at 300 dots, so that hers never
 // moves: the land and what is built on it from the graphics chip, then her places, names, boxes and handwriting laid over, letter by letter where the screen put each one. Nothing is written and nothing is sent.
 import { AtlasStage, type Shown } from './stage';
+import type { Road } from './road';
 import { ONE } from './measure';
 import { DEFS } from './defs';
 import './atlas.css';
@@ -73,7 +74,7 @@ async function lay(to: CanvasRenderingContext2D, over: SVGSVGElement, WIDE: numb
 }
 
 /** `bare`: the land alone, flat and cut to its own edges, for the 3D file's skin */
-export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, bare = false, size?: Drawn): Promise<HTMLCanvasElement | null> {
+export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'> & { /** a person's road, where one stands on the map */ road?: Road | null }, bare = false, size?: Drawn): Promise<HTMLCanvasElement | null> {
   if (bare) shown = { ...shown, view: '2d', things: [] };
   const S = shown.land?.sheet ?? ONE, WIDE = size?.wide ?? (S.cols > 1 ? 1600 : 1200), HIGH = Math.round((WIDE / S.w) * S.h), TIMES = (size?.times ?? 2.5) * (((window as unknown as { wrizoAtlasSize?: { ratio?: number } }).wrizoAtlasSize?.ratio) ?? 1);   // (the checks draw it small, as they do the map)
   const host = document.createElement('div'), canvas = document.createElement('canvas'), over = document.createElementNS(NS, 'svg') as SVGSVGElement;
@@ -105,6 +106,7 @@ export async function atlasPicture(shown: Omit<Shown, 'pad' | 'may' | 'hand'>, b
       return land;
     }
     if (size?.at) { const [x0, y0] = s.screen(S.x0, S.y0 + S.h, 0), [x1, y1] = s.screen(S.x0 + S.w, S.y0, 0); size.at.land = [x0 * TIMES, y0 * TIMES, x1 * TIMES, y1 * TIMES]; }
+    if (shown.road && !size) s.setRoad({ ...shown.road, drawing: null });
     await lay(to, over, WIDE, HIGH, TIMES, !!size?.least);
     return out;
   } catch (e) {

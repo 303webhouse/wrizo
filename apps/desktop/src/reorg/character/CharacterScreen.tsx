@@ -21,6 +21,8 @@ import { ageAt, type PersonRow } from '../../store/worldRoom';
 import { cardForms, linesOf, mentionsOf, type Line } from '../../store/mentions';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
 import { useFileUrl } from '../../store/useFileUrl';
+import { isDrawn, pictureOfSlot } from '../../store/ownPicture';
+import { DrawMark, UndoMark, UploadMark, usePictureHands } from './pictureDoors';
 import { useTriedOn } from '../../studio/people/tried';
 import { writeBoard } from '../world/worldData';
 import { CardFacts } from '../CardFields';
@@ -30,7 +32,7 @@ import { goOpenScript, wantJump } from '../search/openScript';
 import { rangeFromPlainOffsets, setCaretOffset } from '../../store/caretOffset';
 import { editorPlainText } from '../../store/lineRows';
 import { castOf, familyOf, nameAndWords, placeOf, yearsOf, type Kin } from './characterData';
-import { BigFigure, Bust } from './figures';
+import { BigFigure, standsFree, Bust } from './figures';
 import { kindOf, membersOf, sameKind, seatOf, yearsWithWho, type Named } from './kindData';
 import LandFoot from './LandFoot';
 import { storyNames } from '../../store/storyNames';
@@ -65,8 +67,8 @@ function Crest({ file }: { file: string }) {
 }
 /** a House's sign, or a Place's picture 4 by 3 to every edge; the Card's own question in the empty place */
 function SheetPicture({ file, name, sign, ask }: { file?: string; name: string; sign: boolean; ask: string }) {
-  const url = useFileUrl(file);
-  if (file) return url ? <img className={sign ? 'wz-who-sign' : 'wz-who-placepic'} src={url} alt={name} draggable={false} /> : null;
+  const theme = useTheme(), free = sign && isDrawn(file) && standsFree(theme), url = useFileUrl(free ? `${file}:clear${theme === 'flux' ? ':light' : ''}` : file);   // (a sign she drew stands on the sheet itself, as a drawing of somebody does)
+  if (file) return url ? <img className={sign ? 'wz-who-sign' : 'wz-who-placepic'} data-drawn={isDrawn(file) ? '' : undefined} src={url} alt={name} draggable={false} /> : null;
   return <p className="wz-who-noshape">{ask}</p>;
 }
 function useSize<T extends HTMLElement>() {
@@ -142,6 +144,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   keepRef.current = keep;   // Faces reads it at each press
   const portraitRow = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id)) : undefined;
   const pictures = card ? picturesOn(boxes, card.id) : [];
+  const hands = usePictureHands({ boardId, boxes, card, kind, apply, name: me?.name ?? boardName(card?.text ?? '', '') });
 
   // THE LINES ABOUT THEM AND THE YEARS, after the first paint
   const [read, setRead] = useState<{ scope: SaidScope; lines: Line[]; offer: { word: string; n: number } | null } | null>(null);
@@ -263,14 +266,14 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   const parentRole = t('whoParent'), likeness = { file: me?.picture, kept: me?.kept, name: called, of: boardId };
   const lineCount = read?.lines.length ?? 0;
   // a House's sign or a Place's picture, where one is set on its own line
-  const sheetFile = kind !== 'person' && portraitRow?.value && typeof portraitRow.value === 'object' ? boxes.find((b) => b.id === (portraitRow.value as { b?: string }).b)?.file : undefined;
+  const sheetFile = kind !== 'person' ? pictureOfSlot(portraitRow?.value, (_, b) => boxes.find((x) => x.id === b)) : undefined;
   const houseLink = kind === 'person' && houseRow && typeof houseRow.value === 'object' && houseRow.value && 'b' in houseRow.value ? (houseRow.value as { e: string; b: string }) : null;
   const houses = screenOn('house', theme);
   const born = (id: string) => members.find((m) => m.row.card === id)?.row.born ?? '';
 
   return (
     <div className={`wz-who${beside ? ' beside' : ''}`} ref={screen} data-who={cardId} data-who-kind={kind === 'person' ? undefined : kind} data-who-house={kind === 'person' && houseRow && typeof houseRow.value === 'object' && houseRow.value ? '' : undefined}>
-      <section className="wz-who-fig" ref={figRef as never} data-who-fig="">
+      <section className="wz-who-fig" ref={figRef as never} data-who-fig="" onDragOver={(e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); }} onDrop={(e) => { if (hands.drop(e.dataTransfer)) { e.preventDefault(); e.stopPropagation(); } }}>
         {me ? <>
           {stage.stage && <i className="wz-who-stage" aria-hidden="true" />}
           <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />
@@ -278,18 +281,25 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
           {me && !beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
-          {portraitRow && me && (SILHOUETTES_DOOR || !!keptOf(me.kept)) && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
-          {/* FACES (INK; Fable, Dec 26): its own mark */}
-          {portraitRow && me && <button type="button" className="wz-who-tool" data-who-faces="" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, of: boardId, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><FaceMark /></button>}
-          {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
+        {/* HER OWN PICTURE OF THEM, OR ONE MADE HERE (Nick, Jan 1, 5:40 pm): at the foot of the sheet, where they stand, with a word under each sign; what takes something back stands at the end as a sign alone */}
+        <div className="wz-who-doors" role="group" aria-label={t('cardFieldPicture')} data-who-doors="">
+          {hands.says && <span className="wz-who-says" role="status">{hands.says}</span>}
+          <button type="button" className="wz-who-tool wz-who-door" data-who-upload="" data-mark-word="under" aria-label={t('pictureUpload')} title={t('pictureUpload')} onClick={() => { setTray(false); setPick(false); hands.upload(); }}><UploadMark /><span>{t('pictureUpload')}</span></button>
+          <button type="button" className="wz-who-tool wz-who-door" data-who-draw="" data-mark-word="under" aria-label={t('pictureDraw')} title={t('pictureDraw')} onClick={() => { setTray(false); setPick(false); hands.draw(); }}><DrawMark /><span>{t('pictureDraw')}</span></button>
+          {me && (SILHOUETTES_DOOR || !!keptOf(me.kept)) && <button type="button" className="wz-who-tool wz-who-door" data-who-sil="" data-mark-word="under" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /><span>{t('diceSil')}</span></button>}
+          {/* FACES (INK; Fable, Dec 26): its own mark */}
+          {me && <button type="button" className="wz-who-tool wz-who-door" data-who-faces="" data-mark-word="under" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setTray(false); setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, of: boardId, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><FaceMark /><span>{t('facesDoor')}</span></button>}
+          {portraitRow && pictures.length > 0 && <button type="button" className="wz-who-tool wz-who-door" data-who-pic="" data-mark-word="under" aria-label={t('pictureHere')} title={t('pictureHere')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /><span>{t('pictureHere')}</span></button>}
+          {hands.undo && <button type="button" className="wz-who-tool" data-who-undo="" data-mark-word="under" aria-label={t('diceUndo')} title={t('diceUndo')} onClick={hands.undo}><UndoMark /></button>}
+          {!!portraitRow?.value && <button type="button" className="wz-who-tool" data-who-clear="" data-mark-word="under" aria-label={t('cardFieldClear').replace('{name}', () => portraitRow.name ?? t('cardFieldPicture'))} title={t('cardFieldClear').replace('{name}', () => portraitRow.name ?? t('cardFieldPicture'))} onClick={() => { setPick(false); hands.clear(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>}
+        </div>
         {pick && portraitRow && (
-          <div className="wz-who-pick" role="group" aria-label={t('cardFieldPicture')} data-who-pick="">
-            {!pictures.length && <span>{t('cardFieldNoPictures')}</span>}
+          <div className="wz-who-pick wz-who-here" role="group" aria-label={t('pictureHere')} data-who-pick="">
             {pictures.map((p, i) => <button key={p.id} type="button" data-picture={p.id} aria-label={boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`)} onClick={() => { apply((prev) => withCardValue(prev, cardId, portraitRow.id, { e: boardId, b: p.id })); setPick(false); }}><Thumb file={p.file as string} /></button>)}
-            {portraitRow.value && typeof portraitRow.value === 'object' && <button type="button" className="wz-who-clear" onClick={() => { apply((prev) => withCardValue(prev, cardId, portraitRow.id, null)); setPick(false); }}>{t('cardFieldClear').replace('{name}', () => portraitRow.name ?? t('cardFieldPicture'))}</button>}
           </div>
         )}
+        {hands.host}
       </section>
 
       <section className="wz-who-mid" data-who-words="">

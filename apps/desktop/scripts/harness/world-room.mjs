@@ -232,12 +232,13 @@ await withHarness(async (app) => {
   //> await click('[data-dice-samples]'); await app.type('Varn Orrin Hesper Ilse'); await sleep(400);
   //> await click('[data-dice-go]'); await sleep(900);
   //> await q("document.querySelector('.wz-dice-tray .wz-dice-name')?.click(); null"); await sleep(900);
-  await click('[data-world-other="places"]'); await sleep(500); await click('[data-dice-mark]'); await waitSoft("!!document.querySelector('[data-roll-window] [data-roll-card]')", 'Roll for Ideas'); await sleep(600);
+  await click('[data-world-other="places"]'); await sleep(500);
+  const dieAt = await q("[...document.querySelectorAll('[data-dice-mark]')].map((e) => [e.closest('[data-world-panel]')?.getAttribute('data-world-panel'), !!e.closest('.wz-world-head')])");
+  await click('[data-dice-mark]'); await waitSoft("!!document.querySelector('[data-roll-window] [data-roll-card]')", 'Roll for Ideas'); await sleep(600);
   await click('[data-roll-make="place"]'); await sleep(900);
   const cardsAfter = await mapCards();
   // SUCCESSOR (FIX, Jan 1: L137 moves the die from the Map's foot to the head of the list beside it). The old line:
   //> ok('E8: the dice stand at the Map\'s foot, and a name pressed there is a new Card on the Map', big.dice && cardsAfter.length === cardsBefore.length + 1, J({ dice: big.dice, before: cardsBefore.length, after: cardsAfter }));
-  const dieAt = await q("[...document.querySelectorAll('[data-dice-mark]')].map((e) => [e.closest('[data-world-panel]')?.getAttribute('data-world-panel'), !!e.closest('.wz-world-head')])");
   //> ok('E8: the dice stand in the head of the list beside the Map, and a name pressed there is a new Card on the Map', dieAt.length === 1 && dieAt[0][0] !== 'map' && dieAt[0][1] && cardsAfter.length === cardsBefore.length + 1, J({ dieAt, before: cardsBefore.length, after: cardsAfter }));
   ok('E8: the dice stand in the head of the list beside the Map, and New Place there is a new Note on the Map', dieAt.length === 1 && dieAt[0][0] !== 'map' && dieAt[0][1] && cardsAfter.length === cardsBefore.length + 1, J({ dieAt, before: cardsBefore.length, after: cardsAfter }));
   // ---- the brief's speed (section 5, 7): 60 people, 60 events and 40 places, the processor four times slower ----

@@ -3836,6 +3836,10 @@ export const CANONICAL_CHROME = {
   chartGapElsewhere: "On Another Board",
   // THE TWO PICKERS (B2, Dec 22; the words of the plan, which Fable took)
   cardFieldPicture: "Picture",
+  // HER OWN PICTURE OF THEM (Nick, Jan 1, 2027, 5:40 pm; reorg/character/pictureDoors.tsx)
+  pictureUpload: 'Upload',
+  pictureDraw: 'Draw',
+  pictureHere: 'On This Board',
   cardFieldPlace: "Place",
   cardFieldOtherBoard: "On Another Board…",
   cardFieldNoPictures: "No Pictures on This Board Yet",

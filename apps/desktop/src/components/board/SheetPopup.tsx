@@ -25,10 +25,12 @@ const AROUND = { w: 340, h: 190 };   // the tools, the strip, the notes and the 
 const LARGEST = 1.25;
 const BESIDE = 438;   // VISUAL 2.6: what a Script beside the Sheet takes (its column and the gap)
 
-const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
+const fit = (shape: SheetShape, beside = 0, bare = false) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - (bare ? 84 : AROUND.h)) / SHEET_PX[shape].h)));
 
-export function SheetPopup({ shape, strokes, ghost, historyKey, swatchEntry, section, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
+export function SheetPopup({ shape, bare, strokes, ghost, historyKey, swatchEntry, section, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
   shape: SheetShape;
+  /** a drawing that is not a Board's Sheet but somebody's own picture (reorg/character/DrawWindow.tsx): their name stands at its head, and there are no notes under it and no Script beside it */
+  bare?: string;
   strokes: Stroke[];
   /** the drawing of the Sheet before this one, for Ghost; absent on the first */
   ghost?: Stroke[] | null;
@@ -51,18 +53,18 @@ export function SheetPopup({ shape, strokes, ghost, historyKey, swatchEntry, sec
   const { t } = useDeskLexicon();
   const sheetRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(() => fit(shape, section ? BESIDE : 0));
+  const [k, setK] = useState(() => fit(shape, section ? BESIDE : 0, bare !== undefined));
   // THE SCRIPT CHANGED (VISUAL 4.3): opening the Sheet is what she has seen; kept in this browser only (store/sheetSeen.ts)
   useEffect(() => { if (swatchEntry?.boxId) seenSheet(swatchEntry.entryId, swatchEntry.boxId); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // VISUAL 2.6: her Scripts as they stand when the Sheet opens; whether one shows beside it is this opening's alone, never saved
-  const [scripts] = useState(besideScripts);
+  const [scripts] = useState(() => (bare === undefined ? besideScripts() : []));
   const [script, setScript] = useState(false);
   const [firstNotes] = useState(notes.text);
   // VISUAL 2.2: while a frame tool is in her hand the frames show their reading order; the numbers are never part of the drawing
   const { form } = useInkTool();
   const numbered = form === 'frame' || form === 'cut' ? readingOrder(strokes) : [];
   useEffect(() => {
-    const size = () => setK(fit(shape, script || section ? BESIDE : 0));
+    const size = () => setK(fit(shape, script || section ? BESIDE : 0, bare !== undefined));
     size();
     window.addEventListener('resize', size);
     return () => window.removeEventListener('resize', size);
@@ -115,8 +117,10 @@ export function SheetPopup({ shape, strokes, ghost, historyKey, swatchEntry, sec
   // On the body, not the document: it is then heard before the drawer behind, which stands down once this one has used the key.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const above = bare !== undefined;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (above && (e.key === 'Escape' || e.key === 'Tab')) e.stopPropagation();   // it lies over a Note's own window, which hears the same two keys on the document and would close, or take them back
       if (e.key === 'Escape') { if (!e.defaultPrevented) { e.preventDefault(); if (wordsRef.current) endRef.current(); else closeRef.current(); } return; }
       if (e.key !== 'Tab' || !dialogRef.current) return;
       const all = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, [contenteditable="true"], .wz-sheet-script-text')];
@@ -127,18 +131,18 @@ export function SheetPopup({ shape, strokes, ghost, historyKey, swatchEntry, sec
     };
     document.body.addEventListener('keydown', onKeyDown);
     return () => document.body.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [above]);
 
   const { w, h } = SHEET_PX[shape];
   return createPortal(
     <div className="board-popup-backdrop wz-sheet-backdrop" role="presentation">
-      <div ref={dialogRef} className="wz-sheet-pop" role="dialog" aria-modal="true" aria-label={`${t('inkRowSheets')}: ${t(SHEET_TERM[shape])}`} data-sheet={shape}>
+      <div ref={dialogRef} className="wz-sheet-pop" role="dialog" aria-modal="true" aria-label={bare !== undefined ? `${t('pictureDraw')}: ${bare}` : `${t('inkRowSheets')}: ${t(SHEET_TERM[shape])}`} data-sheet={shape} data-sheet-bare={bare !== undefined ? '' : undefined}>
         <div className="wz-sheet-tools">
           <InkTabSlot opts={{ pen, onPick, eraserArmed, onToggleEraser, onSheet: true, lettering: true, sheet: () => sheetRef.current, swatchEntry }} />
         </div>
         <div className="wz-sheet-main">
           <div className="board-popup-strip">
-            <span className="eyebrow board-popup-eyebrow">{t(SHEET_TERM[shape])}</span>
+            <span className="eyebrow board-popup-eyebrow" data-sheet-of={bare !== undefined ? '' : undefined}>{bare ?? t(SHEET_TERM[shape])}</span>
             {scripts.length > 0 && <button type="button" className="mode-tbtn wz-sheet-script-door" aria-pressed={script} data-on={script ? 'true' : undefined} onClick={() => setScript((on) => !on)}>{t('doorScript')}</button>}
             <button type="button" className="board-popup-close board-popup-done" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={close}>
               <span aria-hidden="true">{'×'}</span>
@@ -155,10 +159,10 @@ export function SheetPopup({ shape, strokes, ghost, historyKey, swatchEntry, sec
             <SheetGuides w={w} h={h} k={k} sheetRef={sheetRef} ghost={ghost ?? null} />
           </div>
           {/* the notes stay mounted while her words are open, so they keep their place and their Undo */}
-          <div className="wz-sheet-notes" style={{ width: w * k }} hidden={!!words}>
+          {bare === undefined && <div className="wz-sheet-notes" style={{ width: w * k }} hidden={!!words}>
             <span className="eyebrow">{t('inkSheetNotes')}</span>
             <BoardCardPopup inline initialText={firstNotes} prompt={hint} whole onCommit={onNotes} onClose={close} onType={onType} />
-          </div>
+          </div>}
           {words && (
             <div className="wz-sheet-notes wz-sheet-words" style={{ width: w * k }}>
               <div className="wz-sheet-words-head">

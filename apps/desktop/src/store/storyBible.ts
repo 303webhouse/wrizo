@@ -10,6 +10,7 @@ import { canTake, heldByOthers, holdsAName, partsOf } from './firstNames';
 import { isPictureField } from './peoplePickers';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITING, STUDIO_WHERE_ID, withPlaceKind } from './studioFind';
 import { namesAPerson } from './keptNew';
+import { isOwnPicture, pictureOfSlot } from './ownPicture';
 
 // STORY BIBLE, THE LIST (PRESETS-B; Fable, Dec 22; place-card-brief-dec22.md section 4). Pure. Her own Person, Place and House Cards, read where they lie and never copied, with this script's scene counts.
 // The names come from the script as store/scriptNames.ts gives them; "the same name" is store/cardNames.ts's one rule. Nothing is kept or written.
@@ -53,10 +54,10 @@ export function storyBible(boards: readonly BibleBoard[], script: { characters: 
     for (const { card, name, also, kind } of kindedCards(board)) {
       if (kind === 'word') continue;   // the Story Bible lists people and places; her words are the Glossary's
       const value = rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value;
-      const picture = value && typeof value === 'object' && value.e === board.id ? boxes.find((x) => x.id === value.b)?.file : undefined;
+      const picture = pictureOfSlot(value, (e, b) => (e === board.id ? boxes.find((x) => x.id === b) : undefined));
       const row: BibleRow = { board: board.id, boardName: board.name, card: card.id, name, words: plainLines(card.text ?? '').slice(1).join(' '), scenes: null, as: [], twin: false };
       if (picture) row.picture = picture;
-      if (isKept(value)) row.kept = value;
+      if (isKept(value) && !isOwnPicture(value)) row.kept = value;
       rows[kind].push({ row, keys: [...new Set([name, ...also].map(nameKey).filter(Boolean))] });
     }
   }

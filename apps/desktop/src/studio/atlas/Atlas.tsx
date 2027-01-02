@@ -1,6 +1,7 @@
 // THE NEW MAP, OVER A MAP BOARD (MAPS; Fable, Dec 30, 2026; map/README.md, part 2). The map itself is stage.ts; this is what holds it on the Board: the tools down its left edge, the tray at its foot, the typing
 // and the pad for her hand. It keeps nothing: the land, the places and the words are her Board's (board.ts), each act of hers goes to the Board, and the Undo is the Board's. map-page's app.js is its pattern.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { standsHere } from './here';
 import { AtlasStage, curve, type AtlasThing, type Holding, type Take } from './stage';
 import { actOn, freeOnLand, offLand, readAtlas, type BoardAct, type Done, type Edit, type MapData } from './board';
 import { onPaper, type AtlasLook } from './gate';
@@ -21,6 +22,8 @@ import { generateId } from '../../store/persistence';
 import './atlas.css';
 
 export interface AtlasProps extends MapData {
+  /** the Board it is the map of: what is laid over a map finds it by that (here.ts) */
+  board?: string;
   look: AtlasLook;
   view: '2d' | '3d';
   night: boolean;
@@ -189,7 +192,7 @@ export default function Atlas(p: AtlasProps) {
       },
       outline: (poly) => { setKeptPart(poly); setMarking(false); },
     }, { look: props.current.look, night: props.current.night && !onPaper(props.current.look), view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, pad: room(), hand: holding(), may: true }, (window as unknown as { wrizoAtlasSize?: { tw?: number; jw?: number; ratio?: number } }).wrizoAtlasSize);   // a check on a machine with no graphics chip asks for a smaller picture
-    stage.current = s;
+    stage.current = s; const leave = props.current.board ? standsHere(props.current.board, s) : null;
     given.current = { land: '', lines: '', things: '' };
     s.arrive(1400);
     const door = window as unknown as { wrizoAtlas?: unknown };
@@ -197,7 +200,7 @@ export default function Atlas(p: AtlasProps) {
     const spot = props.current.spot;
     if (spot) spot.current = (w, h) => { const [x, y] = toBoard(...s.middle()); return freeOnLand(props.current.now().boxes, w, h, { x, y }); };
     void document.fonts?.ready.then(() => { if (stage.current === s) s.set({ things: thingsRef.current }); });
-    return () => { stage.current = null; if (spot) spot.current = null; delete door.wrizoAtlas; s.end(); endRolling(); };
+    return () => { leave?.(); stage.current = null; if (spot) spot.current = null; delete door.wrizoAtlas; s.end(); endRolling(); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -284,7 +287,7 @@ export default function Atlas(p: AtlasProps) {
   useEffect(() => {
     props.current.onPicture(async (bare) => {
       const { atlasPicture } = await import('./picture');
-      return atlasPicture({ look: props.current.look, night: props.current.night && !onPaper(props.current.look), view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current }, bare);
+      return atlasPicture({ look: props.current.look, night: props.current.night && !onPaper(props.current.look), view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current, road: stage.current?.road ?? null }, bare);
     });
     return () => props.current.onPicture(null);
   }, []);

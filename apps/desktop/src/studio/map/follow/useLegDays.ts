@@ -1,17 +1,17 @@
-// EACH LEG'S DAYS WHILE A ROAD STANDS (MAPS; Fable's how-long brief): which legs there are, one to a pair of places however often they are gone between, and their days as they are worked out (howlong/legs.ts,
+// EACH LEG'S DAYS, AND THE WAY IT GOES, WHILE A ROAD STANDS (MAPS; Fable's how-long brief): which legs there are, one to a pair of places however often they are gone between, and their days as they are worked out (howlong/legs.ts,
 // fetched only now). A change to a Board of hers, or to the road, starts it again.
 import { useEffect, useMemo, useState } from 'react';
 import { liveBoxes } from '../../../store/boxTombstones';
 import { roadOf, type Following } from '../../../store/followRoad';
 import { getJournalEntry } from '../../../store/persistence';
-import type { Leg } from '../howlong/legs';
+import type { Leg, LegKnown } from '../howlong/legs';
 
 /** one key to a pair of places, whichever way the road goes between them */
 export const legKey = (from: string, to: string): string => (from < to ? `${from} ${to}` : `${to} ${from}`);
-const NONE: ReadonlyMap<string, number> = new Map();
+const NONE: ReadonlyMap<string, LegKnown> = new Map();
 
-export function useLegDays(map: string | null, f: Following | null, following: readonly string[], sig: string, down: number): ReadonlyMap<string, number> {
-  const [days, setDays] = useState<ReadonlyMap<string, number>>(NONE);
+export function useLegDays(map: string | null, f: Following | null, following: readonly string[], sig: string, down: number, always = false): ReadonlyMap<string, LegKnown> {
+  const [days, setDays] = useState<ReadonlyMap<string, LegKnown>>(NONE);
   const legs = useMemo((): Leg[] => {
     if (!f) return [];
     const places = new Map(f.places.map((p) => [p.card, p] as const)), all = new Map<string, Leg>();
@@ -31,9 +31,9 @@ export function useLegDays(map: string | null, f: Following | null, following: r
     let live = true;
     void import('../howlong/legs').then(({ legDays }) => {
       const entry = live ? getJournalEntry(map) : undefined;
-      if (entry) legDays(liveBoxes(entry.boxes), entry.strokes ?? [], down, legs, (key, n) => setDays((was) => new Map(was).set(key, n)), () => live);
+      if (entry) legDays(liveBoxes(entry.boxes), entry.strokes ?? [], down, legs, (key, known) => setDays((was) => new Map(was).set(key, known)), () => live, always);
     });
     return () => { live = false; };
-  }, [map, want, sig, down]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, want, sig, down, always]);   // eslint-disable-line react-hooks/exhaustive-deps
   return days;
 }
