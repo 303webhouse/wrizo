@@ -288,6 +288,7 @@ export class AtlasStage {
   setRoad(road: Road | null): void {
     if (!road && !this.way) return; this.way?.under.remove(); this.way?.over.remove(); this.way = road ? new RoadLayer(road) : null; this.dirty = true;
     if (!this.way) return; this.over.querySelector('defs')?.after(this.way.under); this.over.append(this.way.over); if (road!.drawing !== null) this.bring(this.way.wayOf(road!.drawing, this.lend()));
+    if (this.fixed) this.place();   // a picture is taken in this breath: no later frame lays the road, or moves the names out from under its rings
   }
   private inSight(pts: readonly Pt[]): boolean { const p = this.view.pad, w = this.canvas.clientWidth, h = this.canvas.clientHeight, edge = 56; return pts.every(([a, b]) => { const [x, y] = this.screen(a, b); return x >= p.l + edge && x <= w - p.r - edge && y >= p.t + edge && y <= h - p.b - edge; }); }
   /** the map goes to where all of these are in her sight, no farther out than it must */
