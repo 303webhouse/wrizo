@@ -80,6 +80,8 @@ input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its r
 .wz-split-board-bar button:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-split-board-wrap{ position:relative; flex:1 1 auto; min-height:0; overflow:hidden; border:1px solid var(--ink-border); cursor:grab; touch-action:none; outline:none; }
 .wz-split-board-wrap[data-panning='true']{ cursor:grabbing; }
+/* the paper is the pane's, not a sheet of 1000 by 624 that ends above its foot (Fable, Jan 2); a map stands on the desk, as in its own room */
+.wz-split-board-wrap:not(.wz-split-atlas){ background:var(--paper); } .wz-split-board-wrap:not(.wz-split-atlas) > .wz-split-board-canvas{ border-color:transparent; box-shadow:none; background-color:transparent; }
 .wz-split-board-wrap:focus-visible{ border-color:var(--text-hi); }
 .wz-split-board-canvas{ position:absolute; left:0; top:0; transform-origin:0 0; background:var(--paper); }
 .wz-split-board-list{ flex:1 1 auto; min-height:0; overflow:auto; }

@@ -4,7 +4,7 @@
    on a key or a scroll). One orange, for the one she is on. Loaded by src/arbor2/mount.tsx, every rule under Arbor's own flag and theme. arbor-character-dec24.mjs reads it. */
 :root[data-arbor2][data-theme='plateau'] .wz-who-host{ --frame-max:100vw; }
 :root[data-arbor2][data-theme='plateau'] .wz-who{ --who-paper:#EBDDB9; --who-line:#3A2917; --who-letter:#EDE6DA; --who-head:#F6EEDD; --who-quiet:#B9AA8C; --who-field:#1B120B; --who-panel:#0E0704; --who-edge:#2E2115; --who-slip:#FBF6EA; --who-slipink:#241A10; --who-wall:radial-gradient(120% 130% at 50% 0, #3A2618, #1B110A 70%, #0E0704); --who-wood:linear-gradient(#A67C52 0 1.6px, #6B4730 0, #4C3020 14%, #2B1A10); --who-cut:#F4EAD0; --who-fall:rgba(0,0,0,.62); --who-castname:#E8DAB8; --who-castnameon:#FFFFFF; --who-cutletter:#CDB582; --who-green:#B4C77E;
-  position:relative; box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 314px; gap:0 44px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 32px 62px calc(var(--strip-width) + 52px); height:calc(100vh - 108px); min-height:520px; color:var(--who-letter); font-family:var(--font-prose); }
+  position:relative; box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 314px; gap:0 44px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 32px 62px calc(var(--strip-width) + 52px); height:calc(100vh - 123px); min-height:520px; color:var(--who-letter); font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-who{ --who-letter:#26331A; --who-head:#26331A; --who-quiet:#474D2B; --who-field:#E3DCC4; --who-panel:#DAD2B6; --who-edge:#BDB38F; --who-slip:#FFFDF5; --who-wall:radial-gradient(120% 130% at 50% 0, #E4D6B2, #CDB98B 70%, #B39C6C); --who-wood:linear-gradient(#D9B98A 0 1.6px, #9A7049 0, #7A5335 14%, #553822); --who-cut:#FFFDF4; --who-fall:rgba(60,40,10,.42); --who-castname:#FFF6E0; --who-cutletter:#8C6F3A; --who-green:#3A5514; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-bare .wz-who{ width:100%; margin:0; padding-left:32px; }
 
@@ -134,7 +134,7 @@
 
 /* ---- a laptop and its like ---- */
 @media (max-width:1599px){
-  :root[data-arbor2][data-theme='plateau'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 380px; grid-template-rows:minmax(0,1fr) 140px; gap:0 20px; padding:0 14px 22px calc(var(--strip-width) + 14px); height:calc(100vh - 119px); min-height:420px; }   /* the room's foot is Arbor's own; the signature stands under the shelf */
+  :root[data-arbor2][data-theme='plateau'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 380px; grid-template-rows:minmax(0,1fr) 140px; gap:0 20px; padding:0 14px 22px calc(var(--strip-width) + 14px); height:calc(100vh - 135px); min-height:420px; }   /* the room's foot is Arbor's own; the signature stands under the shelf */
   :root[data-arbor2][data-theme='plateau'] .wz-who{ --who-doors:18px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ inset:9px; border-width:1px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ inset:13px; border-width:1.4px; }

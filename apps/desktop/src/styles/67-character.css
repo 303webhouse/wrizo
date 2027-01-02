@@ -5,7 +5,7 @@
 :root[data-theme='machina'] .wz-who, :root[data-theme='machina'] .wz-who :is(.wz-who-mid, .wz-who-lines, .wz-who-castscroll){ --wz-sb-thumb:var(--ink-border-strong); --wz-sb-track:transparent; }
 .wz-who-gap{ height:16px; }
 :root[data-theme='machina'] .wz-who{ --who-paper:#FBFBFA; --who-floor:#E9EBEC; --who-line:#BFC5C9; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:#8CC084;
-  box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 322px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
+  box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 322px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 121px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
 :root[data-theme='machina'] .wz-who-bare .wz-who{ padding-left:20px; width:100%; margin:0; }
 .wz-who-fig{ position:relative; min-width:0; min-height:0; overflow:hidden; background:var(--who-paper); }
 .wz-who-big{ position:absolute; left:0; bottom:0; display:block; }
@@ -154,7 +154,7 @@
 /* 1366 and its like */
 @media (max-width:1599px){
   .wz-who-gap{ height:2px; }
-  :root[data-theme='machina'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 372px; grid-template-rows:minmax(0,1fr) 172px; gap:0 20px; padding:0 14px 10px calc(var(--strip-width) + 14px); height:calc(100vh - 84px); min-height:420px; }
+  :root[data-theme='machina'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 372px; grid-template-rows:minmax(0,1fr) 172px; gap:0 20px; padding:0 14px 10px calc(var(--strip-width) + 14px); height:calc(100vh - 103px); min-height:420px; }
   .wz-who-shape{ font-size:14px; }
   .wz-who-tool{ width:30px; height:30px; } .wz-who-tool > svg{ width:16px; height:16px; }
   .wz-who-tools{ right:8px; top:8px; } .wz-who-back{ left:8px; top:8px; } .wz-who-pick{ top:46px; right:8px; }

@@ -289,9 +289,9 @@ export function FindOrDo() {
   // as New's own press: it stands first under Recent next time
   const goPreset = (x: LibraryItem): void => { closeFind(true); rememberUsed({ kind: x.kind, id: x.id }); makePreset({ place: placeNow(), navigate, t }, x.kind, x.id); };
   const toolAt = (x: FindTool): number => (word.length < 2 ? -1 : t(x.word).toLowerCase().indexOf(word));
-  interface Line { key: string; icon: ReactNode; label: ReactNode; where: string; go: () => void }
+  interface Line { key: string; icon: ReactNode; label: ReactNode; where: string; go: () => void; /** a tool or a preset of ours, not a thing she named */ ours?: boolean; /** `where` begins with our word for what it is (Page, Board) */ kindFirst?: boolean }
   const kindOfPreset = (x: LibraryItem): FindIcon => (x.kind === 'deck' ? 'board' : x.kind === 'structure' ? 'check' : 'page');
-  const namedLine = (n: (typeof named)[number]): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n) });
+  const namedLine = (n: (typeof named)[number]): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n), kindFirst: n.kind !== 'section' && n.kind !== 'person' });   // (a Section stands in a Page, a person on a Board: there `where` is hers from its first word)
   const outOf: Line[] = [
     ...work.map((f): Line => ({ key: f.key, icon: <Icon of={f.kind === 'page' ? 'book' : 'card'} />, label: <Marked text={f.text} at={f.at} len={f.len} />, where: f.begun ? `${t('olShelf')}, ${dayWord(f.begun, t)}` : f.where, go: () => goWork(f) })),
     // more than these hold it: Search has them all, in every Project and on the Shelf (Fable, Dec 26)
@@ -299,11 +299,11 @@ export function FindOrDo() {
   ];
   const hers = { head: t(word.length < 2 ? 'reorgRecent' : 'findInWork'), lists: [[...named.map(namedLine), ...outOf]] };
   const paperName = paper ? t('findPaperIn').replace('{preset}', library.find((x) => x.kind === 'preset' && x.id === PAPER_IN[paper])?.name ?? '').replace('{guide}', t(GUIDE_WORD[paper])) : '';
-  const toolRows = tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x) }));
+  const toolRows = tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x), ours: true }));
   const todo = { head: t('findToDo'), lists: [
     ...(kind ? [] : [toolRows]),
-    (paper ? [paper] : []).map((g): Line => ({ key: `paper-${g}`, icon: <Icon of="page" />, label: <Marked text={paperName} at={paperName.toLowerCase().indexOf(g)} len={g.length} />, where: t('nwNew'), go: () => goPaper(g) })),
-    presets.map((x): Line => { const tag = newTag(t, names, x); return { key: `preset-${x.kind}-${x.id}`, icon: <Icon of={kindOfPreset(x)} />, label: <Marked text={x.name} at={x.name.toLowerCase().indexOf(word)} len={word.length} />, where: tag ? `${t('nwNew')}, ${tag}` : t('nwNew'), go: () => goPreset(x) }; }),
+    (paper ? [paper] : []).map((g): Line => ({ key: `paper-${g}`, icon: <Icon of="page" />, label: <Marked text={paperName} at={paperName.toLowerCase().indexOf(g)} len={g.length} />, where: t('nwNew'), go: () => goPaper(g), ours: true })),
+    presets.map((x): Line => { const tag = newTag(t, names, x); return { key: `preset-${x.kind}-${x.id}`, icon: <Icon of={kindOfPreset(x)} />, label: <Marked text={x.name} at={x.name.toLowerCase().indexOf(word)} len={word.length} />, where: tag ? `${t('nwNew')}, ${tag}` : t('nwNew'), go: () => goPreset(x), ours: true }; }),
     ...(kind ? [toolRows] : []),
     tags.map((x): Line => ({ key: `tag-${x.key}`, icon: <Icon of="check" />, label: `#${x.tag.replace(/^#/, '')}`, where: t('reorgSearchTags'), go: () => goTag(x.tag) })),
   ] };
@@ -317,7 +317,7 @@ export function FindOrDo() {
   const lines = groups.flatMap((g) => g.lists.flat()), rows = lines.length;
   const row = (l: Line): ReactNode => { const i = lines.indexOf(l); return (
     <li key={l.key} role="option" aria-selected={i === at} id={`wz-find-${i}`} className="wz-find-row" data-find-row={l.key} onMouseMove={() => setAt(i)} onClick={() => l.go()}>
-      {l.icon}<span className="wz-find-label">{l.label}</span><span className="wz-find-where">{l.where}</span>{i === at && <span className="wz-find-enter">{t('findEnter')}</span>}
+      {l.icon}<span className="wz-find-label" data-said={l.ours ? '' : undefined}>{l.label}</span><span className="wz-find-where" data-said={l.ours ? '' : undefined}>{l.kindFirst ? <><span data-said="">{l.where.split(',', 1)[0]}</span>{l.where.slice(l.where.split(',', 1)[0]!.length)}</> : l.where}</span>{i === at && <span className="wz-find-enter">{t('findEnter')}</span>}
     </li>
   ); };
   /** The arrows walk every row, and the one she is on stays in sight (the first with its heading). */

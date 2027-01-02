@@ -2,6 +2,8 @@
 .wz-you{ --y-ink:var(--text-hi); --y-mid:var(--text-mid); --y-line:var(--ink-border); --y-card:color-mix(in srgb, var(--text-hi) 5%, transparent); --y-pop:var(--ink-800); --y-wood:var(--ink-800); --y-own:var(--you-own, var(--accent-rest)); --y-on:#fff; --y-act:var(--brass); --y-head:var(--font-prose); --y-face:var(--font-contentLabel);
   box-sizing:border-box; container-type:inline-size; width:100%; min-width:0; height:100%; overflow-y:auto; padding:0 40px 160px 72px; color:var(--y-ink); font-family:var(--y-face); font-size:15px; line-height:1.45; }
 .wz-you-host .desk-frame .wz-you{ height:calc(100% + 76px); margin-bottom:-76px; scrollbar-gutter:stable; }   /* to the window's foot: a page of its own needs no lane under it */
+/* and as wide as the window, so that its scroll bar stands at the window's edge and not in the middle of the room; what is on it stays where it was (Fable, Jan 2) */
+.wz-you-host .desk-frame .wz-you{ --you-out:calc(50vw - 50%); flex:none; width:100vw; margin-inline:calc(-1 * var(--you-out)); padding-inline:calc(72px + var(--you-out)) calc(40px + var(--you-out)); }
 .wz-you-bare .wz-you{ height:calc(100dvh - 70px); padding:0 20px 140px; }
 .wz-you > *{ box-sizing:border-box; max-width:1500px; margin-inline:auto; }
 .wz-you :is(button, input, select){ font:inherit; color:inherit; }
@@ -164,7 +166,7 @@ p.wz-you-line{ margin-left:0; padding-inline:0; }
 /* Machina: a square, its steel blue */
 [data-theme='machina'] .wz-you{ --y-theme:#3B6E98; --y-own:var(--you-own, #3B6E98); --y-ground:var(--ink-800); }
 /* Arbor: the angled square, moss and wood */
-@media (max-width:1760px){ [data-theme='plateau'] .wz-you-host .desk-frame .wz-you{ padding-left:122px; } }   /* clear of its rail's names */
+@media (max-width:1760px){ [data-theme='plateau'] .wz-you-host .desk-frame .wz-you{ padding-left:calc(122px + var(--you-out)); } }   /* clear of its rail's names */
 [data-theme='plateau'] .wz-you{ --y-theme:#5C6E3A; --y-own:var(--you-own, #5C6E3A); --y-ring:var(--you-own, #96622F); --y-wood:#EBD7B4; --y-ground:var(--ink-800); }
 [data-theme='plateau'] .wz-you :is(.wz-you-mark, .wz-you-seals i){ background:none; position:relative; isolation:isolate; }
 [data-theme='plateau'] .wz-you :is(.wz-you-mark, .wz-you-seals i)::before{ content:''; position:absolute; inset:14.6%; z-index:-1; rotate:45deg; background:var(--y-own); }

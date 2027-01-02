@@ -149,7 +149,7 @@ export function Fold({ id, name, nameField, right, open, onToggle, projectId, me
       <div className="wz-one-fold-head">
         {nameField ? <div className="wz-one-open">{nameField}</div> : (
         <button type="button" className="wz-one-open" aria-expanded={open} onClick={onToggle}>
-          <span className="wz-one-name">{name}</span><span className="wz-one-right">{right}</span><span className="wz-one-chev" aria-hidden="true">{open ? '⌄' : '›'}</span>
+          <span className="wz-one-name" data-said={projectId ? undefined : ''}>{name}</span><span className="wz-one-right">{right}</span><span className="wz-one-chev" aria-hidden="true">{open ? '⌄' : '›'}</span>
         </button>)}
         {menu}
       </div>

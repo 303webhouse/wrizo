@@ -40,4 +40,5 @@
 
 /* NIT (pass 1): "Web (HTML)" stays on the line with the other two: the foot's second row fits the page's width (its side padding is capped at 28 px, the page's own margin being 75 px here), the gaps tighten, and a button never breaks inside its label */
 :root[data-arbor2][data-theme='plateau'] .reorg-pub-foot{ padding-inline:min(var(--wz-page-pad-x, 38px), 28px); column-gap:6px; }
+:root[data-arbor2][data-theme='plateau'] .reorg-pub-foot[data-pub-ways='window']{ padding-inline:var(--wz-page-pad-x, 38px); }   /* with the Export window the foot is two short rows, and stands under her words (Fable, Jan 2) */
 :root[data-arbor2][data-theme='plateau'] .reorg-pub-btn{ padding:0 8px; white-space:nowrap; }

@@ -238,7 +238,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       {word ? (
         <ul className="wz-one-rows wz-one-found" data-one-found="" onKeyDown={onFoundKey}>
           {results()}
-          <li className="wz-one-row"><button type="button" className="wz-one-open wz-one-words" data-look-words="" onClick={() => openFind(q.trim())}><span className="wz-one-name">{t('olLookWords')}</span><span className="wz-one-chev" aria-hidden="true">›</span></button></li>
+          <li className="wz-one-row"><button type="button" className="wz-one-open wz-one-words" data-look-words="" onClick={() => openFind(q.trim())}><span className="wz-one-name" data-said="">{t('olLookWords')}</span><span className="wz-one-chev" aria-hidden="true">›</span></button></li>
         </ul>
       ) : at === 'pages' ? (
         <div className="wz-one-pages wz-reorg-docs">

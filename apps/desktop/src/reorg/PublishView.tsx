@@ -83,9 +83,9 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const none = many && chosen.length === 0;
   const head = (p: PubViewPart) => {
     if (!many && !p.name) return null;
-    const label = many ? `${p.n}. ${p.heading}` : p.name;
     const Tag = p.level === 0 ? 'h2' : p.level === 1 ? 'h3' : 'h4';
-    return <Tag className="reorg-pub-head" data-unprinted={p.bare && !p.pictured ? '' : undefined}>{label}</Tag>;   // a name no file prints (a Title Page's, a letter's "Why Me") is the app's word here: small and quiet
+    // what the files print, as they print it (Fable, Jan 2: "This is how it will look"): her name for it, with no number of ours. A Section she has not named has no heading in a file, so here it has our own word, small and quiet, as has a name no file prints (a Title Page's, a letter's "Why Me")
+    return <Tag className="reorg-pub-head" data-unprinted={!p.name || (p.bare && !p.pictured) ? '' : undefined} data-said={p.name ? undefined : ''}>{p.name || fill(t('reorgPartN'), { n: p.n })}</Tag>;
   };
   const back = <button type="button" className="reorg-pub-btn" data-pub-back onClick={onClose}>{t('reorgPubBack')}</button>;
   return (

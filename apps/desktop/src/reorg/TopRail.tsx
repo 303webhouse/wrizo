@@ -462,6 +462,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   // THE SAME WORDS ONCE (Nick, Dec 31: the row condensed, titles cut). A Page's own Board that she has not named goes by the Page's name, and then says what it is: Plan. One she gave the Page's name says Board.
   const ownBoard = !(latest.text ?? '').trim() && !!getPairedPageId(latest.id);
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length > 1 ? fill(t('reorgTopPlaceMany'), { n: docs.length }) : ownBoard ? t('reorgBackPlan') : sameWords(firstLine(latest.text ?? ''), docs[0].name) ? t('reorgTopPlaceBoard') : fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') });
+  const placeName = docs.length === 1 && place !== t('reorgBackPlan') && place !== t('reorgTopPlaceBoard') ? docs[0].name : '';   // her own name in it, if it says one: the rest is our words
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
   const { tripPage, goBack } = useTripBack(entry.id);
@@ -474,7 +475,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
         {!ownPlace && <Sep glyph={own ? '//' : undefined} />}
-        {!ownPlace && <span className="reorg-top-place" data-top-place title={docs.length === 1 ? docs[0].name : undefined}>{place}</span>}
+        {!ownPlace && <span className="reorg-top-place" data-top-place data-said={placeName ? undefined : ''} title={docs.length === 1 ? docs[0].name : undefined}>{placeName ? <><span data-said="">{place.slice(0, place.lastIndexOf(placeName))}</span>{place.slice(place.lastIndexOf(placeName))}</> : place}</span>}
         {boardAfter}
       </nav>
       {!ownPlace && <span className="reorg-top-connect-wrap">

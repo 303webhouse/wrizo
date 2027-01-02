@@ -519,7 +519,7 @@
 
 /* THEME PICKER (theme-menu-brief.md, theme-rules.md section C; flourish-spec.md §3): five tiles, not a button list. The art is never scoped by [data-theme]: a tile shows its own theme's current look, in literals, whatever theme is active; data-tone (ThemePicker.tsx) says light or dark; --brass, theme-invariant, marks the current tile [ink-options §30] */
 .wz-theme-picker{ --tp-cyan:#00C2FF; }
-.wz-theme-picker-field{ display:flex; justify-content:flex-end; }
+.wz-theme-picker-field{ display:flex; flex-direction:column; align-items:stretch; }
 /* the pop-out's own spacing, closed up: three rows of tiles and the Page and Room rows fit a 768 window */
 .wz-cascade-panel-body.wz-theme-picker{ padding-top:6px; padding-bottom:6px; gap:6px; }
 .wz-theme-cards{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }

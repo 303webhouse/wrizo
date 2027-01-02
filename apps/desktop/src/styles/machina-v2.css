@@ -140,6 +140,8 @@
    ========================================================================================================================================== */
 /* THE TOP BAR FLUSH, the "..." inside its right end (as Arbor's r5 §2c.1) */
 :root[data-machina2][data-theme='machina'] .chrome-top.sprint-nav{ transform:translateY(calc(-1 * var(--machina2-bar-lift, 0px))); border-radius:0; border-top-color:transparent; }
+/* as high in every room as it is over a Page (Fable, Jan 2) */
+:root[data-machina2][data-theme='machina'] .desk-frame-host:not(.wz-intake) > .chrome-top.sprint-nav{ box-sizing:border-box; min-height:52px; }
 :root[data-machina2][data-theme='machina'][data-machina2-dots='in'] .chrome-top.sprint-nav{ padding-right:56px; }
 :root[data-machina2][data-theme='machina'][data-machina2-dots='in'] .chrome-fade:has(> div > .gh-corner-glyph){ top:var(--machina2-dots-top, 0px) !important; right:var(--machina2-dots-right, 0px) !important; padding:0 !important; }
 

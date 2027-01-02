@@ -234,7 +234,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
       const foot = await ev("[...document.querySelectorAll('.flux3-tele > span')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim())");
       const hint = await ev("document.querySelector('.flux-board-frame .flux-readout-hint')?.textContent.trim() ?? null");
       await shot('flux-foot');
-      ok(`W9 [${T}] the Board's foot counts Cards, and its hint names a Card`, foot.some((w) => /^Cards 1$/i.test(w)) && !foot.some((w) => /node/i.test(w)) && hint === 'DRAG A CARD ▪ DRAG ITS SOURCE TO CONNECT', { foot, hint });
+      // SUCCESSOR (Nick, Dec 31: what stands on a Board is a Note; Fable, Jan 2: in Flux's hint and foot too). The old line, verbatim:
+      //> ok(`W9 [${T}] the Board's foot counts Cards, and its hint names a Card`, foot.some((w) => /^Cards 1$/i.test(w)) && !foot.some((w) => /node/i.test(w)) && hint === 'DRAG A CARD ▪ DRAG ITS SOURCE TO CONNECT', { foot, hint });
+      ok(`W9 [${T}] the Board's foot counts Notes, and its hint names a Note`, foot.some((w) => /^Notes 1$/i.test(w)) && !foot.some((w) => /node|card/i.test(w)) && hint === 'DRAG A NOTE ▪ DRAG ITS SOURCE TO CONNECT', { foot, hint });
     }
   }); } catch (e) { ok(`HARNESS [${T}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }
 }

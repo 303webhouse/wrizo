@@ -2,7 +2,7 @@ import type { DeskTermId } from '../terms';
 
 export const CANONICAL_SETTINGS = {
   // M2 S1 — the Progress-style setting.
-  progressStyleLabel: 'Progress style',
+  progressStyleLabel: 'Progress Style',
   progressStyleBar: 'Bar',
   progressStyleRhizome: 'Rhizome',
   // GLITCH v2 (the flourish spec §1.5): Docs › Session's rows for Flux, and their one-line hints

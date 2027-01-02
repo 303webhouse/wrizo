@@ -41,4 +41,5 @@
 :root[data-flux3][data-theme='flux'] .reorg-pub-tick input{ accent-color:var(--line-active); }
 /* the foot's second row fits one line: its side padding is capped at 28 px, the gaps tighten, and a button never breaks inside its label */
 :root[data-flux3][data-theme='flux'] .reorg-pub-foot{ padding-inline:min(var(--wz-page-pad-x, 38px), 28px); column-gap:6px; }
+:root[data-flux3][data-theme='flux'] .reorg-pub-foot[data-pub-ways='window']{ padding-inline:var(--wz-page-pad-x, 38px); }   /* with the Export window the foot is two short rows, and stands under her words (Fable, Jan 2) */
 :root[data-flux3][data-theme='flux'] .reorg-pub-btn{ padding:0 8px; white-space:nowrap; }

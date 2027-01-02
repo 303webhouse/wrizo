@@ -119,9 +119,14 @@ await withHarness(async (app) => {
   const opened = await sheetOpen(app);
   const v1 = await app.evalJs(SHEET);
   const tabs1 = await app.evalJs(TABS);
-  ok('V1 Publish opens the sheet: the title, then every Part in her order under its heading, the levels drawn, her words in each',
+  // SUCCESSOR (Fable, Jan 2: "This is how it will look" and the files print no number and no heading for a Section she has not named). As it stood, verbatim:
+  //> ok('V1 Publish opens the sheet: the title, then every Part in her order under its heading, the levels drawn, her words in each',
+  //> opened && !!v1 && v1.title === 'Budget' && v1.parts.length === 3 && v1.parts.map((p) => p.id).join(',') === 'pub-1,pub-2,pub-3'
+  //> && v1.parts[0].head === '1. Opening' && /^2\. Middle words/.test(v1.parts[1].head) && v1.parts[2].head === '3. Close'
+  //> && v1.parts.map((p) => p.level).join(',') === '0,1,0' && /Opening words here\./.test(v1.parts[0].words) && /Middle words unnamed\./.test(v1.parts[1].words) && /Closing words\./.test(v1.parts[2].words) && v1.parts.every((p) => p.tick), { opened, v1 });
+  ok('V1 [successor] Publish opens the sheet: the title, then every Part in her order: a name she gave as its heading, as the files print it, with no number of ours; one she has not named with our quiet word and no heading; the levels drawn, her words in each',
     opened && !!v1 && v1.title === 'Budget' && v1.parts.length === 3 && v1.parts.map((p) => p.id).join(',') === 'pub-1,pub-2,pub-3'
-    && v1.parts[0].head === '1. Opening' && /^2\. Middle words/.test(v1.parts[1].head) && v1.parts[2].head === '3. Close'
+    && v1.parts[0].head === 'Opening' && /^(Section|Part|Track) 2$/.test(v1.parts[1].head) && v1.parts[2].head === 'Close'
     && v1.parts.map((p) => p.level).join(',') === '0,1,0' && /Opening words here\./.test(v1.parts[0].words) && /Middle words unnamed\./.test(v1.parts[1].words) && /Closing words\./.test(v1.parts[2].words) && v1.parts.every((p) => p.tick), { opened, v1 });
 
   const st0 = await app.evalJs("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'pub-2') || {}).text || '')");
