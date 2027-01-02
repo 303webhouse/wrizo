@@ -8,6 +8,7 @@
 .wz-dictate-mic path{ stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 .wz-dictate-mic:hover:not(:disabled), .wz-dictate[data-dictate='on'] .wz-dictate-mic{ color:var(--wq-choice, currentColor); }
 .wz-dictate-mic:focus-visible{ color:var(--wq-choice, currentColor); outline:2px solid var(--wq-choice, currentColor); outline-offset:-1px; }
+.wz-dictate-mic:focus-visible{ opacity:1; pointer-events:auto; }   /* (FIX, Jan 1) the keyboard never stands on a button she cannot see */
 .wz-dictate-mic:disabled{ color:color-mix(in srgb, currentColor 60%, transparent); cursor:default; }
 .wz-dictate-hearing{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
 .wz-dictate-status{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

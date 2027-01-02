@@ -93,7 +93,9 @@ await withHarness(async (app) => {
       // SUPERSEDED (Nov 12, Wire In: the paper Typewriter is retired in Flux, a Flux TEXT page is never zoomed and has no band whatever its stored per-page value says - measured: Flux light and dark data-zoom null, --tw-anchor and --tw-lh empty) | the original ran for all three themes | successors: (premise, successor) for Arbor and Machina, (premise, successor, Flux) for Flux, mutant MFG
       // ok(`${tag} (premise): the theme is applied, the page is zoomed with its band, and the hold has settled`, prem, J({ theme, settled, g }));
       if (th.id === 'flux') {
-        const premF = (gg) => !!gg && gg.zoom !== 'true' && !gg.anchor && settled && theme === th.id;
+        // SUCCESSOR (FIX, Jan 1: the anchor is a registered property now, so a page with no band reads its first value, 39%, instead of nothing). The old line:
+        //> const premF = (gg) => !!gg && gg.zoom !== 'true' && !gg.anchor && settled && theme === th.id;
+        const premF = (gg) => !!gg && gg.zoom !== 'true' && (!gg.anchor || gg.anchor === '39%') && settled && theme === th.id;
         ok(`${tag} (premise, successor, Flux): the theme is applied, a Flux TEXT page runs NO Typewriter band even with its stored Typewriter value 'on' (data-zoom ${g && g.zoom}, anchor '${g && g.anchor}'), and the hold has settled`, premF(g), J({ theme, settled, g }));
         // MFG (mutant, successor's): the column's zoom forced on - the Flux premise's read goes red. LANDED is checked; the attribute is restored.
         await app.evalJs("(() => { const c = document.querySelector('.mode-pagecol'); if (c) c.setAttribute('data-zoom', 'true'); return !!c; })()");

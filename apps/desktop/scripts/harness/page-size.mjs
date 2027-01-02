@@ -547,6 +547,8 @@ const zoomCase = async (app, th, w, h, { kind = 'draft', glide = false, mutants 
     if (mutants) {
       // MW: the editor at opacity .5 (applied BEFORE the strip, so the unfaded reference still removes it) - W must fail
       await app.evalJs(`window.__psStyle('ps-mw', ".mode-pagecol[data-zoom='true'] { --tw-anchor: 25% !important; }")`);
+      // SUCCESSOR (FIX, Jan 1: the band’s anchor now moves over .18s, so the mutant is read once it has arrived, not as it leaves). Added before the read.
+      await sleep(400);
       const landedW = await app.evalJs("(() => { const cs = getComputedStyle(document.querySelector('.mode-pagecol')); return cs.getPropertyValue('--tw-anchor').trim(); })()");
       const sw = await strengths(app, [lines[wi]]);
       await app.evalJs("window.__psStyle('ps-mw', null)");
