@@ -2,7 +2,6 @@ import { withoutTrack } from './track';
 import type { PageSettings } from '../types';
 import { wholePageSettings } from './wholePageSettings';
 import { withoutMarks } from './carryMarks';
-import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
 
 // the writer's default page dress: the per-page value lives on the entry, this file holds the per-user default, one shape; local first (read synchronously at birth), the server is the durable copy [pageDefaults §1]
@@ -48,12 +47,16 @@ function dressOnly(v: PageSettings | null): PageSettings | null {
   return withoutTrack(withoutMarks(dress as PageSettings));   // and no kept copy of them (TRUST, Track Changes)   // her marks (Marks tip 0) are about THESE words: "Set as my default" on a marked Page must never put them on every future page (the strip lives in carryMarks.ts: this road names no `marks`, as the egress census wants)
 }
 
-// a page BORN now is born at 11 pt; a page that already exists keeps reading PAGE_SIZE_DEFAULT (12) through its absent size, so nothing is rewritten and no field is new; the writer's own default dress comes first, with its own size if it set one, else the app's floor (PAGE_SETTINGS_FALLBACK) [pageDefaults §3]
-export const NEW_PAGE_SIZE = 11;
-// FLUX3 (draft 21 §3, Nick Nov 9) had Flux born at 14; Nick, Nov 27 (#143: "much too big for normal writing") had it born at 12; Nick, Nov 30 (nov30-review-plan.md section 3): every theme is born at 11. Pages already written keep their size
-export const FLUX_NEW_PAGE_SIZE = NEW_PAGE_SIZE;
-// the theme is read off the document (data-theme), as the flag is read off the URL: this file imports no react and no theme store
-export function newPageSize(): number { return FLUX3 && typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'flux' ? FLUX_NEW_PAGE_SIZE : NEW_PAGE_SIZE; }
+// A PAGE BORN NOW starts at the size whose lines hold about as many letters as a page of Word's (Times New Roman at 12: about 97; a Google Doc in Arial at 11 the same), in its theme's own letters (Nick, Jan 1, 2027; it was 11 in every
+// theme, where a line of Arbor's Garamond held 123): 14 in Arbor (94), 13 in Flux (99), 12 in Machina (101), Nomad and Fugue (95). A page that already exists keeps its size (an absent one reads PAGE_SIZE_DEFAULT, 12), so nothing is
+// rewritten and no field is new; the writer's own default dress comes first, with its own size if it set one, else the app's floor (PAGE_SETTINGS_FALLBACK) [pageDefaults §3]
+const BORN_SIZE: Readonly<Record<string, number>> = { plateau: 14, flux: 13, machina: 12, nomad: 12, volant: 12 };
+const NO_THEME = 11;   // (read where no theme stands: a check in Node)
+/** A size a Page is born at, now or before, never says that the writer picked it. */
+export const everBornAt = (n: number): boolean => n === NO_THEME || Object.values(BORN_SIZE).includes(n);
+// the theme is read off the document (data-theme at the desk, data-dress on the phone), as the flag is read off the URL: this file imports no react and no theme store
+const themeHere = (): string => (typeof document === 'undefined' ? '' : document.documentElement.getAttribute('data-theme') ?? document.documentElement.getAttribute('data-dress') ?? '');
+export const newPageSize = (theme: string = themeHere()): number => BORN_SIZE[theme] ?? NO_THEME;
 export function bornPageSettings(): PageSettings {
   const d = defaults;
   return { ...wholePageSettings(d), size: d?.size ?? newPageSize() };

@@ -804,7 +804,9 @@ try { await withHarness(async (app) => {
   // FLAG && ok(`NEWPAGE-14 a page born in Flux under the flag is 14 pt (got ${born}); VOICE the page's default face is Crimson Pro (got ${String(ff).slice(0, 40)})`, born === 14 && /^["']?Crimson Pro/.test(ff), JSON.stringify({ born, ff, vid }));
   // SUPERSEDED (Nov 30, Nick's review, nov30-review-plan.md section 3: new Pages are 11 pt in Flux too), the original verbatim:
   // FLAG && ok(`NEWPAGE-14 a page born in Flux under the flag is 12 pt (#143) (got ${born}); VOICE the page's default face is Crimson Pro (got ${String(ff).slice(0, 40)})`, born === 12 && /^["']?Crimson Pro/.test(ff), JSON.stringify({ born, ff, vid }));
-  FLAG && ok(`NEWPAGE-14 [successor] a page born in Flux under the flag is 11 pt (Nov 30) (got ${born}); VOICE the page's default face is Crimson Pro (got ${String(ff).slice(0, 40)})`, born === 11 && /^["']?Crimson Pro/.test(ff), JSON.stringify({ born, ff, vid }));
+  // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor, 13 in Flux, 12 in Machina, Nomad and Fugue, a line as long as Word's; it was 11 in every theme). The old line, verbatim:
+  //> FLAG && ok(`NEWPAGE-14 [successor] a page born in Flux under the flag is 11 pt (Nov 30) (got ${born}); VOICE the page's default face is Crimson Pro (got ${String(ff).slice(0, 40)})`, born === 11 && /^["']?Crimson Pro/.test(ff), JSON.stringify({ born, ff, vid }));
+  FLAG && ok(`NEWPAGE-14 [successor] a page born in Flux under the flag is 13 points (Jan 2) (got ${born}); VOICE the page's default face is Crimson Pro (got ${String(ff).slice(0, 40)})`, born === 13 && /^["']?Crimson Pro/.test(ff), JSON.stringify({ born, ff, vid }));
 
   await doL();
   }

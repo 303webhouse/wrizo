@@ -88,7 +88,9 @@ try {
 
         await newPaper();
         const c = await write('One wrote in his log that the sea keeps no hours.');
-        ok(`${tag} FW3 a new Paper where she chose nothing is made as before`, !!c && !c.styleGuide && c.margins === 'normal' && c.lineSpacing === 1.6 && c.size === 11 && c.menuType === 'paper', { c });
+        // SUCCESSOR (Nick, Jan 2, 2027, 12:02 am: "Yes" to new Pages at 14 points in Arbor, 13 in Flux, 12 in Machina, Nomad and Fugue, a line as long as Word's; it was 11 in every theme). The old line, verbatim:
+        //> ok(`${tag} FW3 a new Paper where she chose nothing is made as before`, !!c && !c.styleGuide && c.margins === 'normal' && c.lineSpacing === 1.6 && c.size === 11 && c.menuType === 'paper', { c });
+        ok(`${tag} FW3 a new Paper where she chose nothing is made as before`, !!c && !c.styleGuide && c.margins === 'normal' && c.lineSpacing === 1.6 && c.size === (look === 'plateau' ? 14 : 12) && c.menuType === 'paper', { c });
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
   }, { label: 'export-first-word-dec25' });
