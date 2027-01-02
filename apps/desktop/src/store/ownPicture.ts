@@ -28,6 +28,8 @@ const byStrokes = new WeakMap<Stroke[], string>(), known = new Map<string, { str
 /** its strokes, and how wide its page is in the units they were drawn in */
 export const drawingNamed = (ref: string): { strokes: Stroke[]; w: number } | undefined => known.get(ref.split(':').slice(0, 2).join(':'));
 export const isDrawn = (ref: string | null | undefined): boolean => !!ref && ref.startsWith('drawn:');
+/** drawn in the app's own inks alone: then it can be shown in light ink where the floor is dark. A color she chose herself is never changed */
+export const plainInk = (ref: string): boolean => !drawingNamed(ref)?.strokes.some((s) => !s.eraser && typeof s.hex === 'string');
 function drawnRef(strokes: Stroke[], sheet: DrawnSheet): string {
   const had = byStrokes.get(strokes); if (had) return had;
   const s = JSON.stringify(strokes); let a = 2166136261, b = 5381; for (let i = 0; i < s.length; i += 1) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = (Math.imul(b, 33) + c) | 0; }

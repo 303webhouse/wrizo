@@ -2,11 +2,14 @@
 //   drawn:<name>             on a sheet of drawing paper, in dark ink: for every small frame, row, chart, file and phone, whatever lies round it
 //   drawn:<name>:clear       with nothing behind it and no air under it, so that it stands on the floor of the person's own screen as a Silhouette does
 //   drawn:<name>:clear:light the same in light ink, where that floor is dark
-import { brushesFor, inkColorOf, renderStroke, setLetterLook } from './ink';
+import type { StrokeInk } from '../types';
+import { brushesFor, inkedAs, renderStroke, setLetterLook } from './ink';
 import { EXPORT_PAD, exportBox, exportScale } from './inkExport';
 import { drawingNamed } from './ownPicture';
 
-const PAPER = '#F8F3E6', LIGHT = '#DDF3FB', MOST = 60;
+const PAPER = '#F8F3E6', MOST = 60;
+/** the four inks where the floor is dark */
+const LIGHT: Record<StrokeInk, string> = { walnut: '#DDF3FB', iron: '#A9BDCB', oxblood: '#FF8A78', sea: '#7FD0DE' };
 const made = new Map<string, Promise<string | null>>();
 
 async function paint(ref: string): Promise<string | null> {
@@ -19,7 +22,7 @@ async function paint(ref: string): Promise<string | null> {
   // the ink on a layer of its own: an erase takes ink away there and never cuts a hole in the paper under it
   const ink = sheet(), ctx = ink.getContext('2d'); if (!ctx) return null;
   ctx.setTransform(scale, 0, 0, scale, -box.x0 * scale, -box.y0 * scale); setLetterLook(ctx, { paper: PAPER, family: 'serif' });
-  for (const s of strokes) renderStroke(ctx, s, wide, light ? LIGHT : inkColorOf('walnut'), undefined, light ? LIGHT : null);
+  for (const s of inkedAs(strokes, light ? LIGHT : undefined)) renderStroke(ctx, s, wide, '#1A1206');
   const out = sheet(), on = out.getContext('2d'); if (!on) return null;
   if (!clear) { on.fillStyle = PAPER; on.fillRect(0, 0, w, h); } on.drawImage(ink, 0, 0);
   const blob = await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png')); return blob && URL.createObjectURL(blob);

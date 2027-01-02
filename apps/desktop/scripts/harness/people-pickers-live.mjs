@@ -152,14 +152,20 @@ await withHarness(async (app) => {
       //>await closeCard();
       //>ok('N: a Board with neither says "No Pictures on This Board Yet" and "No Places Yet"', none1 === 'No Pictures on This Board Yet' && J(none2) === J(['No Pictures on This Board Yet', 'No Places Yet']), { none1, none2 });
       await press('.board-popup [data-card-face] button.wz-cf-face-open');
-      const none1 = await ev("(document.querySelector('.board-popup [data-card-face] [data-card-none]')?.textContent || '').trim()");
+      // SUCCESSOR (Fable, Jan 1, 2027; Nick, 5:40 pm: a picture from her own computer, or a drawing: under the face stand Upload and Draw, so a Board with no picture on it has them and no line that there is none). The old line, verbatim:
+      //> const none1 = await ev("(document.querySelector('.board-popup [data-card-face] [data-card-none]')?.textContent || '').trim()");
+      const none1 = await ev("[...document.querySelectorAll('.board-popup [data-card-face] .wz-cf-hand')].map((b) => b.textContent.trim()).join()");
       await closeCard();
       await openCard('reed');
       await press('.board-popup [data-card-face] button.wz-cf-face-open');
-      const crest = await ev("(document.querySelector('.board-popup [data-card-face] [data-card-none]')?.textContent || '').trim()");
+      // SUCCESSOR (Fable, Jan 1, 2027; Nick, 5:40 pm: a picture from her own computer, or a drawing: under the face stand Upload and Draw, so a Board with no picture on it has them and no line that there is none). The old line, verbatim:
+      //> const crest = await ev("(document.querySelector('.board-popup [data-card-face] [data-card-none]')?.textContent || '').trim()");
+      const crest = await ev("[...document.querySelectorAll('.board-popup [data-card-face] .wz-cf-hand')].map((b) => b.textContent.trim()).join()");
       const none2 = [crest, await ev("(document.querySelector('.board-popup [data-card-field=\"seat\"] [data-card-none]')?.textContent || '').trim()")];
       await closeCard();
-      ok('N [successor]: a Board with neither says "No Pictures on This Board Yet" under the face, and "No Places Yet"', none1 === 'No Pictures on This Board Yet' && J(none2) === J(['No Pictures on This Board Yet', 'No Places Yet']), { none1, none2 });
+      // SUCCESSOR (Fable, Jan 1, 2027; Nick, 5:40 pm: a picture from her own computer, or a drawing: under the face stand Upload and Draw, so a Board with no picture on it has them and no line that there is none). The old line, verbatim:
+      //> ok('N [successor]: a Board with neither says "No Pictures on This Board Yet" under the face, and "No Places Yet"', none1 === 'No Pictures on This Board Yet' && J(none2) === J(['No Pictures on This Board Yet', 'No Places Yet']), { none1, none2 });
+      ok('N [successor]: a Board with neither offers Upload and Draw under the face, and says "No Places Yet"', none1 === 'Upload,Draw' && J(none2) === J(['Upload,Draw', 'No Places Yet']), { none1, none2 });
     }
   }
 });

@@ -136,7 +136,9 @@ const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDow
     await app.reload(); await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", 'the Page, slowly', 60000);
     const words = await ev("document.querySelector('.forward-only-editor').innerText"), notYet = await ev(`!performance.getEntriesByType('resource').some((e) => e.name.includes(${J(fileOf['Find or Do'])}))`);
     await ev("document.querySelector('.forward-only-editor').focus(); null"); await ctrlK(); await app.typeKeys('exporx'); await app.key('Backspace'); await app.typeKeys('t');
-    const waited = !(await has('[data-find-scrim]')), came6 = await soft("!!document.querySelector('[data-find-scrim] input')", 'the box', 20000); await sleep(400);
+    // SUCCESSOR (Fable, Jan 1, 2027: this check's own server answers six files at a time, three seconds each, and the parts that come by themselves before this one hold more files than they did (New Window's pictures). Live, a browser asks for them all at once. What the line is about, that her typing waits for the box, is asked as before; only the wait is longer). The old line, verbatim:
+    //> const waited = !(await has('[data-find-scrim]')), came6 = await soft("!!document.querySelector('[data-find-scrim] input')", 'the box', 20000); await sleep(400);
+    const waited = !(await has('[data-find-scrim]')), came6 = await soft("!!document.querySelector('[data-find-scrim] input')", 'the box', 45000); await sleep(400);
     const typed = await ev("document.querySelector('[data-find-scrim] input')?.value ?? null"), now = await ev("document.querySelector('.forward-only-editor').innerText");
     await slow(0);
     ok('LP6 asked for before it is here, what she types waits for the box and none of it lands in her words', notYet && waited && came6 && typed === 'export' && now === words, { notYet, waited, came: came6, typed, same: now === words });

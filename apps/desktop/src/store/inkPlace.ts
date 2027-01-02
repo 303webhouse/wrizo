@@ -3,7 +3,7 @@
 // words. Read and drawn only when a file is made: nothing here is ever stored.
 import type { JournalEntry, Stroke } from '../types';
 import { getJournalEntry } from './persistence';
-import { brushesFor, renderStroke, setLetterLook } from './ink';
+import { brushesFor, inkedAs, renderStroke, setLetterLook } from './ink';
 import { rowMarkupFor } from './lineRows';
 import { readFigures } from './figures';
 import { TOP, liveChain } from './pageMeasure';
@@ -104,7 +104,7 @@ async function picture(strokes: readonly Stroke[], of: ReadonlySet<number>, box:
   pen.scale(k, k);
   pen.translate(-box.x0 * width, -box.y0 * width);
   setLetterLook(pen, { paper: '#ffffff', family: getComputedStyle(document.documentElement).getPropertyValue('--font-prose').trim() || 'serif' });
-  strokes.forEach((s, i) => { if (of.has(i) || (s.eraser && meet(boxOf(s, 0.02) ?? box, box))) renderStroke(pen, s, width, INK, undefined, null); });
+  inkedAs(strokes).forEach((s, i) => { if (of.has(i) || (s.eraser && meet(boxOf(s, 0.02) ?? box, box))) renderStroke(pen, s, width, INK, undefined, null); });
   const paper = canvas(), ctx = paper.getContext('2d')!;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, paper.width, paper.height);

@@ -1,6 +1,6 @@
 // VISUAL 2.7 - EXPORT, the drawing made into a file (fetched when she first asks for one). It paints with the same renderStroke she sees, onto a canvas of its own, and hands the bytes to the app's one
 // download door. Nothing is saved and nothing leaves her device.
-import { brushesFor, darkSheetInk, inkColor, inkColorOf, renderStroke, setLetterLook } from '../../store/ink';
+import { brushesFor, darkSheetInk, inkColor, inkColorOf, inkedAs, renderStroke, setLetterLook } from '../../store/ink';
 import { exportBox, exportName, exportPick, exportScale, pdfOfImage, type ExportKind, type ExportPaper } from '../../store/inkExport';
 import { triggerDownload } from '../../store/download';
 import { svgOfDrawing } from '../../store/inkSvg';
@@ -23,7 +23,8 @@ const deflate = async (bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> => n
 export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kind: ExportKind): Promise<boolean> {
   const sheet = drawing.sheet();
   if (!sheet) return false;
-  const strokes = exportPick(drawing.strokes(), drawing.selection());
+  // on white or on nothing every ink is the one it is on paper, whatever room she is in (in Fugue by night the app's own ink is light: it went out light on white)
+  const picked = exportPick(drawing.strokes(), drawing.selection()), strokes = paper === 'shown' ? picked : inkedAs(picked);
   await brushesFor(strokes);
   const sheetW = paintBox(sheet).width;
   // VISUAL 2.1: from an open Sheet with nothing selected, the whole sheet goes, as she sees it

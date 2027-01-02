@@ -2,7 +2,7 @@
 // page. What goes out and where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
 import { drawFrame, loadPictures, printLooks, type Looks, type Pictures } from '../components/animatic/paint';
 import { lyingOn } from '../store/animatic';
-import { brushesFor, renderStroke, setLetterLook } from '../store/ink';
+import { brushesFor, inkedAs, renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
 import { getJournalEntry } from '../store/persistence';
 import { readScene, sceneOfCard } from '../store/sceneBoard';
@@ -60,7 +60,7 @@ export async function drawSheet(sheet: BoardSheet, lying?: { looks: Looks; pictu
     pen.scale(k, k);
     // her lettering in the face the Board shows it in, its balloons white (styles/14-ink-tab.css)
     setLetterLook(pen, { paper: '#ffffff', family: getComputedStyle(document.documentElement).getPropertyValue('--font-prose').trim() || 'serif' });
-    for (const s of strokes) renderStroke(pen, s, px.w, INK, undefined, null);
+    for (const s of inkedAs(strokes)) renderStroke(pen, s, px.w, INK, undefined, null);   // (its inks as they are on white, whatever room she is in)
     paper = canvas();
     const ground = paper.getContext('2d')!;
     ground.fillStyle = '#ffffff';

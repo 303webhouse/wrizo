@@ -2,7 +2,7 @@
 // cut at the head; else the person she kept (INK's figures, drawn by INK's own engine); else her initial, standing on the line. The drawing engine loads once, when a kept person is on the screen.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
-import { isDrawn } from '../../store/ownPicture';
+import { isDrawn, plainInk } from '../../store/ownPicture';
 import { useTheme } from '../../store/theme';
 import { faceOf, isKept } from '../../store/keptPerson';
 import { useFaceUrl } from '../../studio/faces/useFaceUrl';
@@ -41,15 +41,15 @@ function useDrawn(e: Engine | null, l: Likeness, id: string, tried?: Person | nu
   return useMemo(() => { const p = personFor(e, l, tried); return p && e ? { p, drawing: { __html: e.svg(p, id) } } : null; }, [e, l.kept, l.file, id, tried]);   // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** where a drawing of hers stands on the floor itself, with no paper behind it: the looks whose floor is one even ground. In Nomad (the moon above, the dark land below) and in Fugue it keeps its sheet */
-export const standsFree = (theme: string): boolean => theme === 'plateau' || theme === 'machina' || theme === 'flux';
+/** where a drawing of hers stands on the floor itself, with no paper behind it: the looks whose floor is one even ground (in Flux a dark one, so only what is drawn in the app's own inks, which turn light there). In Nomad (the moon above, the dark land below) and in Fugue it keeps its sheet */
+export const standsFree = (theme: string, ref: string | undefined): boolean => isDrawn(ref) && (theme === 'plateau' || theme === 'machina' || (theme === 'flux' && plainInk(ref!)));
 
 /** THE LARGE FIGURE on its sheet of paper: `w` by `h` px, `foot` px of floor under the ground line, `air` px kept above and beside her. */
 export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Likeness; tried: Person | null; w: number; h: number; foot: number; air: number; side: number; ask: ReactNode }) {
   const face = !who.file && !tried ? faceOf(who.kept) : null;   // a face she kept stands as a picture of them does
   const hand = useCastHand(who.of), faceSrc = useFaceUrl(face, 'large', hand);
   const e = useEngine(!!tried || (!who.file && !face));
-  const theme = useTheme(), free = isDrawn(who.file) && standsFree(theme);
+  const theme = useTheme(), free = standsFree(theme, who.file);
   const url = useFileUrl(tried ? undefined : free ? `${who.file}:clear${theme === 'flux' ? ':light' : ''}` : who.file);
   const drawn = useDrawn(e, who, `who-big${tried ? '-t' : ''}-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`, tried), p = drawn?.p ?? null;
   const floor = <><rect x="0" y={h - foot} width={w} height={foot} className="wz-who-floor" /><line x1="0" x2={w} y1={h - foot} y2={h - foot} className="wz-who-ground" /></>;

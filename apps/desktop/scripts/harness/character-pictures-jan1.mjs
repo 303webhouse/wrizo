@@ -16,7 +16,7 @@ const def = (id, name, fields = []) => ({ id: `kind-${id}`, kind: 'connection', 
 const note = (id, text, x, y, extra = {}) => ({ id, kind: 'text', x, y, w: 0.14, h: 0.06, z: 1, text, updatedAt: AT, ...extra });
 const PEOPLE = [def('person', 'Person'), def('house', 'House'), note('maren', 'Maren Oake\nHarbourmaster.', .05, .05, { cardKind: 'person' }), note('tam', 'Tam Reed\nFerryman.', .05, .25, { cardKind: 'person' }), note('oake', 'House Oake\nAn old harbour family.', .4, .05, { cardKind: 'house' })];
 const PLACES = [def('place', 'Place'), note('mere', 'Saltmere\nA harbour.', .3, .3, { cardKind: 'place' })];
-await hand('CHARACTER-PICTURES-JAN1', 12, async (k) => {
+await hand('CHARACTER-PICTURES-JAN1', 13, async (k) => {
   const { app, ev, ok } = k;
   await k.window(2046, 1003, 1);
   // no file server answers here: her picture stays on the device, as it does with no connection
@@ -68,6 +68,10 @@ await hand('CHARACTER-PICTURES-JAN1', 12, async (k) => {
   await k.go('cp-page', { theme: 'plateau' }); await who('cp-people', 'maren', 'plateau'); await k.press('[data-who-draw]', 1200); await pen([[.4, .6], [.6, .7]]); await shut(); const two = await slot('maren', 'portrait'), undo = await ev("!!document.querySelector('[data-who-undo]')");
   const n1 = one.slot?.drawn?.strokes?.length, n2 = two?.drawn?.strokes?.length, same = J(two?.drawn?.strokes?.slice(0, 2)) === J(one.slot?.drawn?.strokes);
   ok('P4b what she drew stands there, as strokes and nothing else; after a new start it opens again and she goes on with it', J(Object.keys(one.slot ?? {}).sort()) === J(['drawn', 'e']) && J(Object.keys(one.slot.drawn).sort()) === J(['strokes', 'v']) && n1 === 2 && one.big.shown && one.big.drawn && n2 === 3 && same && undo, { keys: Object.keys(one.slot ?? {}), big: one.big, n1, n2, same, undo });
+  // in a room whose own ink is light (Fugue by night; a phone in the dark) a drawing on its paper is still dark on light
+  const darkest = async () => { await app.waitFor("(() => { const i = document.querySelector('.wz-who-picture'); return !!i && i.naturalWidth > 0; })()", { label: 'the drawing', timeout: 15000 }).catch(() => {}); return ev("(() => { const i = document.querySelector('.wz-who-picture'), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let low = 255; for (let n = 0; n < d.length; n += 4) if (d[n + 3] > 200) low = Math.min(low, (d[n] + d[n + 1] + d[n + 2]) / 3); return Math.round(low); })()"); };
+  await k.go('cp-page', { theme: 'nomad', tone: 'dark' }); await ev("document.documentElement.style.setProperty('--ink-walnut', '#E8E9E6'); document.documentElement.style.setProperty('--ink-stroke', '#E8E9E6'); location.hash = '#/who/cp-people/maren'; null"); await sleep(1500); const lightRoom = await darkest();
+  ok('P4d in a room whose own ink is light her drawing is still dark on its paper', lightRoom < 90, lightRoom);
   const looks = []; for (const [theme, tone] of [['machina', 'light'], ['flux', 'light'], ['nomad', 'dark']]) { await who('cp-people', 'maren', theme, tone); await app.waitFor("(() => { const i = document.querySelector('.wz-who-picture'); return !!i && i.naturalWidth > 0; })()", { label: 'the drawing', timeout: 15000 }).catch(() => {}); looks.push([theme, await big()]); await k.shot(`charpic-drawn-${theme}`); }
   ok('P4c it stands on the floor itself in Machina and Flux, and on its paper in Nomad', looks.every(([n, b]) => b.figure === 'picture' && b.shown && b.drawn === (n !== 'nomad')), looks);
 

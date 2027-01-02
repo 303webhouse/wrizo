@@ -31,6 +31,7 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 
 // E3: every sink file; BLIND = reads no Page text, no pageSettings and no entry (so it cannot carry a Page's words or settings by construction); SEEING = reads one of them, and says what it does with it
 // (CHAT 1 at L104's cut, Fable's line of Dec 22, 5:49 pm: the picture swatch joins BLIND; it reads only the picture she chose.)
+// (Fable, Jan 1, 2027: store/drawnPicture.ts. It paints the strokes she drew for a person's picture into an image held in this browser, and sends nothing. It reads no Page, no pageSettings and no entry.)
 // (SCRIPT, Dec 23, Figures tip 7: store/figureArt.ts. It paints a chart's drawing, which holds her labels, into an image for the file she asked for, and GETs her own picture's file. It sends nothing anywhere.
 // It reads no Page text, no pageSettings and no entry, so it is blind by this list's rule.)
 // (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
@@ -60,7 +61,7 @@ const BLIND = [
   'nomad/duneRoom.ts',   // (NOMAD, Dec 26: Nomad's land. On the way to morning it paints the land that stands before her Page's foot from our own picture and hands it to the sheet by an object URL. It reads no Page, no settings and no entry, and sends nothing.)
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
-  'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
+  'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/drawnPicture.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {

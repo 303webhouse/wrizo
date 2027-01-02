@@ -67,7 +67,7 @@ function Crest({ file }: { file: string }) {
 }
 /** a House's sign, or a Place's picture 4 by 3 to every edge; the Card's own question in the empty place */
 function SheetPicture({ file, name, sign, ask }: { file?: string; name: string; sign: boolean; ask: string }) {
-  const theme = useTheme(), free = sign && isDrawn(file) && standsFree(theme), url = useFileUrl(free ? `${file}:clear${theme === 'flux' ? ':light' : ''}` : file);   // (a sign she drew stands on the sheet itself, as a drawing of somebody does)
+  const theme = useTheme(), free = sign && standsFree(theme, file), url = useFileUrl(free ? `${file}:clear${theme === 'flux' ? ':light' : ''}` : file);   // (a sign she drew stands on the sheet itself, as a drawing of somebody does)
   if (file) return url ? <img className={sign ? 'wz-who-sign' : 'wz-who-placepic'} data-drawn={isDrawn(file) ? '' : undefined} src={url} alt={name} draggable={false} /> : null;
   return <p className="wz-who-noshape">{ask}</p>;
 }

@@ -47,7 +47,9 @@ await hand('ATLAS-ROAD-JAN1', 7, async (k) => {
   ok('R1 her World: the new map stands, no road, and the person she chose is offered the mark', first && offered && none === 0, { first, offered, none });
   const was = await stored();
 
-  await k.press('[data-follow-door]', 1500); const r2 = await road(), by = Object.fromEntries(r2.stops.map((s) => [s.id, s]));
+  // (her ways are worked out after the press: the rings stand at once, the ways when they are known)
+  const drawn = (n, label) => soft(`(() => { const g = [...document.querySelectorAll('[data-split-atlas] [data-follow-road] [data-follow-leg]')]; return g.length === ${n} && g.every((e) => [...e.querySelectorAll('path')].some((q) => (q.getAttribute('d') || '').length > 20)); })()`, label, 40000);
+  await k.press('[data-follow-door]', 1500); await drawn(2, 'her two ways'); await sleep(300); const r2 = await road(), by = Object.fromEntries(r2.stops.map((s) => [s.id, s]));
   ok('R2 pressed: the new map still stands, with her two ways in the Timeline’s order and a numbered ring round each place, one on the land she added among them', (await ev(STANDS)) && r2.ways.length === 2 && r2.ways.every((w) => w.drawn[0] + w.drawn[1] > 40)
     && by['ml-one']?.says[0] === '1' && by['ml-two']?.says[0] === '2' && by.light?.says[0] === '3' && /Day 9/.test(by.light.tip), r2);
   await k.shot('road-flat');
@@ -65,7 +67,7 @@ await hand('ATLAS-ROAD-JAN1', 7, async (k) => {
   ok('R4 Play: the Timeline’s event is lit, the way draws itself with the person at its head, and the map goes to where the two places are', !off.stops.find((s) => s.id === 'ml-two').clear && lit1.lit === 'e1' && lit2 === 'e3' && drawing === 1 && both, { off: off.stops.map((s) => [s.id, s.clear]), lit1: lit1.lit, lit2, drawing, both });
   if (await ev("document.querySelector('[data-follow-play]').getAttribute('aria-pressed') === 'true'")) await k.press('[data-follow-play]', 400);
 
-  await ev("document.querySelector('[data-world-other=\"people\"]')?.click(); window.wrizoAtlas.stage.whole(0); null"); await sleep(900); await k.press(who('tam'), 1200); const two = await road(), meets = two.stops.find((s) => s.id === 'light');
+  await ev("document.querySelector('[data-world-other=\"people\"]')?.click(); window.wrizoAtlas.stage.whole(0); null"); await sleep(900); await k.press(who('tam'), 1200); await drawn(4, 'the ways of two people'); await sleep(300); const two = await road(), meets = two.stops.find((s) => s.id === 'light');
   ok('R5 a second person: two colors, their names at their first stops, and two rings where they meet', J([...new Set(two.ways.map((w) => w.n))].sort()) === '["1","2"]' && meets?.rings === 2 && two.stops.flatMap((s) => s.names).sort().join() === 'Maren Oake,Tam Reed', two.stops);
   await k.shot('road-two');
 
