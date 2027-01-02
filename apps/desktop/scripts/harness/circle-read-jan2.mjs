@@ -22,7 +22,7 @@ await hand('CIRCLE-READ-JAN2', 6, async (k) => { const { app, ev, ok } = k; awai
   const page = () => ev("[document.querySelector('.wz-remark textarea')?.value ?? null, document.querySelector('.wz-reading footer textarea')?.value ?? null, Object.keys(localStorage).filter((x) => x.startsWith('wrizo-circle-draft:')).length]");
 
   await workshop(); await open(); const c1 = await asked();
-  ok('C1 the desk is asked for, and no reading is opened', c1.includes('GET /pieces/s1/desk') && !c1.some((x) => x.startsWith('POST /pieces')), c1);
+  ok('C1 the desk is asked for, and no reading is opened', c1.includes('GET /pieces/s3/desk') && !c1.some((x) => x.startsWith('POST /pieces')), c1);
 
   const words = await mark(10, 24); await k.press('[data-circle-comment]', 400); await type('Twice is good.'); await k.press('.wz-reading footer textarea', 200); await type('Keep him.'); await sleep(200);
   await k.press('.wz-reading-back', 600); await open(); const kept = await page(), c2 = await asked();
@@ -33,8 +33,8 @@ await hand('CIRCLE-READ-JAN2', 6, async (k) => { const { app, ev, ok } = k; awai
   const sent = filed[0]?.comments?.[0];
   ok('C3 one File, anchored on her words, signed; then what another reader left, by name', !!sent && sent.anchor.quote === words?.trim() && typeof sent.anchor.before === 'string' && sent.anchor.after.length > 0 && sent.body === 'Twice is good.' && filed[0].whole === 'Keep him.' && filed[0].signed === true && filed[1].some((x) => /Noor Haddad/.test(x)) && filed[1].some((x) => /Twice is good/.test(x)) && /Keep him/.test(filed[2] ?? '') && !filed[3] && filed[4] === 0, filed);
 
-  await workshop(); await open(); await k.press('[data-circle-read]', 1400); const c4 = await asked(), table = await ev("[!!document.querySelector('.wz-table'), [...document.querySelectorAll('.wz-sheet')].filter((e) => /Cooper/.test(e.innerText)).map((e) => e.innerText)[0] ?? null]");
-  ok('C4 I’ve Read It: a reading, the word, and the table again', c4.indexOf('POST /pieces/s1/readings') >= 0 && c4.indexOf('POST /pieces/s1/read') > c4.indexOf('POST /pieces/s1/readings') && table[0] && !!table[1], [c4, table]);
+  await workshop(); await open(); await k.press('[data-circle-read]', 1400); const c4 = await asked(), table = await ev("[!!document.querySelector('.wz-table'), [...document.querySelectorAll('.wz-sheet')].filter((e) => /Salt Year/.test(e.innerText)).map((e) => e.innerText)[0] ?? null]");
+  ok('C4 I’ve Read It: a reading, the word, and the table again', c4.indexOf('POST /pieces/s3/readings') >= 0 && c4.indexOf('POST /pieces/s3/read') > c4.indexOf('POST /pieces/s3/readings') && table[0] && !!table[1] && !/Read and Comment/i.test(table[1]), [c4, table]);
 
   await workshop(); await ev("localStorage.setItem('wrizo-circle-fault', 'gone'); null"); await open(); const no = await ev("[document.querySelector('.wz-reading [data-circle-out]')?.innerText ?? null, !!document.querySelector('.wz-reading-page')]");
   ok('C5 Read’s own line and Try Again, and no page made up', /door is closed/i.test(no[0] ?? '') && /try again/i.test(no[0] ?? '') && !no[1], no);
