@@ -1,4 +1,4 @@
-/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 497 of those). */
+/* WHAT FUGUE TAKES FROM THE OTHERS, GENERATED. Do not edit: scripts/fugue-css.mjs writes it (Machina's reorg chrome, and Machina's and Nomad's rules in the shared sheets, layout and type only; 499 of those). */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-fugue] .wz-reorg-where, :root[data-fugue] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-fugue] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -942,6 +942,8 @@
 :root[data-fugue] .wz-table-top{ margin: 0; }
 :root[data-fugue] .wz-table-mid{ flex-direction: row; align-items: baseline; gap: 7px; translate: -50% calc(var(--ring) * 1.44); }
 :root[data-fugue] .wz-table[data-table='bare'] .wz-table-mid{ flex-direction: column; align-items: center; }
+:root[data-fugue] .wz-table[data-table='bare'] .wz-table-mid{ translate: -50% -50%; }
+:root[data-fugue] .wz-table[data-table='bare'] .is-camp{ opacity: .8; }
 :root[data-fugue] .wz-table-mid :is(span, b){ font-size: clamp(15px, 1.9cqw, 17px); }
 :root[data-fugue] .wz-table-mid b{ font-weight: 600; }
 :root[data-fugue] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-weight: 600; letter-spacing: -.01em; }

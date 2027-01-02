@@ -53,7 +53,7 @@
 .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true']{ color:var(--choice); }
 /* by day a chosen Project keeps its words in ink: the orange reads 1.96 on white (the old screen's chosen kind did the same) */
 :root[data-theme='plateau'][data-arbor2-room='day'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
-[data-theme='machina'][data-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
+[data-theme='machina'][data-machina2-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
 :root[data-theme='machina'][data-machina2-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true']{ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 10%, transparent); }
 

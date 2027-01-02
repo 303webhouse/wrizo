@@ -183,7 +183,7 @@ button.wz-sheet:hover{ translate:0 -2px; box-shadow:0 1px 1px rgba(40,24,6,.16),
 
 /* MACHINA: a plain ring, and the week as a dial */
 [data-theme='machina'] .wz-circle{ --c-own:#3B6E98; --c-paper:#FFFFFF; --c-paper-ink:#262B30; --c-paper-mid:#5C646C; --c-pop:var(--paper); --c-field:var(--paper); }
-[data-theme='machina'][data-room='dark'] .wz-circle{ --c-pop:var(--ink-800); --c-field:rgba(0,0,0,.16); --c-paper:#E9EBED; }
+[data-theme='machina'][data-machina2-room='dark'] .wz-circle{ --c-pop:var(--ink-800); --c-field:rgba(0,0,0,.16); --c-paper:#E9EBED; }
 .is-dial .is-edge{ fill:none; stroke:var(--c-line); stroke-width:1.5; } .is-dial .is-in{ stroke-width:1; opacity:.6; } .is-dial .is-face{ fill:none; stroke:var(--c-line); stroke-width:1.5; } .is-dial .is-tick path{ stroke:color-mix(in srgb, var(--c-ink) 55%, transparent); stroke-width:1.5; } .is-dial .is-day path{ stroke:var(--c-act); stroke-width:4; } .is-dial text{ fill:var(--c-mid); font-size:13px; text-anchor:middle; dominant-baseline:central; } .is-dial .is-day text{ fill:var(--c-ink); font-weight:600; }
 [data-theme='machina'] .wz-sheet{ rotate:none; box-shadow:0 0 0 1px var(--c-line), 0 5px 14px rgba(30,36,42,.09); } [data-theme='machina'] button.wz-sheet:hover{ box-shadow:0 0 0 1px color-mix(in srgb, var(--c-ink) 60%, transparent), 0 8px 20px rgba(30,36,42,.16); }
 [data-theme='machina'] .wz-sheet strong{ font-weight:600; } [data-theme='machina'] .wz-sheet.is-blank{ box-shadow:none; }
@@ -201,6 +201,11 @@ button.wz-sheet:hover{ translate:0 -2px; box-shadow:0 1px 1px rgba(40,24,6,.16),
 [data-theme='nomad'][data-nomad-laid='night'] .wz-circle{ --c-on-act:#1B0D04; --c-paper:#E8CFA4; --c-paper-ink:#24130A; --c-paper-mid:#5D3F25; --c-over:#F8E6C8; --c-over-mid:#DDBB90; --c-field:rgba(0,0,0,.2); --c-hue-0:#D9835C; --c-hue-1:#9DBB74; --c-hue-2:#86B3D1; --c-hue-3:#DDB35E; --c-hue-4:#C19BD0; }
 [data-theme='nomad'] .wz-initials{ border-radius:50%; background:none; box-shadow:inset 0 0 0 1.6px var(--m, currentColor); color:var(--m, currentColor); }
 [data-theme='nomad'] .wz-table-top{ margin:0; } [data-theme='nomad'] .wz-table-mid{ flex-direction:row; align-items:baseline; gap:7px; translate:-50% calc(var(--ring) * 1.44); } [data-theme='nomad'] .wz-table[data-table='bare'] .wz-table-mid{ flex-direction:column; align-items:center; } [data-theme='nomad'] .is-camp{ -webkit-mask-image:linear-gradient(transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image:linear-gradient(transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+/* NO CIRCLE YET: the three doors stand in the middle in every look, where the circle will be. In Nomad and Fugue they hung under the fire's place, on her own sheet, and two of the three were behind it; in Flux the hub's outline ran through them
+   (Fable, Jan 2, 2027). Nobody has lit Nomad's fire, so its heart is dark until she starts one */
+[data-theme='nomad'] .wz-table[data-table='bare'] .wz-table-mid{ translate:-50% -50%; }
+[data-theme='nomad'] .wz-table[data-table='bare'] .is-camp{ opacity:.8; -webkit-mask-image:radial-gradient(circle, transparent 84px, #000 168px), linear-gradient(transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image:radial-gradient(circle, transparent 84px, #000 168px), linear-gradient(transparent, #000 34px, #000 calc(100% - 34px), transparent); -webkit-mask-composite:source-in; mask-composite:intersect; }
+[data-theme='flux'] .wz-table[data-table='bare'] .is-hub .is-core{ display:none; }
 [data-theme='nomad'] .wz-table-mid :is(span, b){ font-size:clamp(15px, 1.9cqw, 17px); } [data-theme='nomad'] .wz-table-mid b{ font-weight:600; }
 [data-theme='nomad'] .wz-circle :is(.wz-table-name h2, .wz-page-side h2, .wz-circle-win h2){ font-weight:600; letter-spacing:-.01em; } [data-theme='nomad'] .wz-sheet strong{ font-weight:600; }
 [data-theme='nomad'] :is(.wz-circle:not(:root[data-nomad-laid='night'] *), .wz-sheet:not(.is-blank)){ --c-hue-0:#9A4B26; --c-hue-1:#50692F; --c-hue-2:#2F6284; --c-hue-3:#7A5A14; --c-hue-4:#6D4878; --c-own:#4A3420; }

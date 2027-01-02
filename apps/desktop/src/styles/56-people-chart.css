@@ -34,7 +34,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-pc-chip .wz-pc-name{ font-size:max(12px, var(--sz-btn-words)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-pc-loop-part{ display:inline-flex; align-items:center; gap:14px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-pc-loop-arrow{ flex:none; width:var(--pc-arrow); height:calc(var(--pc-arrow) * 20 / 34); fill:none; stroke:#7fb069; stroke-width:1.6; }
-[data-theme='machina'][data-room='light'] .wz-pc-loop-arrow, [data-theme='nomad'][data-nomad-room='light'] .wz-pc-loop-arrow, [data-theme='plateau'][data-arbor2-room='day'] .wz-pc-loop-arrow{ stroke:#256238; }
+[data-theme='machina'][data-machina2-room='light'] .wz-pc-loop-arrow, [data-theme='nomad'][data-nomad-room='light'] .wz-pc-loop-arrow, [data-theme='plateau'][data-arbor2-room='day'] .wz-pc-loop-arrow{ stroke:#256238; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-pc-loop-words{ color:var(--text-mid); font-size:max(12px, var(--sz-btn-words)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-pc-houses{ flex:none; display:flex; align-items:flex-start; gap:var(--pc-column-gap); min-width:max-content; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-pc-column{ display:flex; flex-direction:column; gap:8px; width:var(--pc-column); }
