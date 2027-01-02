@@ -134,19 +134,25 @@ await withHarness(async (app) => {
   await app.typeKeys('A first word on a new page');
   await sleep(1200);
   const rows = ((await app.localJSON('writer-studio-journal-entries')) || []).filter((r) => r.id !== 'sb-old');
-  ok('N: a page BORN by its first word carries pageSettings.size = 11', rows.length === 1 && rows[0].pageSettings && rows[0].pageSettings.size === 11, JSON.stringify(rows.map((r) => r.pageSettings && r.pageSettings.size)));
+  // SUCCESSOR (FIX, Jan 2: L139B, a new Page is born at 14 in Arbor, 13 in Flux, 12 in the other looks; this part of the file stands in Arbor). The old line:
+//>   ok('N: a page BORN by its first word carries pageSettings.size = 11', rows.length === 1 && rows[0].pageSettings && rows[0].pageSettings.size === 11, JSON.stringify(rows.map((r) => r.pageSettings && r.pageSettings.size)));
+  ok('N: a page BORN by its first word in Arbor carries pageSettings.size = 14', rows.length === 1 && rows[0].pageSettings && rows[0].pageSettings.size === 14, JSON.stringify(rows.map((r) => r.pageSettings && r.pageSettings.size)));
   const newPx = await edPx(app);
   await app.evalJs("location.hash = '#/page/sb-old'");
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'old page' });
   await sleep(500);
   const oldPx = await edPx(app);
-  ok(`N: the new page renders at 11 and the old at 12 (${newPx}px vs ${oldPx}px)`, newPx && oldPx && Math.abs(oldPx / newPx - 12 / 11) < 0.02, `${newPx} / ${oldPx}`);
+  // SUCCESSOR (FIX, Jan 2: L139B, a new Page is born at 14 in Arbor, 13 in Flux, 12 in the other looks; this part of the file stands in Arbor). The old line:
+//>   ok(`N: the new page renders at 11 and the old at 12 (${newPx}px vs ${oldPx}px)`, newPx && oldPx && Math.abs(oldPx / newPx - 12 / 11) < 0.02, `${newPx} / ${oldPx}`);
+  ok(`N: the new Arbor page renders at 14 and the old at 12 (${newPx}px vs ${oldPx}px)`, newPx && oldPx && Math.abs(oldPx / newPx - 12 / 14) < 0.02, `${newPx} / ${oldPx}`);
   const caught = await app.evalJs("(() => { const f = window.wrizoCreateJournalPage; return f ? true : false; })()");
   void caught;
   await app.evalJs("window.wrizoCreateJournalPage()");
   const all = (await row(app, 'sb-old')) && ((await app.localJSON('writer-studio-journal-entries')) || []);
   const bare = all.filter((r) => r.id !== 'sb-old' && r.text === '');
-  ok('N: a journal / Catch page (createJournalPage with no seed) carries pageSettings.size = 11', bare.length === 1 && bare[0].pageSettings && bare[0].pageSettings.size === 11, JSON.stringify(bare.map((r) => r.pageSettings)));
+  // SUCCESSOR (FIX, Jan 2: L139B, a new Page is born at 14 in Arbor, 13 in Flux, 12 in the other looks; this part of the file stands in Arbor). The old line:
+//>   ok('N: a journal / Catch page (createJournalPage with no seed) carries pageSettings.size = 11', bare.length === 1 && bare[0].pageSettings && bare[0].pageSettings.size === 11, JSON.stringify(bare.map((r) => r.pageSettings)));
+  ok('N: a journal / Catch page (createJournalPage with no seed) carries pageSettings.size = 14 in Arbor', bare.length === 1 && bare[0].pageSettings && bare[0].pageSettings.size === 14, JSON.stringify(bare.map((r) => r.pageSettings)));
  } catch (e) { ok('driver ran to a verdict', false, String((e && e.stack) || e)); }
 }).catch((e) => { ok('harness ran to a verdict', false, String((e && e.stack) || e)); });
 
