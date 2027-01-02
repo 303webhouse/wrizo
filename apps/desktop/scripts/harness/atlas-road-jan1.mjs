@@ -26,7 +26,7 @@ const DIFFER = (a, b) => `(async () => { const get = async (blob) => { const bmp
 await hand('ATLAS-ROAD-JAN1', 7, async (k) => {
   const { app, ev, ok } = k;
   await k.window(2046, 1003); await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await k.fresh();
-  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.5 };' });
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoAtlasSize = { tw: 512, jw: 256, ratio: 0.5, draws: 2500 };' });
   const did = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'), own = { createdAt: '${AT}', source: 'page', origin: 'project', projectId: set.id }; window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'rd-page', text: 'The harbor book.', ...own }); window.wrizoCreateJournalPage({ id: 'rd-people', text: 'People', pageType: 'board', ...own, boxes: ${J(PEOPLE)} });
     window.wrizoCreateJournalPage({ id: 'rd-map', text: 'Map', pageType: 'board', ...own, boxes: ${J(MAP.boxes)}, strokes: ${J(MAP.strokes)} }); window.wrizoCreateJournalPage({ id: 'rd-time', text: 'Timeline', pageType: 'board', ...own, boxes: ${J(TIME)} }); window.wrizoFlushNow(); return d.id; })()`);
@@ -56,7 +56,7 @@ await hand('ATLAS-ROAD-JAN1', 7, async (k) => {
 
   const c = await ev("(() => { const r = document.querySelector('[data-split-atlas] canvas').getBoundingClientRect(); return [r.left + r.width * 0.4, r.top + r.height * 0.5]; })()");
   await ev(`(() => { const s = window.wrizoAtlas.stage; s.nearer(1.7, ${c[0]}, ${c[1]}); s.dirty = true; return null; })()`); await sleep(1200); const near = await road();
-  await ev("window.wrizoAtlas.stage.stand('3d'); null"); await sleep(2600); const up = await road(); await k.shot('road-up');
+  await ev("window.wrizoAtlas.stage.stand('3d'); null"); await soft('window.wrizoAtlas.stage.view.cam.tilt > 0.4', 'the map stands up', 90000); await sleep(1500); const up = await road(); await k.shot('road-up');
   ok('R3 each ring stands round its place, and goes with it when she comes nearer and when the map stands up', [r2, near, up].every((r) => r.stops.length === 3 && r.stops.every((s) => s.round && s.over)) && J(near.stops.map((s) => s.at)) !== J(r2.stops.map((s) => s.at)) && up.cam[3] > 0.3, { off: [r2, near, up].map((r) => r.stops.filter((s) => !s.round || !s.over)), at: [r2, near, up].map((r) => r.stops.map((s) => s.at)), cam: up.cam });
   await ev("window.wrizoAtlas.stage.stand('2d'); null"); await sleep(1600);
 

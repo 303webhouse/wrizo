@@ -11,7 +11,7 @@ export interface Road { ways: readonly RoadWay[]; stops: readonly RoadStop[]; /*
 /** what the stage lends: a place on the map, a point of it on the screen, and whether the land hides it */
 export interface RoadGround { /** where a place stands, how far its ground reaches, and how far its sign stands up on the screen */ at: (id: string) => { x: number; y: number; reach: number; tall: number } | null; screen: (x: number, y: number) => Pt; hidden: (x: number, y: number) => boolean }
 
-export const DRAW_MS = 950;
+export const DRAW_MS = 950;   // (the checks draw it slowly, as they draw the map small: a computer without a graphics chip shows a picture a second)
 const STEP = 0.011, LINE = 0.0085, NS = 'http://www.w3.org/2000/svg';
 const el = (tag: string, at: Record<string, string | number> = {}, text?: string): SVGElement => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, String(v)); if (text !== undefined) e.textContent = text; return e; };
 const f = (v: number): string => v.toFixed(1), dot = ([x, y]: Pt): string => `${f(x)} ${f(y)}`;
@@ -37,6 +37,7 @@ function along(way: RoadWay, a: { x: number; y: number }, b: { x: number; y: num
 export class RoadLayer {
   readonly under = el('g', { 'data-follow-road': '', class: 'wz-follow-road atlas-road' }); readonly over = el('g', { 'data-follow-stops': '', class: 'wz-follow-stops atlas-road' });
   private ways: { way: RoadWay; marks: Mark[] | null; of: string; paths: { foot: SVGElement[]; ship: SVGElement[]; far: SVGElement }; head: SVGElement; words: SVGElement | null }[] = []; private stops: { stop: RoadStop; all: SVGElement; rings: SVGElement[]; badges: SVGElement }[] = [];
+  private readonly ms = (window as unknown as { wrizoAtlasSize?: { draws?: number } }).wrizoAtlasSize?.draws ?? DRAW_MS;
   constructor(readonly road: Road) {
     for (const g of [this.under, this.over]) { g.dataset.look = road.look; if (road.night) g.dataset.night = ''; if (road.square) g.dataset.square = ''; }
     for (const way of road.ways) {
@@ -59,7 +60,7 @@ export class RoadLayer {
   wayOf(step: number, on: RoadGround): readonly Pt[] { const w = this.ways.find((v) => v.way.step === step), a = w && on.at(w.way.from), b = w && on.at(w.way.to); if (!w || !a || !b) return []; return [[a.x, a.y], [b.x, b.y], ...(w.way.parts ?? []).flatMap((p) => p.pts)]; }
   /** Lays it where it stands now. True while a way is still drawing itself. */
   place(on: RoadGround, now: number): boolean {
-    const { road } = this, grown = Math.min(1, Math.max(0, (now - road.since) / DRAW_MS)); let more = false;
+    const { road } = this, grown = Math.min(1, Math.max(0, (now - road.since) / this.ms)); let more = false;
     for (const w of this.ways) {
       const { way, paths, head, words } = w, a = on.at(way.from), b = on.at(way.to), mine = road.drawing === way.step; let foot = '', ship = '', dim = '', last: Pt | null = null, mid: Pt | null = null;
       if (a && b && way.parts !== undefined) {
