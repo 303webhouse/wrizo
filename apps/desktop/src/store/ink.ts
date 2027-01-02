@@ -259,6 +259,11 @@ export function inkColorOf(ink: StrokeInk): string {
   return token(`--ink-${ink}`, DEFAULT_INK_HEX);
 }
 
+/** The four inks as they are on light paper, whatever room the app is in: in Fugue by night, and on a phone in the dark, --ink-walnut is a light ink, and a drawing that goes out on white, or stands on its own paper, was painted light on light (Fable, Jan 1, 2027). */
+const PAPER_INKS: Record<StrokeInk, string> = { walnut: DEFAULT_INK_HEX, iron: '#39414A', oxblood: '#6B1F1C', sea: '#17454E' };
+/** the same strokes with their color said outright; one she chose herself stays */
+export const inkedAs = (strokes: readonly Stroke[], inks: Record<StrokeInk, string> = PAPER_INKS): Stroke[] => strokes.map((s) => (s.eraser || hexOf(s) ? s : { ...s, hex: inks[s.ink as StrokeInk] ?? inks.walnut }));
+
 // The colour a given stroke paints in: its own ink when it named one this
 // build recognises, otherwise the theme's default pen (`fallback`, which every
 // caller supplies as inkColor()). An unrecognised name falls to the default

@@ -65,8 +65,9 @@ export function StepHelp({ box, faceSelector = '.board-text', openOnce = false, 
       if (turned) host.style.transform = '';
       const size = 18;
       if (!end) { setAt({ left: 8, top: 6 }); return; }
-      const left = Math.min(end.right - hostRect.left + 6, hostRect.width - size - 4);
-      const top = end.top - hostRect.top + (end.height - size) / 2;
+      // a name as wide as its note leaves no room after it: there the "?" stands in the note's lower right corner, never on a letter (FIX, Jan 1: a Board of a preset with one note gone)
+      const k = hostRect.width / (host.offsetWidth || hostRect.width) || 1, W = hostRect.width / k, H = hostRect.height / k, wide = btn.offsetWidth || size;   // (the Board's own zoom: read on the screen, set in the note's measure)
+      const past = (end.right - hostRect.left) / k + 6, full = past + wide > W - 2, left = full ? W - wide - 6 : past, top = full ? H - size - 5 : (end.top - hostRect.top + end.height / 2) / k - size / 2;
       setAt((prev) => (prev && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.top - top) < 0.5 ? prev : { left, top }));
     };
     place();

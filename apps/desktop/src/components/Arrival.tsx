@@ -36,6 +36,13 @@ import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from
 export type ArrivalAuthState = 'loading' | 'anon' | 'authed';
 type Stage = 'doors' | 'signin' | 'account' | 'forgot' | 'reset';
 
+// The two places a sign-in can take her back to: the phone's companion (/m/'s Sign In arrives as /?back=m, mobile/Companion.tsx) and Read's ask (/?back=read, apps/server/src/signerSignIn.ts, which keeps the ask itself).
+// Only these two values, each to its one fixed address; nothing is saved.
+const returnTo = (): '/m/' | '/oauth/resume' | null => {
+  const b = new URLSearchParams(window.location.search).get('back');
+  return b === 'm' ? '/m/' : b === 'read' ? '/oauth/resume' : null;
+};
+
 export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser, road?: Road) => Promise<boolean> }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
@@ -51,7 +58,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   // THE INTAKE'S ACCOUNT STEP (FIX piece E, behind ?intake=1): "Pick Your Theme ›" comes here asking for the account box, over the doors, with her words waiting. Both faces then take the intake's road.
   const [intakeFlow] = useState(() => INTAKE_GATE && !!(location.state as { intakeAccount?: boolean } | null)?.intakeAccount);
   // /m/'s Sign In (/?back=m) comes here asking for the sign-in box too: with the intake on, a phone's front would otherwise be that same button again
-  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : intakeFlow ? 'account' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin || new URLSearchParams(window.location.search).get('back') === 'm' ? 'signin' : 'doors'));
+  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : intakeFlow ? 'account' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin || returnTo() !== null ? 'signin' : 'doors'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -331,9 +338,10 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     // try/finally: whatever happens, the form is given back. A thrown request becomes the network line, not a stuck button.
     try {
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
-      // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
+      // /m/'s Sign In and Read's ask come here with a mark (returnTo): that sign-in takes her back where she came from
+      const back = returnTo();
       // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told. The one question about words written signed out is answered (or put away with Esc) BEFORE she leaves for /m/: whenKeptWordsSettled
-      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!(await onAuthed(res.user))) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
+      if (res.ok && res.user && back) { if (!(await onAuthed(res.user))) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace(back); return; }
       if (res.ok && res.user) {
         const kept = intakeFlow ? readIntake() : null;
         if (await onAuthed(res.user, intakeFlow ? 'intake' : undefined)) {
@@ -390,7 +398,14 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiRegister(email.trim(), password, name.trim(), inviteCode.trim(), adult));
       // B10.1 - a successful REGISTER is a first run on this device whatever the flag says (once per account).
-      if (res.ok && res.user && intakeFlow) {
+      // An account made on the way from Read goes back to Read's ask; words from the intake go in first, as they would anyway.
+      if (res.ok && res.user && returnTo() === '/oauth/resume') {
+        markRegistered(res.user.id);
+        if (!(await onAuthed(res.user, intakeFlow ? 'intake' : 'register'))) { setError(t('authNoRoom')); return; }
+        await whenKeptWordsSettled(res.user.id);
+        window.location.replace('/oauth/resume');
+      }
+      else if (res.ok && res.user && intakeFlow) {
         // the intake's road: her words go in as her first Page, unasked, on the page that took her first word (store/deviceWords.ts); after a reload it is the ordinary Create Account and the one question stands
         const kept = readIntake();
         if (!(await onAuthed(res.user, 'intake'))) setError(t('authNoRoom'));

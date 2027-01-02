@@ -24,7 +24,9 @@ try {
     await ev("location.hash = '#/page/pw-1'; null"); await app.reload();
     await until("!!document.querySelector('[data-reorg-rail] [data-category=reorg-projects]') && !document.querySelector('.wz-splash')", 'the rail', 30000); await sleep(900);
     if (!(await ev("!!document.querySelector('.wz-reorg-projects')"))) await click('[data-reorg-rail] [data-category=reorg-projects]', 800);
-    await click('[data-new=project]', 900); await click('[data-guide] [data-guide-option=research]'); await click('[data-guide] [data-guide-option=paper]'); await click('[data-guide] [data-guide-start]', 2500);
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> await click('[data-new=project]', 900); await click('[data-guide] [data-guide-option=research]'); await click('[data-guide] [data-guide-option=paper]'); await click('[data-guide] [data-guide-start]', 2500);
+    await click('[data-new=project]', 900); await click('[data-project-guide]', 600); await click('[data-guide] [data-guide-option=research]'); await click('[data-guide] [data-guide-option=paper]'); await click('[data-guide] [data-guide-start]', 2500);
     await until("!!document.querySelector('[data-template-pick=mla]')", 'the styles');
 
     const FACE = "(e) => { const c = getComputedStyle(e); return [c.fontFamily, c.fontSize, c.lineHeight].join(' | '); }";

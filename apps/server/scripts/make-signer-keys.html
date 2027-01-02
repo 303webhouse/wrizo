@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Wrizo: the sign-in's keys</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #1c1c1c; background: #fff; line-height: 1.5; }
+  h1 { font-size: 1.3rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; }
+  h3 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+  button { font: inherit; padding: .5rem 1rem; cursor: pointer; }
+  input[type=text] { font: inherit; width: 100%; padding: .4rem; box-sizing: border-box; }
+  code { display: block; font-size: .95rem; background: #f2f2f2; padding: .6rem .75rem; user-select: all; word-break: break-all; }
+  .quiet { color: #555; }
+  .warn { border-left: 4px solid #8a2b00; padding-left: .75rem; }
+</style>
+</head>
+<body>
+<h1>Wrizo: make the sign-in's keys</h1>
+<p>This page makes the keys that let Wrizo Read trust who you are, here on your computer. It sends nothing anywhere and keeps nothing. Close the tab when you are done and it is gone.</p>
+
+<p><label for="address">Wrizo Read's address (starts with https://, nothing after the site name)</label><br>
+<input type="text" id="address" autocomplete="off" spellcheck="false"></p>
+<p><label><input type="checkbox" id="real"> This is Read's real site, not its test site</label></p>
+<p><button id="make" type="button">Make everything (the first time)</button>
+<button id="add" type="button">Add another Read (keeps your keys)</button></p>
+<p id="bad" hidden>That is not an address this page can use. It looks like https://name.example, with nothing after it.</p>
+
+<div id="made" hidden>
+  <h2>For Wrizo</h2>
+  <p class="quiet">Click a gray box once to select all of it, then copy.</p>
+  <div id="first" hidden>
+    <h3>SIGNER_ISSUER</h3>
+    <code id="issuer"></code>
+    <h3>SIGNER_KEY</h3>
+    <code id="key"></code>
+    <h3>SIGNER_ID_SECRET</h3>
+    <code id="idsecret"></code>
+    <p class="warn"><b>This one can never change.</b> It is what keeps you the same person in Read, and every writer with you: change it and everyone becomes somebody new there. Save a copy in your password manager.</p>
+  </div>
+  <h3 id="clientname"></h3>
+  <code id="client"></code>
+
+  <h2>For Wrizo Read</h2>
+  <h3>IDENTITY_ISSUER</h3>
+  <code id="rissuer"></code>
+  <h3>IDENTITY_CLIENT_ID</h3>
+  <code id="rid"></code>
+  <h3>IDENTITY_CLIENT_SECRET</h3>
+  <code id="rsecret"></code>
+  <h3>PUBLIC_BASE_URL</h3>
+  <code id="rbase"></code>
+  <p class="quiet">Read also needs READ_SIGNIN set to the word wrizo. That one goes last: your sheet says when.</p>
+  <p class="quiet">Never paste any of these into a chat, to Claude or to anyone.</p>
+</div>
+
+<script>
+// ---- makes ----
+var ISSUER = 'https://writer-studio-app-production.up.railway.app';
+
+function b64(bytes) {
+  var s = '';
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function random32() { return b64(crypto.getRandomValues(new Uint8Array(32))); }
+
+// an https address and nothing after the host, or null
+function readAddress(text) {
+  var a = String(text).trim().replace(/\/+$/, '').toLowerCase();
+  return /^https:\/\/[a-z0-9.-]+(:\d+)?$/.test(a) ? a : null;
+}
+
+// one Read: its id, its secret (typed into Read), and the line Wrizo keeps, which holds only the secret's fingerprint
+async function makeClient(address, real) {
+  var secret = random32();
+  var hash = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
+  var id = real ? 'wrizo-read' : 'wrizo-read-staging';
+  var line = JSON.stringify({ id: id, secretHash: hash, returnTo: [address + '/api/v1/auth/callback'], eventsTo: address + '/api/v1/events/account-deleted', api: address });
+  return { id: id, secret: secret, name: 'SIGNER_CLIENT_' + (real ? 2 : 1), line: line };
+}
+
+// Wrizo's own: the signing key, and the secret her id in Read is worked out from
+async function makeKeys() {
+  var pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  var k = await crypto.subtle.exportKey('jwk', pair.privateKey);
+  return { key: JSON.stringify({ kty: 'EC', crv: 'P-256', x: k.x, y: k.y, d: k.d }), idSecret: random32() };
+}
+
+// ---- page ----
+function el(id) { return document.getElementById(id); }
+
+async function press(everything) {
+  var address = readAddress(el('address').value);
+  el('bad').hidden = !!address;
+  el('made').hidden = true;
+  el('first').hidden = true;
+  ['issuer', 'key', 'idsecret', 'clientname', 'client', 'rissuer', 'rid', 'rsecret', 'rbase'].forEach(function (id) { el(id).textContent = ''; });
+  if (!address) return;
+  var client = await makeClient(address, el('real').checked);
+  if (everything) {
+    var keys = await makeKeys();
+    el('issuer').textContent = ISSUER;
+    el('key').textContent = keys.key;
+    el('idsecret').textContent = keys.idSecret;
+    el('first').hidden = false;
+  }
+  el('clientname').textContent = client.name;
+  el('client').textContent = client.line;
+  el('rissuer').textContent = ISSUER;
+  el('rid').textContent = client.id;
+  el('rsecret').textContent = client.secret;
+  el('rbase').textContent = address;
+  el('made').hidden = false;
+}
+
+el('make').addEventListener('click', function () { return press(true); });
+el('add').addEventListener('click', function () { return press(false); });
+</script>
+</body>
+</html>

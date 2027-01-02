@@ -123,7 +123,9 @@ const rules = (w) => {
 }
 // the door itself draws on canvases, and reads and keeps nothing: no store, no storage, no network
 {
-  const door = src('studio/map/looks/pageMap.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  // (L139, Fable, Jan 1: the door's drawing stands in pageDraw.ts, and all of her land is drawn in pageWhole.ts: the three are read as one)
+  //> const door = src('studio/map/looks/pageMap.ts').replace(…)
+  const door = ['pageMap', 'pageDraw', 'pageWhole'].map((f) => src(`studio/map/looks/${f}.ts`)).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const kept = [/localStorage/, /sessionStorage/, /indexedDB/, /persistence/, /\/store\/(?!ink')/, /\bfetch\(/, /XMLHttpRequest/, /sendBeacon/].filter((re) => re.test(door));
   ok(door.includes('renderStroke') && kept.length === 0, 'P10 the door reads and saves nothing: no store but the ink drawing, no storage, no network', kept.join(' '));
 }

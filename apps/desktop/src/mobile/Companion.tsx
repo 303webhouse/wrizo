@@ -53,6 +53,7 @@ import type { Box, Stroke } from '../types';
 import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
 import { fileUrl, startFiles } from '../store/files';
+import { nameOfFigure } from '../store/ownPicture';
 import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
 import { sendPhoto, sendWaiting, waitingNotes, writeNote, keptNote } from './sendNote';
@@ -702,7 +703,7 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
     let live = true, url = '';
     const w = JSON.parse(wish) as NonNullable<typeof map>;
     void import('../studio/map/looks/pageMap').then(async (m) => {
-      const made = await m.pageMap({ ...w, inches: m.pageMapInches(6.5, 9, w.turned) });
+      const made = await m.pageMap({ ...w, inches: m.pageMapInches(6.5, 9, w.turned, w.ratio), near: 1.9 });
       if (live && made && picture.current) { url = URL.createObjectURL(made.png); picture.current.src = url; }
     });
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
@@ -722,7 +723,7 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
   useEffect(() => {
     let live = true;
     for (const img of body.current?.querySelectorAll<HTMLImageElement>('img[data-fig-file]') ?? []) {
-      void fileUrl(`file:${img.dataset.figFile}`).then((url) => { if (!live) return; if (url) img.src = url; else img.replaceWith(img.dataset.figMissing ?? ''); });
+      void fileUrl(nameOfFigure(img.dataset.figFile!)).then((url) => { if (!live) return; if (url) img.src = url; else img.replaceWith(img.dataset.figMissing ?? ''); });
     }
     return () => { live = false; };
   }, [html, marked]);
@@ -843,7 +844,7 @@ function Board({ t, words, route, waiting, onAdd, anew }: { t: T; words: Words; 
         <div className="mc-aloud"><PhonePlay key={`play-${b.id}`} t={t} cards={liveBoxes(b.boxes)} name={boardName(b, words.untitled)} />{cards.length + mine.length > 0 && <PhoneShare key={b.id} t={t} whole name={boardName(b, words.untitled)} target={() => room.current} />}</div>
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
         {/* her land stands as a picture (PhoneLand), which says for itself where it can't be drawn; her drawing is still the computer's */}
-        <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} />
+        <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} strokes={b.strokes} />
         <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes)).filter((word) => word !== 'mobileLandThere')} />
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
           {cards.map((c) => { const face = anew ? pictureOf(liveBoxes(b.boxes), c) : null; return face ? (

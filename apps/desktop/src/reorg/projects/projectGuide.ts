@@ -66,3 +66,12 @@ export function projectTree(live: GuideLive = LIVE): GuideQuestion {
 export const TILE_HINT: Readonly<Record<string, GuideTermId>> = {
   worldbuilding: 'guideProjHintWorldbuilding', research: 'guideProjHintResearch', 'column-blog': 'guideProjHintColumnBlog', class: 'guideProjHintClass', serial: 'guideProjHintSerial', collection: 'guideProjHintCollection',
 };
+
+/** THE ONE QUESTION TWO TYPES ASK, for the gallery (reorg/newWindow/ProjectNew.tsx): a Novel's "What Do You Have So Far?", which picks the Plan cards, and a TV Series' "Half-Hour or Hour?", which picks the pilot's Page. The same table the Guide walks. `first`: the
+ *  answer that stands until she picks another. */
+export interface PlanAsk { word: GuideTermId; first: string; answers: { id: string; word: GuideTermId; structure: string | null; pilot: string | null }[] }
+export function planAnswers(typeId: string, live: GuideLive = LIVE): PlanAsk | null {
+  if (typeId === 'novel') return { word: 'guideQSoFar', first: 'nothing', answers: STORY_SO_FAR.flatMap((s) => { const plan = s.plan === null ? { ok: true, structure: null } : resolvePlan(s.plan, s.alt, live); return plan.ok ? [{ id: s.id, word: s.word, structure: plan.structure, pilot: null }] : []; }) };
+  if (typeId === 'tv-series') return { word: 'guideProjQHalfHour', first: 'half', answers: [{ id: 'half', word: 'guideProjAnsHalfHour', structure: null, pilot: 'tv-half-hour' }, { id: 'hour', word: 'guideProjAnsHour', structure: null, pilot: 'tv-hour' }] };
+  return null;
+}

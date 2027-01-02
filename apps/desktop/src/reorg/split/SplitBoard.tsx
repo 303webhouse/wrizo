@@ -128,7 +128,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h' | 'z' | 'color' | 'locked')[] | 'made' | 'gone'; /** an act that takes itself back */ back?: (now: Box[]) => Box[]; tick?: Ticked; map?: { undo: Done['undo']; gone: readonly string[] } };   // `map`: an act on the new map, which takes itself back
 
 // `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
-export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet, plain }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; /** today's drawing for now: a person's road stands on it */ plain?: boolean; onOpenCard?: (boxId: string) => void }) {
+export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -161,8 +161,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
-  const atlas = atlasOn() && !plain && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(trueLook(tryLook ?? mapRecord?.look, theme)) : null;
-  const inside = !plain && view === 'open' && editable && namedKindOf(cur) === 'inside', insideMeta = inside ? liveBoxes(cur.boxes ?? []).find((b) => b.kind === 'board-meta')?.inside : undefined;
+  const atlas = atlasOn() && view === 'open' && editable && (mapOnly || namedKindOf(cur) === 'map') && !sceneKind(mapRecord?.held) ? atlasLook(trueLook(tryLook ?? mapRecord?.look, theme)) : null;
+  const inside = view === 'open' && editable && namedKindOf(cur) === 'inside', insideMeta = inside ? liveBoxes(cur.boxes ?? []).find((b) => b.kind === 'board-meta')?.inside : undefined;
   const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
@@ -709,7 +709,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       </div>
       {atlas ? (
         <div ref={mapRef} className="wz-split-board-wrap wz-split-atlas" data-split-atlas="">
-          <Suspense fallback={null}><Atlas key={id} scoped room={mapOnly} quiet={quiet} own={atlas === atlasLook(trueLook(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
+          <Suspense fallback={null}><Atlas key={id} board={id} scoped room={mapOnly} quiet={quiet} own={atlas === atlasLook(trueLook(undefined, theme))} boxes={mapBoxes} strokes={mapStrokes} now={() => ({ boxes: storedLive(), strokes: getJournalEntry(id)?.strokes ?? [] })} keep={keepMap} look={atlas} view={mapRecord?.view ?? '2d'}
             night={!!darkSheetInk(mapRef.current)} open={openSign} undo={undo} canUndo={undoRef.current.length > 0} busy={!!popupId} newCard={() => { const at = atlasSpot.current?.(newCardW(storedLive(), W || LEAST_W), NEW_CARD_H); makeCard(at?.x ?? 0.42, at?.y ?? 0.2); }} spot={atlasSpot} pinName={(entryId) => boardName(getJournalEntry(entryId)?.text ?? '', '')} zTop={1}
             title={boardName(cur.text ?? '', '')} flat={false} onSheet={noop} onPicture={(make) => { atlasShot.current = make; }}
             rename={(next) => { const live = getJournalEntry(id), name = next.trim(); if (live && name && name !== fullBoardName(live.text, '')) { patchJournalEntry(id, name, {}); bump(); } }} /></Suspense>

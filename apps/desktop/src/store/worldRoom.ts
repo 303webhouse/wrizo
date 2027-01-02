@@ -13,6 +13,7 @@ import { isPictureField } from './peoplePickers';
 import { placeKindId } from './studioFind';
 import { walkOrder } from './walk';
 import { promptToShow } from './guided';
+import { isOwnPicture, pictureOfSlot } from './ownPicture';
 
 // THE WORLD ROOM'S READING (PRESETS-B; Fable, Dec 23, 10:24 am item 3; world-room-build-brief-dec23.md sections 1 and 2). Pure, and no screen asks it yet. One table, three things on it, each one of her
 // Project's own Boards, never a copy. Which Board stands where is worked out here from what each Board is and then her order, and is never saved. Nothing here writes; nothing is guessed from her words.
@@ -92,7 +93,7 @@ const cardsById = (boards: readonly WorldBoard[]) => {
 const pictureOf = (card: Box, at: ReturnType<typeof cardsById>): string | undefined => {
   for (const [field, v] of Object.entries(card.fields ?? {})) {
     if (!isPictureField(field)) continue;
-    const file = at(v)?.card.file;
+    const file = pictureOfSlot(v, () => at(v)?.card);
     if (file) return file;
   }
   return undefined;
@@ -122,7 +123,7 @@ export function peopleRows(board: WorldBoard, boards: readonly WorldBoard[]): Pe
   const toHouse = new Set(['house', ...kindsOn(boxes).flatMap((k) => k.fields).filter((f) => f.to === 'house' && !f.hidden).map((f) => f.id)]);
   return walkOrder(boxes).filter((c) => !!c.cardKind && persons.has(c.cardKind)).map((card) => {
     const row: PersonRow = rowOf(card, at);
-    if (isKept(card.fields?.portrait)) row.kept = card.fields?.portrait;
+    if (isKept(card.fields?.portrait) && !isOwnPicture(card.fields?.portrait)) row.kept = card.fields?.portrait;
     const born = card.fields?.born;
     if (typeof born === 'string' && born.trim()) row.born = born.trim();
     for (const [field, v] of Object.entries(card.fields ?? {})) {

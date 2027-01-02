@@ -62,6 +62,8 @@ const TYPES = [
   {"id": "job-search", "path": ["more", "grant", "job"], "auto": false, "line": "Job Search · new · for applications you adapt", "pages": [["Cover Letter", "Why this role, why you, the ask"], ["Bio", "A short one and a long one"]], "boards": []},
 ];
 const TOTAL = TYPES.length;
+// what the type is for, with a capital: the Project is named for its type here (Fable, Jan 1)
+const lineNow = (was) => { const l = was.split(' · ')[2]; return l[0].toUpperCase() + l.slice(1); };
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1400)}]`}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -95,7 +97,9 @@ let DRAWERS = '';   // written inside the run, after the seams are up (item141, 
 async function start(app, path) {
   const had = new Set((await app.evalJs(DRAWERS)).map((d) => d.id));
   await openProjects(app);
-  const steps = [await press(app, '[data-new=project]', 800)];
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> const steps = [await press(app, '[data-new=project]', 800)];
+  const steps = [await press(app, '[data-new=project]', 800), await press(app, '[data-project-guide]', 600)];
   for (const sel of path) steps.push(await press(app, sel, 700));
   steps.push(await press(app, '[data-guide] [data-guide-start]', 2500));
   const made = (await app.evalJs(DRAWERS)).find((d) => !had.has(d.id));
@@ -129,8 +133,12 @@ await withHarness(async (app) => {
     if (!t.auto && made.id !== 'none' && !room) { const l = await look(app, made.id); room = l.room; how = 'first look from its row'; }
     const arrivedRight = t.auto ? !!made.room && made.room.id === made.id : made.room === null;
     ok(`${t.id}: ${t.auto ? 'opens by itself' : 'arrives with no screen; the first look from its row'} with its line and each card's`,
-      made.pressed && made.id !== 'none' && arrivedRight && !!room && room.line === t.line && room.foot === null && room.tip === null && same(room.pages, t.pages) && same(room.boards, t.boards) && room.boardsHead === (t.boards.length > 0),
-      { how, pressed: made.pressed, atArrival: made.room, room, want: { line: t.line, pages: t.pages, boards: t.boards } });
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+      //> made.pressed && made.id !== 'none' && arrivedRight && !!room && room.line === t.line && room.foot === null && room.tip === null && same(room.pages, t.pages) && same(room.boards, t.boards) && room.boardsHead === (t.boards.length > 0),
+      made.pressed && made.id !== 'none' && arrivedRight && !!room && room.line === lineNow(t.line) && room.foot === null && room.tip === null && same(room.pages, t.pages) && same(room.boards, t.boards) && room.boardsHead === (t.boards.length > 0),
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+      //> { how, pressed: made.pressed, atArrival: made.room, room, want: { line: t.line, pages: t.pages, boards: t.boards } });
+      { how, pressed: made.pressed, atArrival: made.room, room, want: { line: lineNow(t.line), pages: t.pages, boards: t.boards } });
     await shut(app);
   }
   return checks;

@@ -72,7 +72,9 @@ async function notes(app) {
 // the Game answer behind "Something Else" in the Projects guide. `tiles` is the control: the guide is open.
 async function game(app) {
   if (!(await has(app, '.wz-reorg-projects'))) await press(app, '[data-reorg-rail] [data-category="reorg-projects"]', 900);
-  const a = await press(app, '[data-new=project]', 900);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> const a = await press(app, '[data-new=project]', 900);
+  const a = await press(app, '[data-new=project]', 900); await press(app, '[data-project-guide]', 700);
   const b = await press(app, '[data-guide] [data-guide-more]', 600);
   return { a, b, ...(await app.evalJs("(() => { const t = [...document.querySelectorAll('[data-guide][data-guide-kind-of=projects] [data-guide-option]')].map((e) => e.dataset.guideOption); return { tiles: t.length, game: t.includes('game') }; })()")) };
 }

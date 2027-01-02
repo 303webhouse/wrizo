@@ -49,7 +49,9 @@ const world = (spoil) => {
   const zoom = run(ZOOM, only('the plan of names'));
   const plan = run(PLAN, (p) => {
     if (p.endsWith('cardKinds')) return { kindsOn: () => [{ id: 'studio-place', name: 'Place', fields: [{ id: 'size', name: 'Size' }] }] };
-    if (p.endsWith('boardLand')) return { landRecord: (l) => l ?? null };
+    // SUCCESSOR (FIX, Jan 2: the signs’ plan asks the land how far it reaches now; the stand-in is the app’s own module, which is pure). The old line:
+    //> if (p.endsWith('boardLand')) return { landRecord: (l) => l ?? null };
+    if (p.endsWith('boardLand')) return { ...run('store/boardLand.ts', only('the land')), landRecord: (l) => l ?? null };
     if (p.endsWith('boxTombstones')) return { liveBoxes: (b) => b };
     if (p.endsWith('entryText')) return { plainLines: (text) => text.split('\n') };
     if (p.endsWith('cardTags')) return { tagsIn: () => [] };

@@ -71,7 +71,9 @@ const COURT = [
 
 const clickRail = async (app, category, panel) => { if (!(await has(app, panel))) await press(app, `[data-reorg-rail] [data-category=${category}]`, 800); };
 //> const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '.wz-reorg-projects [data-new="project"]'); await press(app, '[data-guide-mine]'); };
-const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+// SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?; My Presets has its door there). The old line, verbatim:
+//> const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-project-new] [data-new-mine]'); };
 //> const myBoards = async (app) => { await open(app, 'pi-loose'); await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); await press(app, '[data-new-kind="mine"]'); };
 const myBoards = async (app) => { await open(app, 'pi-loose'); await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); await newMine(app); };
 // pick a card by its name, then read its buttons

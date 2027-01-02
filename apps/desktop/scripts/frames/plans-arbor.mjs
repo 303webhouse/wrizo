@@ -38,6 +38,8 @@ const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('
 const guide = async (app) => {
   if (!(await app.evalJs("!!document.querySelector('.wz-reorg-projects')"))) await click(app, '[data-reorg-rail] [data-category="reorg-projects"]', 1100);
   await click(app, '[data-new=project]', 1100);
+  // SUCCESSOR (FIX, Jan 2: New Project is a gallery of pictures now (Fable, Jan 1); the Guide is behind its “Not Sure?”, so it is pressed on the way in)
+  await click(app, '[data-project-guide]', 1100);
   await click(app, '[data-guide] [data-guide-more]', 800);
 };
 const back = async (app, tab) => {

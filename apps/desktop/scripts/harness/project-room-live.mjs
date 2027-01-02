@@ -30,7 +30,9 @@ const STORE = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const 
 const ROOM = `(() => {
   const r = document.querySelector('[data-project-room]'); if (!r) return null;
   const text = (root, sel) => { const e = root.querySelector(sel); return e ? e.textContent.trim() : null; };
-  const group = (g) => { const s = r.querySelector('[data-room-group=' + g + ']'); if (!s) return null; return { head: text(s, '[data-room-head]'), cards: [...s.querySelectorAll('[data-room-card]')].map((c) => { const b = c.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { id: c.dataset.roomCard, name: text(c, '[data-room-card-name]'), tag: text(c, '[data-room-card-tag]'), line: text(c, '[data-room-card-line]'), count: text(c, '[data-room-card-count]'), words: text(c, '[data-room-card-words]'), list: [...c.querySelectorAll('[data-room-card-item]')].map((i) => i.textContent), seen: !!hit && c.contains(hit) }; }) }; };
+  // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+  //> const group = (g) => { const s = r.querySelector('[data-room-group=' + g + ']'); if (!s) return null; return { head: text(s, '[data-room-head]'), cards: [...s.querySelectorAll('[data-room-card]')].map((c) => { const b = c.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { id: c.dataset.roomCard, name: text(c, '[data-room-card-name]'), tag: text(c, '[data-room-card-tag]'), line: text(c, '[data-room-card-line]'), count: text(c, '[data-room-card-count]'), words: text(c, '[data-room-card-words]'), list: [...c.querySelectorAll('[data-room-card-item]')].map((i) => i.textContent), seen: !!hit && c.contains(hit) }; }) }; };
+  const group = (g) => { const s = r.querySelector('[data-room-group=' + g + ']'); if (!s) return null; return { head: text(s, '[data-room-head]'), cards: [...s.querySelectorAll('[data-room-card]')].map((c) => { const b = c.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { id: c.dataset.roomCard, name: text(c, '[data-room-card-name]'), picture: c.querySelector('.wz-pp-stand svg') ? 'board' : c.querySelector('.wz-sheets') ? 'sheet' : c.querySelector('.wz-room-words') ? 'words' : null, notes: c.querySelectorAll('.wz-shape-note').length, line: text(c, '[data-room-card-line]'), count: text(c, '[data-room-card-count]'), words: text(c, '[data-room-card-words]'), list: [...c.querySelectorAll('[data-room-card-item]')].map((i) => i.textContent), seen: !!hit && c.contains(hit) }; }) }; };
   const box = r.getBoundingClientRect(), rail = document.querySelector('[data-reorg-rail]'), rr = rail ? rail.getBoundingClientRect() : null;
   return { id: r.dataset.projectRoom, name: text(r, '[data-room-name]'), line: text(r, '[data-room-line]'), foot: text(r, '[data-room-foot]'), tip: text(r, '[data-room-tip]'), all: r.textContent, pages: group('pages'), boards: group('boards'), clearOfRail: !!rr && box.left >= rr.right - 1, fits: box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1 };
 })()`;
@@ -62,7 +64,9 @@ async function openFromRow(app, drawerId) {
 }
 async function startFromGuide(app, path) {
   await openProjects(app);
-  const steps = [await press(app, '[data-new=project]', 800)];
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> const steps = [await press(app, '[data-new=project]', 800)];
+  const steps = [await press(app, '[data-new=project]', 800), await press(app, '[data-project-guide]', 600)];
   for (const sel of path) steps.push(await press(app, sel, 700));
   steps.push(await press(app, '[data-guide] [data-guide-start]', 2500));
   return steps;
@@ -106,9 +110,15 @@ await withHarness(async (app) => {
   //>&& a.foot === 'No rules, monsters or settings from any published game.' && !/Lay Out|Session to Story/.test(a.all) && a.clearOfRail && a.fits,
   //>{ steps, room: a && { ...a, all: undefined } });
   ok('ARRIVE the Tabletop Campaign arrives with the room up: name, the type\'s line with "new", Pages · 4 and Boards · 5 in order with their tags and lines, the foot line and the Session to Story line; no Lay Out button',
-    steps.every((x) => x.pressed) && !!a && a.id === drawer.id && a.name === 'Tabletop Campaign' && a.line === 'Tabletop Campaign · new · for game masters, campaigns and one-shots'
-      && a.pages.head === 'Pages · 4' && J(a.pages.cards.map((c) => c.name)) === J(PAGE_NAMES) && J(a.pages.cards.map((c) => c.line)) === J(PAGE_LINES) && a.pages.cards.every((c) => c.tag === 'Page' && c.seen)
-      && a.boards.head === 'Boards · 5' && J(a.boards.cards.map((c) => c.name)) === J(BOARD_NAMES) && J(a.boards.cards.map((c) => c.line)) === J(BOARD_LINES) && a.boards.cards.every((c) => c.tag === 'Board' && c.seen)
+    // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+    //> steps.every((x) => x.pressed) && !!a && a.id === drawer.id && a.name === 'Tabletop Campaign' && a.line === 'Tabletop Campaign · new · for game masters, campaigns and one-shots'
+    steps.every((x) => x.pressed) && !!a && a.id === drawer.id && a.name === 'Tabletop Campaign' && a.line === 'For game masters, campaigns and one-shots'
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx); each Page is a sheet). The old line, verbatim:
+      //> && a.pages.head === 'Pages · 4' && J(a.pages.cards.map((c) => c.name)) === J(PAGE_NAMES) && J(a.pages.cards.map((c) => c.line)) === J(PAGE_LINES) && a.pages.cards.every((c) => c.tag === 'Page' && c.seen)
+      && a.pages.head === '4 Pages' && J(a.pages.cards.map((c) => c.name)) === J(PAGE_NAMES) && J(a.pages.cards.map((c) => c.line)) === J(PAGE_LINES) && a.pages.cards.every((c) => c.picture === 'sheet' && c.seen)
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx); each Board is its own picture). The old line, verbatim:
+      //> && a.boards.head === 'Boards · 5' && J(a.boards.cards.map((c) => c.name)) === J(BOARD_NAMES) && J(a.boards.cards.map((c) => c.line)) === J(BOARD_LINES) && a.boards.cards.every((c) => c.tag === 'Board' && c.seen)
+      && a.boards.head === '5 Boards' && J(a.boards.cards.map((c) => c.name)) === J(BOARD_NAMES) && J(a.boards.cards.map((c) => c.line)) === J(BOARD_LINES) && a.boards.cards.every((c) => c.picture === 'board' && c.seen)
       && a.foot === 'No rules, monsters or settings from any published game.' && a.tip === 'When a session is worth telling, open it in Session Notes and use Session to Story.' && !/Lay Out/.test(a.all) && a.clearOfRail && a.fits,
     { steps, room: a && { ...a, all: undefined } });
 
@@ -141,13 +151,21 @@ await withHarness(async (app) => {
     // SUPERSEDED (Fable, Dec 26, a Project's own list: the Room's line no longer says the Project's name). As it stood:
     //>   !!mine && !!mine.door && mine.door.label === 'Open the Project Room for Tabletop Campaign' && mine.door.tip === mine.door.label && mine.door.words === '' && !book
     !!mine && !!mine.door && mine.door.label === 'Open the Project Room' && mine.door.tip === mine.door.label && mine.door.words === '' && !book
-      && !!rowPress.pressed && !!later && later.line === 'Project' && later.foot === null && later.tip === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+      //> && !!rowPress.pressed && !!later && later.line === 'Project' && later.foot === null && later.tip === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
+      && !!rowPress.pressed && !!later && later.line === null && later.foot === null && later.tip === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
       && J(lc('pages').map((c) => c.name)) === J(PAGE_NAMES) && J(lc('boards').map((c) => c.name)) === J(BOARD_NAMES)
-      && J(lc('pages').map((c) => c.count)) === J(['6 Sections', '1 Section', '3 Sections', '4 Sections'])
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx); one Section and no Notes are not counted). The old line, verbatim:
+      //> && J(lc('pages').map((c) => c.count)) === J(['6 Sections', '1 Section', '3 Sections', '4 Sections'])
+      && J(lc('pages').map((c) => c.count)) === J(['6 Sections', null, '3 Sections', '4 Sections'])
       // SUCCESSOR (FIX, Jan 1: L137 calls a Card a Note). The old line:
       //> && lc('boards')[2]?.count === '0 Cards' && lc('boards')[3]?.count === '3 Cards' && lc('boards')[4]?.count === '4 Cards'
-      && lc('boards')[2]?.count === '0 Notes' && lc('boards')[3]?.count === '3 Notes' && lc('boards')[4]?.count === '4 Notes'
-      && J(lc('pages')[0]?.list.slice(0, 3)) === J(['The Pitch', 'Tone and Lines', 'The World in Brief']) && J(lc('boards')[3]?.list) === J(['Open Plots', 'Promises Made', 'Clocks Ticking']),
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx); no Notes are not counted). The old line, verbatim:
+      //> && lc('boards')[2]?.count === '0 Notes' && lc('boards')[3]?.count === '3 Notes' && lc('boards')[4]?.count === '4 Notes'
+      && lc('boards')[2]?.count === null && lc('boards')[3]?.count === '3 Notes' && lc('boards')[4]?.count === '4 Notes'
+      // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx); a Board's picture has a note for every note, and no list of names). The old line, verbatim:
+      //> && J(lc('pages')[0]?.list.slice(0, 3)) === J(['The Pitch', 'Tone and Lines', 'The World in Brief']) && J(lc('boards')[3]?.list) === J(['Open Plots', 'Promises Made', 'Clocks Ticking']),
+      && lc('pages')[0]?.picture === 'sheet' && lc('boards')[3]?.notes === 3 && lc('boards')[2]?.picture === 'board' && lc('boards')[2]?.notes === 0,
     { doors, rowPress, room: later && { ...later, all: undefined } });
   await app.key('Escape'); await sleep(500);
 
@@ -168,7 +186,9 @@ await withHarness(async (app) => {
   await openFromRow(app, drawer.id);
   const w = await app.evalJs(ROOM);
   const wNotes = w && w.pages.cards.find((c) => c.name === 'Session Notes');
-  ok('WORDS a Page card shows her first words once there are some, in place of the Section names', !!wNotes && !!wNotes.words && wNotes.words.startsWith('The bridge at Kell fell in the night') && wNotes.words.length < 80 && wNotes.list.length === 0, wNotes);
+  // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx); her first lines stand on the sheet as they are). The old line, verbatim:
+  //> ok('WORDS a Page card shows her first words once there are some, in place of the Section names', !!wNotes && !!wNotes.words && wNotes.words.startsWith('The bridge at Kell fell in the night') && wNotes.words.length < 80 && wNotes.list.length === 0, wNotes);
+  ok('WORDS a Page card shows her first words once there are some, in place of the Section names', !!wNotes && !!wNotes.words && wNotes.words.startsWith('The bridge at Kell fell in the night') && wNotes.picture === 'words' && wNotes.list.length === 0, wNotes);
 
   // ---------------------------------------------------------------- OPENS
   const threads = boardOf('Threads');

@@ -29,6 +29,7 @@ import { makeProjectFromPreset, useMyProjectPresets } from '../backMenu/myProjec
 
 // (only a press shows it: it waits in a file of its own, fetched by itself once the app is quiet; late-parts-dec26.mjs)
 const GuidePanel = later(9, () => import('../GuidePanel').then((m) => m.GuidePanel), (p) => p.onClose());
+const ProjectNew = later(8, () => import('../newWindow/ProjectNew').then((m) => m.ProjectNew), (p) => p.onClose());
 const PresetPicker = later(7, () => import('../backMenu/PresetPicker').then((m) => m.PresetPicker), (p) => p.onClose());
 
 // PROJECTS (frame R4): All projects with a count; + New project; her pinned Projects (in the order she pinned them), then the rest (in her
@@ -72,7 +73,8 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
   const rows = useRows();
   const memory = useRailMemory();
   const here = useWhereSheIs(subject.entry);
-  const [guideOpen, setGuideOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);   // New Project, as pictures (Fable, Jan 1)
+  const [guideOpen, setGuideOpen] = useState(false);   // its Not Sure?: the Guide
   const roomOn = useRoomOn();
   const { pathname } = useLocation();
   const theme = useTheme();
@@ -83,12 +85,12 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
   const [saved, setSaved] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const asked = useRef(newTick ?? 0);
-  useEffect(() => { if (newTick && newTick !== asked.current) { asked.current = newTick; setGuideOpen(true); } }, [newTick]);
+  useEffect(() => { if (newTick && newTick !== asked.current) { asked.current = newTick; setGalleryOpen(true); } }, [newTick]);
   const pinned = memory.pins.map((id) => rows.find((r) => r.id === id)).filter((r): r is RailProject => !!r);
   const rest = inList ? rows : rows.filter((r) => !memory.pins.includes(r.id));
   // THE PROJECTS GUIDE (Nick, Nov 30, 5:42 pm: "wherever the Pages guide is, the Projects guide is too"): "+" opens it; Start makes the Project and takes her to what it opens on, with one tap back to what she left
   const arrive = (made: ProjectStart | null, typeId?: string) => {
-    setGuideOpen(false);
+    setGuideOpen(false); setGalleryOpen(false);
     const open = made ? getJournalEntry(made.openId) : null;
     if (!open) return;
     const from = getJournalEntry(subject.entry.id);
@@ -158,13 +160,14 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
   </>);
   return (
     <div ref={bodyRef} className="wz-cascade-panel-body wz-reorg-projects">
-      {!inList && <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGuideOpen(true)}>
+      {!inList && <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGalleryOpen(true)}>
         <span aria-hidden="true">+</span> {t('reorgNewProject')}
       </button>}
       {!inList && imports}
-      {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
-        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)),
-          ...(ownOn ? { mine: { count: mineCount, open: () => { setGuideOpen(false); setMineOpen(true); } } } : {}) }} />}
+      {galleryOpen && <ProjectNew onStart={(id, structure, pilot, name) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot, name), id)} onEmpty={(name) => arrive(startEmptyProject(t, name))}
+        onGuide={() => { setGalleryOpen(false); setGuideOpen(true); }} onClose={() => setGalleryOpen(false)} mine={ownOn ? { count: mineCount, open: () => { setGalleryOpen(false); setMineOpen(true); } } : undefined} />}
+      {guideOpen && <GuidePanel onStart={() => {}} onClose={() => { setGuideOpen(false); setGalleryOpen(true); }}
+        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)) }} />}
       {mineOpen && <PresetPicker title="reorgPlanPresets" action="myPresetStartProject" projects builtInDoors={projectDoors(t, { start: (id, pilot) => { setMineOpen(false); arrive(startProject(id, null, readTicksNow().plan, t, pilot), id); }, guide: () => { setMineOpen(false); setGuideOpen(true); } })} onClose={() => setMineOpen(false)} onStartProject={(preset) => arriveFromMine(makeProjectFromPreset(preset, t('reorgUntitled')).openId)} />}
       {saving && <SaveProjectPreset drawerId={saving} onClose={() => setSaving(null)} onSaved={(name) => { setSaving(null); setSaved(name); }} />}
       {/* in the one list the pins stand in a group of their own over this one, Pages and Boards among them (PinnedGroup.tsx): a pinned Project keeps its row here too, with its pin and its own ⋯, in the order it has */}

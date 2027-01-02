@@ -44,7 +44,9 @@ async function open(app, plans) {
 }
 async function openGuide(app) {
   if (!(await app.evalJs("!!document.querySelector('.wz-reorg-projects')"))) await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800);
-  return press(app, '[data-new=project]', 800);
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> return press(app, '[data-new=project]', 800);
+  await press(app, '[data-new=project]', 800); return press(app, '[data-project-guide]', 600);
 }
 const closeGuide = (app) => press(app, '[data-guide] [data-guide-close]');
 

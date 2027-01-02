@@ -15,6 +15,7 @@ import { ensureSet } from './place';
 import { freeName } from '../reorg/projects/projectGuideActs';
 import { roomForBytes } from './importRoom';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId } from './studioFind';
+import { ownFile } from './ownPicture';
 
 export interface Made { drawerId: string; projectId: string; entryIds: string[] }
 
@@ -133,7 +134,7 @@ export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictu
   const texts = new Map(notes.map((n) => [n.path, n.text]));
   const noteOf = new Map(side.notes.map((n) => [cardKey(n.board, n.box), n]));
   const faces = await silhouettesIn(notes);
-  const moved = (v: string | { e: string; b?: string }) => (typeof v === 'string' || !boardId.has(v.e) ? v : { ...v, e: boardId.get(v.e)! });
+  const moved = (v: CardValue): CardValue => { const file = ownFile(v); return typeof v === 'string' ? v : file ? { ...v, file: fileRef.get(file) ?? file } : boardId.has(v.e) ? { ...v, e: boardId.get(v.e)! } : v; };
 
   // notes she added: a Card on the Board whose folder they are in
   const known = new Set(side.notes.map((n) => n.path));

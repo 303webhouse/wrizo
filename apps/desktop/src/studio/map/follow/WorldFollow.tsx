@@ -17,6 +17,8 @@ import { useLift } from './lift';
 import { useLegDays } from './useLegDays';
 import { sayDays } from '../howlong/way';
 import { RoadLegs, RoadStops, stepsOf, type Drawing } from './RoadDrawing';
+import { roadOnLand } from './roadOnLand';
+import { useAtlasHere } from '../../atlas/here';
 import { stand } from './standing';
 import { stepAside, stepBack } from './stepAside';
 import './follow.css';
@@ -63,9 +65,8 @@ interface Props {
   /** she came from a person's own screen asking for their road */ asked?: { board: string; card: string };
   /** a road begins: an open Card is put away, so that the Timeline shows */ onStart: () => void;
   /** Play begins: where one list stands at a time, the Timeline's comes forward, for its events are lit as the line goes (Fable, Jan 1) */ onPlay?: () => void;
-  /** a road stands, or is gone again: the Map under it is today's drawing while it stands (the new one cannot draw it yet) */ onStands?: (stands: boolean) => void;
 }
-export default function WorldFollow({ room, boards, people, map, timeline, chosen, asked, onStart, onPlay, onStands }: Props) {
+export default function WorldFollow({ room, boards, people, map, timeline, chosen, asked, onStart, onPlay }: Props) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [following, setFollowing] = useState<string[]>([]);
@@ -81,7 +82,6 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   const nameOf = (key: string): string => f?.names.get(key) ?? '';
   const chosenKey = f && chosen ? f.cards.get(`${people} ${chosen}`) ?? (asked?.card === chosen ? f.cards.get(`${asked.board} ${asked.card}`) : undefined) : undefined;
   const standing = following.length > 0;
-  useEffect(() => { onStands?.(standing); }, [standing]);   // eslint-disable-line react-hooks/exhaustive-deps
   const offered = standing || (!!f && !!chosenKey && canFollow(roadOf(f, chosenKey)));
   const begin = (key: string) => { onStart(); setPlay(null); setFollowing([key]); };
   const end = () => { setFollowing([]); setPlay(null); setOffShown(false); };
@@ -180,8 +180,9 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   });
 
   // each leg's days, small beside it (How Long Does It Take?)
-  const legDays = useLegDays(standing ? map : null, f, following, sig, size.w ? Math.ceil((size.h / size.w) * 1600) : 1000);
-  const daysSaidOf = (key: string): string | undefined => { const n = legDays.get(key); return n === undefined ? undefined : sayDays(n, t); };
+  const atlas = useAtlasHere(map);
+  const legDays = useLegDays(standing ? map : null, f, following, sig, size.w ? Math.ceil((size.h / size.w) * 1600) : 1000, !!atlas);
+  const daysSaidOf = (key: string): string | undefined => { const n = legDays.get(key)?.days; return n === undefined ? undefined : sayDays(n, t); };
   const events = useMemo(() => new Map((f?.events ?? []).map((e) => [e.card, e] as const)), [f]);
   const said = (card: string): string => { const e = events.get(card); return e ? [e.when, e.name || t('reorgUntitled')].filter(Boolean).join(' · ') : ''; };
   const tipOf = (cards: readonly string[]): string => cards.map(said).join('; ');
@@ -197,10 +198,21 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
     return () => stand(null);
   });
 
+  // THE NEW MAP DRAWS IT ITSELF, on the land (studio/atlas/road.ts; Fable, Jan 1, 2027): handed over whole, and again whenever what it says changes
+  const over = useMemo(() => (atlas ? { current: atlas.overlay as unknown as HTMLElement } : null), [atlas]), stepOn = play?.running && !still() ? play.step : null;
+  const [lay, laid] = useMemo(() => {
+    if (!atlas || !f || !standing) return [null, ''] as const;
+    const road = roadOnLand({ f, following, steps, upTo: play && !still() ? play.step : steps.length, drawing: stepOn, lit: here ? here.events : null, look: atlas.shown.look, night: atlas.shown.night, square, tipOf, days: daysSaidOf, known: legDays });
+    return [road, JSON.stringify(road)] as const;
+  }, [atlas, f, following, steps, play, here, atlas?.shown.look, atlas?.shown.night, square, legDays]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const began = useRef({ step: null as number | null, at: 0 });   // a way that draws itself goes on from where it is when something else of the road changes
+  useEffect(() => { if (stepOn !== began.current.step) began.current = { step: stepOn, at: performance.now() }; atlas?.setRoad(lay ? { ...lay, since: began.current.at } : null); }, [atlas, laid, stepOn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => (atlas ? () => atlas.setRoad(null) : undefined), [atlas]);
+
   const offRows = useMemo(() => (f ? [...new Set(following.flatMap((p) => roadOf(f, p).off))] : []), [f, following]);
   const marks = useRef<HTMLDivElement>(null);
   const { w, h, s, night } = size;
-  const shown = !!(f && standing && canvas && w);
+  const shown = !!(f && standing && canvas && w && !atlas);
 
   // where a ring stands, the place's name steps aside; again whenever the Board lays its places afresh, and back when the road is put away
   useLayoutEffect(() => {
@@ -229,7 +241,7 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   return (<>
     {door}
     {shown ? createPortal(<div ref={marks} data-follow-marks=""><RoadLegs {...drawn(w, h, s, night)} /><RoadStops {...drawn(w, h, s, night)} tipOf={tipOf} /></div>, canvas!) : null}
-    {shown ? <InkTip root={marks as RefObject<HTMLElement>} /> : null}
+    {shown ? <InkTip root={marks as RefObject<HTMLElement>} /> : over ? <InkTip root={over} /> : null}
     {under ? createPortal(
       <div className="wz-follow-line" data-follow-line="" hidden={!line && (!!list || !off)}>
         <span data-follow-said="" role="status" aria-live="polite">{line}</span>

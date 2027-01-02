@@ -1,0 +1,4 @@
+/* the door on a Project's row, beside its pin (an icon; its name comes out on hover and on focus) */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-reorg-row-room{ flex:none; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text-mid); cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-reorg-row-room:hover{ color:var(--text-hi); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad'], [data-theme='volant']) .wz-reorg-row-room:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-2px; }

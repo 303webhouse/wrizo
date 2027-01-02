@@ -123,7 +123,9 @@ await withHarness(async (app) => {
   await open(app, '1', 'pg-2');
   const steps = [];
   steps.push(await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800));
-  for (const sel of ['[data-new=project]', '[data-guide] [data-guide-more]', '[data-guide] [data-guide-option=game]']) steps.push(await press(app, sel, 800));
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> for (const sel of ['[data-new=project]', '[data-guide] [data-guide-more]', '[data-guide] [data-guide-option=game]']) steps.push(await press(app, sel, 800));
+  for (const sel of ['[data-new=project]', '[data-project-guide]', '[data-guide] [data-guide-more]', '[data-guide] [data-guide-option=game]']) steps.push(await press(app, sel, 800));
   steps.push(await press(app, '[data-guide] [data-guide-start]', 2800));
   const s = await app.evalJs(STORE);
   const drawer = s.drawers.find((d) => d.name === 'Tabletop Campaign') || { id: 'none' };

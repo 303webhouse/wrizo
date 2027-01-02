@@ -1,14 +1,14 @@
-import type { JournalEntry } from '../../types';
+import type { Box, JournalEntry } from '../../types';
 import { getDrawers, getJournalEntries } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
-import { firstLine } from '../../store/entryText';
+import { firstLine, plainLines } from '../../store/entryText';
+import { shownText } from '../../store/shownWords';
 import { headOf } from '../pageHead';
 import { isDefaultRoot } from '../../store/place';
 import { planName } from '../../components/PlanFlag';
 import { assetColour, assetHex } from '../assetColour';
 import type { ColourSlot } from '../colourSlots';
 import { listOf, type RailDoc } from '../railData';
-import { firstWords } from '../parts';
 import { docCalled } from '../../store/docName';
 
 // WHAT THE PROJECT ROOM SHOWS (T3): the Project's own list (railData.listOf, the same read the rail's list draws), as cards. Its Pages in their order, then its Boards in the order they were made. Every value is
@@ -21,34 +21,38 @@ export interface RoomCard {
   name: string;
   /** a Page's Sections, or a Board's Cards */
   count: number;
-  /** her first words on a Page ('' when it has none yet) */
-  words: string;
-  /** what it holds by name: a Page's named Sections (only while it has no words), a Board's Cards */
-  list: string[];
+  /** her first lines on a Page, as they stand ('' when it has none yet) */
+  lines: string;
+  /** a Page's Sections by name: what kind of page it will be, while it has no words */
+  sections: string[];
+  script: boolean;
+  /** what stands on a Board, for its picture */
+  held: readonly Box[];
+  /** a Page's own Plan: it reads as a list */
+  plan: boolean;
   slot: ColourSlot | null;
   hex: string | null;
 }
 export interface Room { name: string; pages: RoomCard[]; boards: RoomCard[] }
 
-const WORDS = 14;
-const LISTED = 5;
+const LINES = 420;
 const sectionName = (e: JournalEntry): string => ((e.pageSettings as { name?: unknown } | undefined)?.name as string | undefined)?.trim() ?? '';
 const colourOf = (id: string) => ({ slot: assetColour({ entryId: id }), hex: assetHex({ entryId: id }) });
 
 function pageCard(d: RailDoc, untitled: string): RoomCard {
   const first = d.parts[0];
-  const words = d.parts.map((p) => firstWords(p.text ?? '', WORDS)).find(Boolean) ?? '';
   return {
-    id: first.id, kind: 'page', name: d.set ? docCalled(d.set) : headOf(first).slice(0, 60) || untitled, count: d.parts.length, words,
-    list: words ? [] : d.parts.map(sectionName).filter(Boolean).slice(0, LISTED), ...colourOf(first.id),
+    id: first.id, kind: 'page', name: d.set ? docCalled(d.set) : headOf(first).slice(0, 60) || untitled, count: d.parts.length,
+    lines: d.parts.map((p) => plainLines(shownText((p.text ?? '').slice(0, 700))).filter((l) => l.trim()).join('\n').slice(0, LINES)).find(Boolean) ?? '',
+    sections: d.parts.map(sectionName).filter(Boolean), script: d.parts.some((p) => p.pageType === 'script'), held: [], plan: false, ...colourOf(first.id),
   };
 }
 
 function boardCard(e: JournalEntry, untitled: string, planSuffix: string): RoomCard {
-  const cards = liveBoxes(e.boxes).filter((b) => b.kind === 'text' || b.kind === 'ink' || b.kind === 'page-pin');
+  const boxes = liveBoxes(e.boxes), plan = planName(e, planSuffix);
   return {
-    id: e.id, kind: 'board', name: planName(e, planSuffix) ?? (firstLine(e.text).slice(0, 60) || untitled), count: cards.length, words: '',
-    list: cards.filter((b) => b.kind === 'text').map((b) => firstLine(b.text ?? '').slice(0, 60)).filter(Boolean).slice(0, LISTED), ...colourOf(e.id),
+    id: e.id, kind: 'board', name: plan ?? (firstLine(e.text).slice(0, 60) || untitled), count: boxes.filter((b) => b.kind === 'text' || b.kind === 'ink' || b.kind === 'page-pin').length,
+    lines: '', sections: [], script: false, held: boxes, plan: plan !== null, ...colourOf(e.id),
   };
 }
 

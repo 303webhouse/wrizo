@@ -37,8 +37,8 @@ export async function softDeleteAccount(pool: Connectable, userId: string): Prom
   }
 }
 
-/** how many accounts were removed for good. */
-export async function purgeDeletedAccounts(pool: Connectable, now: Date = new Date()): Promise<number> {
+/** how many accounts were removed for good. `beforeRemove` runs inside each account's own transaction, before its rows go (signerEvents.ts: what Read must hear); if it fails, that account is not removed. */
+export async function purgeDeletedAccounts(pool: Connectable, now: Date = new Date(), beforeRemove?: (client: Queryable, userId: string) => Promise<void>): Promise<number> {
   const client = await pool.connect();
   let purged = 0;
   try {
@@ -51,6 +51,7 @@ export async function purgeDeletedAccounts(pool: Connectable, now: Date = new Da
         const id = String(row.id);
         try {
           await client.query('begin');
+          if (beforeRemove) await beforeRemove(client, id);
           await client.query(`delete from session where sess->>'userId' = $1`, [id]);
           // the table and key names come from the fixed list in accountTables.ts, never from a request
           for (const { table, key } of ACCOUNT_TABLES.slice().reverse()) await client.query(`delete from ${table} where ${key} = $1`, [id]);

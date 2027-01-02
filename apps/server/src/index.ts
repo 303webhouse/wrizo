@@ -20,6 +20,9 @@ import { supportCopyRouter } from './supportCopies';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
+import { signerFromEnv, signerPublicRouter } from './signer';
+import { signInFromEnv, signerSignInRouter } from './signerSignIn';
+import { readDoorsFromEnv, readDoorsRouter } from './readDoors';
 import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { makeStudioRouter, STUDIO_ON } from './studio';
@@ -111,7 +114,7 @@ const BODY_LIMIT_BYTES = 5 * 1024 * 1024;
 const SYNC_BODY_LIMIT = '16mb';
 const SYNC_BODY_LIMIT_BYTES = 16 * 1024 * 1024;
 const smallJson = express.json({ limit: BODY_LIMIT });
-app.use((req: Request, res: Response, next: NextFunction) => (req.path === '/api/sync' ? next() : smallJson(req, res, next)));
+app.use((req: Request, res: Response, next: NextFunction) => (req.path === '/api/sync' || req.path.startsWith('/api/read/') ? next() : smallJson(req, res, next)));
 
 // Health check — no DB, no session, always cheap.
 app.get('/healthz', (_req: Request, res: Response) => {
@@ -123,7 +126,13 @@ app.get('/healthz', (_req: Request, res: Response) => {
 // TRUST S5: First Steps counts a visit before any account exists (FIRST_STEPS_ON). Mounted BEFORE the session middleware so no session or cookie touches it.
 app.use('/api', firstStepsRouter());
 
+// TRUST, the signer (signer.ts): the public key and the discovery page Read reads. Before the session, so no cookie touches them. They follow the SETTINGS, not the switch: Read checks a deleted-account
+// event against this key (signerEvents.ts). Nothing without the settings.
+app.use(signerPublicRouter(signerFromEnv(true)));
+
 app.use(sessionMiddleware);
+// TRUST, the signer's sign-in (signerSignIn.ts): Read's way in, /oauth/*. After the session (it asks who is signed in); nothing while SIGNER_ON is false.
+app.use(signerSignInRouter(signInFromEnv(pool)));
 
 // TRUST: the day last signed in, noted from outside the two routes; does nothing until SIGNED_IN_DAY_ON (signedInDay.ts)
 app.use('/auth', signedInDayWatch(pool));
@@ -132,6 +141,8 @@ app.use('/auth', authRouter);
 app.use('/auth', resetRouter);
 // TRUST T4: GET /auth/contact, public: the address the privacy notice and the terms tell writers to write to (the CONTACT_EMAIL setting).
 app.use('/auth', contactRouter);
+// TRUST, the doors (readDoors.ts): Wrizo's server calling Read for the signed-in writer. They parse their own bodies, after the sign-in check. Nothing while DOORS_ON is false.
+app.use('/api/read', readDoorsRouter(readDoorsFromEnv(pool)));
 
 // TRUST stage F: the owner's dashboard. No route at all until DASH_DOOR_ON is true and both of its Railway settings exist (dashDoor.ts); to anyone but the owner it is not there.
 app.use('/api/owner', dashDoorRouter({ pool }));

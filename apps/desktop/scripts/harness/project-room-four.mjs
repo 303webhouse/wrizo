@@ -50,7 +50,9 @@ let DRAWERS = '';   // written inside the run, after the seams are up (item141, 
 async function start(app, path) {
   const had = new Set((await app.evalJs(DRAWERS)).map((d) => d.id));
   await openProjects(app);
-  const steps = [await press(app, '[data-new=project]', 800)];
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+  //> const steps = [await press(app, '[data-new=project]', 800)];
+  const steps = [await press(app, '[data-new=project]', 800), await press(app, '[data-project-guide]', 600)];
   for (const sel of path) steps.push(await press(app, sel, 700));
   steps.push(await press(app, '[data-guide] [data-guide-start]', 2500));
   const made = (await app.evalJs(DRAWERS)).find((d) => !had.has(d.id));
@@ -86,7 +88,9 @@ await withHarness(async (app) => {
   ok('SERIAL four things: it arrives with the room up, its line with "new", each card\'s line, no foot',
     // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
     //> serial.pressed && !!sr && sr.id === serial.id && sr.line === 'Serial · new · for stories told in instalments' && sr.foot === null && sr.tip === null
-    serial.pressed && !!sr && sr.id === serial.id && sr.line === 'Serial · new · for stories told in installments' && sr.foot === null && sr.tip === null
+    // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+    //> serial.pressed && !!sr && sr.id === serial.id && sr.line === 'Serial · new · for stories told in installments' && sr.foot === null && sr.tip === null
+    serial.pressed && !!sr && sr.id === serial.id && sr.line === 'For stories told in installments' && sr.foot === null && sr.tip === null
       // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
       //> && J(sr.pages) === J([['Episode 1', 'One instalment; each new one is its own Page'], ['Story Bible', 'What stays true: world, cast, timeline, open threads']])
       && J(sr.pages) === J([['Episode 1', 'One installment; each new one is its own Page'], ['Story Bible', 'What stays true: world, cast, timeline, open threads']])
@@ -99,14 +103,18 @@ await withHarness(async (app) => {
   const first = await look(app, script.id);
   const fr = first.room;
   ok('FIRST the first look from its row says the Screenplay\'s line and each card\'s',
-    first.pressed && !!fr && fr.line === 'Screenplay · new · for feature films, act by act' && J(fr.pages) === J([['Feature', 'Your script, in four acts']])
+    // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+    //> first.pressed && !!fr && fr.line === 'Screenplay · new · for feature films, act by act' && J(fr.pages) === J([['Feature', 'Your script, in four acts']])
+    first.pressed && !!fr && fr.line === 'For feature films, act by act' && J(fr.pages) === J([['Feature', 'Your script, in four acts']])
       && J(fr.boards) === J([['Fifteen Beats', 'The film’s turns in order: the script’s Plan'], ['Character Study', CAST]]), first);
       // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
       //> && J(fr.boards) === J([['Fifteen Beats', 'The film\'s turns in order: the script\'s Plan'], ['Character Study', CAST]]), first);
   await shut(app);
 
   const later = await look(app, script.id);
-  ok('LATER the next look says none of them', later.pressed && !!later.room && later.room.line === 'Project' && noLines(later.room), later);
+  // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+  //> ok('LATER the next look says none of them', later.pressed && !!later.room && later.room.line === 'Project' && noLines(later.room), later);
+  ok('LATER the next look says none of them', later.pressed && !!later.room && later.room.line === null && noLines(later.room), later);
   await shut(app);
 
   const novel = await start(app, [MORE, OPT('book'), OPT('novel'), OPT('person')]);
@@ -119,7 +127,9 @@ await withHarness(async (app) => {
   //>   novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'Novel · new · for one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
   //>     && J(nr.boards) === J([['Character Study', CAST]]) && !!planned && planned.cards > 0 && !planned.inProject, { novel, nl, planned });
   ok('NOVEL with a Plan: no room by itself; the first look has the Project\'s Board and the novel\'s own Plan, by the novel\'s name and never "Front Matter"',
-    novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'Novel · new · for one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
+    // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+    //> novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'Novel · new · for one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
+    novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'For one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
       && J([...nr.boards].sort((a, b) => a[0].localeCompare(b[0]))) === J([['Character Study', CAST], ['Novel — plan', null]]) && !!planned && planned.cards > 0 && planned.inProject, { novel, nl, planned });
   await shut(app);
 
@@ -133,7 +143,9 @@ await withHarness(async (app) => {
     //> paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'Research Paper · new · for a question, what you read and what you found'
     //> && J(pr.pages) === J([['Academic Research', 'Title page to appendix, in reading order']])
     //> && J(pr.boards) === J([['Literature Map', 'What you have read, grouped by theme'], ['Narrow My Question', 'From a topic to a question you can answer']]), { paper, pl });
-    paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'Research Study · new · for a question, what you read and what you found'
+    // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+    //> paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'Research Study · new · for a question, what you read and what you found'
+    paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'For a question, what you read and what you found'
       && J(pr.pages) === J([['Academic Research', 'Title page to appendix, in reading order']])
       && J(pr.boards) === J([['Literature Map', 'What you have read, grouped by theme'], ['Narrow My Question', 'From a topic to a question you can answer']]), { paper, pl });
   await shut(app);
@@ -151,7 +163,9 @@ await withHarness(async (app) => {
   const kept = await start(app, [MORE, OPT('screenplay')]);
   await open(app, '1');
   const rl = await look(app, kept.id);
-  ok('RELOAD after a reload the first look has no lines: nothing was kept', kept.pressed && kept.room === null && rl.pressed && !!rl.room && rl.room.line === 'Project' && noLines(rl.room), { kept, rl });
+  // SUCCESSOR (Fable, Jan 1: the room is pictures, and its line says what the Project is for, without "new" (reorg/room/ProjectRoomView.tsx)). The old line, verbatim:
+  //> ok('RELOAD after a reload the first look has no lines: nothing was kept', kept.pressed && kept.room === null && rl.pressed && !!rl.room && rl.room.line === 'Project' && noLines(rl.room), { kept, rl });
+  ok('RELOAD after a reload the first look has no lines: nothing was kept', kept.pressed && kept.room === null && rl.pressed && !!rl.room && rl.room.line === null && noLines(rl.room), { kept, rl });
   await shut(app);
 
   ok('SAVES the first look writes nothing', bl.pressed && !!br && before.length === 3 && before[2].length > 100 && J(before) === J(after), { same: before.map((v, i) => v === after[i]) });

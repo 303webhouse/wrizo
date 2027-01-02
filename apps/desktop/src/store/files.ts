@@ -85,7 +85,8 @@ const files = createFiles({
 });
 
 export const addFile = files.addFile;
-export const fileUrl = files.fileUrl;
+/** (a drawing of hers goes by a name of its own and is painted here: store/ownPicture.ts) */
+export const fileUrl = (ref: string): Promise<string | null> => (ref.startsWith('drawn:') ? import('./drawnPicture').then((m) => m.drawnUrl(ref), () => null) : files.fileUrl(ref));
 export const removeFile = files.removeFile;
 export const sendWaitingFiles = files.sendWaiting;
 export const waitingFilesNow = files.waitingNow;

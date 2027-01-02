@@ -14,13 +14,13 @@ export function deckMap(deck: DeckDefinition): CardMapShape {
 }
 
 /** The Map's card picture: a coast and two places (Fable, Dec 24: "a coast on its small picture"). */
-const COAST: CardMapShape = {
+export const COAST: CardMapShape = {
   boxes: [[14, 12, 3, 3], [44, 28, 3, 3]], threads: [],
   lines: [[[4, 30], [10, 24], [12, 17], [19, 9], [27, 12], [31, 7], [40, 8], [43, 15], [52, 17], [60, 13]], [[60, 13], [57, 24], [61, 31], [54, 39], [41, 36], [33, 41], [21, 37], [12, 40], [4, 30]]],
 };
 
 /** An Inside's: five rooms and their doors. */
-const ROOMS: CardMapShape = {
+export const ROOMS: CardMapShape = {
   boxes: [[6, 6, 18, 14], [24, 6, 24, 14], [6, 20, 30, 8], [36, 20, 12, 18], [6, 28, 30, 10]], threads: [], lines: [[[14, 20], [18, 20]], [[28, 20], [32, 20]], [[24, 11], [24, 14]], [[36, 23], [36, 26]], [[18, 28], [22, 28]]],
 };
 

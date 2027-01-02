@@ -2,7 +2,7 @@
 // a poem's short lines, a list and its steps, a letter, a picture over its words. Nothing in it is a sample of writing: lines only. Drawn from the preset's own Sections (reorg/docKinds.ts), so a preset added later has its picture too.
 import { memo } from 'react';
 
-type Kind = 'title' | 'heading' | 'script' | 'poem' | 'song' | 'list' | 'steps' | 'letter' | 'picture' | 'chart' | 'table' | 'narrow' | 'sources' | 'chapter' | 'contents' | 'headline' | 'said' | 'columns' | 'prose';
+type Kind = 'title' | 'heading' | 'script' | 'poem' | 'song' | 'list' | 'steps' | 'letter' | 'picture' | 'chart' | 'table' | 'narrow' | 'sources' | 'chapter' | 'contents' | 'headline' | 'said' | 'columns' | 'prose' | 'named' | 'blank';
 /** h a heading's bar, t a line of text, a what is the app's own green, b a box, s a soft fill */
 type Mark = readonly ['h' | 't' | 'a' | 'b' | 's', string];
 const W = 270, H = 349, L = 34, R = 236;
@@ -31,6 +31,8 @@ const DRAWN: Readonly<Record<Kind, () => Mark[]>> = {
   said: () => [['a', 'M44 92c-6-30 6-46 26-50M84 92c-6-30 6-46 26-50'], ...prose(132, 5, 52, 218), bar('t', 272, 52, 118)],
   columns: () => [bar('h', 44, L, 150), ...prose(82, 11, L, 126), ...prose(82, 11, 144, R)],
   prose: () => [bar('h', 44, L, 138), ...prose(82, 5, L, R), ...prose(212, 5, L, R, 20)],
+  named: () => [bar('h', 44, L, 138)],
+  blank: () => [],
 };
 
 /** what a Section of this name looks like, in a preset of this kind */
@@ -60,6 +62,18 @@ export const paged = (p: { id: string; group: string; kind: string; play?: { pla
   // five sheets, and where there are more the last of the five has others under it; the front and the end are both seen
   return { sheets: all.length > 5 ? [...all.slice(0, 4), all[all.length - 1]] : all, more: all.length > 5 };
 };
+
+/** ONE PAGE AS ONE SHEET, for a Project's pieces (components/ProjectPieces.tsx): the sheet that says most of what it is (never its title page where it has others), with others under it where it has more Sections. No Sections: a blank sheet. */
+export const OneSheet = memo(function OneSheet({ of }: { of: Paged }) {
+  const shown = of.sheets.find((s) => s !== 'title' && s !== 'heading' && s !== 'contents') ?? of.sheets[0] ?? 'blank', more = of.sheets.length > 1;
+  return (
+    <svg className="wz-shape wz-sheets" viewBox={`-4 -22 ${W + 32} ${H + 30}`} aria-hidden="true">
+      {more && <><rect className="wz-sheet-under" x={22} y={-16} width={W} height={H} /><rect className="wz-sheet-under" x={11} y={-8} width={W} height={H} /></>}
+      <rect className="wz-sheet" width={W} height={H} />
+      {DRAWN[shown]().map(([m, d], j) => <path key={j} d={d} data-m={m} />)}
+    </svg>
+  );
+});
 
 /** `full`: beside the gallery, where three are enough and each is larger. */
 export const PagePicture = memo(function PagePicture({ of, full }: { of: Paged; full?: boolean }) {

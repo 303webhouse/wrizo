@@ -223,6 +223,7 @@ const RAW_BASELINE = {
   // TRUST, Dec 24: her Family Tree hands the stored list to the family chart's arithmetic (it tells a trashed Card from a gone one); what it lists comes from liveBoxes
   'store/familyTree.ts': 1,
   // MAPS, Dec 30: a Board to the new map and back. What it shows comes through liveBoxes; an act and its Undo are read-modify-writes of the whole stored list, so tombstones stay
+  'components/MapBody.tsx': 1,   // (Fable, L139, Jan 1: what store/worldMap.ts wholeMap let in of her live boxes, read only to know whether her Map must be drawn again)
   'studio/inside/InsideView.tsx': 3,   // the live boxes it is given, spread on their way to the Board's own keep: a room added, one thrown away (with its tombstone), a place laid out anew
   'reorg/split/SplitBoard.tsx': 3,   // an act's own way back asks which boxes are hidden, so that a note it brings back loses its tombstone; MAPS: the new map's keepMap and its Undo - an act's and its Undo's boxes, tombstones and all, on their way to saveBoardBoxes
   'studio/atlas/board.ts': 5,

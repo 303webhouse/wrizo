@@ -17,6 +17,7 @@ import { promptToShow } from './guided';
 import { walkOrder } from './walk';
 import { worldBoards, type WorldBoard } from './worldRoom';
 import { figureMarker, type FigureWords, type OutFigure } from './figureOut';
+import { pictureOfSlot } from './ownPicture';
 
 export type PackSort = 'map' | 'people' | 'places' | 'timeline' | 'other';
 /** The words of hers a part may need, from the lexicon. */
@@ -142,7 +143,8 @@ export function packBoards({ boards, words, pageName, links }: PackInput): PackB
         if (typeof v !== 'string') {
           const to = far(v);
           if (isPictureField(row.id)) {
-            if (to?.file && !to.talk) { if (row.id === 'portrait') portrait = to.file; else pictures.push(to.file); }
+            const file = pictureOfSlot(v, () => (to?.talk ? undefined : to));
+            if (file) { if (row.id === 'portrait') portrait = file; else pictures.push(file); }
             continue;
           }
           const name = v.b ? (to && !to.talk ? nameIn(to) : '') : pageName(v.e) ?? '';

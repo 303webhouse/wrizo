@@ -283,7 +283,9 @@ await withHarness(async (app) => {
   const pictured = await portraitNow(), shown = await figureNow();
   ok('D3 Silhouettes tries and keeps on the large figure; Picture is the Portrait\'s own picker', inTray === 0 && trayFits.length === 4 && trayFits.every(Boolean) && tried === 'tried' && keptNew?.e === '' && J(keptNew) !== J(tall) && J(undone) === J(tall) && castBack === ORDER.length && pictured?.b === 'photo' && shown === 'picture', { inTray, trayFits, tried, keptNew: !!keptNew, undone: J(undone) === J(tall), castBack, pictured, shown });
   await press('[data-who="maren"] [data-who-pic]', 'the Picture mark again');
-  await press('[data-who-pick] .wz-who-clear', 'Clear'); await sleep(900);
+  // SUCCESSOR (Fable, Jan 1, 2027; Nick, 5:40 pm: Upload, Draw, Silhouettes and Faces stand in the floor of the sheet, and Clear at their end). The old line, verbatim:
+  //> await press('[data-who-pick] .wz-who-clear', 'Clear'); await sleep(900);
+  await press('[data-who-doors] [data-who-clear]', 'Clear'); await sleep(900);
 
   // S1: beside her Page, in one column
   await go('#/'); await sleep(300); await go('#/page/cs-p1');

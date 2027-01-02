@@ -328,9 +328,11 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     <ul className="wz-file-behind" data-file-behind>{lines.map((s) => <li key={s}><FlagIcon /><span>{s}</span></li>)}</ul>
   </>;
 
-  const where = (fresh: boolean, docName: string): string => {
-    if (fresh) return say('importFileNewDoc', { name: docName });
-    return place ? say('importFileInto', { name: placeName }) : t('importPageOnItsOwn');
+  /** the app's words with a name of hers among them, the name marked as hers (Nomad writes only the app's own in small letters: styles/nomad-letters.css) */
+  const withHers = (k: DeskTermId, name: string) => { const [before, after = ''] = t(k).split('{name}'); return <>{before}<span className="wz-importwin-name">{name}</span>{after}</>; };
+  const where = (fresh: boolean, docName: string) => {
+    if (fresh) return withHers('importFileNewDoc', docName);
+    return place ? withHers('importFileInto', placeName) : t('importPageOnItsOwn');
   };
 
   // "A new Page:" with its name in a field (Fable, Dec 27): it starts as the file says; Escape gives that back; emptied, it is the file's again
@@ -454,7 +456,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           {p.dual > 0 && <p className="wz-folder-quiet" data-file-dual>{count(p.dual, 'importScriptDualOne', 'importScriptDual')}</p>}
           {p.merged > 0 && <p className="wz-folder-quiet" data-file-merged>{say('importScriptMerged', { n: num(MOST_SECTIONS) })}</p>}
           <h3 className="wz-file-next">{t('importFileWillMake')}</h3>
-          <p className="wz-file-where" data-file-where><DocIcon />{into ? <span>{say('importFileInto', { name: into.title })}</span> : nameField(p.name)}</p>
+          <p className="wz-file-where" data-file-where><DocIcon />{into ? <span>{withHers('importFileInto', into.title)}</span> : nameField(p.name)}</p>
           <ul className="wz-folder-tree" data-script-counts>
             <li className="is-root"><SceneIcon /><span>{count(p.scenes, 'importScriptSceneOne', 'importScriptScenes')}</span></li>
             <li className="is-root"><SheetsIcon /><span>{count(p.pages, 'importScriptPageOne', 'importScriptPages')}</span></li>
@@ -528,11 +530,11 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           {!notes && theme === 'machina' && <span aria-hidden="true">·</span>}
           {!notes && <span className="wz-importwin-place">
             <button type="button" data-import-place="" aria-haspopup="true" aria-expanded={listOpen} disabled={busy || step.at === 'done' || (inPanel && stage === 'done')} onClick={() => setListOpen((o) => !o)}>
-              <b>{place ? say('importFileInto', { name: placeName }) : placeName}</b><span aria-hidden="true">▾</span>
+              <b>{place ? withHers('importFileInto', placeName) : placeName}</b><span aria-hidden="true">▾</span>
             </button>
             {listOpen && (
               <ul className="wz-new-list wz-importwin-places" data-import-places="">
-                {places.map((p) => <li key={p.key}><button type="button" aria-pressed={p.key === chosen} onClick={() => { setPlace(p.value); setListOpen(false); }}>{p.name}</button></li>)}
+                {places.map((p) => <li key={p.key}><button type="button" aria-pressed={p.key === chosen} onClick={() => { setPlace(p.value); setListOpen(false); }}>{p.value ? <span className="wz-importwin-name">{p.name}</span> : p.name}</button></li>)}
               </ul>
             )}
           </span>}

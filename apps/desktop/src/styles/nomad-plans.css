@@ -17,9 +17,8 @@
   .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add, .wz-back-plan-part, .wz-back-plan .wz-back-topart, .wz-cascade-panel .wz-cascade-action-door):is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-newboard-name, .wz-an-field, .wz-mine-search, .wz-sap-name, .wz-pe-name, .wz-pe-text, .wz-pe-ask, .wz-mine-renaming):focus{ outline:2px solid var(--nomad-act); outline-offset:-2px; border-color:transparent; }
 /* what stands inside another tone is one step quieter, so the two do not add up to a third colour */
-:root[data-nomad][data-theme='nomad'] :is(.wz-room-card, .wz-mine-map, .wz-mine-asks, .wz-room-card-inside, .wz-meet-pic, .wz-mine-blocks i){ border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; background-color:var(--nomad-tone); }
-:root[data-nomad][data-theme='nomad'] :is(.wz-mine-map, .wz-mine-asks, .wz-room-card-inside, .wz-meet-pic, .wz-mine-blocks i){ border-left-color:transparent; }
-:root[data-nomad][data-theme='nomad'] .wz-room-card:hover{ background-color:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-mine-map, .wz-mine-asks, .wz-meet-pic, .wz-mine-blocks i){ border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-mine-map, .wz-mine-asks, .wz-meet-pic, .wz-mine-blocks i){ border-left-color:transparent; }
 /* the Table is one sheet: its ground against the sky, the lines between its rows */
 :root[data-nomad][data-theme='nomad'] .wz-ct-scroll{ border-color:transparent; }
 

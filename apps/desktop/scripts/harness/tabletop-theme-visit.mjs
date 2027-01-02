@@ -91,7 +91,9 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('[data-reorg-rail] [data-category=reorg-projects]')", { label: 'the rail', timeout: 20000 }).catch(() => {});
   const steps = [
     await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800),
-    await press(app, '[data-new=project]', 800),
+    // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?). The old line, verbatim:
+    //> await press(app, '[data-new=project]', 800),
+    await press(app, '[data-new=project]', 800), await press(app, '[data-project-guide]', 600),
     await press(app, '[data-guide] [data-guide-more]'),
     await press(app, '[data-guide] [data-guide-option=game]', 700),
     await press(app, '[data-guide] [data-guide-start]', 2500),

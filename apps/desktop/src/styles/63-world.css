@@ -118,10 +118,12 @@
 /* A PERSON NOT YET NAMED, beside her World (NOMAD, Dec 27; Fable: an empty place shows the blank thing itself). Until her first letter the Card was nothing but the word "Person": now its plain head, its name's line with a quiet "Name" in it and its fields stand as they will. The hint lies on the caret's own line and
    takes no room, so nothing moves at the first letter. world-first-person-dec27.mjs */
 .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt]{ position:relative; }
-.wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']{ background:color-mix(in srgb, currentColor 7%, transparent); }
-:root[data-theme]:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ position:absolute; top:14px; left:2px; margin:0; font-size:calc(max(16px, var(--sz-card-words)) * 1.5 * var(--card-type-k, 1)); font-weight:600; line-height:1.4; opacity:.62; pointer-events:none; }
+.wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']:not([data-named]){ background:color-mix(in srgb, currentColor 7%, transparent); }
+:root[data-theme]:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']:not([data-named])::after{ position:absolute; top:14px; left:2px; margin:0; font-size:calc(max(16px, var(--sz-card-words)) * 1.5 * var(--card-type-k, 1)); font-weight:600; line-height:1.4; opacity:.62; pointer-events:none; }
 /* the hint is in the letters the name will have, never the slanted hand of a guided step's question (Fable, Dec 27, 1:28 am) */
-:root:not([data-theme='flux']):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ font-family:inherit; font-style:normal; color:inherit; }
-:root[data-theme='nomad']:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']{ background:var(--nomad-tone); }
-:root[data-theme='nomad']:not(#_):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ top:4px; }
+:root:not([data-theme='flux']):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']:not([data-named])::after{ font-family:inherit; font-style:normal; color:inherit; }
+:root[data-theme='nomad']:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']:not([data-named]){ background:var(--nomad-tone); }
+:root[data-theme='nomad']:not(#_):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']:not([data-named])::after{ top:4px; }
+/* under a name that is there already (a person from Roll for Ideas, a dealt step) it is the words' own line: quiet, in their size, where her caret stands */
+:root[data-theme]:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true'][data-named]::after{ margin-top:calc(0px - 1.6 * max(16px, var(--sz-card-words)) * var(--card-type-k, 1)); font-family:inherit; font-size:1em; font-style:normal; font-weight:400; line-height:1.6; letter-spacing:inherit; color:inherit; opacity:.6; }
 .wz-cf-face-open .wz-cf-blank{ opacity:.42; }

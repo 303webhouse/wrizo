@@ -19,8 +19,8 @@ export function pageSize(inches: number): { w: number; h: number; wr: number; hr
 }
 
 /** how long the map is printed, its longer side, in a text block of `textW` × `textH` inches: upright, as wide as her words; turned, its long side up the page */
-export function pageMapInches(textW: number, textH: number, turned: boolean): number {
-  return turned ? Math.min(textH, textW * 1.6) : Math.min(textW, textH * 1.6);
+export function pageMapInches(textW: number, textH: number, turned: boolean, ratio = 1.6): number {
+  return turned ? Math.min(textH, textW * ratio) : Math.min(textW, textH * ratio);   // `ratio`: how wide the map is for its height, where she has added land at a side
 }
 
 /** her drawing as it goes on the Page: as it is, but for lettering, which is words she typed (a label, let in or not) */
@@ -54,16 +54,14 @@ export interface PagePlan { rose: Spot; dots: Spot[]; names: (Placed | null)[]; 
 
 const overlaps = (a: Box, b: Box): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-/** where everything that is not the land stands, in the picture's points */
-export function planPage(ask: PageAsk, land: Land, lines: Lines, win: Win): PagePlan {
+/** where her names stand, whoever draws the land under them: rings, names and labels, each clear of the others and of `also`; `taken`: the room all of it takes */
+export function planWords(ask: PageAsk, win: Win, also: readonly Box[]): { dots: Spot[]; names: (Placed | null)[]; labels: Placed[]; taken: Box[] } {
   const { u } = ask, s = 22 * u, e = Math.round(ARBOR_MARGIN * u);
   const frame: Box = { x0: e + 2 * u, y0: e + 2 * u, x1: win.w - e - 2 * u, y1: win.h - e - 2 * u };
   const at = (p: { x: number; y: number }): Spot => ({ x: (p.x * SHEET_W - win.x0) * win.k, y: (p.y * SHEET_W - win.y0) * win.k });
-  // the rose stands where the picture's compass lines meet (arbor.ts draws them from the same place)
-  const rose = arborRose(lines, win), uw = win.k / 1.012, rr = ROSE_R * uw;
   const dots = ask.places.map(at);
   const taken: Box[] = dots.map((d) => ({ x0: d.x - 8 * u, y0: d.y - 8 * u, x1: d.x + 8 * u, y1: d.y + 8 * u }));
-  taken.push({ x0: rose.x - rr * 1.1, y0: rose.y - rr * 1.5, x1: rose.x + rr * 1.1, y1: rose.y + rr * 1.1 });
+  taken.push(...also);
   const inFrame = (b: Box): boolean => b.x0 >= frame.x0 && b.y0 >= frame.y0 && b.x1 <= frame.x1 && b.y1 <= frame.y1;
   const free = (box: Box): boolean => inFrame(box) && !taken.some((t) => overlaps(box, t));
   const words = (x: number, y: number, w: number, align: Placed['align']): Placed => {
@@ -89,13 +87,23 @@ export function planPage(ask: PageAsk, land: Land, lines: Lines, win: Win): Page
     taken.push(p.box);
     return p;
   });
+  return { dots, names, labels, taken };
+}
+
+/** the room a rose takes, `rr` to its ring: its lily stands well over it */
+export const roseBox = (rose: Spot, rr: number): Box => ({ x0: rose.x - rr * 1.1, y0: rose.y - rr * 1.5, x1: rose.x + rr * 1.1, y1: rose.y + rr * 1.1 });
+/** what the title keeps off: her words, her drawing, and the border, its strap's flourishes standing higher than the panel */
+export function titleKeeps(ask: PageAsk, win: Win, taken: readonly Box[]): Box[] {
+  const { u } = ask, e = Math.round(ARBOR_MARGIN * u), band = e + 22 * u, at = (p: { x: number; y: number }): Spot => ({ x: (p.x * SHEET_W - win.x0) * win.k, y: (p.y * SHEET_W - win.y0) * win.k });
+  return [...taken, ...ask.ink.map(at).map((p) => ({ x0: p.x - 6 * u, y0: p.y - 6 * u, x1: p.x + 6 * u, y1: p.y + 6 * u })),
+    { x0: 0, y0: 0, x1: win.w, y1: band }, { x0: 0, y0: win.h - band, x1: win.w, y1: win.h }, { x0: 0, y0: 0, x1: e + 12 * u, y1: win.h }, { x0: win.w - e - 12 * u, y0: 0, x1: win.w, y1: win.h }];
+}
+
+/** where everything that is not the land stands, in the picture's points */
+export function planPage(ask: PageAsk, land: Land, lines: Lines, win: Win): PagePlan {
+  // the rose stands where the picture's compass lines meet (arbor.ts draws them from the same place)
+  const rose = arborRose(lines, win), uw = win.k / 1.012, { dots, names, labels, taken } = planWords(ask, win, [roseBox(rose, ROSE_R * uw)]);
   let title: Spot | null = null;
-  if (ask.title > 0) {
-    // clear of her names, rings and drawing, and in from the border: its strap's flourishes stand higher than the panel
-    const band = e + 22 * u;
-    const keep: Box[] = [...taken, ...ask.ink.map(at).map((p) => ({ x0: p.x - 6 * u, y0: p.y - 6 * u, x1: p.x + 6 * u, y1: p.y + 6 * u })),
-      { x0: 0, y0: 0, x1: win.w, y1: band }, { x0: 0, y0: win.h - band, x1: win.w, y1: win.h }, { x0: 0, y0: 0, x1: e + 12 * u, y1: win.h }, { x0: win.w - e - 12 * u, y0: 0, x1: win.w, y1: win.h }];
-    title = arborTitle(land, lines, win, rose, ask.title / uw + 16, keep);
-  }
+  if (ask.title > 0) title = arborTitle(land, lines, win, rose, ask.title / uw + 16, titleKeeps(ask, win, taken));
   return { rose, dots, names, labels, title };
 }

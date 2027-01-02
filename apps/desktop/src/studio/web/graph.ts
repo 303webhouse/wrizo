@@ -6,6 +6,7 @@ import { kindsOn } from '../../store/cardKinds';
 import { firstPlainLine } from '../../store/entryText';
 import { isPictureField } from '../../store/peoplePickers';
 import { isKept } from '../../store/keptPerson';
+import { pictureOfSlot } from '../../store/ownPicture';
 
 export type WebKind = 'person' | 'place' | 'house' | 'event' | 'other';
 export interface WebCard { id: string; name: string; kind: WebKind; /** her own name for the kind, or the app's */ kindName: string; ties: number; /** a file: her picture, portrait, crest or Sign */ picture?: string; /** her Portrait as saved, when it is a person kept from the tray (store/keptPerson.ts) */ kept?: unknown }
@@ -37,6 +38,7 @@ export function webOf(boxes: readonly Box[], boardId: string): Web {
     if (card.file) faces.set(card.id, card.file);
     for (const [field, v] of Object.entries(card.fields ?? {})) {
       const face = isPictureField(field) || field === 'sign';   // a Faction's Sign is a face, as a House's crest is (Fable, Dec 24, 4:13 am)
+      const own = face ? pictureOfSlot(v, () => undefined) : undefined; if (own) { faces.set(card.id, own); continue; }
       if (face && isKept(v)) { people.set(card.id, v); continue; }
       const end = linked(v);
       if (!end) continue;

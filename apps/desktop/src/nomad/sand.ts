@@ -11,6 +11,12 @@ const MOST = 3400;   // grains in one breath: about two milliseconds of drawing 
 /** What blows, and where one of them is a piece of a larger whole. */
 export const SANDS = '.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .nomad-one-arc, .nomad-pins, [data-rail-more-menu] > .wz-dots, .reorg-top-drop';
 
+/** The Front and the Back menu are one menu to her (Nick, Jan 1, 2027, 5:43 pm: "Once any Front/Back menu is opened with the main icon, clicking around the tabs should just swap out the menu screen with no animation. Only use the sand animation when the menus are first opened or closed"). */
+const MENUS = '.wz-sliver-panel, .wz-tutor-panel';
+const openMenus = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(MENUS)].filter((e) => e.dataset.open === 'true');
+/** no fade of its own for this one moment: one menu is there, the other is not */
+const atOnce = (el: HTMLElement): void => { el.style.transition = 'none'; window.setTimeout(() => el.style.removeProperty('transition'), 140); };
+
 interface Grain { x: number; y: number; c: number; s: number; d: number; v: number; w: number; p: number }
 interface Heap { l: number; t: number; w: number; h: number; grains: Grain[] }
 const TINTS = { night: ['#F4E4CB', '#E9C99B', '#D3A06A', '#B9763F'], day: ['#2B2418', '#6B4C2A', '#946B3C', '#B98C54'] } as const;
@@ -90,20 +96,26 @@ const standing = new Map<HTMLElement, Kept>();
 const gone = (el: HTMLElement): boolean => !el.isConnected || el.dataset.open === 'false' || el.dataset.leaving === 'true';
 function look(): void { for (const [el, k] of standing) if (!gone(el)) k.heap = heapOf(el) ?? k.heap; }
 function check(): void {
+  // another side of the menus opens while one stands: it takes its place at once, and is known from then on as one that stands (heard in the same breath as it opens, before it is drawn)
+  const menus = openMenus(); for (const el of menus) if (!standing.has(el) && [...standing.keys()].some((o) => o.matches(MENUS))) { el.dataset.sand = 'stood'; atOnce(el); root.setAttribute('data-nomad-menus-turned', ''); stand(el); requestAnimationFrame(() => { const k = standing.get(el); if (k && !gone(el)) k.heap = heapOf(el); }); }
   for (const [el, k] of standing) {
     if (!gone(el)) continue;
     k.ear.disconnect(); standing.delete(el);
+    if (el.matches(MENUS)) { delete el.dataset.sand; if (menus.length) { atOnce(el); continue; } root.removeAttribute('data-nomad-menus-turned'); }
     // another of the same kind took its place at once (one tab for another, one list for the next): the menu has not gone, only turned
     const heap = k.heap; window.setTimeout(() => { if (![...standing.keys()].some((o) => o !== el && o.className === el.className && !gone(o))) blow(heap, 'out'); }, 0);
   }
 }
+function stand(el: HTMLElement): void {
+  if (standing.has(el)) return;
+  const ear = new MutationObserver(check), what = { attributes: true, attributeFilter: ['data-open', 'data-leaving'] }; ear.observe(el, what); if (el.matches(MENUS)) document.querySelectorAll(MENUS).forEach((e) => ear.observe(e, what));
+  for (let up = el.parentElement, i = 0; up && i < 4; up = up.parentElement, i += 1) ear.observe(up, { childList: true });
+  standing.set(el, { heap: null, ear });
+}
 function begin(el: HTMLElement): void {
   if (still()) return;
-  if (!standing.has(el)) {
-    const ear = new MutationObserver(check); ear.observe(el, { attributes: true, attributeFilter: ['data-open', 'data-leaving'] });
-    for (let up = el.parentElement, i = 0; up && i < 4; up = up.parentElement, i += 1) ear.observe(up, { childList: true });
-    standing.set(el, { heap: null, ear });
-  }
+  if (el.dataset.sand === 'stood') return;
+  stand(el);
   requestAnimationFrame(() => { if (gone(el)) return; const heap = heapOf(el); const k = standing.get(el); if (k) k.heap = heap; blow(heap, 'in'); });
 }
 

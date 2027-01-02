@@ -7,7 +7,7 @@
 .board-canvas[data-shaped] .board-box[data-step-no]::before{ content:attr(data-step-no); position:absolute; left:8px; top:6px; z-index:1; font:500 12.5px/1 var(--font-contentLabel); color:var(--ink-on-card); opacity:.5; pointer-events:none; }
 .board-canvas[data-shaped] .board-box[data-step-no][data-has-words] > .board-text{ padding-left:26px; }
 :root .board-canvas[data-shaped] .board-box[data-guide-now]:not(#_){ outline:3px solid var(--brass); outline-offset:0; }
-.board-canvas[data-shaped] .board-step-help{ display:none; }
+.board-canvas[data-shaped] :is(.board-step-help, .flux-card-coord){ display:none; }   /* (the guide asks the question; and a step stands where the shape has it, so Flux's X and Y say nothing there and stood on the second line of a long name: FIX, Jan 1) */
 
 .wz-guide{ position:absolute; left:50%; bottom:18px; z-index:40; transform:translateX(-50%); width:min(1060px, calc(100% - 130px)); background:var(--guide-ground, var(--chrome-surface)); color:var(--text-hi); box-shadow:0 14px 44px rgba(0,0,0,.36); font-family:var(--font-contentLabel); }
 .wz-guide-way{ display:flex; gap:3px; height:20px; align-items:stretch; }

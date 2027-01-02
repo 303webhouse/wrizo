@@ -7,6 +7,7 @@
 :root[data-flux3][data-theme='flux'] .wz-who-bare .wz-who{ width:100%; margin:0; padding-left:32px; }
 
 /* ---- where she stands: four corners, a rule, the grid ---- */
+:root[data-flux3][data-theme='flux'] .wz-who{ --who-doors:20px; }
 :root[data-flux3][data-theme='flux'] .wz-who-fig{ border:1px solid #1B6E8C; box-sizing:border-box; background:
     linear-gradient(var(--flux-glow), var(--flux-glow)) 9px 9px / 30px 3px no-repeat, linear-gradient(var(--flux-glow), var(--flux-glow)) 9px 9px / 3px 30px no-repeat, linear-gradient(var(--flux-glow), var(--flux-glow)) calc(100% - 9px) 9px / 30px 3px no-repeat, linear-gradient(var(--flux-glow), var(--flux-glow)) calc(100% - 9px) 9px / 3px 30px no-repeat,
     linear-gradient(var(--flux-glow), var(--flux-glow)) 9px calc(100% - 9px) / 30px 3px no-repeat, linear-gradient(var(--flux-glow), var(--flux-glow)) 9px calc(100% - 9px) / 3px 30px no-repeat, linear-gradient(var(--flux-glow), var(--flux-glow)) calc(100% - 9px) calc(100% - 9px) / 30px 3px no-repeat, linear-gradient(var(--flux-glow), var(--flux-glow)) calc(100% - 9px) calc(100% - 9px) / 3px 30px no-repeat,
@@ -125,8 +126,9 @@
 @media (max-width:1599px){
   :root[data-flux3][data-theme='flux'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 380px; grid-template-rows:minmax(0,1fr) 150px; gap:0 20px; padding:0 14px 10px calc(var(--strip-width) + 14px); height:calc(100vh - 92px); min-height:420px; }
   :root[data-flux3][data-theme='flux'] .wz-who-fig{ background-position:7px 7px, 7px 7px, calc(100% - 7px) 7px, calc(100% - 7px) 7px, 7px calc(100% - 7px), 7px calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), left bottom, 0 0; background-size:16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 100% 100px, auto; }
-  :root[data-flux3][data-theme='flux'] .wz-who-fig::before{ background:radial-gradient(40% 92% at 50% 100%, rgba(142,232,255,.50), rgba(95,216,255,.18) 42%, rgba(95,216,255,.04) 74%, transparent 100%) 0 0 / 100% calc(100% - 43px) no-repeat, radial-gradient(34% 9% at 50% calc(100% - 43px), rgba(160,238,255,.55), rgba(60,190,232,.25) 55%, transparent), radial-gradient(48% 44% at 50% 32%, rgba(46,140,180,.44), transparent); }
-  :root[data-flux3][data-theme='flux'] .wz-who-stage{ background-position:50% calc(100% - 21px); background-size:80% 44px; }
+  :root[data-flux3][data-theme='flux'] .wz-who-fig::before{ background:radial-gradient(40% 92% at 50% 100%, rgba(142,232,255,.50), rgba(95,216,255,.18) 42%, rgba(95,216,255,.04) 74%, transparent 100%) 0 0 / 100% calc(100% - 61px) no-repeat, radial-gradient(34% 9% at 50% calc(100% - 61px), rgba(160,238,255,.55), rgba(60,190,232,.25) 55%, transparent), radial-gradient(48% 44% at 50% 32%, rgba(46,140,180,.44), transparent); }
+  :root[data-flux3][data-theme='flux'] .wz-who{ --who-doors:13px; }
+  :root[data-flux3][data-theme='flux'] .wz-who-stage{ background-position:50% calc(100% - 39px); background-size:80% 44px; }
   :root[data-flux3][data-theme='flux'] svg.wz-who-big:is([data-who-figure='kept'], [data-who-figure='tried'], [data-who-ghost]) > g{ filter:drop-shadow(2px 0 0 var(--who-light)) drop-shadow(-2px 0 0 var(--who-light)) drop-shadow(0 2px 0 var(--who-light)) drop-shadow(0 -2px 0 var(--who-light)) drop-shadow(0 0 12px rgba(31,178,230,.9)); }
   :root[data-flux3][data-theme='flux'] .wz-who-initial{ stroke-width:2px; } :root[data-flux3][data-theme='flux'] .wz-who-shape{ font-size:15px; }
   :root[data-flux3][data-theme='flux'] .wz-who-tool{ width:30px; height:30px; }
@@ -157,8 +159,9 @@
 /* ---- in one column beside her Page (VISUAL-B's column, 67-character.css): the laptop's sizes at any width; the Cast stands over the foot, so what has the keys is never under it ---- */
 :root[data-flux3][data-theme='flux'] .wz-who.beside{ --wz-sb-thumb:var(--who-quiet); --wz-sb-track:transparent; }
 :root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-fig{ background-position:7px 7px, 7px 7px, calc(100% - 7px) 7px, calc(100% - 7px) 7px, 7px calc(100% - 7px), 7px calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), left bottom, 0 0; background-size:16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 100% 100px, auto; }
-:root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-fig::before{ background:radial-gradient(40% 92% at 50% 100%, rgba(142,232,255,.50), rgba(95,216,255,.18) 42%, rgba(95,216,255,.04) 74%, transparent 100%) 0 0 / 100% calc(100% - 43px) no-repeat, radial-gradient(34% 9% at 50% calc(100% - 43px), rgba(160,238,255,.55), rgba(60,190,232,.25) 55%, transparent), radial-gradient(48% 44% at 50% 32%, rgba(46,140,180,.44), transparent); }
-:root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-stage{ background-position:50% calc(100% - 21px); background-size:80% 44px; }
+:root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-fig::before{ background:radial-gradient(40% 92% at 50% 100%, rgba(142,232,255,.50), rgba(95,216,255,.18) 42%, rgba(95,216,255,.04) 74%, transparent 100%) 0 0 / 100% calc(100% - 61px) no-repeat, radial-gradient(34% 9% at 50% calc(100% - 61px), rgba(160,238,255,.55), rgba(60,190,232,.25) 55%, transparent), radial-gradient(48% 44% at 50% 32%, rgba(46,140,180,.44), transparent); }
+:root[data-flux3][data-theme='flux'] .wz-who.beside{ --who-doors:12px; }
+:root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-stage{ background-position:50% calc(100% - 39px); background-size:80% 44px; }
 :root[data-flux3][data-theme='flux'] .wz-who.beside svg.wz-who-big:is([data-who-figure='kept'], [data-who-figure='tried'], [data-who-ghost]) > g{ filter:drop-shadow(2px 0 0 var(--who-light)) drop-shadow(-2px 0 0 var(--who-light)) drop-shadow(0 2px 0 var(--who-light)) drop-shadow(0 -2px 0 var(--who-light)) drop-shadow(0 0 12px rgba(31,178,230,.9)); }
 :root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-initial{ stroke-width:2px; }
 :root[data-flux3][data-theme='flux'] .wz-who.beside .wz-who-shape{ font-size:15px; }

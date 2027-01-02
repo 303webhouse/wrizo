@@ -72,7 +72,9 @@ async function open(app, id, plans = '1') {
 }
 const openProjects = async (app) => { if (!(await has(app, '.wz-reorg-projects'))) await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800); return has(app, '.wz-reorg-projects'); };
 //> const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '.wz-reorg-projects [data-new="project"]'); await press(app, '[data-guide-mine]'); };
-const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+// SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?; My Presets has its door there). The old line, verbatim:
+//> const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-project-new] [data-new-mine]'); };
 const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
   return { cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), c.hasAttribute('data-mine-project')]),
     use: t(d.querySelector('[data-mine-use]')), sum: t(d.querySelector('[data-mine-sum]')), acts: [...d.querySelectorAll('.wz-mine-act')].map((a) => a.getAttribute('aria-label')), neu: !!d.querySelector('[data-mine-new]') }; })()`;
@@ -108,7 +110,9 @@ await withHarness(async (app) => {
   const offFoot = await offers(app, drawerId, 'Save as Preset');
   //> await press(app, '.wz-reorg-projects [data-new="project"]');
   await press(app, '[data-onelist] [data-new="project"]');
-  const offGuide = await app.evalJs("({ guide: !!document.querySelector('[data-guide]'), mine: !!document.querySelector('[data-guide-mine]') })");
+  // SUCCESSOR (Fable, Jan 1: + New in Projects opens the gallery (reorg/newWindow/ProjectNew.tsx), and the Guide is behind its Not Sure?; My Presets has its door there). The old line, verbatim:
+  //> const offGuide = await app.evalJs("({ guide: !!document.querySelector('[data-guide]'), mine: !!document.querySelector('[data-guide-mine]') })");
+  const offGuide = await app.evalJs("({ guide: !!document.querySelector('[data-project-new]'), mine: !!document.querySelector('[data-new-mine]') })");
   ok('O1: switch OFF - no "Save as Preset" in Projects and no "My Presets" in the New Project guide', !offFoot && offGuide.guide && !offGuide.mine, J({ offFoot, offGuide }));
 
   await open(app, 'pp-loose');

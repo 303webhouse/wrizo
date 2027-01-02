@@ -15,6 +15,7 @@ import { PLAN_PRESETS, type PlanPresetId } from '../backMenu/planPresets';
 import { SECTION_ASKS } from '../sectionAsks';
 import type { LibraryItem } from '../doors/doorData';
 import { PLAN_DECK, planShape } from './planShapes';
+import { useAim } from './aim';
 import '../../styles/80-preset-gallery.css';
 
 /** in a line, for the presets that came before the notes did */
@@ -55,7 +56,7 @@ export function EveryPreset({ groups, found, query, onQuery, recent, tagOf, note
     made.current.set(key, s); return s;
   };
   const q = query.trim(), all = q ? found : groups.flatMap((g) => g.rows), keyOf = (x: LibraryItem): string => `${x.kind}-${x.id}`;
-  const [seen, setSeen] = useState<string | null>(null), [part, setPart] = useState(first ?? groups[0]?.id);
+  const [seen, setSeen] = useState<string | null>(null), [part, setPart] = useState(first ?? groups[0]?.id), aim = useAim<string>(setSeen);
   const pointed = all.find((x) => keyOf(x) === seen) ?? (q ? found[0] : groups.find((g) => g.id === (first ?? groups[0]?.id))?.rows[0]), look = pointed ? show(pointed) : null;
   const list = useRef<HTMLDivElement>(null);
   const goTo = (id: string) => { setPart(id); const el = list.current?.querySelector<HTMLElement>(`[data-new-group="${id}"]`); if (el && list.current) list.current.scrollTop = el.offsetTop - 22; const row = groups.find((g) => g.id === id)?.rows[0]; if (row) setSeen(keyOf(row)); };
@@ -65,14 +66,14 @@ export function EveryPreset({ groups, found, query, onQuery, recent, tagOf, note
     const s = show(x);
     return (
       <li key={key} className="wz-pg-cell">
-        <button type="button" className="wz-pg-tile" data-new-preset={x.id} data-shown={pointed === x ? '' : undefined} onPointerEnter={() => setSeen(keyOf(x))} onFocus={() => setSeen(keyOf(x))} onClick={() => onPick(x)}>
+        <button type="button" className="wz-pg-tile" data-new-preset={x.id} data-shown={pointed === x ? '' : undefined} onPointerEnter={(e) => aim.enter(e, keyOf(x))} onPointerLeave={aim.leave} onFocus={() => setSeen(keyOf(x))} onClick={() => onPick(x)}>
           {s.picture()}<b>{x.name}{tag && <i>{tag}</i>}</b><span>{s.said}</span>
         </button>
       </li>
     );
   };
   return (
-    <div className="wz-pg wz-new-every">
+    <div className="wz-pg wz-new-every" onPointerMove={aim.onMove}>
       <nav className="wz-pg-needs" aria-label={t('nwEvery')}>
         <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { onQuery(e.target.value); setSeen(null); if (list.current) list.current.scrollTop = 0; }} />
         {!q && groups.map((g) => (
